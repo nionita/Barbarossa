@@ -147,7 +147,7 @@ initContext opts = do
             srchStrtMs = 0,
             myColor = White,
             totBmCh = 0, lastChDr = 0, lmvScore = Nothing,
-            ponderOpt = False, pondering = Nothing, lastIter = Nothing
+            ponderOpt = False, moveOverhead = moveOverheadDefault, pondering = Nothing, lastIter = Nothing
          }
     ctxVar <- newMVar chg
     mud <- if optData opts
@@ -332,6 +332,7 @@ doSetOption opt = do
                 "Ponder" -> do
                     modifyChanging $ \c -> c { ponderOpt = ov == "true" }
                     ctxLog LogInfo $ "Ponder: " ++ ov
+                "Move Overhead" -> setOptionOverhead ov
                 _      -> ctxLog LogWarning
                               $ "Unknown option from engine: " ++ on ++ " with value " ++ ov
 
@@ -351,6 +352,14 @@ setOptionHash sval =
             modifyChanging $ \c -> c { crtStatus = st { hash = ha }}
             ctxLog LogInfo $ "Cache was set on " ++ sval ++ " MB"
         _           -> ctxLog LogError $ "GUI: wrong number of MB for option Hash: " ++ sval
+
+setOptionOverhead :: String -> CtxIO ()
+setOptionOverhead sval =
+    case reads sval of
+        [(val, "")] | val >= moveOverheadMin && val <= moveOverheadMax -> do
+            modifyChanging $ \c -> c { moveOverhead = val }
+            ctxLog LogInfo $ "Move Overhead was set on " ++ sval ++ " ms"
+        _ -> ctxLog LogError $ "GUI: wrong value for option Move Overhead: " ++ sval
 
 ignore :: CtxIO ()
 ignore = notImplemented "ignored"
@@ -468,9 +477,6 @@ remTimeFracIni = 0.15   -- fraction of remaining time which we can consume at on
 remTimeFracFin = 0.5    -- same at final (when remaining time is near zero)
 remTimeFracDev = remTimeFracFin - remTimeFracIni
 
-timeReserved :: Int
-timeReserved = 100      -- milliseconds reserved for move communication
-
 extendScoreMargin :: Int
 extendScoreMargin = 24
 
@@ -478,31 +484,39 @@ extendScoreMargin = 24
 -- the maximum of that (which cannot be exceeded), in milliseconds; Nothing when there is no time control
 -- With a time control both are at least 1 ms: a maximum of 0 would mean "no time limit" in the search
 -- (an unlimited iteration and a loss on time when little time is left, or with an increment only)
-compTime :: Int -> Int -> Int -> Int -> Int -> Maybe (Int, Int)
-compTime tim tpm fixmtg cursc rept
+-- ovh is the reserve per move for the communication (UCI option Move Overhead)
+-- A clock at or below 0 (some GUIs send a negative clock after a small overrun and do not forfeit): the
+-- increment only, minus the overdraft (but at least half of it); without increment there is no time
+-- at all (1 ms, move at once)
+-- Below 2 s on the clock: a share of the clock and of the increment, at most half of what is safe to use
+-- from the clock (with a Fischer increment the time usable for this move is the clock alone)
+compTime :: Int -> Int -> Int -> Int -> Int -> Int -> Maybe (Int, Int)
+compTime ovh tim tpm fixmtg cursc rept
     | tim == 0 && tpm == 0 = Nothing
-    | tim == 0             = Just (max 1 (lim `div` 2), lim)    -- increment only
+    | tim <= 0 && tpm == 0 = Just (1, 1)                        -- clock out, no increment
+    | tim <= 0             = Just (max 1 (lim `div` 2), lim)    -- increment only
     | otherwise            = Just (max 1 (min ctm tmx), tmx)
     where mtg = if fixmtg > 0 then fixmtg else estimateMovesToGo cursc
           mtr | rept >= 2 = 3   -- consider repetitions
               | mtg == 0  = 1
               | otherwise = mtg
           ctn = tpm + tim `div` mtr
-          ctm = if tim < 2000 then 300 else ctn
+          ctl = min (tim `div` 10 + tpm `div` 2) (safeTime ovh tim `div` 2)
+          ctm = if tim < 2000 then ctl else ctn
           frtim = fromIntegral $ max 0 $ tim - ctm      -- rest time after this move
           fctm  = fromIntegral ctm :: Double
           rtimprc = fctm / max frtim fctm
           rtimfrc = remTimeFracIni + remTimeFracDev * rtimprc
           tmxt = round $ fctm + rtimfrc * frtim
-          tmx  = max 1 $ min tmxt $ safeTime tim
-          lim  = max 1 $ safeTime tpm
+          tmx  = max 1 $ min tmxt $ safeTime ovh tim
+          lim  = max 1 $ safeTime ovh $ max (tpm `div` 2) (tpm + tim)  -- overdraft: at most half the increment
 
 -- The part of a time we may use: all but the reserve for the communication, but at most half when the
 -- time is small
-safeTime :: Int -> Int
-safeTime t
-    | t > 2 * timeReserved = t - timeReserved
-    | otherwise            = t `div` 2
+safeTime :: Int -> Int -> Int
+safeTime ovh t
+    | t > 2 * ovh = t - ovh
+    | otherwise   = t `div` 2
 
 estMvsToGo :: Array Int Int
 estMvsToGo = listArray (0, 8) [50, 36, 24, 15, 10, 7, 5, 3, 2]
@@ -595,7 +609,7 @@ searchTheTree tok draft mdraft timx1 timx tim tpm mtg mvt rept lsc lpv rmvs = do
            currms <- lift $ currMilli (strttm ctx)
            let pond = isJust $ pondering chp
                mvtp = if pond then 0 else mvt
-               mbtime = if pond then Nothing else compTime tim tpm mtg sc rept
+               mbtime = if pond then Nothing else compTime (moveOverhead chp) tim tpm mtg sc rept
                timed = isJust mbtime
                (ms, mx) = fromMaybe (0, 0) mbtime
                exte = maybe False id $ do
@@ -896,7 +910,8 @@ doPonderhit = do
         case pondering c of
             Just p | working c -> do
                 let budget | pdMvt p > 0 = Just (pdMvt p, pdMvt p)
-                           | otherwise   = compTime (pdTim p) (pdTpm p) (pdMtg p) (maybe 0 snd $ lastIter c) (pdRept p)
+                           | otherwise   = compTime (moveOverhead c) (pdTim p) (pdTpm p) (pdMtg p)
+                                                    (maybe 0 snd $ lastIter c) (pdRept p)
                     deep = case budget of
                                Just (ms, _) -> isJust (forGui c) && currms - pdGoMs p >= ms
                                Nothing      -> False
@@ -951,8 +966,14 @@ data UciGUIOptionType = UGOTRange String String
 guiUciOptions :: [(String, String, String, UciGUIOptionType)]
 guiUciOptions = [
         ("Hash", "spin", "64", UGOTRange "4" "1024"),   -- hash size in MB (start: newCache 64)
-        ("Ponder", "check", "false", UGOTNone)
+        ("Ponder", "check", "false", UGOTNone),
+        ("Move Overhead", "spin", show moveOverheadDefault,
+            UGOTRange (show moveOverheadMin) (show moveOverheadMax))  -- ms per move for the communication
     ]
+
+moveOverheadMin, moveOverheadMax :: Int
+moveOverheadMin = 0
+moveOverheadMax = 5000
 
 sendOption :: (String, String, String, UciGUIOptionType) -> CtxIO ()
 sendOption odesc = do

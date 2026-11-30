@@ -119,17 +119,12 @@ parseSetOption = do
     literal "setoption"
     literal "name"
     P.spaces
-    o <- (do
-            nm <- P.many P.alphaNum
-            P.spaces
-            literal "value"
-            P.spaces
-            vl <- P.many P.anyToken
-            return (NameValue nm vl)
-         ) `orElse` (do
-            nm <- P.many P.alphaNum
-            return (Name nm)
-         )
+    -- the name may have more words (e.g. Move Overhead): all words up to the word value
+    rest <- P.many P.anyToken
+    let (nws, vws) = break (== "value") $ words rest
+        o = case vws of
+                _ : vls -> NameValue (unwords nws) (unwords vls)
+                []      -> Name (unwords nws)
     return $ SetOption o
 
 parsePosition :: Parser UCIMess
@@ -233,8 +228,11 @@ parseWithInt :: String -> (Int -> a) -> Parser a
 parseWithInt s con = do
     literal s
     P.spaces
-    num <- P.many P.digit
-    return $ con (read num)
+    -- a sign is possible: some GUIs send a negative clock after an overrun (before, the digits were
+    -- missing, the empty number gave an exception at its first use and the rest of the line was lost)
+    sgn <- P.option "" (P.string "-")
+    num <- P.many1 P.digit
+    return $ con (read $ sgn ++ num)
 
 parseTime :: Parser GoCmds
 parseTime = parseWithInt "wtime" (Time White)
