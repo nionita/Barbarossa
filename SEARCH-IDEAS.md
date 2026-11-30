@@ -128,6 +128,8 @@ overdraft (at least half of it), without increment 1 ms; UCI option `Move Overhe
 instead of 300 / 585; 400 + 3 s: 150 / 240 instead of 300 / 300). Checks: no warnings, perf tests.fen d10 10251160 (search
 unchanged), perft right; replay move 122 (+3 s): clock -500 and -50 depth 23-29 in about 0.65 s instead of depth 1 (checked
 here too); 1500 depth 20-24 in about 0.35 s instead of 0.15 s. Not played. Merge into `rel100` on the user's request.
+2026-11-30: merged into `rel100` on the user's request (identity reset to `rel100`, build without warnings, UCI `id name
+Barbarossa 1.0.0 rel100`, option `Move Overhead` listed). Branch `tmov` kept, worktree removed.
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
