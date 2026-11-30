@@ -1,7 +1,7 @@
 # Search tuning - state and findings (0.9.0 and 1.0.0 development)
 
 The record of the search experiments since 0.8.0: move ordering, pruning, and how to measure them. The HCE
-tuning has its own record (`TUNING.md`, `TUNING-HISTORY.md`, cited there as plain numbers); the findings here
+tuning has its own record (`TUNING.md`, `history/TUNING-HISTORY.md`, cited there as plain numbers); the findings here
 are cited as S1, S2, ... This file lives on the release collector (`rel100` since 2026-11-30 for 1.0.0; `rel090` from 2026-11-13; before on the
 development base branch `dev090`, which now stays as the identity of its data), as commits that touch nothing
 else: the experiment branches carry code, so a merged or dropped branch never takes its findings with it. Every
@@ -989,7 +989,7 @@ the game longer (the 184-move game). The clock at the first move under 10% of th
 after that point. So in the lost games the clock was low while the game was still open; whether the low clock made them lost is
 not shown (the score was already negative). Reading (user): the time management fits short time controls (60+1), not longer ones.
 
-**S42.** LMR census at fixed levels (M3 of the LMR cap review, `Search/LMR-CAP-REVIEW.md`; 2026-11-15). Branch `lmcs` 9b76970 (from `lmrm`):
+**S42.** LMR census at fixed levels (M3 of the LMR cap review, `history/LMR-CAP-REVIEW.md`; 2026-11-15). Branch `lmcs` 9b76970 (from `lmrm`):
 build flag `lmrcensus` (SelfPlay only) counts the zero window searches of `zeroWithLMR` (not aborted) by the level, the remaining
 depth d1, the reduced depth d' and w (moves since the last capture), with fail highs of the reduced search and confirmations by the
 re-search at d1; `SelfPlay -P` prints them, BarbarossaTuning `lmr_census.py` makes the tables. Search unchanged: 12086912 nodes on
@@ -1050,7 +1050,7 @@ use per position ratios, geomean or median, as the scan above). The engine must 
 
 **S43.** Mate bound fixes, local checks (2026-11-15). Branch `mbnd` b7fb86e from `rel090` (search of `chcm`): no null move when
 beta is a mate bound (`nearmate b` in `nullMoveFailsHigh`), no QS delta cut when alpha is a mate bound (findings 2 and 9 of
-`Search/SEARCH-REVIEW-BUGS.md`). Deterministic perf builds of `rel090` (base) and `mbnd`. Perft unchanged (start position d5, Kiwipete
+`history/SEARCH-REVIEW-BUGS.md`). Deterministic perf builds of `rel090` (base) and `mbnd`. Perft unchanged (start position d5, Kiwipete
 d4). tests.fen depth 10: 12086912 (base, as `chcm` and `lmcs`) against 12292105 nodes (+1.7%).
 roots-500 at depth 12, one process per position: per position node ratio geomean 1.017, median 1.000, 27% of the positions above
 1; 456 of 500 give the same score at every depth. Total 306M against 340M nodes, mostly from a few positions (one middlegame 4.5M to
@@ -1092,7 +1092,7 @@ Readings:
   reduced line.
 Data: `C:\Learn\Data\measurements\search\mbnd` (`expl-ceA-*`, `expl-ceB-*`).
 
-**S45.** LMR depth floor, local checks (2026-11-15; design `Search/LMR-DEPTH-BOUND.md`). Branch `lmfl` 5463b64 (from `lmcs`, no mate
+**S45.** LMR depth floor, local checks (2026-11-15; design `history/LMR-DEPTH-BOUND.md`). Branch `lmfl` 5463b64 (from `lmcs`, no mate
 guards): `epLmrFlr` = f, reduced depth `d' = max dmin (d1 - r)`, `dmin = max 1 (d1 * f / 8)`, 0 = off. f = 0: 12086912 nodes on
 tests.fen at depth 10 (identical); f = 4 under the adaptive ramp: 11367370 (-6%). Census as S42 (deterministic perf build with
 `lmrcensus`, roots-500, draft 12, fixed level, one process per run; f = 0 from S42). Prediction (design): share at d' = 1 from 90% to
@@ -1295,7 +1295,7 @@ Result in `C:\Learn\Data\results\memo\ttrp-f2-r90a-tc10`; the interim in `...\tt
 Branch `aspw` from `ttrp` c64ad37: 4fa3916 identity, 0e52350 aspiration as parameters (`epAspW` half window, 0 = off;
 `epAspGrow` widening factor of the failing side, up to 2 more tries; `epAspMinD` first draft, 4; no aspiration at mate or
 clamp scores; diagnostic counters), b54d34d `epPvsNt` (below); all compiled off, off identical to `ttrp` (11367370 nodes with
-epTTRep=0, 11671539 with 2, tests.fen depth 10), perft unchanged. Report `Search/ASPIRATION.md` (copied to `rel090`; line
+epTTRep=0, 11671539 with 2, tests.fen depth 10), perft unchanged. Report `history/ASPIRATION.md` (copied to `rel090`; line
 links there point into `aspw`). Found on the way: the window in use was 24 (`Uci/UciGlue.hs`), not 36 (`Search/Thread.hs`
 is not in the cabal file, dead code).
 Defect: a PV node moved its later moves to zero window only after a move raised alpha; when its first move failed low, all

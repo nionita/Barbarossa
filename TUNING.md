@@ -1,6 +1,6 @@
 # Tuning the HCE evaluation - state of 2026-10-17
 
-What was tried and its results: `TUNING-HISTORY.md` (summary table and findings 1-39, cited here by number).
+What was tried and its results: `history/TUNING-HISTORY.md` (summary table and findings 1-39, cited here by number).
 The data (raw self-play data, engine games, openings, configs, results) and what it is: `C:\Learn\Data\DATA.md`
 (the backup set; derived data in `C:\Learn\Tune\hvar` can be regenerated from it).
 The procedure of a tuning round: skill `.claude/skills/on-policy-tuning`; commands and scripts:

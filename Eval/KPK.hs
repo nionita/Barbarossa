@@ -3,7 +3,7 @@
 
 -- | KPK bitbase: for every position with king and pawn against king, whether the side with the pawn wins.
 -- The table is computed by retrograde passes at the first use (or when forced by 'kpkInit'), 24 KB.
--- Design: Eval/KPK-BITBASE.md on rel090.
+-- Design: history/KPK-BITBASE.md.
 module Eval.KPK (
     kpkProbe,
     kpkWinNorm,

@@ -1,6 +1,6 @@
 # Score drop and time: what the extra time buys, and a rule for long time controls
 
-2026-11-15. Read only, nothing built or run. Basis: `TIME-MANAGEMENT-REVIEW.md` (change A), `TIME-MATE-EXTENSION-REVIEW.md`,
+2026-11-15. Read only, nothing built or run. Basis: `TIME-MANAGEMENT-REVIEW.md` (change A), `history/TIME-MATE-EXTENSION-REVIEW.md`,
 `searchTheTree` / `stopByChance` in `Main/Barbarossa.hs` (`rel090`), the logs `C:\Learn\Data\logs\ics-4p1-chcm` (4+1, 652 moves,
 3025 s) and `gui-60p1` (60+1, 7 logs, 1753 moves, 3305 s). Scripts: BarbarossaTuning `score_drop.py`, `score_drop2.py`, `score_drop3.py`.
 

@@ -74,7 +74,7 @@ params = [
         -- moves level 15 reduces by k plies more)
         ("epLmrMax",           15),
         -- late move reduction: floor of the reduced depth in eighths of the remaining depth, d' >= max 1 (d * f / 8)
-        -- (0 = off: d' >= 1; Search/LMR-DEPTH-BOUND.md); 4 since 2026-11-17 (SEARCH-TUNING S48, S52)
+        -- (0 = off: d' >= 1; history/LMR-DEPTH-BOUND.md); 4 since 2026-11-17 (SEARCH-TUNING S48, S52)
         ("epLmrFlr",            4),
         -- replacement rule of the transposition table in a full cell (Hash.TransTab.writeCache), fixed in the table
         -- by posToState: 0 = as before (by mistake the entry with the smallest move code), 1 = generation > type >
@@ -84,7 +84,7 @@ params = [
         -- PV nodes (Search.Core.checkFailOrPVLoop, checkFailOrPVRoot): 1 = the moves after the first one are searched
         -- with zero window also when the first one failed low; 0 = before 2026-11-18: only after a move raised alpha, so
         -- a PV node whose first move fails low (a PV re-search after a zero window fail high, or an aspiration window)
-        -- searches its moves as PV nodes until one raises alpha (Search/ASPIRATION.md on aspw)
+        -- searches its moves as PV nodes until one raises alpha (history/ASPIRATION.md on aspw)
         ("epPvsNt",             1),
         -- drawishness scale of the whole eval (Eval.Core.normalParts), instead of the heuristic rules of
         -- scaleFactor when epScaleNew = 1 (default: compiled in, scale-c-lin, TUNING-HISTORY finding 37;

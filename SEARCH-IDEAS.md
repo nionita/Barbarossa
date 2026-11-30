@@ -1,0 +1,176 @@
+# Search ideas - the register (1.0.0 development)
+
+What is open, what to try next, and one line per closed idea. The interpretation lives here and may change with more
+evidence; the numbers and how they were obtained are in the log `SEARCH-TUNING.md` (S1, S2, ...; speed: `PROFILING.md`). Both
+live on `rel100`. How to test and how to keep this file: skill `search-idea-test`.
+
+Status: open (not tried), running, promising, adopted, parked, rejected in this form. "Parked" and "rejected" name the form
+tested, not the idea. Elo from the candidate's side with 95% error bars. "Adopted" means in the best branch, nothing is merged
+into the release collector (`rel100`) yet.
+
+History: the full register of 0.9.0 (forms, evidence tables, predictions, interpretation history of every idea, as of
+2026-11-30): `history/SEARCH-IDEAS-090.md`; "0.9.0: <block>" below names its block. Reopening an idea starts there. Older
+branches (before 0.8.0, e.g. `lmrfix`, `hlmr`, `slmr`, `ttlmr`, `hiss`, `mpru`) hold earlier tries, not reviewed. The user's
+experience: negative history and squared bonuses lost Elo each time.
+
+## Now (2026-11-30)
+
+- 1.0.0 development started 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code), only the version changed
+  (1.0.0, identity `rel100`, c0cc374). Feature branches fork from `rel100` and merge back when adopted. `rel090` stays frozen.
+- Engine = release 0.9.0: the `r90e` search (LMR cap 15, floor 4, TT replacement fix, PV node type after a fail low, mate bound
+  fixes `mbsp`, depth cap 40) + UCI pondering + default hash 64 MB. Perf reference 10251160 nodes (tests.fen, depth 10,
+  deterministic perf build).
+- Strength: about 2730 on CCRL Blitz, +110 over 0.8.0 (gauntlet S77); self-play against 0.8.0 +139 (S74, inflated).
+- Match builds: the frozen base for 1.0.0 work is `r90e` until a first `r100a` is cut (table "Match builds and players").
+- Running: nothing; the boxes m3a, m3b are off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
+- Candidates for 1.0.0 (none decided): time management changes A, D, B; `improving`; singular extensions; Syzygy; the trace
+  probe for lost games; speed (mutable search state); the eval phase (reviews in `Eval/`, KPK done); threat features.
+- Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
+
+## Methods
+
+Readings rest on the method of their time; when a method falls, the readings resting on it are marked. Background: method
+review of 2026-11-15 (`history/METHOD-REVIEW.md`) and 0.9.0: "Methods".
+
+- SPRT bounds: an H0 stop of [0, 5] fixes the estimate by the number of games (about 2.5 - 38000 / games): "H0 near -7" says
+  "not +5". For "harmless" put 0 at the upper bound ([-5, 0]). Predictions were too optimistic in all 11 cases S28-S40 (a tuned
+  search starts near -5). Loser stops at fixed looks are safe, winner stops only by a rule fixed before the start.
+- Time controls (user, 2026-11-16): targets 60+1 to 4m+1. Eval changes: 10+0.1 decides. Search changes: 10+0.1 screens, fixed
+  matches at 60+1 decide (LOS >= 95% at the planned games, read once at the end; 1000 games show about 15 Elo, 2000 about 10).
+  The screening held in sum (S46: +82.5 at 60+1 for about +80 of short SPRTs); exceptions are parameters that act with the size
+  of the search (LMR cap, S37, S40). A setting that wins clearly at 60+1 and loses up to about 10 at 10+0.1 is kept. A middle
+  step: 30+0.3. Online tournaments give diagnostics, not tuning evidence.
+
+| Method | For | Status | Ref |
+|---|---|---|---|
+| Move 4+ cuts at fixed LMR level 11, two position sets, against a placebo floor | ordering | current (floor +-0.03 openings, +-0.065 real) | S20, S21 |
+| Cuts under the adaptive LMR | ordering | blurred | S20 |
+| Late cuts | ordering | weak (placebo up to +-0.18) | S20 |
+| Node totals at fixed depth | search quality | identity check only (placebo spread 3-5%) | S2, S18, S20 |
+| Node minimum at fixed depth | pruning parameters | refuted | S10, S13 |
+| Overlap of the top 1% roots | anomalies | useful | S13 |
+| 10k-node games | large effects, pruning | limited (depth 4-5 only) | S3, S5, S8 |
+| Timed SPRT on MEMO, 10+0.1 | strength | screens search changes, decides eval changes | |
+| Fixed matches at 60+1 (MEMO) or 192+3.2 (boxes) | strength, search | decides | S40, S46, S48 |
+| GHC profiler | time shares | counts only (3x slower, misleads) | S16, `PROFILING.md` |
+| Direct timers in the optimized build | time, allocation | current | `PROFILING.md` |
+
+## Match builds and players
+
+Rule (user, 2026-11-19; lab `MATCHES.md` "Players"): matches never use a moving branch. A player is a frozen build plus `-p`
+settings as differences from its compiled values, named `<build>[-<short>]`; when a setting is adopted, the next frozen build has
+it compiled in and the table records the equality by the perf node count (tests.fen depth 10, deterministic perf build).
+Names `r<version><letters>`: `r100a`, `r100b`, ... for 1.0.0; the newest base is reused while only documents changed on
+`rel100` since its commit (skill `match-runs`, "Frozen base").
+
+| Build | From | Identity commit | Contains | Perf nodes |
+|---|---|---|---|---|
+| `r90e` | `rel090` 9271a47 | 565c94f | the 0.9.0 search: `epLmrMax` 15, `epLmrFlr` 4, `epTTRep` 2, `epPvsNt` 1, `maxSearchDepth` 40 | 10251160 |
+
+Earlier bases `r080`, `r90a` ... `r90d` and the player comparisons of 0.9.0: 0.9.0: "Match builds and players".
+
+## Open and parked
+
+### Time management at long time controls (status: open)
+At 4+1 half of the clock is gone by move 20 and the endgame is played on the increment (S41); the cause is the maximum time per
+move (15-18% of the clock), and the score-drop paths (`exte`, `timeProlongation`/`reds`) send sinking games to it move after move.
+Reviews: `TIME-MANAGEMENT-REVIEW.md` (change A: the extra time from the clock capped at 60 increments, identical at 60+1; change
+B: the losing side), `TIME-SCORE-DROP-REVIEW.md` (change D: at most 5 increments over the target for a drop on a clock above
+60 increments). Order: A, then D against A, then B. Test: asymmetric self-play at 60+1 (capped moves about zero), 4+1 fixed
+games, 5+3; then a gauntlet at 4+1. User: many earlier attempts failed badly; the time management matters much. `r90e` in the
+GUI (2026-11-21): much better at 60+1, good at 4m+2, maybe not aggressive enough there. Second lever: stop at a stable mate
+score (6% of the time at 4+1). 0.9.0: "Time management at long time controls".
+
+### `improving` (status: open)
+Not built; `staticScore` two plies back is on `stack`, so cheap. Also the condition for a new try of late move pruning.
+
+### Singular extensions (status: open)
+Not built; needs good ordering and TT (both done in 0.9.0).
+
+### Check extension without a limit (status: open; form D k=3 rejected in this form)
+Every check is extended, no limit; in queen endings this made the explosions of high LMR levels (S42, S44). Form D (extend only
+while `ply + d >= draft - k`, `chxd` 0250bfb) with k=3: -7.4 +- 5.6 at 10+0.1, H0 (S75): the extended checks far below the draft
+find something. Review when the explosions come back, or for a softer form (k >= 4, only the backstop `epChkExP`, a limit only in
+queen endings). Review `history/TIME-MATE-EXTENSION-REVIEW.md`. 0.9.0: "Check extension without a limit".
+
+### Mistakes in lost games: tracing the refutation through the tree (status: open)
+Learn from games lost against stronger engines: locate the turning move with a reference engine, classify (search again with one
+pruning off at a time, 10 times the nodes; else an eval misjudgement), trace (the core: a probe in SelfPlay that walks a given
+line through the real search behind a build flag and logs order index, reduction, pruning, scores at each ply), collect the
+positions as a test set. Simple form in use: skill `game-analysis`. First look (2026-11-21, `r90e` against `chilo` 60+1): one
+tactical miss at depth 12, one slow eval misjudgement. Next: the probe, then 3 or 4 lost games. 0.9.0: "Mistakes in lost games".
+
+### Syzygy tablebase probes (status: open)
+Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
+A match needs the tables on every match machine.
+
+### Threaded search (status: open)
+After the lower fruits (user). Per-thread state arrays would fit.
+
+### Speed (status: open)
+Open candidates: search state in mutable arrays by depth (half of the allocation is in the search), lazy selection in `dirSort`,
+per-colour constant records, move generation into vectors, information from earlier plies (`SPEED-IDEAS.md`, `PROFILING.md`).
+Search unchanged: node counts identical, no games needed. A 1-2% speed cost of parameters is accepted while exploring; speed
+work before a release.
+
+### Eval (status: open, the eval phase)
+Reviews from reading the code (2026-11-14): `Eval/EVAL-REVIEW-EXISTING.md` (king attack, passed pawns),
+`Eval/EVAL-REVIEW-MISSING.md` (safe checks, pawn shelter and storm), `Eval/FORK-TERMS.md`, `Eval/TUNING-REVIEW.md`. Threat
+features in the HCE (S14). NNUE: not on the list (user).
+
+### Root best move deprioritized deeper (status: open)
+The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
+stability bias. Form `epHRoot=3`, a perf diagnostic first, then SPRT [0, 5]. 0.9.0: "Root best move deprioritized deeper".
+
+### LMR: mate escape (status: open)
+Less or no LMR where alpha is a being-mated score. Measure on a mate-escape test set, then SPRT [-3, 2]. 0.9.0: "LMR: mate escape".
+
+### RFP: cut more when an opponent piece hangs (status: open)
+Wrong rate 0.3x (S13).
+
+### Parked forms with a reopening condition
+| Idea | Form, result | Reopen when | 0.9.0 block |
+|---|---|---|---|
+| Less LMR in PV nodes | PV 1 -6.7 H0 (S34) | user: a second chance at 60+1, PV reductions out of the level credit | Lower LMR start level, less LMR in PV nodes |
+| LMR cap, ramp | cap 15 decided (S72); cap 11, Lim at long time controls not played | the LMR changes | LMR cap depending on the size of the search |
+| Aspiration windows | no node gain with `epPvsNt=1` (S60) | game test of w 50/75 with growth 4, low priority | Aspiration windows |
+| RFP passer on rank 6/7 | P100 -0.4 +- 7.9 (S69) | RFP margins retuned, endgame losses to passers | RFP: no cut with an opponent passer on rank 6/7 |
+| Mate bound guards | `mbnd` -5.5 H0 (S54); fixes without guards merged (`mbsp`) | mate distance scores, or guards only in PV nodes | Null move and QS delta cut at a mate bound |
+| Late move pruning | -7.6 on `chcm` (S28), loses with depth | `improving` and history in the LMR are in | Late move pruning |
+| History malus | at the floor (S21) | another bonus scale, continuation history | History malus |
+| History bonus by depth | no effect (S18, S20) | timed games at depth cheap | History bonus by remaining depth |
+| Root overflow fixes | -4.1, -3.4 (S29): keep the bug | the bonus changes | Overflow of the history bonus at the root |
+| History in the LMR | G24 B1 -3.6, G24 -9.9 (S32) | the LMR changes; rank in the node not tried | History and depth in the LMR |
+
+## Closed
+
+| Idea | Status | Result, reading | S |
+|---|---|---|---|
+| Threatened pieces first | adopted | +10.8 +- 7.3; the control for ordering measurements | S5, S20 |
+| History prior from piece order and PST | adopted | +5.8 with the threat sort | S4, S7 |
+| Counter moves | adopted | real cut gain, Elo small alone; kept for continuation history | S19, S26 |
+| Continuation history | adopted | +10.5 +- 7.2 on counter moves | S23, S25 |
+| History gravity | rejected | clearly worse alone | S21 |
+| Reverse futility pruning D6 / M50 | adopted | +17.6 +- 9.9 | S8 |
+| RFP margin +100 when own pieces hang | adopted | +4.8 +- 4.6 (no decision); skipping RFP there -12.5 | S12, S22 |
+| LMR without the near-mate guard | adopted | +13.0 +- 8.2; worst roots 344x cheaper | S13 |
+| Fixed LMR level | rejected | 14 -36.4, 11 -8.6 against adaptive | S13 |
+| LMR level carried over between iterations | rejected | -25.0: the restart at level 8 is worth about 25 | S33 |
+| LMR start level 6, slower ramp (Lim 17000) | rejected | -8.1, -6.7; start 8 a local optimum | S34 |
+| LMR constants (Grw 110, Lim 6000, Pen) | parked | about 0 | S35, S36 |
+| LMR cap 15 with depth floor 4 | adopted | floor +16.7 at 60+1; cap 13 -3.0 +- 10.8, cap 17 -23.5, cap 19 about -74 | S40, S48, S53, S72 |
+| Small findings of the search review | done | 5, 8 fixed; 6 kept; 4, 7 in `mbsp` | S47 |
+| TT replacement | adopted | review finding 3, merged | S59, S63, S64 |
+| Hash option of the engine | done | old table freed, merged | S49, S50 |
+| PV node type after a fail low | adopted | merged | S62, S67 |
+| UCI pondering | adopted | +82.3 +- 22.7 against no ponder at 60+1 | S76 |
+| Search depth cap 40 | adopted | 0.0 +- 20.6 against 25 | S73 |
+| Standard FEN from `posToFen` | done | | |
+| Gauntlet at 60+1 | done | 53.0%, about 2730 CCRL; next pool without Donna 4.1 and Supernova 2.4, check thread defaults | S77 |
+| Fewer modules, smaller interfaces | rejected | no speed effect | S16 |
+| Statistics counters off | adopted | -2.2% time | `PROFILING.md` |
+| Filter before the quiet sort | adopted | +3.0% nodes/s, [-5, 0] passed | S22 |
+| Move generation speed (`spdg`) | adopted | +5.5% nodes/s | S51 |
+| `pawnEndGame` distance bug | adopted | fixed in `pegk` | S57 |
+| KPK bitbase | adopted | in `pegk` | S57 |
+| Lone king endings above the eval clamp | adopted | in `pegk` | S57 |

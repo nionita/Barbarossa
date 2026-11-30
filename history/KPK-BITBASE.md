@@ -2,7 +2,7 @@
 
 Read only: `Eval/Core.hs` (`specialsOf`, `pawnEndGame`, `evalNoPawns`, `scoreToMate`), `Moves/Internal/Moves.hs`,
 `Moves/Internal/Magics.hs`, `Struct/Struct.hs` on `rel090`. Nothing built or run; times are estimates.
-Related: `Search/TB-SYZYGY.md` (full tablebases), `Eval/PAWN-ENDGAME-BUG.md` (`pawnEndGame`).
+Related: `Search/TB-SYZYGY.md` (full tablebases), `history/PAWN-ENDGAME-BUG.md` (`pawnEndGame`).
 
 ## 1. Why and what
 

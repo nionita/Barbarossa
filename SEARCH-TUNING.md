@@ -1,0 +1,93 @@
+# Search tuning - the log (1.0.0 development)
+
+The log of the search experiments: facts, later corrections as notes. Findings are cited as S1, S2, ...; the
+numbers run on across releases. The current reading of every idea is in the register `SEARCH-IDEAS.md`. This file
+lives on the release collector (`rel100`), as commits that touch nothing else: the experiment branches carry code, so
+a merged or dropped branch never takes its findings with it. Every finding names the branch and commit it came from.
+
+Data of the measurements: `C:\Learn\Data\measurements\search` (see `C:\Learn\Data\DATA.md`; the work folders of
+0.9.0 packed in `work-archives\`, a cited path `C:\Learn\Tune\<name>\...` is in `<name>.zip`); tools: BarbarossaTuning
+(`sample_roots.py`, `node_scan.ps1`, `node_scan_report.py`, `rfp_shadow_report.py`). Elo values are from the
+candidate's side, with 95% error bars. How to test and record: skill `search-idea-test`.
+
+## History
+
+- S1-S77, the 0.9.0 development (2026-10 to 2026-11-23, from 0.8.0 to the release 0.9.0):
+  `history/SEARCH-TUNING-090.md`, unchanged. The index below names each finding; the full text, numbers and
+  commits are there. Branch commits cited there exist only while the local branches are kept, the whole repository
+  also in `C:\Learn\Data\history\barbarossa-all.bundle`.
+
+| S | Topic |
+|---|---|
+| S1 | One piece value table (PST means) for SEE, QS delta pruning, special evals: base of 0.9.0 |
+| S2-S3 | How to measure search changes; what 10k-node games reach (method) |
+| S4 | History init per search from piece order + PST |
+| S5-S6 | Quiet moves of threatened pieces first; softer variants |
+| S7 | Both orderings combined (`hpqt`) |
+| S8-S9 | Reverse futility pruning, linear margin; `hprf` |
+| S10 | Pruning parameters by the minimum of the total nodes at fixed depth (method) |
+| S11 | RFP shadow diagnostic: wrong cuts by margin, depth, node features |
+| S12 | RFP threat margin |
+| S13 | Node scan and shadow on 2000 real-game roots; LMR near-mate guard removed; fixed against adaptive LMR level |
+| S14 | HCE: the en-prise term and what RFP shows about it |
+| S15 | Late move pruning |
+| S16 | Speed and the module structure; direct timers |
+| S17 | History overflow at the root, history malus |
+| S18 | History bonus by remaining depth |
+| S19 | Counter moves |
+| S20 | Why ordering changes seemed to raise the nodes (method: move 4+ cuts at a fixed level) |
+| S21 | History malus and gravity under the method of S20 |
+| S22 | Two SPRTs on MEMO (filter before the sort, threat margin with adaptive LMR) |
+| S23 | Continuation history |
+| S24 | New base `fbas` |
+| S25 | Continuation history on top of the counter moves, SPRT |
+| S26 | Counter moves alone against `fbas` |
+| S27 | `chcm` against `expo`, 4000 games |
+| S28 | Late move pruning on the new ordering |
+| S29 | Overflow of the history bonus at the root, fixed on the current base |
+| S30 | How late move pruning interacts with the adaptive LMR |
+| S31 | LMP shadow by history |
+| S32 | Late move reduction by history |
+| S33 | LMR level carried over between iterations |
+| S34 | Less reduction where an iteration starts, and in PV nodes |
+| S35 | The constants of the adaptive LMR as parameters |
+| S36 | What the adaptive LMR level does in games (trace) |
+| S37 | The cap of the LMR ramp as a parameter, at fixed time |
+| S38 | LMR caps above 15 |
+| S39 | Does the adaptive LMR level follow the game phase |
+| S40 | The LMR cap at a long time control; m3b set up |
+| S41 | Time use in games against other engines (ICS log) |
+| S42 | LMR census at fixed levels |
+| S43 | Mate bound fixes, local checks |
+| S44 | The check extension in the KQ/KR explosions |
+| S45 | LMR depth floor, local checks |
+| S46 | Screening at the long time control (method) |
+| S47 | Stalemate after pruning and the eval clamp |
+| S48 | LMR depth floor at the long time control |
+| S49-S50 | Hash size of the matches; fix of the hash option, merged |
+| S51 | Speed of the move generation, merged |
+| S52-S53 | LMR depth floor at the short time control; adopted |
+| S54-S55 | Mate bound fixes at the short time control; depth of `mbnd` in its games |
+| S56 | `rel090` (`r90a`) against `chcm` at the long time control |
+| S57 | Eval package `pegk` adopted |
+| S58 | `mbsp` sanity run |
+| S59 | TT replacement fix at 10+0.1 |
+| S60 | Aspiration windows by node counts; PV node type after a fail low |
+| S61 | `mbsp` trend games |
+| S62 | PV node type after a fail low at 10+0.1 |
+| S63-S64 | TT replacement fix at 60+1; merged |
+| S65-S66 | Floor on cap 13; cap 12 against 13 at the long time control |
+| S67 | PV node type after a fail low at 60+1 |
+| S68 | LMR depth floor replayed on the fixed TT at 60+1 |
+| S69 | RFP margin with an opponent passer on its 6th or 7th rank |
+| S70 | Mate bound fixes without the guards (`mbsp`) at 60+1 |
+| S71-S72 | LMR cap 13 against 15 on the fixed TT; on `r90c`, pooled |
+| S73 | Depth cap 40 against 25 |
+| S74 | `r90c` against release 0.8.0 at 60+1 |
+| S75 | Check extension limit, form D k=3 |
+| S76 | Ponder against no ponder at 60+1 |
+| S77 | Gauntlet of `r90e` against other engines at 60+1 (about 2730 CCRL) |
+
+## Findings (1.0.0)
+
+From S78 on.

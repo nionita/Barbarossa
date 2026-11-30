@@ -1,7 +1,7 @@
 # Mate bounds, check extension and time use: review
 
 2026-11-15. Read only, nothing built or run. Basis: S41 to S44 of `SEARCH-TUNING.md` (`rel090`), `TIME-MANAGEMENT-REVIEW.md`,
-`Search/SEARCH-REVIEW-BUGS.md`, the code of `rel090` (`Search/Core.hs`, `Moves/Internal/Base.hs`, `Main/Barbarossa.hs`), the diff
+`history/SEARCH-REVIEW-BUGS.md`, the code of `rel090` (`Search/Core.hs`, `Moves/Internal/Base.hs`, `Main/Barbarossa.hs`), the diff
 of `mbnd`, and the log `C:\Learn\Data\logs\ics-4p1-chcm` (`chcm` at 4+1, 10 games with 10 moves or more, 652 searches, 8 lost and
 2 won by the last score). Numbers are from that one log; "at the maximum" is used >= 90% of `mxr`, as in S41. Inferences are marked.
 

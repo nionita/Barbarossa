@@ -5,7 +5,7 @@ description: How to test an idea for Barbarossa's search (move ordering, history
 
 # Testing a search idea (Barbarossa)
 
-Each rule here comes from a real wrong conclusion; the details are in `SEARCH-TUNING.md` on rel100 (S2, S3, S5, S13, S16-S20) and
+Each rule here comes from a real wrong conclusion; the details are in the 0.9.0 log `history/SEARCH-TUNING-090.md` (S2, S3, S5, S13, S16-S20) and
 `PROFILING.md`. A quick test answers only some questions. Say which question it answers, and call a result preliminary until the
 right test has confirmed it. Only timed games decide about strength.
 
@@ -110,6 +110,12 @@ Interpretation history: <date>: <what changed and why>
 Review when: <what could reopen it, e.g. a better history, deeper games, a new implementation>
 Next: <the test that would decide>
 ```
+
+- Keeping the current files short (since 2026-11-30): when an idea closes (adopted, done, rejected), its block moves to the
+  register's history file (`history/SEARCH-IDEAS-<version>.md`, appended) and leaves one row in "Closed" or in "Parked forms
+  with a reopening condition" (result, reading, S numbers). At a release the log's findings move to
+  `history/SEARCH-TUNING-<version>.md`, the log keeps an index line per finding; S numbers run on. A review or design document
+  whose idea is closed moves to `history/` (row in `history/README.md`, references updated).
 
 "Parked" and "rejected" name the form tested, not the idea: what failed under an old method or at low depth may deserve a new test.
 When the method changes, go through the register for readings that rested on the old one.

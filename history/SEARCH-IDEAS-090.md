@@ -63,7 +63,7 @@ are not reviewed here. The user's experience: negative history and squared bonus
 
 Readings rest on the method of their time; when a method falls, the readings resting on it are marked below.
 
-Method review (2026-11-15, `Search/METHOD-REVIEW.md`, read from the records with a simulation of the tests, nothing played): an H0 stop
+Method review (2026-11-15, `history/METHOD-REVIEW.md`, read from the records with a simulation of the tests, nothing played): an H0 stop
 of [0, 5] fixes the estimate by the number of games (about 2.5 - 38000 / games), so "H0 near -7" says "not +5", not "-7"; [-3, 2]
 passes a true 0 in only 64% of the runs (for "harmless" put 0 at the upper bound: [-5, 0] or [-8, 0]); the most likely value of the
 predictions was above the result in all 11 cases S28-S40 (a tuned search starts near -5); 2000 long games decide only effects from
@@ -324,7 +324,7 @@ to advanced passers.
 Now: wrong rate 0.3x (S13). User: only after the RFP SPRTs. 2026-10-31.
 
 ### Null move and QS delta cut at a mate bound (status: rejected in this form)
-Now: bugs found by reading the code (review 2026-11-15, `Search/SEARCH-REVIEW-BUGS.md` findings 2 and 9), not measured. Mate scores
+Now: bugs found by reading the code (review 2026-11-15, `history/SEARCH-REVIEW-BUGS.md` findings 2 and 9), not measured. Mate scores
 carry no distance, so windows at the mate bounds are frequent: a node whose moves so far are mated searches the next ones with
 (-20000, -19996), its grandchildren have b = -19996. (1) `nullMoveFailsHigh` has no `nearmate b` guard (RFP and futility have one):
 at b = -19996 the null move window lies beyond the mate score and always "fails high", so a mate found by a reduced search is taken
@@ -361,7 +361,7 @@ Review when: a form of the guards that does not change the search outside true m
 score of its own, or only in the QS delta cut); or after the check extension limit, which acts on the same KQ/KR explosions.
 Next: split. Form 1: c2378e8 (finding 7) + 4708209 (stalemate test, clamp `evalMax`) without b7fb86e, from the current `rel090`,
 [-5, 0] at 10+0.1 against the current base (prediction before the start). The guards alone only in a narrower form. The plan of
-`TIME-MATE-EXTENSION-REVIEW.md` (limit on top of `mbnd`) needs a new base: the current `rel090` or form 1.
+`history/TIME-MATE-EXTENSION-REVIEW.md` (limit on top of `mbnd`) needs a new base: the current `rel090` or form 1.
 Form 1 built (2026-11-18): `mbsp` 01a4667 from `rel090` 7dfca9b (code = `r90a`), findings 7 (64a1b49) and 4 with the clamp
 `evalMax` (c584205), no guards; comments at `nullMoveFailsHigh` and `qsDeltaCut` (the inexactness, S54/S55, mate distance as the
 possible rescue). Deterministic perf, depth 10: tests.fen 11367370 -> 11367334 (-36 nodes); 206 mate roots one process each: 205
@@ -533,7 +533,7 @@ Forms, if an encoding is needed (preferred first):
 4. The remaining time: not recommended, it mixes the time control with the time already spent (S41: the clock is gone by move
    20 at 4+1), so the time management problem would enter the LMR.
 Choice between 1 and 2 (depth or size of the search): the cap 11/12 run and a trace like S37 of the levels by draft in long games.
-Review (2026-11-15, read from the code, nothing measured: `Search/LMR-CAP-REVIEW.md`): levels above 15 do not widen the set of
+Review (2026-11-15, read from the code, nothing measured: `history/LMR-CAP-REVIEW.md`): levels above 15 do not widen the set of
 reduced moves (exhausted at 15: one unreduced quiet move), they add k plies to every reduced move (smallest reduction 1 ply at 15,
 5 at 19); the reduced depth is `max 1 (d1 - r)` without relation to the remaining depth d1, so near the horizon (d1 <= 6) level 19
 sends every reduced move to depth 1, and a depth 1 search rarely fails high (re-searches cannot catch it). Cap 13 against 15 changes
@@ -597,7 +597,7 @@ and lower looks better there. Running: Lim 6000 [0, 5] and cap 13 [-5, 0] on MEM
   Result (S66, 2026-11-19): +6.4 +- 10.3, LOS 89%, 2000 games; prediction right (in the range, near +3). Not shown; old TT
   rule. With S65: on the old engine neither the floor on cap 13 nor cap 12 adds clearly to cap 13. On the fixed TT the
   question is first cap 13 against 15 (both with the floor, batches running); cap 12 only if cap 13 wins there.
-- Depth bound design (Fable, 2026-11-15): `Search/LMR-DEPTH-BOUND.md`; for branch B and as the alternative to a lower cap in A. Form: a
+- Depth bound design (Fable, 2026-11-15): `history/LMR-DEPTH-BOUND.md`; for branch B and as the alternative to a lower cap in A. Form: a
   floor of the reduced depth, `d' = max dmin (d1 - r)`, `dmin = max 1 (d1 * f / 8)`, parameter `epLmrFlr` (0 = off), start f = 4 (largest
   reduction 2-3 at d1 4-6, 4-5 at d1 7-10: about level 13's mean reduction with level 15's width). Reading of S42 corrected: of the 90%
   at d' = 1 more than half are d1 2-3 (the horizon, not a collapse); the collapse and the lost confirmations are at d1 >= 4, the tail
@@ -706,7 +706,7 @@ Review when: the LMR itself changes (start level, PV nodes); the rank in the nod
 ## Other search
 
 ### Small findings of the search review (status: partly done)
-`Search/SEARCH-REVIEW-BUGS.md` findings 4 to 8 (2026-11-15). Decided with the user, 2026-11-15:
+`history/SEARCH-REVIEW-BUGS.md` findings 4 to 8 (2026-11-15). Decided with the user, 2026-11-15:
 - 5 (TT node count past 32 bits into depth and type) and 8 (LMR parameters without range check): fixed without games, the engine
   is unchanged (12086912 nodes on tests.fen at depth 10, perft right, out of range values run). On `rel090` the node count and
   `epLmrFix`; on `lmfl` also `epLmrIni`, `epLmrNoD = 0` and the penalty table (the parameters exist only on the LMR branches).
@@ -726,7 +726,7 @@ Review when: the LMR itself changes (start level, PV nodes); the rank in the nod
   clamp aligned with `nearmate`. Done in `mbnd` 4708209 (S47).
 
 ### TT replacement (status: adopted)
-Now: a bug found by reading the code (review 2026-11-15, `Search/SEARCH-REVIEW-BUGS.md` finding 3), present since the TT
+Now: a bug found by reading the code (review 2026-11-15, `history/SEARCH-REVIEW-BUGS.md` finding 3), present since the TT
 reorganisation years ago: `scoreReplaceLow` (`Hash/TransTab.hs:242`) masks with `lowc .&. 0xFFFF`, which keeps the move instead of
 removing it: in a full cell the entry with the smallest move code is replaced (white moves before black ones), generation, type,
 depth and nodes play no role (except the wrap test of the 8 bit generation). With 4 MB in the matches the table is full, more so at
@@ -812,7 +812,7 @@ working), no leak"; its test harness sent `go` without a time limit and never `s
 next game began. Corrected the same day (S49).
 
 ### Aspiration windows (status: parked)
-Now: built as parameters on `aspw` 0e52350 (from `ttrp`), measured by node counts only (S60, `Search/ASPIRATION.md`): with the
+Now: built as parameters on `aspw` 0e52350 (from `ttrp`), measured by node counts only (S60, `history/ASPIRATION.md`): with the
 PV node fix (`epPvsNt=1`) no window saves nodes (36 to 75 within about +-2% at depth 10 and 12, narrower ones cost 7 to 19%);
 without it every window cost much (the defect, block "PV node type after a fail low"). Moderately sure for the nodes;
 games are not measured. 2026-11-18.
@@ -949,7 +949,7 @@ Forms: B: no extension beyond ply 2 * draft (diagnostic build, not committed); a
 extension in reduced lines; an extension only while the line is not too far below the draft.
 Measure: roots-500 node scan by stratum (queen endings apart), a set of KQKR and mate by check positions (solved, time to mate), then
 an SPRT with no-loss bounds; on top of `mbnd` (the guards), against `chcm` or `mbnd`.
-Review (2026-11-15, `TIME-MATE-EXTENSION-REVIEW.md`, read only): a one-sided check chain costs a ply every two plies and ends near
+Review (2026-11-15, `history/TIME-MATE-EXTENSION-REVIEW.md`, read only): a one-sided check chain costs a ply every two plies and ends near
 ply 2 * draft by itself; checks of both sides in turn cost nothing, and a reduced line at depth 1 keeps extending (checking moves
 are not exempt from LMR, `noLMR` is passed pawns only). Recommended form D: extend only while `ply + d >= draft - k` (k 2 or 3, no
 new state; the full depth re-search is back above the threshold), with the ply limit 2 * draft as backstop, both as parameters
@@ -1026,7 +1026,7 @@ move 19 at 3.0), not 3.0 each; all hit `mx` as it stood at the end of the search
 Next: after the search experiments (user).
 Interpretation history: 2026-11-14: first seen in the tournament log of 0.8.0; the same evening confirmed for `chcm` at 4+1,
 not seen at 60+1: a long time control effect of `compTime`, not of the LMR explosion.
-2026-11-15 (review `TIME-MATE-EXTENSION-REVIEW.md`, the 4+1 log of S41 read again, 652 searches): the mate bound bugs and the
+2026-11-15 (review `history/TIME-MATE-EXTENSION-REVIEW.md`, the 4+1 log of S41 read again, 652 searches): the mate bound bugs and the
 check extension do not explain the clock: the 8 lost games reach -500 with 2 to 9% of the clock left, the decided phase is played
 on the increment (2% of the time over target). The time goes in moves 1 to 10 and to the score drop rule (`exte`, no stop
 before the maximum, and `reds`, a longer target). (Corrected by the next review: the 109 moves / 36% were selected by the final
@@ -1159,12 +1159,12 @@ Engine unchanged (12086912 nodes, perft), allocation -6.2%, +5.5% nodes/s on thi
 
 Reviews of the eval and of the tuning method from reading the code (2026-11-14, `lmrm`, nothing measured), for the eval phase
 after the search work: `Eval/EVAL-REVIEW-EXISTING.md` (king attack, passed pawns), `Eval/EVAL-REVIEW-MISSING.md` (safe checks,
-pawn shelter and storm), `Eval/FORK-TERMS.md`, `Eval/TUNING-REVIEW.md`, `Eval/PAWN-ENDGAME-BUG.md`.
+pawn shelter and storm), `Eval/FORK-TERMS.md`, `Eval/TUNING-REVIEW.md`, `history/PAWN-ENDGAME-BUG.md`.
 
 ### `pawnEndGame`: square used as the distance to promotion (status: adopted)
 Now: a bug, in the engine since before 0.8.0 and in `chcm`: in `pawnEndGame` (`Eval/Core.hs`, the special eval for kings and pawns
 only) `mim`/`miy` take the square of the escaped pawn nearest to promotion (`fst`) instead of its distance (`snd`). Read from the
-code (`Eval/PAWN-ENDGAME-BUG.md`): with one escaped pawn the score falls 64 cp per step for White (rises 64 for Black, 8 meant);
+code (`history/PAWN-ENDGAME-BUG.md`): with one escaped pawn the score falls 64 cp per step for White (rises 64 for Black, 8 meant);
 with escaped pawns on both sides the race compares square numbers, so a won race can be scored about -750 (example
 `7k/1K6/P7/8/7p/8/8/8 w`: as coded -752, meant +984), and a position and its colour flip get different scores. The tuning does not
 see it (`posExactEval` skips the special evals); the search repairs it once the promotions are inside the horizon, the damage is at
@@ -1183,7 +1183,7 @@ step); perft unchanged; perf nodes tests.fen d10 11367370 (unchanged), the 14 en
 Run: together with the KPK bitbase below (one branch, one run), see there.
 
 ### KPK bitbase (status: adopted)
-Now: design only (2026-11-17, `Eval/KPK-BITBASE.md`): an exact KPK table of 24 KB, generated by retrograde passes (lazily at run
+Now: design only (2026-11-17, `history/KPK-BITBASE.md`): an exact KPK table of 24 KB, generated by retrograde passes (lazily at run
 time or as a generated module), used in `specialsOf` before `pawnEndGame` with exactly one pawn; checked against Syzygy. About one
 day. Today the engine cannot tell a won from a drawn KPK. Eval phase, with the `pawnEndGame` fix above.
 Built (2026-11-18): `pegk` e04a604 (on the `pawnEndGame` fix bf8d52b), variant 1 of the design: `Eval/KPK.hs`, a top level table

@@ -1,6 +1,6 @@
 # Review of the tuning method of the HCE
 
-Read for this: `TUNING.md`, `TUNING-HISTORY.md` (findings 1-39), `hv_fit.py`, `hv_cand_eval.py`,
+Read for this: `TUNING.md`, `history/TUNING-HISTORY.md` (findings 1-39), `hv_fit.py`, `hv_cand_eval.py`,
 `hv_prep_sp.py` and the README of BarbarossaTuning, `Struct/Weights.hs`, `Struct/Params.hs`. Not read in
 detail: `Main/TuneSGD.hs`, `hv_scale.py`, `hv_bias.py`. Nothing was run: what follows is judgement from
 the documents and the code, and every proposal is a hypothesis until a match says otherwise.
