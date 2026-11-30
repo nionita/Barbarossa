@@ -138,6 +138,16 @@ depth 28). The 0.9.0 plan is `inc + clock / 50` near 0.00, so 10-12 s per move m
 seconds at moves 100-111. The PGN seconds again do not fit 12+3 (Barbarossa 1604 s, Phoenix 1380 s for 111 moves, budget
 1053 s): the GUI's time control and what it sends are unknown. Barbarossa used 16% more than Phoenix. Open: the GUI's real
 time control (moves to go?) and its clock at the flag; a Barbarossa log from such a game would show `go` lines.
+2026-11-30 (organisers: 12 min + 8 s): the PGN seconds now fit roughly (integer seconds, about +-0.5 s per move, so +-50 s
+over 100 moves). Barbarossa ends low in many of the 20 games (140, 176, 191, 212 near or below 0; the opponents mostly keep
+100-500 s). Game 212: the clock falls from about 55 s (move 74) to about 10 s (move 87) and stays near 0, while Barbarossa
+takes 10-15 s per move on +8 s in a drawn queen ending (scores -0.76 .. 0.00, the drop rule fires often). `compTime` at a
+clock of a few increments: plan = inc + clock/50 (never below the increment, no reserve against the GUI's overhead), hard
+limit = plan + (0.15 .. 0.5) x the rest: 15 s + 8: plan 8.3 s, limit 11.7 s; 30 s + 8: plan 8.6, limit 14.8. So each
+stretched move costs 4-7 s of a clock of 2-4 increments; the overdraft at game 85 (negative `wtime`) comes from the same
+drain. Fix candidates: on a clock below some increments, plan below the increment (e.g. 0.8 inc + clock/20) and cap the
+hard limit (e.g. inc + clock/8); relation to change A (cap at 60 increments) and D (drops). Test: self-play at a
+time control with a large increment (e.g. 12+8 scaled down: 1+0.67, or 2+1.3), time losses and the clock at the end.
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
