@@ -130,6 +130,12 @@ unchanged), perft right; replay move 122 (+3 s): clock -500 and -50 depth 23-29 
 here too); 1500 depth 20-24 in about 0.35 s instead of 0.15 s. Not played. Merge into `rel100` on the user's request.
 2026-11-30: merged into `rel100` on the user's request (identity reset to `rel100`, build without warnings, UCI `id name
 Barbarossa 1.0.0 rel100`, option `Move Overhead` listed). Branch `tmov` kept, worktree removed.
+2026-11-30 (game 212, Phoenix 9 - Barbarossa 0.9.0, 1-0 on time after 111...Qf6 in a drawn queen ending, same folder):
+not the parser bug. No shallow move (depth >= 20 from move 9, 22-33 in the last 30 moves, 4-20 s each, last move 12 s at
+depth 28). The 0.9.0 plan is `inc + clock / 50` near 0.00, so 10-12 s per move means the GUI sent a clock of a few hundred
+seconds at moves 100-111. The PGN seconds again do not fit 12+3 (Barbarossa 1604 s, Phoenix 1380 s for 111 moves, budget
+1053 s): the GUI's time control and what it sends are unknown. Barbarossa used 16% more than Phoenix. Open: the GUI's real
+time control (moves to go?) and its clock at the flag; a Barbarossa log from such a game would show `go` lines.
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
