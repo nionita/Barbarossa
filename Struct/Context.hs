@@ -3,7 +3,7 @@ module Struct.Context (
     Context(..),
     CtxIO,
     LogLevel(..),
-    Changing(..), PonderInfo(..),
+    Changing(..), PonderInfo(..), moveOverheadDefault,
     UciData(..), UciSink(..),
     IterResult,
     readChanging, modifyChanging,
@@ -78,6 +78,7 @@ data Changing = Chg {
         lastChDr   :: Int,		-- last draft which changed root BM
         lmvScore   :: Maybe Int,	-- last move score
         ponderOpt  :: Bool,		-- UCI option Ponder: bestmove carries a ponder move
+        moveOverhead :: Int,		-- UCI option Move Overhead: ms per move reserved for the communication
         pondering  :: Maybe PonderInfo,	-- the search ponders (go ponder, no ponderhit yet)
         lastIter   :: Maybe (Int, Int)	-- draft and score of the last finished iteration of the search
     }
@@ -93,6 +94,10 @@ data PonderInfo = PonderInfo {
         pdGoMs  :: Int,		-- start of the ponder search (ms)
         pdDone  :: Bool		-- the search finished: bestmove waits for ponderhit or stop
     }
+
+-- Default of the UCI option Move Overhead (ms per move reserved for the communication)
+moveOverheadDefault :: Int
+moveOverheadDefault = 100
 
 type CtxIO = ReaderT Context IO
 
