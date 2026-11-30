@@ -118,6 +118,16 @@ clock ran out (the PGN seconds do not fit 12+3 for either engine: both would end
 clock or overhead is unknown); the reserve for the communication is a fixed 100 ms (`timeReserved`), no Move Overhead option.
 Fix candidates (block "Time management at long time controls"): treat `tim <= 0` as increment only; a UCI option Move
 Overhead (reserve per move, default 100 ms); below 2 s of clock plan from the clock instead of a fixed 300 ms.
+2026-11-30 (feature session `tmov`, 598ec1f on identity a2b1f6d, from `rel100` 938d82a; correction of the cause above):
+the UCI parser, not `compTime`. `parseWithInt` read digits only, so `go wtime -50 ...` gave an empty number and lost the rest
+of the line (`btime`, `winc`, `binc`); after draft 1 the search thread died with `Prelude.read: no parse` and the draft 1
+move went out (`info string searchTheTree terminated by exception`). Fixed: a sign in `go` values; `setoption` names of
+several words (before, one word only: `Move Overhead` could not have been set); clock <= 0 = the increment minus the
+overdraft (at least half of it), without increment 1 ms; UCI option `Move Overhead` (spin, default 100, 0-5000, replaces
+`timeReserved`; default = old limits); below 2 s plan `min (clock/10 + inc/2) (safeTime clock / 2)` (1500 + 3 s: 700 / 1065 ms
+instead of 300 / 585; 400 + 3 s: 150 / 240 instead of 300 / 300). Checks: no warnings, perf tests.fen d10 10251160 (search
+unchanged), perft right; replay move 122 (+3 s): clock -500 and -50 depth 23-29 in about 0.65 s instead of depth 1 (checked
+here too); 1500 depth 20-24 in about 0.35 s instead of 0.15 s. Not played. Merge into `rel100` on the user's request.
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
