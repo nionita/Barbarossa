@@ -148,6 +148,16 @@ stretched move costs 4-7 s of a clock of 2-4 increments; the overdraft at game 8
 drain. Fix candidates: on a clock below some increments, plan below the increment (e.g. 0.8 inc + clock/20) and cap the
 hard limit (e.g. inc + clock/8); relation to change A (cap at 60 increments) and D (drops). Test: self-play at a
 time control with a large increment (e.g. 12+8 scaled down: 1+0.67, or 2+1.3), time losses and the clock at the end.
+2026-11-30 branch `tlow` (5b9cc33, local, from `rel100` a94d537): with an increment, no moves to go and a clock from 2 s
+to below 8 increments, plan 0.8 inc + clock/20 (at most half the safe clock, never above the old plan) and hard limit
+inc + clock/8 (never above the old); from 8 to 16 increments blended linearly into the old values, from 16 up bit for bit
+unchanged (10+0.1 never enters it). Plan / limit at +8 s, old -> new: 15 s 8.30/11.65 -> 7.15/9.88, 30 s 8.60/14.82 ->
+7.90/11.75, 60 s 9.20/20.04 -> 9.20/15.50, 120 s 10.40/30.48 -> 10.40/29.55. Perf 10251160 (checked again by the
+integration session), perft correct, no warnings. Sanity games against `r100a`-fast, 100 each: 1+0.67 tlow 53.0%,
+2+1.3 48.5%, no time losses either side; median clock at the end 5.8 against 2.8 s and 12.7 against 8.2 s, games below
+1 s 1 against 8 (1+0.67). The scaled controls start at 1.5 increments (12+8 starts at 90), so they test the regime itself,
+not the way into it. Open: in the 8-16 band decided positions (about a pawn and more, moves to go 2-15) still pass
+inc + clock/8 through the blend. Status: awaiting merge (user).
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
