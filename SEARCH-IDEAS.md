@@ -99,6 +99,16 @@ pruning off at a time, 10 times the nodes; else an eval misjudgement), trace (th
 line through the real search behind a build flag and logs order index, reduction, pruning, scores at each ply), collect the
 positions as a test set. Simple form in use: skill `game-analysis`. First look (2026-11-21, `r90e` against `chilo` 60+1): one
 tactical miss at depth 12, one slow eval misjudgement. Next: the probe, then 3 or 4 lost games. 0.9.0: "Mistakes in lost games".
+2026-11-30: release 0.9.0 in the 127th Amateur D14 (19 games picked by the user, `C:\Learn\Data\raw\games\amateur-d14-127`,
+time control and ponder setting unknown): game 85 against Dumb 2.3, rook against bishop drawn for 20 moves (depth 30-40,
+0.00 to +0.40), then 122. Rxd6+?? `0.20/1 1` (depth 1, 1 s) into a lost king and pawn ending. Replayed with the release exe
+and the full move list: depth 1 scores Rxd6+ Kxd6 at +0.24, every real search (depth 12, 10 s, 60+1) plays Rd5 at about 0.00.
+Not an eval or search error: the search stopped after its first iteration. Four games have such moves (depth 1-4, 1 s, after
+a normal long search): 85 (122. Rxd6+), 140 (59. Kxh1), 38 (46...Ke7), 2 (37...Kh3?? into a mate, 38...Kxh2); in three the
+move before shows a one-move PV in the GUI comment. Not found in the code yet (`searchTheTree`: no stop after draft 1 except
+time or a stop command). Candidates: pondering (ponder miss: stop of the ponder search, then the new search), the time control
+of the tournament (clock or moves to go), the state after a search that ended at the depth cap 40. Next: the tournament's time
+control and ponder setting from the user; then replay the GUI sequence (ponder hit and miss, the clock) with a logging build.
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
