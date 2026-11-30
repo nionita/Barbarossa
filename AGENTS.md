@@ -74,14 +74,15 @@ Refactorings of the eval, the search or the position state must not change the e
 
 ## Branches and Pushing
 
-- Feature and experiment branches stay local: commit there, do not push them. `rel090` (the 0.9.0 record and
-  integration branch) is the one that gets pushed.
+- Feature and experiment branches stay local: commit there, do not push them. `rel100` (the 1.0.0 record and
+  integration branch, since 2026-11-30; before `rel090` for 0.9.0) is the one that gets pushed.
 - Exception: a branch that plays on a Linux box (m3a, m3b, ...) is pushed before the run, because the boxes build
   from GitHub. MEMO gets packed binaries and needs no push.
-- Merging into `rel090` only on the user's request, after the branch's tests passed; then reset `progVerSuff` to
-  `rel090` (the merged branch brings its own identity), commit, and push `rel090`.
-- Frozen match bases `r<version><letters>` (`r90a`, `r90b`, ...): copies of `rel090` at a named commit with their own
-  identity, the builds that matches are played and named with (never `rel090` itself, it changes with every merge).
+- Merging into `rel100` only on the user's request, after the branch's tests passed; then reset `progVerSuff` to
+  `rel100` (the merged branch brings its own identity), commit, and push `rel100`.
+- Frozen match bases `r<version><letters>` (`r100a`, `r100b`, ...; for 0.9.0 `r90a`, `r90b`, ...): copies of `rel100` at
+  a named commit with their own identity, the builds that matches are played and named with (never `rel100` itself, it
+  changes with every merge).
   Pushed when they play on a box, never deleted; listed in `SEARCH-IDEAS.md` "Match builds and players"; how to
   reuse or cut one: the user's `match-runs` skill, "Frozen base".
 - A rejected experiment branch is not deleted while `SEARCH-IDEAS.md` or `SEARCH-TUNING.md` cite its commits (a local

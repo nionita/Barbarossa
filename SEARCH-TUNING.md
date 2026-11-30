@@ -1,8 +1,8 @@
-# Search tuning - state and findings (0.9.0 development)
+# Search tuning - state and findings (0.9.0 and 1.0.0 development)
 
 The record of the search experiments since 0.8.0: move ordering, pruning, and how to measure them. The HCE
 tuning has its own record (`TUNING.md`, `TUNING-HISTORY.md`, cited there as plain numbers); the findings here
-are cited as S1, S2, ... This file lives on the release collector (`rel090`, since 2026-11-13; before on the
+are cited as S1, S2, ... This file lives on the release collector (`rel100` since 2026-11-30 for 1.0.0; `rel090` from 2026-11-13; before on the
 development base branch `dev090`, which now stays as the identity of its data), as commits that touch nothing
 else: the experiment branches carry code, so a merged or dropped branch never takes its findings with it. Every
 finding names the branch and commit it came from.

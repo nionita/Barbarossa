@@ -58,11 +58,11 @@ give the branch name, e.g. `--engine dcap`).
 
 ## 4. Where findings go
 
-The integration session records them in the register `SEARCH-IDEAS.md` on rel090 (in a feature session: hand them over, do not
+The integration session records them in the register `SEARCH-IDEAS.md` on rel100 (in a feature session: hand them over, do not
 edit the register): time use under "Time management at long time controls", mistakes under "Mistakes in lost games: tracing
 the refutation through the tree", depth caps and speed under their own blocks. Quote the script's numbers with the input file
 name, the engine build and the time control. Input files stay where the user put them; results worth keeping go to the user's data
 folder (listed in its `DATA.md`), not into this repository.
 
-The source of this skill is `.claude/skills/game-analysis` on rel090; the integration session copies it to `~/.claude/skills`
+The source of this skill is `.claude/skills/game-analysis` on rel100; the integration session copies it to `~/.claude/skills`
 after the merge. Change both.

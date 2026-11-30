@@ -5,7 +5,7 @@ description: How to test an idea for Barbarossa's search (move ordering, history
 
 # Testing a search idea (Barbarossa)
 
-Each rule here comes from a real wrong conclusion; the details are in `SEARCH-TUNING.md` on rel090 (S2, S3, S5, S13, S16-S20) and
+Each rule here comes from a real wrong conclusion; the details are in `SEARCH-TUNING.md` on rel100 (S2, S3, S5, S13, S16-S20) and
 `PROFILING.md`. A quick test answers only some questions. Say which question it answers, and call a result preliminary until the
 right test has confirmed it. Only timed games decide about strength.
 
@@ -68,7 +68,7 @@ placebo when the method changes. Controls with known outcome: `epQThr=0` (threat
   (`SelfPlay -P` ignores `-s` and `-f`: chunks need their own files, as `hist_scan.py` does.) Look at partial results early.
 - Better cuts are not Elo, more nodes at fixed depth are not a loss. Each needs its own evidence.
 - Record the prediction before the result comes (S13): in the idea's register block (`SEARCH-IDEAS.md`), committed and
-  pushed on rel090 before the run starts. If two explanations remain, design the test that separates them.
+  pushed on rel100 before the run starts. If two explanations remain, design the test that separates them.
 - Say what a result does not exclude: +3.5 +- 17 does not mean zero.
 - State estimates of time with their basis and correct them when they were wrong.
 - An unattended chain of stages: run every stage first with a minimal input, and let a game stage stop itself when one side loses on time from the start. A wrong parameter
@@ -85,7 +85,7 @@ placebo when the method changes. Controls with known outcome: `epQThr=0` (threat
 
 ## 5. Recording
 
-All on rel090 (the release collector; before 2026-11-13 dev090) in document-only commits, the experiment branches carry only
+All on rel100 (the release collector of 1.0.0, since 2026-11-30; for 0.9.0 rel090, before 2026-11-13 dev090) in document-only commits, the experiment branches carry only
 code. Raw results to
 `C:\Learn\Data\measurements\search\<idea>` or `C:\Learn\Data\results\<machine>\<run>\result.txt`.
 
@@ -114,5 +114,5 @@ Next: <the test that would decide>
 "Parked" and "rejected" name the form tested, not the idea: what failed under an old method or at low depth may deserve a new test.
 When the method changes, go through the register for readings that rested on the old one.
 
-The source of this skill is `.claude/skills/search-idea-test` on rel090; the copy in `~/.claude/skills/search-idea-test` makes it available on
+The source of this skill is `.claude/skills/search-idea-test` on rel100; the copy in `~/.claude/skills/search-idea-test` makes it available on
 all branches. Change both.
