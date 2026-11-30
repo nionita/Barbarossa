@@ -101,6 +101,12 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
    (BarbarossaTuning 1b12e25). Smoke on mini (32 games): the weaker side 25-34%, depth 9.5 against 11.4, 0.22 against
    0.44 s per move, about 57 rows per game and side, all games matched, no time losses. Expected: the weaker side
    25-35%. Next sources: strong engines (2800-2900), first smoke tests here for illegal moves and time losses.
+   2026-11-30 smoke on mini, `r100a` 10+0.1 hash 16, 16 games each, openings 6001-6008, no adjudication: all seven
+   engines of 2026-11-23 clean (UCI, no illegal move, no time loss, no disconnect; only harmless PV warnings after
+   repetition or the 50 moves rule: MagicTree, Dumb, Pluto). Opponent's score: Qapla 0.4.0 87.5%, Dumb 2.3 84.4%,
+   MagicTree 3.5 68.8%, byte-knight 4.0.0 68.8%, GreKo 2026.11 62.5%, Pluto 1.0.1 62.5%, Cadence 0.6.0 37.5% (+-150
+   Elo each). For data (Barbarossa 20-40%): MagicTree, byte-knight, GreKo, Pluto at equal time; Qapla and Dumb with
+   time odds for Barbarossa; Cadence too weak alone. Options: Threads=1 where present, Hash 16 (Pluto default 255).
 3. New eval terms (the capacity of the linear HCE is the limit, 38):
    a) bias tables (`hv_bias.py`) on the engine games, separately for strong and weak opponents: descriptors
       with a bias against the strong ones but not in self-play are our blind spots;
