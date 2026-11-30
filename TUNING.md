@@ -94,6 +94,13 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
 2. More and better engine data: gauntlets against stronger opponents, a weight per opponent by strength in the
    fit (`hv_fit.py --weight 'GreKo|Supernova=10;...'`), enough games of each strong opponent before giving it
    a high weight.
+   2026-11-30 (user: data on MEMO while new eval features are developed, then train and play): first source self
+   play with time odds (`Eval/TUNING-REVIEW.md` 5), run `sp-odds-a` on MEMO: `r100a` 10+0.1 against `r100a` 20+0.2,
+   5000 games, both sides write data (`-d`, normal build: the fast flavour writes no leaf), joined per side by
+   `uci_data.py` (names `r100a`, `r100a-t2`), each its own source (offset, k). `run_uci_games.ps1 -SelfOnly -Tc2`
+   (BarbarossaTuning 1b12e25). Smoke on mini (32 games): the weaker side 25-34%, depth 9.5 against 11.4, 0.22 against
+   0.44 s per move, about 57 rows per game and side, all games matched, no time losses. Expected: the weaker side
+   25-35%. Next sources: strong engines (2800-2900), first smoke tests here for illegal moves and time losses.
 3. New eval terms (the capacity of the linear HCE is the limit, 38):
    a) bias tables (`hv_bias.py`) on the engine games, separately for strong and weak opponents: descriptors
       with a bias against the strong ones but not in self-play are our blind spots;
