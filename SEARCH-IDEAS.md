@@ -109,6 +109,15 @@ move before shows a one-move PV in the GUI comment. Not found in the code yet (`
 time or a stop command). Candidates: pondering (ponder miss: stop of the ponder search, then the new search), the time control
 of the tournament (clock or moves to go), the state after a search that ended at the depth cap 40. Next: the tournament's time
 control and ponder setting from the user; then replay the GUI sequence (ponder hit and miss, the clock) with a logging build.
+2026-11-30 (cause found, user: web GUI, 12 min + 3 s, ponder off): the clock. Replays with the release exe, warm (the 15 s
+move 121 first, same process), at move 122 with +3 s increment: 1500 to 200 ms left depth 13-22 (Rd5 or a king move, never
+Rxd6+); 20 ms depth 8; 5 ms depth 3-7; `wtime` -50 or -500 depth 1 in 1 ms, Rxd6+ in half the runs (b2b3 otherwise). So the
+GUI sent a clock at or below 0 at that move (a few ms at the depth 4 moves). `compTime` gives a negative clock a hard limit of
+1 ms (`max 1 (min 300 (safeTime tim))`): only `tim == 0` is treated as "increment only". No GC effect seen. Open: why the
+clock ran out (the PGN seconds do not fit 12+3 for either engine: both would end hundreds of seconds below 0, so the GUI's
+clock or overhead is unknown); the reserve for the communication is a fixed 100 ms (`timeReserved`), no Move Overhead option.
+Fix candidates (block "Time management at long time controls"): treat `tim <= 0` as increment only; a UCI option Move
+Overhead (reserve per move, default 100 ms); below 2 s of clock plan from the clock instead of a fixed 300 ms.
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
