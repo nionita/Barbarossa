@@ -21,8 +21,8 @@ experience: negative history and squared bonuses lost Elo each time.
   fixes `mbsp`, depth cap 40) + UCI pondering + default hash 64 MB. Perf reference 10251160 nodes (tests.fen, depth 10,
   deterministic perf build).
 - Strength: about 2730 on CCRL Blitz, +110 over 0.8.0 (gauntlet S77); self-play against 0.8.0 +139 (S74, inflated).
-- Match builds: the frozen base for 1.0.0 work is `r100a` (2026-11-30: the 0.9.0 search + the `tmov` time management fixes;
-  table "Match builds and players").
+- Match builds: the frozen base for 1.0.0 work is `r100b` (2026-12-01: the 0.9.0 search + the time management fixes `tmov`,
+  `tlow`, `currm` and the `bmrace` fix; table "Match builds and players"); `r100a` (`tmov` only) still plays in running data runs.
 - Running: nothing; the boxes m3a, m3b are off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (none decided): time management changes A, D, B; `improving`; singular extensions; Syzygy; the trace
   probe for lost games; speed (mutable search state); the eval phase (reviews in `Eval/`, KPK done); threat features.
@@ -68,6 +68,7 @@ Names `r<version><letters>`: `r100a`, `r100b`, ... for 1.0.0; the newest base is
 |---|---|---|---|---|
 | `r90e` | `rel090` 9271a47 | 565c94f | the 0.9.0 search: `epLmrMax` 15, `epLmrFlr` 4, `epTTRep` 2, `epPvsNt` 1, `maxSearchDepth` 40 | 10251160 |
 | `r100a` | `rel100` 297dd83 | 50fcf56 | `r90e` + `tmov` (UCI parser for negative clocks, clock <= 0, `Move Overhead` 100, plan below 2 s); same search | 10251160 |
+| `r100b` | `rel100` 9cf06a0 | d776e97 | `r100a` + `tlow` (low-clock regime 2 s .. 16 increments), `currm` (currmove after 1 s), `bmrace` (no lost bestmove on forced moves); same search and eval | 10251160 |
 
 Earlier bases `r080`, `r90a` ... `r90d` and the player comparisons of 0.9.0: 0.9.0: "Match builds and players".
 
