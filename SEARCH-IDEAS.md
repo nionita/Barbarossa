@@ -199,6 +199,14 @@ margin. Reproduced on mini: 20 engines in parallel, 60000 `go` on these position
 0). Without `-d` the window is shorter but there (the kill can also hit before the answer). Fix: the search thread must
 not be killed after it finished itself, e.g. it waits for its attachment (an MVar) before it searches, the kill stays
 for a stop that came before the attach. Status: open, a fix branch next (user's decision).
+2026-12-01 branch `bmrace` (e8e4937, local, from `rel100` 2f563ae): the search thread waits at a gate (an MVar) until
+the main thread attached it, then opens it; a failed attach kills only a thread still at the gate (stop, quit and go
+are interpreted by the main thread, so none comes in between). Every other kill (stop, quit, ponderhit, ponder watch)
+follows its own take-out of work (working True -> False), which a search that finished itself has done already:
+exactly one bestmove per go. Perf 10251160 (checked again by the integration session), perft correct, no warnings.
+Race probe (20 engines in parallel on mini, `go` on the 45 forced positions, `-d`): `r100a` 9 without bestmove in
+360000, `bmrace` 0 in 720000. UCI by hand: one bestmove each for movetime, clock, stop at once and after 50 ms, ponder
+with ponderhit and stop, forced positions, `go depth 1`. No games played. Status: awaiting merge (user).
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
