@@ -185,7 +185,7 @@ integration session), perft correct, no warnings. UCI: `go movetime 300` 37 line
 currmove, the first after 48 ms); at a 5 s + 0.1 clock 37 lines (r100a 183); `movetime 3000` first currmove at 1190 ms.
 At 10 s + 0.1 clocks, 5 positions: 190 lines against 797. nps at `movetime 2000` +1.5 .. 1.8% (normal builds, not
 deterministic: a hint). 100 games at 10+0.1 against `r100a`-fast (normal build against fast): 45.5%, no time losses.
-Status: awaiting merge (user).
+Status: awaiting merge (user). 2026-12-01: merged into `rel100`.
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
