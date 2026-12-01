@@ -569,9 +569,14 @@ startWorking pond tim tpm mtg mvt dpt rept = do
             crtStatus = (posNewSearch (crtStatus c)) { lorig = Nothing },
             pondering = pinfo
         }
-    tid <- newThread (startSearchThread tok tim tpm mtg mvt dpt rept)
+    -- The search thread starts searching only after it was attached (gate): a search that finishes
+    -- by itself (fast with one legal move) must not be ended by the attach and the kill (the kill hit
+    -- it in reportBestMove, before bestmove was sent); the kill is only for a search taken out of work
+    -- before the attach, whose thread still waits at the gate
+    gate <- liftIO newEmptyMVar
+    tid <- newThread $ liftIO (takeMVar gate) >> startSearchThread tok tim tpm mtg mvt dpt rept
     ok <- attachSearchThread tok tid
-    unless ok $ liftIO $ killThread tid
+    liftIO $ if ok then putMVar gate () else killThread tid
 
 startSearchThread :: Int -> Int -> Int -> Int -> Int -> Int -> Int -> CtxIO ()
 startSearchThread tok tim tpm mtg mvt dpt rept =
