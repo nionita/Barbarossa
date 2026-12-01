@@ -42,7 +42,7 @@ progName, progVersion, progVerSuff, progAuthor :: String
 progName    = "Barbarossa"
 progAuthor  = "Nicu Ionita"
 progVersion = "1.0.0"
-progVerSuff = "rel100"
+progVerSuff = "tlow"
 
 data Options = Options {
         optConfFile :: Maybe String,    -- config file
@@ -490,11 +490,16 @@ extendScoreMargin = 24
 -- at all (1 ms, move at once)
 -- Below 2 s on the clock: a share of the clock and of the increment, at most half of what is safe to use
 -- from the clock (with a Fischer increment the time usable for this move is the clock alone)
+-- Clock of a few increments (from 2 s, below lowClockIncs increments, increment, no moves to go): the plan
+-- 0.8 inc + clock / 20 (at most half the safe clock), the hard limit inc + clock / 8, so that the clock
+-- settles near 4 increments and a stretched move cannot eat several increments; from lowClockFull to
+-- lowClockIncs increments blended linearly into the normal plan and limit, which hold unchanged above
 compTime :: Int -> Int -> Int -> Int -> Int -> Int -> Maybe (Int, Int)
 compTime ovh tim tpm fixmtg cursc rept
     | tim == 0 && tpm == 0 = Nothing
     | tim <= 0 && tpm == 0 = Just (1, 1)                        -- clock out, no increment
     | tim <= 0             = Just (max 1 (lim `div` 2), lim)    -- increment only
+    | lowc                 = Just (max 1 (min ctf tmf), tmf)
     | otherwise            = Just (max 1 (min ctm tmx), tmx)
     where mtg = if fixmtg > 0 then fixmtg else estimateMovesToGo cursc
           mtr | rept >= 2 = 3   -- consider repetitions
@@ -510,6 +515,20 @@ compTime ovh tim tpm fixmtg cursc rept
           tmxt = round $ fctm + rtimfrc * frtim
           tmx  = max 1 $ min tmxt $ safeTime ovh tim
           lim  = max 1 $ safeTime ovh $ max (tpm `div` 2) (tpm + tim)  -- overdraft: at most half the increment
+          lowc = fixmtg <= 0 && tpm > 0 && tim >= 2000 && tim < lowClockIncs * tpm
+          wlc  = max 0 $ min 1 $ fromIntegral (tim - lowClockFull * tpm)
+                                   / fromIntegral ((lowClockIncs - lowClockFull) * tpm) :: Double
+          blend :: Int -> Int -> Int
+          blend a b = round $ (1 - wlc) * fromIntegral a + wlc * fromIntegral b
+          ctlc = min (safeTime ovh tim `div` 2) ((4 * tpm) `div` 5 + tim `div` 20)
+          ctf  = min ctm $ blend ctlc ctm
+          tmf  = max 1 $ min tmx $ blend (tpm + tim `div` 8) tmx
+
+-- Clock in increments: below lowClockFull the low clock plan and limit, up to lowClockIncs blended into
+-- the normal ones
+lowClockFull, lowClockIncs :: Int
+lowClockFull = 8
+lowClockIncs = 16
 
 -- The part of a time we may use: all but the reserve for the communication, but at most half when the
 -- time is small
