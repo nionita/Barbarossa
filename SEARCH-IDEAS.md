@@ -157,7 +157,7 @@ integration session), perft correct, no warnings. Sanity games against `r100a`-f
 2+1.3 48.5%, no time losses either side; median clock at the end 5.8 against 2.8 s and 12.7 against 8.2 s, games below
 1 s 1 against 8 (1+0.67). The scaled controls start at 1.5 increments (12+8 starts at 90), so they test the regime itself,
 not the way into it. Open: in the 8-16 band decided positions (about a pawn and more, moves to go 2-15) still pass
-inc + clock/8 through the blend. Status: awaiting merge (user).
+inc + clock/8 through the blend. Status: awaiting merge (user). 2026-12-01: merged into `rel100`.
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
