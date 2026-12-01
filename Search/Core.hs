@@ -41,9 +41,8 @@ useAspirWin :: Bool
 useAspirWin = False
 
 -- Some fix search parameter
-scoreGrain, depthForCM, minPvDepth :: Int
+scoreGrain, minPvDepth :: Int
 scoreGrain  = 4	-- score granularity
-depthForCM  = 8 -- from this depth inform current move
 minPvDepth  = 2	-- from this depth we use pv search
 useTTinPv :: Bool
 useTTinPv   = False	-- retrieve from TT in PV?
@@ -153,6 +152,7 @@ data PVStRO
           draft  :: !Int,	-- root search depth
           tuning :: !Bool,	-- in tuning we do not prune nor reduce (self play)
           abpol  :: !AbortPolicy,	-- search abort policy (time, nodes or none)
+          cmfrom :: !Int,	-- inform the current root move from this time on (absolute ms, 0 = never)
           futmar :: !(UArray Int Int),	-- futility margins of the depths 1 .. maxFutilDepth (index d - 1)
           cmv    :: !Bool,	-- use counter moves
           chp    :: !Int,	-- continuation history: bits of the tables (0 = off)
@@ -301,7 +301,7 @@ resetNSt :: Path -> Killer -> NodeState -> NodeState
 resetNSt !sc kill nst = nst { cursc = sc, movno = 1, prnno = 0, spcno = 1, killer = kill, rbmch = 0 }
 
 pvro00 :: PVStRO
-pvro00 = PVStRO { draft = 0, tuning = False, abpol = NoAbort, futmar = defaultFutMargins,
+pvro00 = PVStRO { draft = 0, tuning = False, abpol = NoAbort, cmfrom = 0, futmar = defaultFutMargins,
                   cmv = False, chp = 0, chw = 4, lmrfx = -1, lmrpv = 0,
                   lmrtb = lmrTable 120, lmrpn = lmrPenTable 20, lmrnd = 1,
                   lmrmx = lmrLevDef, lmrfl = 0, rfutd = 0, rfuta = 0, rfutm = 0, rfutt = 0,
@@ -317,7 +317,7 @@ alphaBeta abc = do
         searchFull    lp  = pvRootSearch alpha0 beta0 d lp  rmvs False
     est <- gets evalst
     let pvro = PVStRO { draft = d, tuning = intuning abc,
-                            abpol = abortPolicy abc, futmar = futMarginsOf (esEParams est),
+                            abpol = abortPolicy abc, cmfrom = currMoveMs abc, futmar = futMarginsOf (esEParams est),
                             cmv = epCMov (esEParams est) /= 0,
                             chp = epCHist (esEParams est), chw = epCHistW (esEParams est),
                             lmrfx = lmrFixLevel (epLmrFix (esEParams est)), lmrpv = epLmrPV (esEParams est),
@@ -412,7 +412,6 @@ pvRootSearch a b d lastpath rmvs aspir = do
            return (a, emptySeq, edges, rbmch nstf)	-- just to permit aspiration to retry
          else do
             -- lift $ mapM_ (\m -> informStr $ "Root move: " ++ show m) (pvsl nstf)
-            -- when (d < depthForCM) $ informPV sc d p
             let allrmvs = if sc >= b then unalt edges else map pvslToMove (pvsl nstf)
                 xrmvs | (best':_) <- p = Alt $ best' : delete best' allrmvs	-- best on top
                       | otherwise      = Alt allrmvs
@@ -440,7 +439,10 @@ pvInnerRoot b d nst e = timeToAbort (True, nst) $ do
          if legalResult exd
             then do
                 old <- get
-                when (draft (ronly old) >= depthForCM) $ lift $ informCM e $ movno nst
+                let cmf = cmfrom (ronly old)
+                when (cmf > 0) $ do
+                    late <- lift $ isTimeout cmf
+                    when late $ lift $ informCM e $ movno nst
                 newNode d
                 let adp = absdp old + 1
                     mdp = max (maxdp old) adp

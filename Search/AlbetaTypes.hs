@@ -36,7 +36,8 @@ data ABControl = ABC {
         rootmvs   :: [Move],
         window    :: Int,
         intuning  :: Bool,
-        abortPolicy :: AbortPolicy
+        abortPolicy :: AbortPolicy,
+        currMoveMs :: Int	-- inform the current root move from this time on (absolute ms, 0 = never)
     } deriving Show
 
 data DoResult = Exten !Int !Bool !Bool	-- return mit extension, iscapt & canlmr

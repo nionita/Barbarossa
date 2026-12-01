@@ -128,7 +128,8 @@ bestMoveCont draft stati lastsc lpv rmvs = do
                 rootmvs   = rmvs,
                 window    = aspirWindow,
                 intuning  = False,
-                abortPolicy = NoAbort
+                abortPolicy = NoAbort,
+                currMoveMs = 0
               }
     ((sc, path, rmvsf, timint, ch, seldepth), statf) <- runCState (alphaBeta abc) stati
     let n = sNodes $ mstats statf

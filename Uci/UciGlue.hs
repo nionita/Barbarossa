@@ -22,6 +22,11 @@ import Struct.Context
 aspirWindow :: Int
 aspirWindow   = 24	-- initial aspiration window
 
+-- The current root move (info currmove) is sent only after so much time of the search (also when pondering):
+-- the early drafts come within milliseconds, their currmove lines would be pure overhead
+currMoveAfterMs :: Int
+currMoveAfterMs = 1000
+
 -- One iteration in the search for the best move
 -- The first iteration (draft 1) starts a new search: the history is initialized for the root position
 bestMoveCont :: Bool -> Maybe Int -> Int -> Int -> Int -> MyState -> Maybe Int -> [Move] -> [Move] -> CtxIO IterResult
@@ -33,6 +38,7 @@ bestMoveCont tune mbNodes draft sttime1 sttime stati lastsc lpv rmvs = do
         []  -> return ()
     informGuiDraft draft
     ctxLog LogInfo $ "start search for depth " ++ show draft
+    cmms <- if tune then return 0 else (+ currMoveAfterMs) . srchStrtMs <$> readChanging
     let abortPol | tune      = maybe NoAbort AbortByNodes mbNodes
                  | otherwise = AbortByTime { firstMoveMs = sttime1, laterMovesMs = sttime }
         abc = ABC {
@@ -42,7 +48,8 @@ bestMoveCont tune mbNodes draft sttime1 sttime stati lastsc lpv rmvs = do
                 rootmvs   = rmvs,
                 window    = aspirWindow,
                 intuning  = tune,
-                abortPolicy = abortPol
+                abortPolicy = abortPol,
+                currMoveMs = cmms
               }
     ((sc, path, rmvsf, timint, ch, seldepth), statf) <- runCState (alphaBeta abc) stati
     let n = sNodes $ mstats statf
