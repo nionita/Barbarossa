@@ -158,6 +158,14 @@ integration session), perft correct, no warnings. Sanity games against `r100a`-f
 1 s 1 against 8 (1+0.67). The scaled controls start at 1.5 increments (12+8 starts at 90), so they test the regime itself,
 not the way into it. Open: in the 8-16 band decided positions (about a pawn and more, moves to go 2-15) still pass
 inc + clock/8 through the blend. Status: awaiting merge (user). 2026-12-01: merged into `rel100`.
+2026-12-01 MEMO data run `ug-qd-a` (`r100a` data build, `-d`, 20+0.2 against Qapla and Dumb at 10+0.1, hash 16,
+two runs of concurrency 4 on MEMO): `r100a` 4 time losses in 2000 games (Dumb 1), overruns 103-112 ms. In all four the
+think times add up to about 20 s + 0.2 s per move: the base is spent and Barbarossa lives on the increment; three of
+the four in decided positions (-1.6 and worse, mated), where `estimateMovesToGo` gives few moves to go and the plan takes
+large parts of the clock. Probe on mini (idle, the same exe with and without `-d`, positions of these games, `go` with a
+clock of 60-300 ms + 200): the answer always within the clock (at 60 ms at most 41 ms). So the overrun needs the load
+on MEMO (a stall of 100-200 ms); not reproduced without load. Candidates: a larger `Move Overhead` for loaded runs;
+keep a reserve of a few increments also in decided positions (the moves to go estimate, change A).
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
