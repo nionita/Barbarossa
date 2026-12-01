@@ -208,6 +208,9 @@ exactly one bestmove per go. Perf 10251160 (checked again by the integration ses
 Race probe (20 engines in parallel on mini, `go` on the 45 forced positions, `-d`): `r100a` 9 without bestmove in
 360000, `bmrace` 0 in 720000. UCI by hand: one bestmove each for movetime, clock, stop at once and after 50 ms, ponder
 with ponderhit and stop, forced positions, `go depth 1`. No games played. Status: awaiting merge (user). 2026-12-01: merged into `rel100`.
+2026-12-01 MEMO `ug-mbgp-a` (`r100a`, without the fix, against 4 engines at 10+0.1, 4000 games): 11 `r100a` time
+losses, 9 on a forced move (the race again), 2 not forced (27 and 5 legal moves, overruns 112 / 105 ms; `sp-odds-a` had
+2 such in 51): watch the `r100b` runs (`sp-odds-b`, `ug-cjec-a`) for time losses that are not forced.
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
