@@ -186,6 +186,19 @@ currmove, the first after 48 ms); at a 5 s + 0.1 clock 37 lines (r100a 183); `mo
 At 10 s + 0.1 clocks, 5 positions: 190 lines against 797. nps at `movetime 2000` +1.5 .. 1.8% (normal builds, not
 deterministic: a hint). 100 games at 10+0.1 against `r100a`-fast (normal build against fast): 45.5%, no time losses.
 Status: awaiting merge (user). 2026-12-01: merged into `rel100`.
+2026-12-01 time losses on forced moves: a race in `startWorking` (`Main/Barbarossa.hs`). MEMO data run `sp-odds-a`
+(`r100a` data build, `-d`, 10+0.1 against itself at 20+0.2, 5000 games, hash 16, next to `ug-mbgp-a`): timeouts `r100a`
+45, `r100a-t2` 6, overruns 89-123 ms. 49 of the 51 on a forced move (exactly one legal move; `ug-qd-a`: 4 of the 5
+Barbarossa ones, this supersedes its reading "a stall under load"), 40 of the 45 mated soon (M2-M6), clocks up to 12 s
+left. Otherwise forced moves take at most 11-14 ms (20379 of `r100a`). The join (`uci_data.py`) finds exactly 45 and 6
+data lines without a played move: the data line was written, `bestmove` never sent. Cause: with one legal move the
+search stops at draft 4 within milliseconds; when the search thread reaches `finishSearch` (working = False) before the
+main thread's `attachSearchThread`, the attach fails and `startWorking` kills the search thread, which is then between
+the data line (`-d`, file write and flush) and `answer` in `reportBestMove`: no `bestmove`, fastchess forfeits after its
+margin. Reproduced on mini: 20 engines in parallel, 60000 `go` on these positions, 3 without `bestmove` (idle, 10000:
+0). Without `-d` the window is shorter but there (the kill can also hit before the answer). Fix: the search thread must
+not be killed after it finished itself, e.g. it waits for its attachment (an MVar) before it searches, the kill stays
+for a stop that came before the attach. Status: open, a fix branch next (user's decision).
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
