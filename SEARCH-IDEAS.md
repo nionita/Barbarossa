@@ -166,6 +166,17 @@ large parts of the clock. Probe on mini (idle, the same exe with and without `-d
 clock of 60-300 ms + 200): the answer always within the clock (at 60 ms at most 41 ms). So the overrun needs the load
 on MEMO (a stall of 100-200 ms); not reproduced without load. Candidates: a larger `Move Overhead` for loaded runs;
 keep a reserve of a few increments also in decided positions (the moves to go estimate, change A).
+2026-12-01 the repetition rule (user: it may hurt in time trouble, apply it only with more time left): with
+`countRepetitions` >= 2 (duplicates among the last 6 positions) `compTime` takes 3 moves to go: plan inc + clock/3, hard
+limit up to 55-60% of the clock, at every clock from 2 s up (below 2 s and in the `tlow` regime it has no effect).
+Python copy of `compTime` (rel100 e1e8566), plan / limit normal against repetition: 12+8 at 720 s 22/135 against
+248/406 s, at 130 s 11/32 against 51/81; 60+1 at 20 s 1.4/4.7 against 7.7/12.2; 10+0.1 at 5 s 0.20/0.99 against
+1.77/2.87. `ug-qd-a` (`r100a` 20+0.2, PGN): the rule fired in 373 of 2000 games, 652 moves, think 0.69 s against 0.44
+(median 0.49 against 0.30), the largest 1.22 s of a 2.43 s clock (round 25, lost); most at score 0.00. Not involved
+in its 4 time losses (no repetition in those games). Proposal: only from 16 increments up (without increment from some
+seconds), a moderate extension (e.g. twice the normal plan, hard limit not above the normal one), only when ahead
+(the aim is to avoid a draw when better). Test like `tlow`: perf unchanged, the table before and after, self-play at
+1+0.67 and 10+0.1 (time losses, clock at the end). Status: open, for later (user: register only).
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
