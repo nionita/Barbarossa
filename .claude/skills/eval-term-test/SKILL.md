@@ -19,8 +19,11 @@ and only the winners are written in Haskell. The general method of the fits: ski
 - Refine before adding: a refined term replaces a hand-set shape by features the fit can weigh.
 - Done: passed pawns (41, no gain); bias tables by source group (42); imbalances (43, -0.23%, below the bar);
   king safety bias tables (44); king attack features (45, no gain, worse than `kingSafe` as replacement).
-  Left from the reviews: safe checks and pawn shelter as eval terms (44 shows no bias for them), forks,
-  the tangent export of the hidden constants (`TUNING-REVIEW.md` 1).
+  Tangent export of the passed pawn constants (46, at their optimum): `hv_feat.py --set ptan` writes
+  d(column)/d(constant), `hv_fit.py --free 't_.*[.]end'` fits only those, step = weight / compiled
+  weight; yardstick on the `eval` column of `TuneSGD -X -c` (its feature columns ignore config eval
+  parameters). Left from the reviews: safe checks and pawn shelter as eval terms (44 shows no bias for
+  them), forks, tangents of the king attack constants (they must become eval parameters first).
 - Bias tables: run `hv_bias.py` per group of sources (self-play, stronger, even, ahead; hard links of the
   export files per group), otherwise the k of the opponents poses as a bias; below about 100k validation rows
   a group's gains of +-1% are noise. Its descriptors cover material and pawn structure; `--king` adds king

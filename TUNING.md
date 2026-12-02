@@ -33,6 +33,8 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
 - 2026-12-03: the king attack as 14 additive features (45): -0.03% added, worse than the compiled `kingSafe` as
   a replacement. Over 41-45: no refinement or new term passes the bar; the next gains are more likely in the
   search.
+- 2026-12-03: tangent export of the passed pawn constants (46): the best linear step gains -0.01 .. -0.02%
+  with the real eval; the constants are at their optimum. The method works (exact recomputation, `--free`).
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

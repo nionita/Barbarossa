@@ -40,6 +40,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 43 | Material imbalance features (queen against rook etc., from 42), tested in Python | -0.23% test beyond the weight refit (selection -0.12%); queen against rook -77 cp | below the bar, not implemented |
 | 44 | King safety descriptors in the bias tables (shelter, open files, attackers, safe checks, queens) | self-play nothing beyond drawishness; against engines the attack on the enemy king underrated (+25 cp for 2 against 0 attackers), +0.13 .. +0.26% | small; candidate: king attack features |
 | 45 | King attack as 14 additive features (review `Eval/EVAL-REVIEW-EXISTING.md` 1, 44), tested in Python | added -0.03% test beyond the weight refit; replacing `kingSafe` +0.22% (worse than the compiled term) | no gain, not implemented |
+| 46 | Tangent export of the passed pawn constants (`epPassKingProx, BlockO, BlockA, Min, MyCtrl, YoCtrl`; `TUNING-REVIEW.md` 1) | linear step: BlockO 11 -> 15, Min 30 -> 37, MyCtrl 6 -> 5, YoCtrl 7 -> 9, predicted -0.018%; real eval (yardstick) selection -0.019%, test -0.009% | constants at their optimum, no change |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -486,6 +487,23 @@ valleys problem); piece value constants with variant builds (done differently: m
     spots (queen against rook 0.23%, king attack 0.1-0.3%), each a quarter of the bar or less. The HCE is at the
     limit of what this data and this loss can show; the next gains are more likely in the search.
     Work files `C:\Learn\Tune\r100fit` (`exp-katt-*`, `fit-katt-add`, `fit-katt-drop` and logs).
+
+46. Tangent export of the hidden passed pawn constants (`Eval/TUNING-REVIEW.md` 1): the constants of
+    `perPassedPawn` as parameters of the fit. `hv_feat.py --set ptan` recomputes the term exactly (`--check
+    ewPassPawnLev`: 0 differences) and writes per row the central difference t_P = (column at P + 1 - column at
+    P - 1) / 2, side to move minus other, for P = KingProx, BlockO, BlockA, Min, MyCtrl, YoCtrl. `epPassA, B, C`
+    stay: the polynomial is linear in them, but together with the weight `ewPassPawnLev` they are scale
+    degenerate (and the user preferred to keep them). `hv_fit.py --free 't_.*[.]end'`: only the end weights of
+    the tangents free, all compiled weights fixed; the step of P = fitted weight / 8 (the compiled end weight of
+    `ewPassPawnLev`; the mid weight -1 is left out, 1/8 of the effect). Step: KingProx +0.35, BlockO +4.0,
+    BlockA -0.3, Min +6.6, MyCtrl -1.4, YoCtrl +2.3; the linear model predicts -0.018% test loss. Yardstick with
+    the real eval (`TuneSGD -X -c` with `epPassBlockO = 15, epPassMin = 37, epPassMyCtrl = 5, epPassYoCtrl = 9`
+    on the validation export, c and k fitted): selection -0.019%, test -0.009% against the compiled values; the
+    changed `eval` column agrees with the Python term within 1 cp. A second round is not worth it: the constants
+    are at their optimum within noise, the integer shifts cost nothing measurable. Method note: `TuneSGD -X -c`
+    applies config eval parameters to the `eval` column but not to the feature columns (the unit weight probes
+    use the compiled parameters; reconstruction error then up to 19 cp): yardstick on `eval` only. Work files
+    `C:\Learn\Tune\r100fit` (`exp-ptan-*`, `fit-ptan`, `ptan1.cfg`, `exp-ptan1-val`, `yard-base`, `yard-ptan1`).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
