@@ -36,6 +36,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 39 | Eval simplification: centre attacks of pawns, knights, king into the PST (branch esimp) | +0.006% loss, +6.6 +- 6.4 Elo at 10k nodes against w5; ewKingPlaceCent +0.073% (kept) | done (40 weights) |
 | 40 | Refit on timed games of `r100b` (1.0.0 dev, 2026-12): self-play with time odds, 0.8.0, 16 engines | weights -0.08% test loss, PST +0.11% (overfit) | fixed point, no candidate |
 | 41 | Passed pawns as 44 additive features (review `Eval/EVAL-REVIEW-EXISTING.md` 2), tested in Python | added -0.18% test (-0.09% beyond the weight refit), replacing the term -0.08% | no gain, not implemented |
+| 42 | Bias tables of the 1.0.0 games by source group (self-play, stronger, even, ahead) | self-play: drawishness again (50 moves, pawnless) 1.7%; all groups: queen against rook (+ minor) overrated 70-94 cp, 0.2-0.6% | candidates: imbalance term; scale known (37) |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -417,6 +418,24 @@ valleys problem); piece value constants with variant builds (done differently: m
     0.09%, a tenth of the bar (-0.8 .. -1%). Not implemented. Reading: the passed pawn shape is not where the eval
     loses; the defects of the review (blockers, line of sight, connected passers) cost little loss on these games.
     Work files `C:\Learn\Tune\r100fit` (`exp-pass-*`, `fit-pass-add`, `fit-pass-drop` and their logs).
+
+42. Bias tables (`hv_bias.py`, 37) on the export of 40, per source group so that the k of the opponents does not
+    pose as a bias: self-play (`so*`, `sob*`, `sv*`, 293k validation rows), stronger opponents (`uq*`, `um*`, 89k),
+    about even (`uj*`, `uz*`, 115k), Barbarossa ahead (`uo*`, 51k); gain = validation loss saved by an own offset
+    and k per group (an upper bound for a feature separating the groups). Groups below about 100k validation rows
+    are noisy: "side to move" gives -1.35% in the stronger group (overfitting of the group constants).
+    Self-play: joint model 1.98%, almost all as scale (1.89%); forward selection 50 moves counter 1.23%, pawn count
+    +0.49, imbalance +0.19, the rest nothing. Pawnless positions are 13% of the self-play rows (long drawn endings
+    of the same engine) with k 159 against 87, counter >= 20 with k 2-3x: the drawishness of 37 again, which is
+    known and was not a good lever (the strong 50 moves scale cost Elo; the compiled scale gives about +4).
+    Against other engines the pawn count and counter give 0.1-0.6% only.
+    New and in every group: the queen against rook (+ minor) is overrated for the side with the queen. Imbalance
+    groups (offset for the side to move, cp): self-play Q+1 R-1 -68, Q-1 R+1 +69; stronger Q-1 R+1 m+1 +94, Q+1 R-1
+    m-1 -88; ahead Q-1 R+1 +93; each group 0.4-1% of the rows, together 0.2% (self-play) to 0.6% (stronger) of the
+    loss. Also bishop against pawns (- v B p-1, +163 cp for the side without the bishop: a lone bishop does not win)
+    and one pawn up in rook endings (R v R p+-1, -25 cp: overrated). Candidates: an additive imbalance term
+    (queen against rook, queen against rook and minor; linear, cheap), to be tested with `hv_feat.py`.
+    Files `C:\Learn\Tune\r100fit\bias` (`bias-<group>.txt`, `joint-self.txt`, `joint-strong.txt`).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
