@@ -35,6 +35,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   search.
 - 2026-12-03: tangent export of the passed pawn constants (46): the best linear step gains -0.01 .. -0.02%
   with the real eval; the constants are at their optimum. The method works (exact recomputation, `--free`).
+- 2026-12-03: the king attack constants as eval parameters (branch `kspar`, identical) and their tangents (47):
+  -0.01 .. -0.04%, at their optimum too. Over 41-47 the HCE terms, their shapes and constants are where the data
+  wants them; the eval has no lever left that this data and this loss can see.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

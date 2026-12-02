@@ -41,6 +41,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 44 | King safety descriptors in the bias tables (shelter, open files, attackers, safe checks, queens) | self-play nothing beyond drawishness; against engines the attack on the enemy king underrated (+25 cp for 2 against 0 attackers), +0.13 .. +0.26% | small; candidate: king attack features |
 | 45 | King attack as 14 additive features (review `Eval/EVAL-REVIEW-EXISTING.md` 1, 44), tested in Python | added -0.03% test beyond the weight refit; replacing `kingSafe` +0.22% (worse than the compiled term) | no gain, not implemented |
 | 46 | Tangent export of the passed pawn constants (`epPassKingProx, BlockO, BlockA, Min, MyCtrl, YoCtrl`; `TUNING-REVIEW.md` 1) | linear step: BlockO 11 -> 15, Min 30 -> 37, MyCtrl 6 -> 5, YoCtrl 7 -> 9, predicted -0.018%; real eval (yardstick) selection -0.019%, test -0.009% | constants at their optimum, no change |
+| 47 | King attack constants as eval parameters (branch `kspar`, `epKs*`), tangent export of 10 of them | refactor identical (export, perf nodes); linear step predicted -0.032%, real eval -0.01 .. -0.04% | constants at their optimum, no change; `kspar` stays local |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -504,6 +505,25 @@ valleys problem); piece value constants with variant builds (done differently: m
     applies config eval parameters to the `eval` column but not to the feature columns (the unit weight probes
     use the compiled parameters; reconstruction error then up to 19 cp): yardstick on `eval` only. Work files
     `C:\Learn\Tune\r100fit` (`exp-ptan-*`, `fit-ptan`, `ptan1.cfg`, `exp-ptan1-val`, `yard-base`, `yard-ptan1`).
+
+47. King attack constants as eval parameters and their tangents (`TUNING-REVIEW.md` 1, after 46). Branch `kspar`
+    (local, commits `b655367` identity, `955f12a`): `kingSafe` takes its constants from `epKs*`: the piece weights
+    in 1/4 (`epKsP, N, B, R, Q, K` = 4, 12, 12, 20, 28, 12), the weights of the attacker count and of the free
+    zone squares in the index in 1/4 (`epKsCnt`, `epKsFree` = 4, 4), the index shift (`epKsShift` 13), the root
+    of the cubic of the attack table (`epKsCubic` 96, the table built in `EvalState`: identical to the old
+    coefficients), `epKsFine` (0 = the old rounding c * (q / 16), 1 = (c * q) / 16); the index is clamped to
+    the table. Not parameters: `zeros` (only shift - zeros matters), `maxks` (a scale like `ewKingSafe`), the
+    doubling per zone square, the cap 63, the queen gate. Identity: `TuneSGD -X` export byte identical to rel100
+    (44 files), perf 10251160 nodes, no warnings. `hv_feat.py --set kstan` recomputes `kingSafe` exactly
+    (`--check ewKingSafe` 0 of 88000 differ) and writes central differences (steps 2 for the weights, 1 for the
+    shift, 4 for the cubic). Yardstick on the validation export (real eval, c and k fitted), against compiled:
+    `epKsFine = 1` alone selection -0.003%, test -0.016% (the tangent point); linear step at it (`--free
+    't_Ks.*[.]mid'`, ewKingSafe is a middle game weight 1): P +0.5, N +0.3, B +2.8, R +1.9, Q -1.9, K -19.8
+    (clamped to 0), Cnt +1.0, Free +1.8, Shift +3.3, Cubic +6.9, predicted -0.032%; full step selection -0.009%,
+    test -0.043%; half step -0.023% / -0.023%. The king attack constants are at their optimum within noise, as
+    the passed pawn constants (46): the hand-set shapes of the HCE terms are not where the loss is. Not merged
+    (no gain; the parameters would cost a little speed for nothing). Work files `C:\Learn\Tune\r100fit`
+    (`exp-ksfine-*`, `exp-kstan-*`, `fit-kstan`, `ksfine.cfg`, `ks1.cfg`, `ks1h.cfg`, `yard-*`).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

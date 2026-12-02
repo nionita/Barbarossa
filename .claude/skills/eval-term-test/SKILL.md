@@ -23,7 +23,9 @@ and only the winners are written in Haskell. The general method of the fits: ski
   d(column)/d(constant), `hv_fit.py --free 't_.*[.]end'` fits only those, step = weight / compiled
   weight; yardstick on the `eval` column of `TuneSGD -X -c` (its feature columns ignore config eval
   parameters). Left from the reviews: safe checks and pawn shelter as eval terms (44 shows no bias for
-  them), forks, tangents of the king attack constants (they must become eval parameters first).
+  them), forks. King attack constants: eval parameters on the local branch `kspar`, tangents (`--set
+  kstan`, 47): at their optimum. A hidden constant becomes a parameter on a branch first (identity:
+  export byte identical, perf nodes), then the tangent fit, then the yardstick on the `eval` column.
 - Bias tables: run `hv_bias.py` per group of sources (self-play, stronger, even, ahead; hard links of the
   export files per group), otherwise the k of the opponents poses as a bias; below about 100k validation rows
   a group's gains of +-1% are noise. Its descriptors cover material and pawn structure; `--king` adds king
