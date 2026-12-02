@@ -216,6 +216,8 @@ forced: game 1276 against CT800 1.46, 37 legal moves, about 1.7 s left (11.4 s u
 used all of it plus 121 ms. No forced-move loss any more (the race is fixed in games). Open: a rare overrun in
 normal positions near the low clock (3 in about 8000 games of `r100a` / `r100b`, overruns 105-121 ms), no log to
 see whether the search ignored its hard limit or stalled; reproduce only if it grows.
+2026-12-02 MEMO `sp-odds-b` (`r100b` against `r100b-t2`, 5000 games at 10+0.1 / 20+0.2): no time loss at all
+(`sp-odds-a` with `r100a`: 51), also no overrun in a normal position.
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
