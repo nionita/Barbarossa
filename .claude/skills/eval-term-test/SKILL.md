@@ -1,0 +1,73 @@
+---
+name: eval-term-test
+description: How to refine an existing term of Barbarossa's HCE or add a new one - choosing the term (eval reviews, bias tables, score test), testing it in Python on the exported positions before any Haskell, fitting it on top of the compiled eval, the bar a loss gain must pass, implementing the winner, the checks (identity, symmetry, perft, speed), the matches (10k nodes, SPRT on MEMO) and where results are recorded. Use it whenever an eval term is proposed, refined, screened, fitted, implemented or judged - passed pawns, king attack, safe checks, pawn shelter, forks, the tangent export of hidden eval constants - even if the user only says "let's improve the eval" or names a term.
+---
+
+# Testing an eval term (Barbarossa)
+
+Why this order: the self-play refits converged (`history/TUNING-HISTORY.md` 34, 36) and a refit on 2.3M positions of
+timed 1.0.0 games moved the loss by -0.08% (40): the eval is at the fixed point of its features. Gains must come from
+features the fit cannot reach yet. Each term costs speed and a match costs hours, so a term is tested on data first
+and only the winners are written in Haskell. The general method of the fits: skill `on-policy-tuning`, `TUNING.md`.
+
+## 1. Choose 1-2 terms
+
+- Proposals from reading the code (2026-11-14), on rel100: `Eval/EVAL-REVIEW-EXISTING.md` (refine: passed pawns,
+  king attack), `Eval/EVAL-REVIEW-MISSING.md` (new: safe checks, pawn shelter and storm), `Eval/FORK-TERMS.md` (pawn
+  push forks), `Eval/TUNING-REVIEW.md` (1: tangent export of the hidden constants; 6: screening). Older list:
+  `TUNING.md` "Ideas to try" 3.
+- Refine before adding: a refined term replaces a hand-set shape by features the fit can weigh.
+- Let the data rank them: bias tables (`hv_bias.py`) by a descriptor of the term, split by source (an error against
+  strong opponents but not in self-play is a blind spot), and the score test (section 3).
+- Say before testing which term, which features, and what loss gain you expect.
+
+## 2. Data and prior
+
+- Benchmark: the export of the 1.0.0 games, `C:\Learn\Tune\r100fit` (`prep\` per source with shard s4 held out,
+  `exp-train`, `exp-val`; val files `a_*` = selection, `b_*` = test, because `hv_fit.py` splits the sorted val files
+  in halves). Sources in `C:\Learn\Tune\hvar\ugdata`, list in `C:\Learn\Data\DATA.md`; finding 40 has the commands.
+- The compiled eval is the prior: the export holds it, the fit learns corrections (weights free from their compiled
+  values, PST ridge centred on them, new features from 0). After a term is compiled in, export again with the new
+  build: the next test starts from the new prior.
+- Fit with an offset and k per source: `--sources '^(?:[ab]_)?(.+?)-(?:tr|va)-' --source-k`.
+
+## 3. Test in Python, no Haskell
+
+- The feature harness (BarbarossaTuning; write it at its first use and put its command here): computes candidate
+  features from the FEN of every exported row (python-chess or bitboards), white minus black, mid/end as the eval
+  splits them (game phase), and adds them as columns that `hv_fit.py` fits from weight 0.
+- Refining an existing term: `hv_fit.py --drop <weight>` takes its compiled contribution out of the eval; the refined
+  features go in as new columns (finding 39 used `--drop` this way).
+- Score test: the gradient of the loss at weight 0 ranks many candidates in one pass, without a refit. A feature
+  that is nearly a combination of existing ones (or of the PST) looks big and gains nothing: rank by the expected
+  gain after a refit, `g' S^-1 g / 2` with the Schur complement `S` (`TUNING-REVIEW.md` 6).
+- Shapes (thresholds, distances, tables) are scanned as a few variants, chosen on the selection loss. Values of
+  linear features are not guessed: the fit gives them.
+- Fit weights and new features with the PST fixed (`--models hce,hce-tuned`); the PST overfits on this data (40).
+
+## 4. The bar
+
+- Report the test loss against the compiled eval with the selection loss beside it; the two halves differ by
+  0.1-0.2% from noise alone (40). Interval by game blocks: `hv_cand_eval.py`.
+- A gain in play needs about -0.8 .. -1% test loss (yardstick offset, finding 29): the drawishness scale gave -2.0%
+  and +4 Elo timed (37), the engine games x5 -2.2 .. -2.8% and +27 (38). Below the bar: record, do not implement.
+
+## 5. Implement the winner
+
+- On a feature branch from rel100 (identity = branch name, `AGENTS.md`); weights in `Struct/Weights.hs` with the
+  fitted values (`scripts/config_to_weights.py`), the term in `Eval/Core.hs`, linear in its weight (the export must
+  stay linear: `TuneSGD -X` reports "Term sum not linear").
+- Checks: `TuneSGD -X` of the new build gives the Python model's eval on the benchmark positions; symmetry
+  eval(p) = eval(colour flip of p) on a data set (`TUNING.md` 3 d); perft (`AGENTS.md`); speed with the
+  deterministic perf build (`PROFILING.md`; 1-2% accepted while exploring, optimised before a release).
+
+## 6. Matches and records
+
+- Prediction before every match, in the register (`SEARCH-IDEAS.md` on rel100, skill `search-idea-test`).
+- First SelfPlay at 10k nodes against the compiled engine (`on-policy-tuning` 4: gains show more at depth), then an
+  SPRT on MEMO at 10+0.1 (eval changes; skill `match-runs`), gain bounds [0, 5].
+- Records: a finding in `history/TUNING-HISTORY.md` (data, features, fit numbers, matches; a summary row), the state
+  and the idea list in `TUNING.md`, the match in the register; a term below the bar is a finding too (what was tried).
+
+The source of this skill is `.claude/skills/eval-term-test` on rel100; the copy in `~/.claude/skills/eval-term-test` makes
+it available on all branches. Change both.
