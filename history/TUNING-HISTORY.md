@@ -38,6 +38,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 41 | Passed pawns as 44 additive features (review `Eval/EVAL-REVIEW-EXISTING.md` 2), tested in Python | added -0.18% test (-0.09% beyond the weight refit), replacing the term -0.08% | no gain, not implemented |
 | 42 | Bias tables of the 1.0.0 games by source group (self-play, stronger, even, ahead) | self-play: drawishness again (50 moves, pawnless) 1.7%; all groups: queen against rook (+ minor) overrated 70-94 cp, 0.2-0.6% | candidates: imbalance term; scale known (37) |
 | 43 | Material imbalance features (queen against rook etc., from 42), tested in Python | -0.23% test beyond the weight refit (selection -0.12%); queen against rook -77 cp | below the bar, not implemented |
+| 44 | King safety descriptors in the bias tables (shelter, open files, attackers, safe checks, queens) | self-play nothing beyond drawishness; against engines the attack on the enemy king underrated (+25 cp for 2 against 0 attackers), +0.13 .. +0.26% | small; candidate: king attack features |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -451,6 +452,21 @@ valleys problem); piece value constants with variant builds (done differently: m
     (-0.8 .. -1%, 29) because the pattern is rare (1.2% of the rows); not implemented. If ever: one value (mid =
     end, about -75 cp) for Q v R, a constant in the material part, nearly free in speed.
     Work files `C:\Learn\Tune\r100fit` (`exp-imb-*`, `fit-imb`, `fit-imb.log`).
+
+44. King safety in the bias tables (`hv_bias.py --king`, python-chess; pairs own / opponent from the side to move):
+    shelter pawns in front of the king (0..3, x = king not on its first two ranks), files of the king and beside
+    it without an own pawn, enemy pieces (not pawns) attacking the king zone (0..3+), squares from which an enemy
+    piece can give a safe check now (0..2+), queens. Per source group as 42. Self-play: open files +0.45%, shelter
+    +0.37% alone, but in the joint model with the 50 moves counter, pawn count and imbalance all king descriptors
+    together add +0.01%: they stand in for the drawishness (both kings open = end game, k 133 against 78). Against
+    other engines the attackers on the king zone show an offset, independent of imbalance and counter (forward
+    selection: stronger +0.26% after imbalance, even +0.13%): the side attacking the enemy king with more pieces
+    does better than its eval says, attackers own / opponent (offset for the side to move, cp): stronger 0/2 +25,
+    2/0 -25, 1/3 +47, 3/1 -50; even 0/2 +25, 2/0 -18, 1/3 +55. Not in self-play (both sides share the blind spot)
+    and not in the Barbarossa-ahead group (51k rows, noise). Shelter, open files and safe checks give nothing
+    against other engines. Reading: the king attack is underrated by about 12 cp per attacking piece against
+    other engines; as a bound 0.1-0.3% of the loss in those groups, below the bar. Files `C:\Learn\Tune\r100fit\bias`
+    (`king-<group>.txt`, `joint-king-*.txt`).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

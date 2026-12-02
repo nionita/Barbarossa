@@ -27,6 +27,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   the weight refit). Not implemented.
 - 2026-12-03: bias tables by source group (42): drawishness again in self-play (known, 37); queen against rook
   overrated by about 75 cp in all groups, as a feature -0.23% test loss (43): below the bar, not implemented.
+- 2026-12-03: king safety in the bias tables (44): nothing in self-play beyond drawishness; against other engines
+  the attack on the enemy king is underrated (about 12 cp per attacker), 0.1-0.3% at most. No single large
+  blind spot left that these descriptors can see.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

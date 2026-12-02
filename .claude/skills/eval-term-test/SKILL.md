@@ -20,7 +20,9 @@ and only the winners are written in Haskell. The general method of the fits: ski
 - Done: passed pawns (41, no gain); bias tables by source group (42); imbalances (43, -0.23%, below the bar).
 - Bias tables: run `hv_bias.py` per group of sources (self-play, stronger, even, ahead; hard links of the
   export files per group), otherwise the k of the opponents poses as a bias; below about 100k validation rows
-  a group's gains of +-1% are noise. Its descriptors cover material and pawn structure, not king safety.
+  a group's gains of +-1% are noise. Its descriptors cover material and pawn structure; `--king` adds king
+  safety (shelter, open files, attackers, safe checks, queens; finding 44). Judge a descriptor in the joint
+  model (`--joint`): alone it may stand in for drawishness.
 - Let the data rank them: bias tables (`hv_bias.py`) by a descriptor of the term, split by source (an error against
   strong opponents but not in self-play is a blind spot), and the score test (section 3).
 - Say before testing which term, which features, and what loss gain you expect.
