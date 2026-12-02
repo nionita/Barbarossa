@@ -17,6 +17,7 @@ and only the winners are written in Haskell. The general method of the fits: ski
   push forks), `Eval/TUNING-REVIEW.md` (1: tangent export of the hidden constants; 6: screening). Older list:
   `TUNING.md` "Ideas to try" 3.
 - Refine before adding: a refined term replaces a hand-set shape by features the fit can weigh.
+- Done: passed pawns (41, no gain).
 - Let the data rank them: bias tables (`hv_bias.py`) by a descriptor of the term, split by source (an error against
   strong opponents but not in self-play is a blind spot), and the score test (section 3).
 - Say before testing which term, which features, and what loss gain you expect.
@@ -33,9 +34,14 @@ and only the winners are written in Haskell. The general method of the fits: ski
 
 ## 3. Test in Python, no Haskell
 
-- The feature harness (BarbarossaTuning; write it at its first use and put its command here): computes candidate
-  features from the FEN of every exported row (python-chess or bitboards), white minus black, mid/end as the eval
-  splits them (game phase), and adds them as columns that `hv_fit.py` fits from weight 0.
+- The feature harness `hv_feat.py` (BarbarossaTuning) computes candidate features from the FEN of every exported
+  row (python-chess, the engine's passed pawn and attack definitions), mover minus other like the eval's columns,
+  and writes the exports with the new columns and `weights.csv` extended at 0; `hv_fit.py` fits them from 0, mid
+  and end. A new term is a new set in it (`SETS`). First check that it sees positions as the engine does:
+  `hv_feat.py --set <set> --src exp-val --check <compiled column> --limit 3000` (passed pawns: 0 differences).
+  Then `hv_feat.py --set <set> --src exp-train --out exp-<set>-train` (and val), and
+  `hv_fit.py --train exp-<set>-train --val exp-<set>-val --out fit-<set> --models hce,hce-tuned` with the
+  source options of section 2: once added, once with `--drop <old weight>` (finding 41).
 - Refining an existing term: `hv_fit.py --drop <weight>` takes its compiled contribution out of the eval; the refined
   features go in as new columns (finding 39 used `--drop` this way).
 - Score test: the gradient of the loss at weight 0 ranks many candidates in one pass, without a refit. A feature

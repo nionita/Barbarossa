@@ -35,6 +35,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 38 | Engine games (off-policy positions, on-policy labels) weighted in the refit under the new scaling | x1: 0, x5: +22.7 at 10k nodes, timed +27.3 +- 6.0; x15: +9.9 | worked (x5, branch w5) |
 | 39 | Eval simplification: centre attacks of pawns, knights, king into the PST (branch esimp) | +0.006% loss, +6.6 +- 6.4 Elo at 10k nodes against w5; ewKingPlaceCent +0.073% (kept) | done (40 weights) |
 | 40 | Refit on timed games of `r100b` (1.0.0 dev, 2026-12): self-play with time odds, 0.8.0, 16 engines | weights -0.08% test loss, PST +0.11% (overfit) | fixed point, no candidate |
+| 41 | Passed pawns as 44 additive features (review `Eval/EVAL-REVIEW-EXISTING.md` 2), tested in Python | added -0.18% test (-0.09% beyond the weight refit), replacing the term -0.08% | no gain, not implemented |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -399,6 +400,23 @@ valleys problem); piece value constants with variant builds (done differently: m
     the same kind will not move it (the PST needs far more games: 25k training games here against 80k+ in
     rounds 2-3, and those gave little too). Gains must come from new terms (hidden variables, 37) or from the
     search. Work folder `C:\Learn\Tune\r100fit` (prep, export, `fit1`, `fit1.log`; regenerable).
+
+41. Passed pawns refined as additive features (first term of skill `eval-term-test`; review
+    `Eval/EVAL-REVIEW-EXISTING.md` 2). Harness `hv_feat.py --set pass` (BarbarossaTuning): features from the FEN of
+    every row of the finding 40 export, mover minus other: per rank class (2-3, 4, 5, 6, 7) passed, stop square
+    empty, stop square safe, free path (5-7), weak (attacked, undefended, owner not to move: the `epPassMin` case),
+    connected or protected; own and enemy king distance 1..7 to the stop square times r - 1; own and enemy rook or
+    queen behind with line of sight; 44 features, 88 weights. Check: the harness recomputes the compiled term
+    (`perPassedPawn` with the compiled `epPass*`) exactly, 132k rows, 0 differences (engine leaf FENs may end the
+    board with "/": stripped). Fit (weights only, PST fixed, offset and k per source; split of 40), test / selection
+    loss against the compiled eval: weights refitted -0.083% / -0.28% (40), with the features added -0.175% /
+    -0.39%, with the features replacing the term (`--drop ewPassPawnLev`) -0.084% / -0.24%. The replacement takes
+    the 9% loss of the dropped term back completely and its weights are sensible (end game: passed pawn on the 7th
+    +246 cp, own king far -20 cp, enemy king far +20 cp, rook behind +12 / enemy -24 cp, weak pawn on the 7th -169
+    cp; units 1/8 cp in the fit), but it predicts no better than the hand-set product; added on top it gains
+    0.09%, a tenth of the bar (-0.8 .. -1%). Not implemented. Reading: the passed pawn shape is not where the eval
+    loses; the defects of the review (blockers, line of sight, connected passers) cost little loss on these games.
+    Work files `C:\Learn\Tune\r100fit` (`exp-pass-*`, `fit-pass-add`, `fit-pass-drop` and their logs).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
