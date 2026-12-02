@@ -236,6 +236,16 @@ work before a release.
 Reviews from reading the code (2026-11-14): `Eval/EVAL-REVIEW-EXISTING.md` (king attack, passed pawns),
 `Eval/EVAL-REVIEW-MISSING.md` (safe checks, pawn shelter and storm), `Eval/FORK-TERMS.md`, `Eval/TUNING-REVIEW.md`. Threat
 features in the HCE (S14). NNUE: not on the list (user).
+2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
+tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
+errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the
+constants moved against the fitted step, `det2` (2 x, loss +0.32% selection / +0.36% test) and `det4` (4 x, +0.75 /
++0.77%), SelfPlay `kspar` with the config against `kspar` compiled (= rel100 eval), 10k games each at 10k and at 1000
+nodes on MEMO. **Prediction** if the loss is a fair guide (finding 29: 15 .. 20 Elo per 1% at 1000 nodes, more at
+10k nodes, sp-both x4.5): 1000 nodes `det2` -6 (-3 .. -10), `det4` -13 (-8 .. -20); 10k nodes `det2` -12 .. -25,
+`det4` -25 .. -55; Elo roughly proportional to the loss (`det4` / `det2` about 2.2). The user's hypothesis instead:
+`det2` costs clearly more than its share (worse than -10 at 1000 nodes, near `det4`): then the loss underrates the
+constants and a tuning in play (SPSA on `epKs*`, `epPass*`) is worth a try.
 
 ### Root best move deprioritized deeper (status: open)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
