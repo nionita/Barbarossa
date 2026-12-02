@@ -37,6 +37,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 40 | Refit on timed games of `r100b` (1.0.0 dev, 2026-12): self-play with time odds, 0.8.0, 16 engines | weights -0.08% test loss, PST +0.11% (overfit) | fixed point, no candidate |
 | 41 | Passed pawns as 44 additive features (review `Eval/EVAL-REVIEW-EXISTING.md` 2), tested in Python | added -0.18% test (-0.09% beyond the weight refit), replacing the term -0.08% | no gain, not implemented |
 | 42 | Bias tables of the 1.0.0 games by source group (self-play, stronger, even, ahead) | self-play: drawishness again (50 moves, pawnless) 1.7%; all groups: queen against rook (+ minor) overrated 70-94 cp, 0.2-0.6% | candidates: imbalance term; scale known (37) |
+| 43 | Material imbalance features (queen against rook etc., from 42), tested in Python | -0.23% test beyond the weight refit (selection -0.12%); queen against rook -77 cp | below the bar, not implemented |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -436,6 +437,20 @@ valleys problem); piece value constants with variant builds (done differently: m
     and one pawn up in rook endings (R v R p+-1, -25 cp: overrated). Candidates: an additive imbalance term
     (queen against rook, queen against rook and minor; linear, cheap), to be tested with `hv_feat.py`.
     Files `C:\Learn\Tune\r100fit\bias` (`bias-<group>.txt`, `joint-self.txt`, `joint-strong.txt`).
+
+43. Material imbalance features (from 42; `hv_feat.py --set imb`): +1 / -1 when the side to move has / faces the
+    pattern of queen, rook and minor differences: Q+1 R-1 (queen against rook), Q+1 R-1 m-1, Q+1 R-2, Q+1 m-3, R+1 m-1
+    (the exchange), R+1 m-2, Q+1 R-1 m-2. Fit as 41 (weights and the 7 features, PST fixed): test / selection loss
+    against the compiled eval -0.316% / -0.40%, against -0.083% / -0.28% for the weights alone: the features gain
+    -0.23% / -0.12%. Mid and end weights are nearly collinear (each pattern lives in a narrow phase range: +3910 /
+    -2903 for Q v R); the value where the pattern occurs (training rows, median and p10 .. p90, cp for the side
+    with the queen or rook): queen against rook -77 (-159 .. -23, 19k rows, median phase 59), against three minors
+    -107 (461 rows), against rook and minor -8, against two rooks +10, the exchange -3, rook against two minors -3.
+    So the error of 42 is the plain queen against rook (in end games with pawns: the queen side is overrated by
+    about 75 cp), the other patterns are priced right by the PST material. The gain is a quarter of the bar
+    (-0.8 .. -1%, 29) because the pattern is rare (1.2% of the rows); not implemented. If ever: one value (mid =
+    end, about -75 cp) for Q v R, a constant in the material part, nearly free in speed.
+    Work files `C:\Learn\Tune\r100fit` (`exp-imb-*`, `fit-imb`, `fit-imb.log`).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

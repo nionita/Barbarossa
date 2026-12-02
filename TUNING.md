@@ -25,6 +25,8 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   fixed point. More data of the same kind will not help; new terms or the search must bring the gains.
 - 2026-12-03: passed pawns as 44 additive features (review, 41): no better than the compiled term (-0.09% beyond
   the weight refit). Not implemented.
+- 2026-12-03: bias tables by source group (42): drawishness again in self-play (known, 37); queen against rook
+  overrated by about 75 cp in all groups, as a feature -0.23% test loss (43): below the bar, not implemented.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
