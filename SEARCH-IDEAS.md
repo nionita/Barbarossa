@@ -211,6 +211,11 @@ with ponderhit and stop, forced positions, `go depth 1`. No games played. Status
 2026-12-01 MEMO `ug-mbgp-a` (`r100a`, without the fix, against 4 engines at 10+0.1, 4000 games): 11 `r100a` time
 losses, 9 on a forced move (the race again), 2 not forced (27 and 5 legal moves, overruns 112 / 105 ms; `sp-odds-a` had
 2 such in 51): watch the `r100b` runs (`sp-odds-b`, `ug-cjec-a`) for time losses that are not forced.
+2026-12-02 MEMO `ug-cjec-a` (`r100b`, with the fix, 4000 games at 10+0.1 against 4 engines): 1 time loss, not
+forced: game 1276 against CT800 1.46, 37 legal moves, about 1.7 s left (11.4 s used in 31 moves), the last search
+used all of it plus 121 ms. No forced-move loss any more (the race is fixed in games). Open: a rare overrun in
+normal positions near the low clock (3 in about 8000 games of `r100a` / `r100b`, overruns 105-121 ms), no log to
+see whether the search ignored its hard limit or stalled; reproduce only if it grows.
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
