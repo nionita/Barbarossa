@@ -20,6 +20,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   round 2 added little (+7 at 10k nodes), round 3 nothing (36).
 - The self-play iteration has converged: rounds 1, 2, 3 gave -1.85%, -0.39%, -0.22% loss on the yardstick
   (36). New information came from a missing variable (drawishness, 37) and from games against other engines (38).
+- 2026-12-03, 1.0.0 dev: a refit on 2.3M positions of timed `r100b` games (self-play with time odds, against
+  0.8.0 and 16 engines) gives -0.08% test loss for the weights, the PST overfits (40): the eval is still at its
+  fixed point. More data of the same kind will not help; new terms or the search must bring the gains.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

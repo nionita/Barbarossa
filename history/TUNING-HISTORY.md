@@ -34,6 +34,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 37 | Hidden variables: drawishness scale (bias tables, fitted scale factors, 50 moves scale) | -2.0% loss; +10.6 at 10k nodes, timed +3.7 +- 5.7 (8000 games); strong 50 moves scale -4 | worked, small (about +4 Elo) |
 | 38 | Engine games (off-policy positions, on-policy labels) weighted in the refit under the new scaling | x1: 0, x5: +22.7 at 10k nodes, timed +27.3 +- 6.0; x15: +9.9 | worked (x5, branch w5) |
 | 39 | Eval simplification: centre attacks of pawns, knights, king into the PST (branch esimp) | +0.006% loss, +6.6 +- 6.4 Elo at 10k nodes against w5; ewKingPlaceCent +0.073% (kept) | done (40 weights) |
+| 40 | Refit on timed games of `r100b` (1.0.0 dev, 2026-12): self-play with time odds, 0.8.0, 16 engines | weights -0.08% test loss, PST +0.11% (overfit) | fixed point, no candidate |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -381,6 +382,23 @@ valleys problem); piece value constants with variant builds (done differently: m
     identical to w5 with -c esimp-knp.cfg (504k positions), perft passes. At 10k nodes against w5: +6.6 +- 6.4
     (8000 games). Speed (perf builds with the same eval, same tree, MEMO): the build without the terms was 2.2%
     slower than the one with them at weight 0, a code generation / layout effect of GHC, not a cost of the terms.
+
+40. Refit on timed games of `r100b` (2026-12-03; eval = 0.9.0 = 0.8.0 plus endgame specials, search of 0.9.0
+    and 1.0.0). Data: MEMO runs with the data build (`-d`, joined by `uci_data.py` / `finish_data_run.py`; list in
+    `C:\Learn\Data\DATA.md`): self-play with time odds 10+0.1 against 20+0.2 (`sp-odds-a` with `r100a`, `sp-odds-b`,
+    both sides), against 0.8.0 (`w5`) at double time (`sp-v080-a`, both sides), and 16 engines at equal time or
+    with Barbarossa at double time (`ug-qd-a`, `ug-mbgp-a`, `ug-cjec-a`, `ug-gzs-a`, `ug-cjo-a`; Barbarossa 27-67%
+    per opponent): about 2.3M positions, 22 sources. Prep per source (`hv_prep_sp.py`, shard s4 held out, game
+    disjoint), export with the rel100 build (linear, reconstruction 0.5 cp mean), `hv_fit.py` with an offset and k
+    per source, all sources x1 (engine games are 45% of the training positions here): training 1.60M, selection
+    270k, test 278k. Test loss against the compiled eval: weights refitted -0.083% (selection -0.28%), weights +
+    PST +0.109% (best tau 80 at the edge, selection -0.20%, test - train +1.0%: overfit; the PST takes a material
+    shift by phase, about +50 cp mid / -35 cp end for the minor pieces). Far below the -0.8 .. -1% the yardstick
+    needs before a gain in play (29), no candidate built, no match. Reading: the eval is still at the fixed point
+    of rounds 2-3 (36) for the positions of the 1.0.0 search and of games against other engines; more games of
+    the same kind will not move it (the PST needs far more games: 25k training games here against 80k+ in
+    rounds 2-3, and those gave little too). Gains must come from new terms (hidden variables, 37) or from the
+    search. Work folder `C:\Learn\Tune\r100fit` (prep, export, `fit1`, `fit1.log`; regenerable).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
