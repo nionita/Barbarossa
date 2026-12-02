@@ -39,6 +39,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 42 | Bias tables of the 1.0.0 games by source group (self-play, stronger, even, ahead) | self-play: drawishness again (50 moves, pawnless) 1.7%; all groups: queen against rook (+ minor) overrated 70-94 cp, 0.2-0.6% | candidates: imbalance term; scale known (37) |
 | 43 | Material imbalance features (queen against rook etc., from 42), tested in Python | -0.23% test beyond the weight refit (selection -0.12%); queen against rook -77 cp | below the bar, not implemented |
 | 44 | King safety descriptors in the bias tables (shelter, open files, attackers, safe checks, queens) | self-play nothing beyond drawishness; against engines the attack on the enemy king underrated (+25 cp for 2 against 0 attackers), +0.13 .. +0.26% | small; candidate: king attack features |
+| 45 | King attack as 14 additive features (review `Eval/EVAL-REVIEW-EXISTING.md` 1, 44), tested in Python | added -0.03% test beyond the weight refit; replacing `kingSafe` +0.22% (worse than the compiled term) | no gain, not implemented |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -467,6 +468,24 @@ valleys problem); piece value constants with variant builds (done differently: m
     against other engines. Reading: the king attack is underrated by about 12 cp per attacking piece against
     other engines; as a bound 0.1-0.3% of the loss in those groups, below the bar. Files `C:\Learn\Tune\r100fit\bias`
     (`king-<group>.txt`, `joint-king-*.txt`).
+
+45. King attack as additive features (`hv_feat.py --set katt`; review `Eval/EVAL-REVIEW-EXISTING.md` 1, signal of
+    44): attack of the side to move on the enemy king minus the other's, zone = the 8 squares next to the king:
+    attacking pieces counted per piece (knights, bishops, rooks, queens touching the zone; indicators 1, 2, 3, 4+),
+    the same only with the attacker's queen on the board, a weighted sum (N 2, B 2, R 3, Q 5), zone squares
+    attacked, attacked and undefended by the defender's pieces (king excluded), safe flight squares of the king,
+    safe checks (N, B, R, Q) and safe queen checks; 14 features. Fit as 41: test / selection loss against the
+    compiled eval: weights refitted -0.083% / -0.28%, features added -0.115% / -0.35% (the features gain 0.03% /
+    0.07%), `--drop ewKingSafe` and the features replacing it +0.218% / -0.12%: dropping the compiled king attack
+    costs 0.94% (its baseline), the 14 linear features take back 0.72% of it, not all. The compiled `kingSafe`
+    (cubic `attCoef` over attacker types and zone squares, the queen gate) carries more than these features,
+    despite the defects the review names; added on top they find almost nothing left. The signal of 44 (about
+    12 cp per attacker against other engines) is too small and too local to show in the loss. Not implemented.
+    Reading over 41-45: the refinements proposed by reading the code (passed pawns, king attack) predict no
+    better than the compiled terms; the bias tables find drawishness (known, not a good lever) and small blind
+    spots (queen against rook 0.23%, king attack 0.1-0.3%), each a quarter of the bar or less. The HCE is at the
+    limit of what this data and this loss can show; the next gains are more likely in the search.
+    Work files `C:\Learn\Tune\r100fit` (`exp-katt-*`, `fit-katt-add`, `fit-katt-drop` and logs).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

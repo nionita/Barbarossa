@@ -30,6 +30,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
 - 2026-12-03: king safety in the bias tables (44): nothing in self-play beyond drawishness; against other engines
   the attack on the enemy king is underrated (about 12 cp per attacker), 0.1-0.3% at most. No single large
   blind spot left that these descriptors can see.
+- 2026-12-03: the king attack as 14 additive features (45): -0.03% added, worse than the compiled `kingSafe` as
+  a replacement. Over 41-45: no refinement or new term passes the bar; the next gains are more likely in the
+  search.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

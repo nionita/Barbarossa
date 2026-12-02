@@ -17,7 +17,10 @@ and only the winners are written in Haskell. The general method of the fits: ski
   push forks), `Eval/TUNING-REVIEW.md` (1: tangent export of the hidden constants; 6: screening). Older list:
   `TUNING.md` "Ideas to try" 3.
 - Refine before adding: a refined term replaces a hand-set shape by features the fit can weigh.
-- Done: passed pawns (41, no gain); bias tables by source group (42); imbalances (43, -0.23%, below the bar).
+- Done: passed pawns (41, no gain); bias tables by source group (42); imbalances (43, -0.23%, below the bar);
+  king safety bias tables (44); king attack features (45, no gain, worse than `kingSafe` as replacement).
+  Left from the reviews: safe checks and pawn shelter as eval terms (44 shows no bias for them), forks,
+  the tangent export of the hidden constants (`TUNING-REVIEW.md` 1).
 - Bias tables: run `hv_bias.py` per group of sources (self-play, stronger, even, ahead; hard links of the
   export files per group), otherwise the k of the opponents poses as a bias; below about 100k validation rows
   a group's gains of +-1% are noise. Its descriptors cover material and pawn structure; `--king` adds king
