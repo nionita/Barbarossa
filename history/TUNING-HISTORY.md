@@ -53,6 +53,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 56 | Scale table of 54 in the engine (branch `sctab`, 140 factors in `drawScale`, switch `epScTab`) | data -0.87% +- 0.31 test loss; 10k nodes, 8004 games: the table **-15.6 +- 6.4** (table off scores 52.2%) | rejected: a better loss of a scale table does not carry into play, it loses clearly; each part alone loses too (pawns -7.9, pieces -6.2, phase x pawns -6.9, signatures -4.3, each +- 6.3, MEMO 10k nodes): no part to keep |
 | 57 | Static eval against the root score at 287,912 roots of the 1.0.0 games (every 8th search, `root_positions.py`) | err = root score - eval: median -6, sd 224; P(err < -100) quiet 9.5%, own piece threatened 16.1%, opponent's piece capturable 13.0%; quiet by phase 3.8% (full material) .. 13.1% (end games); threat features explain 26% of the variance, nearly all of it the capture | RFP's +100 with own pieces hanging fits; no case for cutting more when an opponent piece hangs; the error grows 3x from the middle game to the end game: a phase-dependent RFP margin is the open lever |
 | 58 | Blind spots against Stockfish 16 (`ug-sf-a`, 2400 games at 10+0.1, `r100b` 0.4%): 1,556 windows, 11,671 positions where Barbarossa sees about equal and Stockfish already +150 | matched on phase and Barbarossa's score: exposed kings (shelter, open files: TV 0.24-0.25), passed pawns (0.17) and imbalances (0.16) on either side; Barbarossa's own king safety, mobility, advanced attacks and space lower; the disagreement with Stockfish explained 2.7% by score and phase, 10.7% with the eval columns, king safety and mobility first | sharp, unbalanced positions; at equal score the eval underrates a deficit in king safety and mobility against a strong opponent (self-play shows no such bias, 44); a hint, not a measure: next a fit with the blind set as a source |
+| 59 | Refit of the HCE weights on the benchmark of 40 plus the blind set of 58 as a source of its own (x1, x5, x20), PST fixed | blind test (held-out games) against the compiled eval: benchmark-only refit -8.1%, x1 -10.1%, x5 -19.1%, x20 -24.7%; benchmark test against its own refit: x1 +0.01%, x5 +0.18%, x20 +1.0%; mobility, king threat and king safety weights grow with the blind weight | the refit of 40 already points the way the blind spots want, the blind set extends it; x5 buys -19% on blind positions for +0.18% elsewhere; no Elo scale for the blind loss: a screen decides (`bsw-fit1`, `bsw-bs5`) |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -760,6 +761,27 @@ valleys problem); piece value constants with variant builds (done differently: m
     of the variance, and all windows end in losses (no label signal beyond the evals). Next: the blind set as a
     source of its own in a fit (offset and k per source) on top of `sp50x-a`/`-b` (and `-c`), to see whether king
     safety and mobility weights move and the yardstick on the other sources holds.
+59. Blind set of 58 in a refit (user's go-ahead after 58). Data: the benchmark of 40 (`C:\Learn\Tune\r100fit`,
+    1.6M training rows, its selection and test halves) plus the blind windows as a source `bs` with its own offset
+    and k: shards 1-3 for training (8,848 rows), shard 4 split by game into selection (1,371) and test (1,452)
+    (`C:\Learn\Tune\bsfit`). `hv_fit.py --models hce,hce-tuned --sources ... --source-k`, PST fixed, the blind
+    source weighted x1, x5, x20 (`--weight '^bs=5'`). Benchmark test loss (without blind rows) of hce-tuned:
+    x1 0.078600, x5 0.078733, x20 0.079379, against 0.078590 of the refit without the blind set (40's fit1) and
+    0.078655 compiled. Blind test loss with c and k fitted on the blind training rows, each config exported
+    (`ctrl\`): compiled 0.1518, fit1 0.1395 (-8.1%), x1 0.1364 (-10.1%), x5 0.1228 (-19.1%), x20 0.1143
+    (-24.7%); selection half alike. Weights moving with the blind weight (fit1 -> x1 / x5 / x20, compiled first):
+    rook mobility mid 40: 46 -> 50 / 62 / 85, knight mobility end 30: 34 -> 36 / 43 / 60, queen mobility mid 19:
+    31 -> 32 / 36 / 43, king threat mid -170: -332 -> -340 / -377 / -472, king safety mid 1: 1.3 -> 1.4 / 1.6 /
+    2.0, king pawn distance mid -47: -4 -> 7 / 43 / 106, advanced attacks end 5: 3 -> 4 / 8 / 18.
+    Reading: the refit of 40 (-0.08% on the benchmark, below the bar, never played) already removes 8% of the
+    blind loss: the benchmark holds the same signal, rare enough to count little in its loss. The blind set pushes
+    further along the same weights (mobility, king threat, king safety), as 58's diagnosis said, at a small cost on
+    the other data up to x5. Caveats: every blind label is a loss (the fit can only lower the eval where these
+    features say so; the benchmark keeps it honest), the blind test is 1,452 rows of about 150 games, and a blind
+    loss has no known Elo scale. Configs for a screen: `hvar\cand\bsw-fit1.cfg` (fit1 weights) and `bsw-bs5.cfg`
+    (x5), both with `epScTab = 0` for SelfPlay `sctab`; a screen at 10k nodes against `sctab-off.cfg`, and since
+    the gain is meant against stronger engines, a gauntlet against strong opponents rather than self-play
+    decides.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

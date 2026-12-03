@@ -65,6 +65,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
 - 2026-12-03: blind spots against Stockfish 16 (58): 11.7k positions where Barbarossa sees equal and Stockfish
   wins are sharp and unbalanced (exposed kings, passed pawns, imbalances); at equal score a deficit in king
   safety and mobility is worse than the eval says. Next: a fit with the blind set as its own source.
+- 2026-12-03: the blind set in a refit (59): the benchmark refit of 40 already cuts the blind loss 8%, with
+  the blind set x5 19% for +0.18% on the benchmark (mobility, king threat, king safety up). Configs
+  `bsw-fit1`, `bsw-bs5` wait for a screen.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
