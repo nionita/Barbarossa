@@ -49,6 +49,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
 - 2026-12-03: pawn storm and shelter on the king's files (51): no gain (test +0.09%, selection -0.12%).
 - 2026-12-03: threatened pieces of both sides (52, S14): no gain (test 0.000%); the threat idea goes to the
   search (pruning in interior nodes), not to the eval.
+- 2026-12-03: headroom test (53): a general model on the residuals gains -1.9% test, but -1.8% of it is a scale of
+  the eval by material and phase (drawishness: rook endings, opposite bishops, minor against pawns); additive
+  terms have only about -0.25% left. The eval lever on this data is a scale table, not new terms.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

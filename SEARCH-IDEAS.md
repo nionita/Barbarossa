@@ -259,6 +259,10 @@ user's GUI games against 0.9.0 (practical look, no measurement).
 values by pawns -0.14%, coarse weights at a finer scale -0.07%, pawn storm and shelter nothing, threatened
 pieces of both sides (the threat features of S14) nothing. The threat idea stays open in the search: threats
 in the pruning of interior nodes ("RFP: cut more when an opponent piece hangs").
+2026-12-03, headroom test (TUNING-HISTORY 53): a boosted model on the residuals gains -1.9% test, -1.8% of it as a
+scale of the eval by material and phase; additive terms about -0.25%, below the bar. Open: a scale table by
+material signature (rook endings 0.77, bishops 0.41, knight against bishop 0.79) and phase; expected few Elo
+(37: -2.0% gave +4).
 
 ### Root best move deprioritized deeper (status: open)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a

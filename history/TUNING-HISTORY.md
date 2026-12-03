@@ -47,6 +47,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 50 | Coarse weights at a finer scale (user's idea: `ewKingSafe` 1 / 0, `ewSpace` 1 / 0, `ewPassPawnLev` -1 / 8, `ewKingOpen`, `ewKingPlaceCent`, `ewKingPlacePwns`): only these free, continuous | all six test -0.068%, selection -0.22%; `ewKingSafe` alone 1 -> 1.4 test -0.05% | below the bar: the granularity costs little |
 | 51 | Pawn storm and shelter on the king's files (`hv_feat.py --set storm`, `Eval/EVAL-REVIEW-MISSING.md` 2; user: the storm as a forecast before the pawn reaches the king zone) | features over the weights alone: selection -0.12%, test +0.09% (worse); weights unstable | no gain, not implemented |
 | 52 | Threatened pieces of both sides (`hv_feat.py --set threat`, S14; user: `enPrise` counts only the mover's pieces) | features over the weights alone: selection +0.004%, test 0.000%; double threat about -1 cp per pawn unit | no eval error; the search route stays open |
+| 53 | Headroom on the residuals of the compiled eval (`hv_headroom.py`, gradient boosting, `TUNING.md` 3 c) | free correction -1.9% test (without the 50 moves counter), a scale of the eval alone -1.8%; beyond the scale additive -0.24% (tabular inputs), the full board nothing | additive terms have no headroom above the bar on this data; the lever left is a scale by material (drawishness) |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -610,6 +611,29 @@ valleys problem); piece value constants with variant builds (done differently: m
     is used for pruning, and the threat bitboards could steer RFP and futility (register: "RFP: cut more when an
     opponent piece hangs", S13, S12/S22 adopted for own hanging pieces). That is a search test (cut rates, games),
     not a loss test. Work files `C:\Learn\Tune\r100fit` (`exp-threat-*`, `fit-threat`, `fit-threat.log`).
+
+53. Headroom of the eval on its residuals (`TUNING.md` 3 c; user's choice after 49-52). `hv_headroom.py`
+    (BarbarossaTuning): a gradient boosted correction (sklearn HistGradientBoostingRegressor, Gauss-Newton steps,
+    early stopping on the selection half) on top of the compiled eval with offset and scale per source, on the
+    export of 40 (1.6M training rows, selection 270k, test 278k). Inputs "tab": the export's columns (eval, phase,
+    scale, special, all feature columns) and from the FEN piece counts, king squares, pawns per file (side to
+    move = own); "board": tab + the 768 piece-square indicators. Test / selection loss against compiled:
+    - free correction, tab with the 50 moves counter -2.19% / -2.35%; without it -1.88% / -2.32%;
+    - only a scale of the eval (z0 * (1 + g(x)), tab without the counter): -1.78% / -1.81%;
+    - scale first, then an additive correction on top: tab -2.01% / -2.22% (additive part -0.24% test), board
+      -1.78% / -2.33% (nothing on test: the 768 indicators overfit).
+    Where (free model): end games (phase < 64) about two thirds; rook against rook -0.45%, a lone minor against
+    pawns -0.4%, bishop against bishop -0.1%; about half in self-play, the other half spread over the engines.
+    Median scale factors (test rows): rook against rook 0.77, bishop against bishop 0.41 (mostly opposite
+    colours), knight against bishop 0.79, queen against queen 0.84; middle games with many pieces 1.1 .. 1.25
+    (one k per source is a compromise between phases). Reading: (a) no additive term, and no set of terms the
+    tabular inputs or the board can express, has headroom above the bar (-0.8 .. -1%) on this data: the
+    additive part is about -0.25%, which explains why 41-52 found little; (b) the headroom is a scale of the
+    eval by material and phase, the drawishness of 37 in a finer form (37: -2.0% loss, +4 Elo timed). A scale
+    changes the move choice only where it differs between the positions compared (trades into or out of an
+    ending), so its Elo per 1% is low. If the eval is to improve on this data, it is a scale table by material
+    signature (opposite bishops, rook endings, minor against pawns) and a phase dependent confidence, then
+    matches; new additive terms are not worth it. Work files `C:\Learn\Tune\r100fit` (`head-*`, logs).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

@@ -30,6 +30,8 @@ and only the winners are written in Haskell. The general method of the fits: ski
   combinations and piece values by pawns (`--set comb`, 49): -0.14%, below the bar. Coarse weights at a
   finer scale (50): -0.07%. Pawn storm and shelter (`--set storm`, 51): no gain. Threatened pieces of
   both sides (`--set threat`, 52): no gain; threats belong to the search (pruning), not the eval.
+  Headroom (`hv_headroom.py`, 53): additive terms have about -0.25% left on this data, below the bar;
+  the -1.8% scale (drawishness by material) is the lever. Run it again on new data before new terms.
 - Bias tables: run `hv_bias.py` per group of sources (self-play, stronger, even, ahead; hard links of the
   export files per group), otherwise the k of the opponents poses as a bias; below about 100k validation rows
   a group's gains of +-1% are noise. Its descriptors cover material and pawn structure; `--king` adds king
