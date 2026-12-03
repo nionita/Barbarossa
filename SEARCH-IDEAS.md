@@ -287,6 +287,9 @@ identical). Data gain of each part alone (factors of the joint fit, test loss, 9
 nodes. Prediction (hypothesis: the steps of a factor at a trade mislead the search; every trade changes the
 number of pieces): pieces (8) -8, signatures (32) -4, pawns (7) -3, phase x pawns (16) 0, each +- 6.5; the sum
 near the whole table's -15.6.
+2026-12-03, first part (MEMO, 8000 games at 10k nodes): pawns + pawn difference + wing (7) **-7.9 +- 6.3** (W/D/L
+2667 / 2483 / 2850, 48.9%); predicted -3 +- 6.5: worse than predicted, inside the interval; with a data gain of
+-0.43% the clearest loss per loss gain so far. Next: 8, 16, 32.
 
 ### Root best move deprioritized deeper (status: open)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
