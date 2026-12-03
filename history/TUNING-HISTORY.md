@@ -49,6 +49,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 52 | Threatened pieces of both sides (`hv_feat.py --set threat`, S14; user: `enPrise` counts only the mover's pieces) | features over the weights alone: selection +0.004%, test 0.000%; double threat about -1 cp per pawn unit | no eval error; the search route stays open |
 | 53 | Headroom on the residuals of the compiled eval (`hv_headroom.py`, gradient boosting, `TUNING.md` 3 c) | free correction -1.9% test (without the 50 moves counter), a scale of the eval alone -1.8%; beyond the scale additive -0.24% (tabular inputs), the full board nothing | additive terms have no headroom above the bar on this data; the lever left is a scale by material (drawishness) |
 | 54 | Scale table by material signature, phase and pawns on top of the compiled eval (`hv_scale_table.py`) | log factors, additive (158) -0.62% test / -0.58% sel; with phase x pawns cells (173) -0.85% / -0.77%; bound of any scale by piece counts and phase -0.80%, with pawn files -1.04%, with the eval -1.37% | at the lower edge of the bar; a compact form (refit drawScale, pawn difference, phase, ~20 signatures) would give about +2 Elo by 37 |
+| 55 | Loss weight of the engine games in the refit (as 38's x5), on the data of 40 | weights refitted with the engine sources x0.3 .. x4: test per group (95%) self-play +0.17 .. +0.82%, engines -0.15 .. -0.38%, all -0.05 .. +0.17%, each +-0.15 .. 0.4 | no weighting better than x1; the noise floor of one candidate on this test half is about +-0.15% |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -659,6 +660,23 @@ valleys problem); piece value constants with variant builds (done differently: m
     measurable by an SPRT in reasonable time. A compact form for the engine: refit the drawScale factors on this
     data, add the pawn difference, a phase factor and about 20 signature factors (minor against pawns, Q v R, R v
     B, opposite bishops with rooks). Work files `C:\Learn\Tune\r100fit` (`st-*`, `head-scale-*`, logs).
+
+55. Loss weight of the engine games (user's question: do we follow 0.8.0's procedure?). Offset and k per source:
+    yes since 40. The weight: 40 used x1 because the engine games are 45% of its training positions (38: x5 = 26%
+    of the loss won +27 Elo, x15 = 51% lost self-play). Weights refitted (`hv_fit.py --models hce,hce-tuned
+    --weight '^u=<w>'`), validation exported with each config (`TuneSGD -X -c`, exact eval), c and k per source
+    fitted on the selection half, loss on the test half per group against the compiled eval, 95% by game blocks:
+    | weight | engine share | self-play | engines | all |
+    | x0.3 | 23% | +0.25 +- 0.22% | -0.15 +- 0.19% | +0.03 +- 0.14% |
+    | x0.5 | 29% | +0.24 +- 0.23% | -0.21 +- 0.21% | -0.00 +- 0.15% |
+    | x1 | 45% | +0.17 +- 0.27% | -0.23 +- 0.20% | -0.05 +- 0.16% |
+    | x2 | 62% | +0.55 +- 0.36% | -0.38 +- 0.31% | +0.04 +- 0.23% |
+    | x4 | 77% | +0.82 +- 0.40% | -0.37 +- 0.35% | +0.17 +- 0.27% |
+    Reading: every refit trades self-play against engine games; none gains on both, and x1 is as good as any.
+    The compiled eval (0.8.0's w5) is at the fixed point for both groups. The noise of one candidate's test loss
+    on this half is about +-0.15% (all) and +-0.2 .. 0.4% per group: a term worth -0.1 .. -0.2% cannot be shown
+    on this data alone (more games of the same kind would sharpen the measurement, not move the eval).
+    Work files `C:\Learn\Tune\r100fit` (`fit-w*`, `exp-w*-val`).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

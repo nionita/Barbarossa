@@ -55,6 +55,8 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
 - 2026-12-03: scale table (54): material signature, phase and pawn counts reach -0.62% test (additive) to
   -0.85% (phase x pawns cells), as much as any function of the counts (-0.80%); at the lower edge of the bar,
   about +2 Elo. The rest of the scale headroom is pawn structure and the size of the eval.
+- 2026-12-03: weight of the engine games (55): x0.3 .. x4 trade self-play against engine games, none better
+  than x1; the noise of one candidate on the test half is about +-0.15%.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
