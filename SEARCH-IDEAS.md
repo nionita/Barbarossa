@@ -309,6 +309,13 @@ Wrong rate 0.3x (S13).
 there. The +100 with own pieces hanging fits the data. New lever: the error depends on the phase (P(err < -100)
 3.8% with full material, 13.1% in end games): a phase-dependent RFP margin, e.g. `epRFutM` scaled by phase
 (mid 40, end 60), screened at 10k nodes, then SPRT [0, 5]. Not started.
+2026-12-03, branch `rfpph` (local, 219c08d from rel100 f51a89c): new `epRFutME` (end game margin per depth, default
+50), the margin per depth m = (`epRFutM` * gph + `epRFutME` * (256 - gph)) >> 8 with the eval's game phase (254 full
+material, 0 kings and pawns). Checks: defaults 10251160 perf nodes (= rel100), perft right, no warnings, no
+measurable speed cost; perf nodes a (40/60) 9549747 (-6.8%), b (35/70) 9620128 (-6.2%). Matches on MEMO, SelfPlay
+10k nodes, 8000 games each, against `rfpph-off.cfg` (50/50), openings 0-3999. Prediction: a +3 +- 6.5, b +1 +- 6.5
+(the middle game cuts fewer nodes for the same depth; at fixed nodes that is a little more depth; the end game
+margin above 60 costs as much as it saves). Above +5: an SPRT [0, 5] at 10+0.1 on MEMO.
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
