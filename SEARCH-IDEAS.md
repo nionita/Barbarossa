@@ -263,6 +263,10 @@ in the pruning of interior nodes ("RFP: cut more when an opponent piece hangs").
 scale of the eval by material and phase; additive terms about -0.25%, below the bar. Open: a scale table by
 material signature (rook endings 0.77, bishops 0.41, knight against bishop 0.79) and phase; expected few Elo
 (37: -2.0% gave +4).
+2026-12-03, scale table (TUNING-HISTORY 54): signature, phase, pawns of the stronger side and pawn difference
+give -0.62% test additive, -0.85% with phase x pawns cells; the bound of any scale by piece counts is -0.80%.
+At the lower edge of the bar, about +2 Elo by 37. Open: a compact form (refit drawScale, pawn difference,
+phase, about 20 signatures) and a 10k-node match, only if wanted.
 
 ### Root best move deprioritized deeper (status: open)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a

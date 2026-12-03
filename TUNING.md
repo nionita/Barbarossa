@@ -52,6 +52,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
 - 2026-12-03: headroom test (53): a general model on the residuals gains -1.9% test, but -1.8% of it is a scale of
   the eval by material and phase (drawishness: rook endings, opposite bishops, minor against pawns); additive
   terms have only about -0.25% left. The eval lever on this data is a scale table, not new terms.
+- 2026-12-03: scale table (54): material signature, phase and pawn counts reach -0.62% test (additive) to
+  -0.85% (phase x pawns cells), as much as any function of the counts (-0.80%); at the lower edge of the bar,
+  about +2 Elo. The rest of the scale headroom is pawn structure and the size of the eval.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

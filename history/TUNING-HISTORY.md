@@ -48,6 +48,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 51 | Pawn storm and shelter on the king's files (`hv_feat.py --set storm`, `Eval/EVAL-REVIEW-MISSING.md` 2; user: the storm as a forecast before the pawn reaches the king zone) | features over the weights alone: selection -0.12%, test +0.09% (worse); weights unstable | no gain, not implemented |
 | 52 | Threatened pieces of both sides (`hv_feat.py --set threat`, S14; user: `enPrise` counts only the mover's pieces) | features over the weights alone: selection +0.004%, test 0.000%; double threat about -1 cp per pawn unit | no eval error; the search route stays open |
 | 53 | Headroom on the residuals of the compiled eval (`hv_headroom.py`, gradient boosting, `TUNING.md` 3 c) | free correction -1.9% test (without the 50 moves counter), a scale of the eval alone -1.8%; beyond the scale additive -0.24% (tabular inputs), the full board nothing | additive terms have no headroom above the bar on this data; the lever left is a scale by material (drawishness) |
+| 54 | Scale table by material signature, phase and pawns on top of the compiled eval (`hv_scale_table.py`) | log factors, additive (158) -0.62% test / -0.58% sel; with phase x pawns cells (173) -0.85% / -0.77%; bound of any scale by piece counts and phase -0.80%, with pawn files -1.04%, with the eval -1.37% | at the lower edge of the bar; a compact form (refit drawScale, pawn difference, phase, ~20 signatures) would give about +2 Elo by 37 |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -634,6 +635,30 @@ valleys problem); piece value constants with variant builds (done differently: m
     ending), so its Elo per 1% is low. If the eval is to improve on this data, it is a scale table by material
     signature (opposite bishops, rook endings, minor against pawns) and a phase dependent confidence, then
     matches; new additive terms are not worth it. Work files `C:\Learn\Tune\r100fit` (`head-*`, logs).
+
+54. Scale table on top of the compiled eval (user's choice after 53). `hv_scale_table.py` (BarbarossaTuning):
+    eval' = eval * exp(sum of log factors of descriptors), offset and k per source fitted jointly, ridge; the
+    compiled scaling (drawScale, knowledge rule, 50 moves) stays in the eval. Stronger side by the sign of the
+    eval (as drawScale). Same data as 53. Test / selection against compiled:
+    - phase alone (8 buckets) -0.13% / -0.17%; |eval| buckets alone (shape of the sigmoid) -0.02% / -0.10%;
+      pawns of the stronger side alone -0.28% / -0.21% (the compiled epScP* fitted on older self-play, 37);
+    - material signature (stronger v weaker without pawns, opposite bishops apart) + phase: -0.31% / -0.50%;
+    - phase, pawns of the stronger side, pawn difference, one wing: -0.52% / -0.47%;
+    - all of these (signatures with 10k training rows of their own, 158 factors): -0.62% / -0.58%;
+    - plus phase x pawns x pawn difference cells (173 factors): -0.85% / -0.77%; signature x pawns and phase x
+      pawns cells (346): -0.88% / -0.85% (ridge 1e-4: -0.74%).
+    Bounds by boosted scale models (`hv_headroom.py --steps scale,scale`, `--exclude`): piece counts and phase
+    -0.80%, plus pawns per file -1.04%, plus the eval itself -1.37%, plus king safety and passed pawn columns
+    -1.68% (53: all columns -1.78%). So a table by material and pawn counts reaches what any function of them can;
+    the rest of 53's scale lies in the pawn structure and the size of the eval (sigmoid shape by material).
+    Factors (additive table, relative): the stronger side with 0 / 1 pawn 0.83 / 0.90 (on top of the compiled
+    22 / 36 of 64), one pawn up 0.96, pawns down -1 / -2 1.07 / 1.24 (the stronger side by eval is behind in
+    pawns: more decisive than scaled), end game phase 0.93; lone minor against pawns 0.74 (B v), queen
+    against rook 0.71, rook against bishop 0.82 (worse on test), opposite bishops 0.80 more, with rooks 0.87.
+    Reading: at the lower edge of the bar (-0.8 .. -1%); by 37's ratio (-2.0% for +4 Elo) worth about +2 Elo, not
+    measurable by an SPRT in reasonable time. A compact form for the engine: refit the drawScale factors on this
+    data, add the pawn difference, a phase factor and about 20 signature factors (minor against pawns, Q v R, R v
+    B, opposite bishops with rooks). Work files `C:\Learn\Tune\r100fit` (`st-*`, `head-scale-*`, logs).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
