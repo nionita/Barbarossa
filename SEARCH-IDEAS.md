@@ -290,6 +290,10 @@ near the whole table's -15.6.
 2026-12-03, first part (MEMO, 8000 games at 10k nodes): pawns + pawn difference + wing (7) **-7.9 +- 6.3** (W/D/L
 2667 / 2483 / 2850, 48.9%); predicted -3 +- 6.5: worse than predicted, inside the interval; with a data gain of
 -0.43% the clearest loss per loss gain so far. Next: 8, 16, 32.
+2026-12-03, all parts (TUNING-HISTORY 56): number of pieces (8) -6.2, phase x pawns (16) -6.9, signatures (32)
+-4.3, each +- 6.3; predicted -8, 0, -4. Every part loses about 4-8 (mean -6.3 +- 3.2), the sum (-25) exceeds the
+whole table (-15.6): a common cost of any such scale, not a bad part; the trade-step ranking was wrong. Closed: no
+part kept, `sctab` stays local.
 
 ### Root best move deprioritized deeper (status: open)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a

@@ -50,7 +50,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 53 | Headroom on the residuals of the compiled eval (`hv_headroom.py`, gradient boosting, `TUNING.md` 3 c) | free correction -1.9% test (without the 50 moves counter), a scale of the eval alone -1.8%; beyond the scale additive -0.24% (tabular inputs), the full board nothing | additive terms have no headroom above the bar on this data; the lever left is a scale by material (drawishness) |
 | 54 | Scale table by material signature, phase and pawns on top of the compiled eval (`hv_scale_table.py`) | log factors, additive (158) -0.62% test / -0.58% sel; with phase x pawns cells (173) -0.85% / -0.77%; bound of any scale by piece counts and phase -0.80%, with pawn files -1.04%, with the eval -1.37% | at the lower edge of the bar; a compact form (refit drawScale, pawn difference, phase, ~20 signatures) would give about +2 Elo by 37 |
 | 55 | Loss weight of the engine games in the refit (as 38's x5), on the data of 40 | weights refitted with the engine sources x0.3 .. x4: test per group (95%) self-play +0.17 .. +0.82%, engines -0.15 .. -0.38%, all -0.05 .. +0.17%, each +-0.15 .. 0.4 | no weighting better than x1; the noise floor of one candidate on this test half is about +-0.15% |
-| 56 | Scale table of 54 in the engine (branch `sctab`, 140 factors in `drawScale`, switch `epScTab`) | data -0.87% +- 0.31 test loss; 10k nodes, 8004 games: the table **-15.6 +- 6.4** (table off scores 52.2%) | rejected: a better loss of a scale table does not carry into play, it loses clearly |
+| 56 | Scale table of 54 in the engine (branch `sctab`, 140 factors in `drawScale`, switch `epScTab`) | data -0.87% +- 0.31 test loss; 10k nodes, 8004 games: the table **-15.6 +- 6.4** (table off scores 52.2%) | rejected: a better loss of a scale table does not carry into play, it loses clearly; each part alone loses too (pawns -7.9, pieces -6.2, phase x pawns -6.9, signatures -4.3, each +- 6.3, MEMO 10k nodes): no part to keep |
 | 57 | Static eval against the root score at 287,912 roots of the 1.0.0 games (every 8th search, `root_positions.py`) | err = root score - eval: median -6, sd 224; P(err < -100) quiet 9.5%, own piece threatened 16.1%, opponent's piece capturable 13.0%; quiet by phase 3.8% (full material) .. 13.1% (end games); threat features explain 26% of the variance, nearly all of it the capture | RFP's +100 with own pieces hanging fits; no case for cutting more when an opponent piece hangs; the error grows 3x from the middle game to the end game: a phase-dependent RFP margin is the open lever |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
@@ -697,6 +697,17 @@ valleys problem); piece value constants with variant builds (done differently: m
     The loss alone cannot judge a scale; a scale needs a match per part. Open, not done: which part hurts (the
     refit of the old drawScale factors, the pawn difference, the signatures, the middle game factors above 1).
     Results `C:\Learn\Tune\hvar\groups\sctab-off-10k`.
+    Per part (2026-12-03, `epScTab` as a bit mask, f912fd6; each part alone against the table off, `-Base
+    sctab-off.cfg`, 8000 games at 10k nodes on MEMO, openings 0-3999): pawns + pawn difference + wing (7) -7.9,
+    number of pieces (8) -6.2, phase x pawns (16) -6.9, signatures (32) -4.3, each +- 6.3 (data gains -0.43,
+    -0.29, -0.05, -0.11%). Predicted -3, -8, 0, -4: the ranking by the hypothesis of the trade steps (pieces
+    worst) is wrong, and the part with no data gain (16) loses as much as the others. Every part loses about 4-8
+    (mean -6.3 +- 3.2), the sum -25 is more than the whole table's -15.6: not additive, a common cost of any of
+    these scales rather than a bad part. A scale by material class keeps the order of the moves that do not
+    change the class, so it acts only through trades and through the margins of the search (futility, RFP,
+    delta pruning, in cp of the old scale). Decision: the scale table is closed, no part kept; `sctab` stays
+    local. The smooth scale of 37 (+4 timed) remains the only scale that gained. Results
+    `C:\Learn\Data\results\memo\sctab-p<m>-10k`.
 57. Static eval at the roots of real games (user's idea: root positions are not quiet and stand for the interior
     nodes, where the eval drives the pruning). Data: the `-d` files of the 1.0.0 games (r100 runs), every 8th
     search, |score| <= 2000: 289,649 roots (`root_positions.py`, `C:\Learn\Tune\roots`), exported with the rel100
