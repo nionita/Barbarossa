@@ -250,6 +250,11 @@ constants and a tuning in play (SPSA on `epKs*`, `epPass*`) is worth a try.
 `det2` -2.6, `det4` -7.4. At 1000 nodes as predicted (`det4` a little less), at 10k nodes far below the
 prediction: no amplification with depth for these terms. The hypothesis does not hold (`det2` not worse than
 -10); the loss is a fair or even generous guide here. No SPSA in play on these constants (status: closed).
+2026-12-03: branch `ksopt` (local, from `kspar`, commit `c5e54b5`): both fitted steps compiled in (passed pawns
+BlockO 15, Min 37, MyCtrl 5, YoCtrl 9; king attack `ks1.cfg`: Fine 1, P 5, N 12, B 15, R 22, Q 26, K 0, Cnt 5,
+Free 6, Shift 16, Cubic 103). Yardstick of both together: selection -0.018%, test -0.047% (about the sum of 46
+and 47). Export `eval` identical to `kspar` with both configs (0 of 547931 rows differ). Fast build for the
+user's GUI games against 0.9.0 (practical look, no measurement).
 
 ### Root best move deprioritized deeper (status: open)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
