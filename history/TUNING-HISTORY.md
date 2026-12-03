@@ -52,6 +52,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 55 | Loss weight of the engine games in the refit (as 38's x5), on the data of 40 | weights refitted with the engine sources x0.3 .. x4: test per group (95%) self-play +0.17 .. +0.82%, engines -0.15 .. -0.38%, all -0.05 .. +0.17%, each +-0.15 .. 0.4 | no weighting better than x1; the noise floor of one candidate on this test half is about +-0.15% |
 | 56 | Scale table of 54 in the engine (branch `sctab`, 140 factors in `drawScale`, switch `epScTab`) | data -0.87% +- 0.31 test loss; 10k nodes, 8004 games: the table **-15.6 +- 6.4** (table off scores 52.2%) | rejected: a better loss of a scale table does not carry into play, it loses clearly; each part alone loses too (pawns -7.9, pieces -6.2, phase x pawns -6.9, signatures -4.3, each +- 6.3, MEMO 10k nodes): no part to keep |
 | 57 | Static eval against the root score at 287,912 roots of the 1.0.0 games (every 8th search, `root_positions.py`) | err = root score - eval: median -6, sd 224; P(err < -100) quiet 9.5%, own piece threatened 16.1%, opponent's piece capturable 13.0%; quiet by phase 3.8% (full material) .. 13.1% (end games); threat features explain 26% of the variance, nearly all of it the capture | RFP's +100 with own pieces hanging fits; no case for cutting more when an opponent piece hangs; the error grows 3x from the middle game to the end game: a phase-dependent RFP margin is the open lever |
+| 58 | Blind spots against Stockfish 16 (`ug-sf-a`, 2400 games at 10+0.1, `r100b` 0.4%): 1,556 windows, 11,671 positions where Barbarossa sees about equal and Stockfish already +150 | matched on phase and Barbarossa's score: exposed kings (shelter, open files: TV 0.24-0.25), passed pawns (0.17) and imbalances (0.16) on either side; Barbarossa's own king safety, mobility, advanced attacks and space lower; the disagreement with Stockfish explained 2.7% by score and phase, 10.7% with the eval columns, king safety and mobility first | sharp, unbalanced positions; at equal score the eval underrates a deficit in king safety and mobility against a strong opponent (self-play shows no such bias, 44); a hint, not a measure: next a fit with the blind set as a source |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -732,6 +733,33 @@ valleys problem); piece value constants with variant builds (done differently: m
     tails are upper bounds of the error of a cut; roots are positions of play, not all interior nodes.
     For training: on roots the threat features add nothing linear (52); the quiet roots are what the QS
     leaves already give, so root positions as training data for the weights promise little beyond them.
+58. Blind spots against Stockfish 16 (user's idea: positions Barbarossa still thinks equal while a much stronger
+    engine already sees it losing). Data: `ug-sf-a`, `r100b` data build against Stockfish 16 (1 thread, hash 16),
+    10+0.1, 2400 games, 0 wins, 18 draws; joined 95,275 positions (source ufStockfish16). `blind_spots.py` (signal
+    mode: Stockfish >= +150 at every move from the start, Barbarossa >= -50 at the start and > -150 throughout, at
+    least 3 moves): 1,556 windows in 2,400 games, 11,671 positions (`C:\Learn\Tune\blind\bs-sf-a`); lengths
+    3-5: 578, 6-10: 692, 11+: 286 windows. Diagnosis (`C:\Learn\Tune\blind\diag`, `diag_an2.py`, rel100 export of
+    all Barbarossa moves, in its view): window positions against control positions of the same games with
+    |B| <= 150 and Stockfish < +100, ply >= 16, reweighted to the same phase and Barbarossa score (7,819 against
+    8,005; B -37 / -31, phase 141 / 141, ply 33 / 29).
+    Descriptors (total variation distance, blind against control): king shelter 0.24 and open files at the king
+    0.25 (both kings: shelter m0 o1 3.0 / 0.6%, both shelters intact 5.5 / 19.8%), passed pawns 0.17 (+-2 4.7 /
+    1.2% and 4.5 / 2.0%), material imbalances 0.16 (balanced 75 / 91%; exchange for two minors 2.2 / 0.4%),
+    opposite bishops 11.4 / 6.5%; pawns, pawn wings, queens, safe checks hardly differ (<= 0.09). The differences
+    are symmetric (own and opponent's): the blind spots are sharp, unbalanced positions, not one side's feature.
+    Eval columns in Barbarossa's view (standardized difference): advanced attacks -0.37, space -0.29, bishop
+    mobility -0.20, king safety -0.20 (-65 against -10), rook and queen mobility -0.13: Barbarossa's eval sees
+    these deficits but other terms make up for them. The disagreement O + B (Stockfish's view of the opponent
+    plus Barbarossa's score, clipped +-800, sd 117) on all moves from ply 16 with |B| <= 150, ridge, CV by game:
+    B and phase explain 2.7%, with the eval columns 10.7%; at the same score it rises when Barbarossa's king
+    safety (-19 cp per sd), rook, knight and bishop mobility (-11 .. -12), king pawn distance (-9) are worse.
+    Reading: at equal score, a deficit in king safety and mobility is worse than the eval says, against a strong
+    opponent; self-play shows no such bias (44, 45: king safety at its optimum, attack features no gain), so it is
+    a blind spot in the sense of `eval-term-test`. Caveats: Stockfish's centipawns are not Barbarossa's scale
+    (B in the model takes the linear part), its eval is a deep search (tactics are in it), 10.7% is a small part
+    of the variance, and all windows end in losses (no label signal beyond the evals). Next: the blind set as a
+    source of its own in a fit (offset and k per source) on top of `sp50x-a`/`-b` (and `-c`), to see whether king
+    safety and mobility weights move and the yardstick on the other sources holds.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

@@ -62,6 +62,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   Each part alone loses 4-8 (pawns, pieces, phase x pawns, signatures): no part kept, the table is closed.
 - 2026-12-03: eval error at 288k roots of real games (57): no case for more RFP cuts when an opponent
   piece hangs; the +100 with own pieces hanging fits; the error grows 3x from full material to end games.
+- 2026-12-03: blind spots against Stockfish 16 (58): 11.7k positions where Barbarossa sees equal and Stockfish
+  wins are sharp and unbalanced (exposed kings, passed pawns, imbalances); at equal score a deficit in king
+  safety and mobility is worse than the eval says. Next: a fit with the blind set as its own source.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
