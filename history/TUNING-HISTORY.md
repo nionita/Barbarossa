@@ -45,6 +45,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 48 | Detune test: passed pawn and king attack constants moved 2 x and 4 x against the fitted step (loss +0.34% / +0.76%), SelfPlay 10k games each at 1000 and 10k nodes (MEMO) | 1000 nodes `det2` -5.1, `det4` -5.9; 10k nodes `det2` -2.6, `det4` -7.4 (+- 6, 95%) | the loss does not underrate the constants near the optimum; no tuning in play |
 | 49 | Piece combinations and piece values by pawns (`hv_feat.py --set comb`: queen + knight / bishop, number of pieces, knights, bishops, rooks times pawns; user's idea) | features over the weights alone: test -0.14%, selection -0.03%; Q + N no better than Q + B; knight +11 cp per own pawn over 5 (end) | below the bar, not implemented |
 | 50 | Coarse weights at a finer scale (user's idea: `ewKingSafe` 1 / 0, `ewSpace` 1 / 0, `ewPassPawnLev` -1 / 8, `ewKingOpen`, `ewKingPlaceCent`, `ewKingPlacePwns`): only these free, continuous | all six test -0.068%, selection -0.22%; `ewKingSafe` alone 1 -> 1.4 test -0.05% | below the bar: the granularity costs little |
+| 51 | Pawn storm and shelter on the king's files (`hv_feat.py --set storm`, `Eval/EVAL-REVIEW-MISSING.md` 2; user: the storm as a forecast before the pawn reaches the king zone) | features over the weights alone: selection -0.12%, test +0.09% (worse); weights unstable | no gain, not implemented |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -578,6 +579,19 @@ valleys problem); piece value constants with variant builds (done differently: m
     -0.01%. Below the bar (-0.8 .. -1%); by 48 about 1 Elo at most. The coarse weights are not where the loss is;
     no rescaling. If ever: the king attack scale (table maximum 4500 -> about 6300) is the one with a consistent
     sign on both halves. Work files `C:\Learn\Tune\r100fit` (`fit-coarse*`, `fit-c-*`).
+
+51. Pawn storm and shelter on the king's files (`Eval/EVAL-REVIEW-MISSING.md` 2; user's idea: the storm pawn as a
+    forecast before it attacks the king zone, where `kingSafe` counts it). `hv_feat.py --set storm`, per king the
+    three files around it (king file clipped to b..g), ranks relative to the king's back rank, counts of files
+    (side to move minus other): nearest enemy pawn on rank <= 3, 4, 5, >= 6 (`sS3` .. `sS6`), the same with a
+    queen of the storming side (`sSQ3` .. `sSQ6`), the storm pawn blocked by the shelter pawn (`sBlk`); shelter
+    pawn missing, on rank 3, >= 4 (`hMiss`, `hR3`, `hR4`), missing on an edge file (`hEdge`), open file (`hOpen`).
+    Fit as 49. Prediction: close storm negative in the middle game, together -0.05 .. -0.2%. Result against the
+    weights alone: selection -0.12%, test +0.09% (the test half gets worse); the weights are unstable (`sS3` mid
+    -601 against `sSQ3` +735, the far classes a few cp with changing signs), no consistent storm signal. Shelter
+    as in 44: nothing. Reading: the storm before contact is not where the loss is; what matters of it is
+    already seen when the pawn attacks the zone (`kingSafe`) or opens a file (`ewKingOpen`). Not implemented.
+    Work files `C:\Learn\Tune\r100fit` (`exp-storm-*`, `fit-storm`, `fit-storm.log`).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

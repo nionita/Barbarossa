@@ -46,6 +46,7 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   10 cp per own pawn over 5 in end games. Not implemented.
 - 2026-12-03: coarse weights (king safety, space, passed pawn level) fitted continuously (50): -0.07% test /
   -0.22% selection for all six, below the bar; a finer scale would not bring much.
+- 2026-12-03: pawn storm and shelter on the king's files (51): no gain (test +0.09%, selection -0.12%).
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
