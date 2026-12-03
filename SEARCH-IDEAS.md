@@ -313,7 +313,8 @@ there. The +100 with own pieces hanging fits the data. New lever: the error depe
 50), the margin per depth m = (`epRFutM` * gph + `epRFutME` * (256 - gph)) >> 8 with the eval's game phase (254 full
 material, 0 kings and pawns). Checks: defaults 10251160 perf nodes (= rel100), perft right, no warnings, no
 measurable speed cost; perf nodes a (40/60) 9549747 (-6.8%), b (35/70) 9620128 (-6.2%). Matches on MEMO, SelfPlay
-10k nodes, 8000 games each, against `rfpph-off.cfg` (50/50), openings 0-3999. Prediction: a +3 +- 6.5, b +1 +- 6.5
+10k nodes, 12800 games each (1600 pairs per shard, raised from 8000 before the start to fill the night), against
+`rfpph-off.cfg` (50/50), openings 0-6399. Prediction: a +3 +- 5.1, b +1 +- 5.1
 (the middle game cuts fewer nodes for the same depth; at fixed nodes that is a little more depth; the end game
 margin above 60 costs as much as it saves). Above +5: an SPRT [0, 5] at 10+0.1 on MEMO.
 
