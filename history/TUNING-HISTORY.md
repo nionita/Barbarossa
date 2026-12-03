@@ -44,6 +44,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 47 | King attack constants as eval parameters (branch `kspar`, `epKs*`), tangent export of 10 of them | refactor identical (export, perf nodes); linear step predicted -0.032%, real eval -0.01 .. -0.04% | constants at their optimum, no change; `kspar` stays local |
 | 48 | Detune test: passed pawn and king attack constants moved 2 x and 4 x against the fitted step (loss +0.34% / +0.76%), SelfPlay 10k games each at 1000 and 10k nodes (MEMO) | 1000 nodes `det2` -5.1, `det4` -5.9; 10k nodes `det2` -2.6, `det4` -7.4 (+- 6, 95%) | the loss does not underrate the constants near the optimum; no tuning in play |
 | 49 | Piece combinations and piece values by pawns (`hv_feat.py --set comb`: queen + knight / bishop, number of pieces, knights, bishops, rooks times pawns; user's idea) | features over the weights alone: test -0.14%, selection -0.03%; Q + N no better than Q + B; knight +11 cp per own pawn over 5 (end) | below the bar, not implemented |
+| 50 | Coarse weights at a finer scale (user's idea: `ewKingSafe` 1 / 0, `ewSpace` 1 / 0, `ewPassPawnLev` -1 / 8, `ewKingOpen`, `ewKingPlaceCent`, `ewKingPlacePwns`): only these free, continuous | all six test -0.068%, selection -0.22%; `ewKingSafe` alone 1 -> 1.4 test -0.05% | below the bar: the granularity costs little |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -564,6 +565,19 @@ valleys problem); piece value constants with variant builds (done differently: m
     implemented; with finding 48 the gain would be worth about 1 Elo at most. If ever: `cNP` end alone (one
     weight, the old commented NRCorrection of `Eval/Core.hs` in another form). Work files `C:\Learn\Tune\r100fit`
     (`exp-comb-*`, `fit-comb`, `fit-comb.log`).
+
+50. Coarse weights at a finer scale (user's idea: terms with small integer weights cannot be tuned finely; a
+    rescaling would move the scale from the feature into the weight, e.g. the king attack table divided by 16 and
+    `ewKingSafe` 16, where the maximum 4500 of the table is the same scale as the weight). The most a finer scale
+    can give is the continuous fit of these weights alone (`hv_fit.py --free`, offset and k per source, on the
+    export of 40, PST and all other weights fixed). Against compiled (selection / test):
+    all six (`ewKingSafe` 1 / 0 -> 1.4 / -0.2, `ewKingOpen` 3 / 1 -> 3.1 / 0.0, `ewKingPlaceCent` 4 / 1 -> 2.6 / 3.4,
+    `ewKingPlacePwns` -4 / 7 -> -3.9 / 6.7, `ewSpace` 1 / 0 -> 1.2 / 0.0, `ewPassPawnLev` -1 / 8 -> -0.9 / 7.6)
+    -0.22% / -0.068%; alone: `ewKingSafe` -0.03 / -0.05% (king safety 40% stronger in the middle game),
+    `ewSpace` -0.09 / +0.01%, `ewPassPawnLev` -0.02 / -0.04%, `ewKingPlaceCent` (not coarse, a control) -0.06 /
+    -0.01%. Below the bar (-0.8 .. -1%); by 48 about 1 Elo at most. The coarse weights are not where the loss is;
+    no rescaling. If ever: the king attack scale (table maximum 4500 -> about 6300) is the one with a consistent
+    sign on both halves. Work files `C:\Learn\Tune\r100fit` (`fit-coarse*`, `fit-c-*`).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

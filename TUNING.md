@@ -44,6 +44,8 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
 - 2026-12-03: piece combinations and piece values by pawns (49, user's idea): -0.14% test / -0.03% selection
   over the weights alone, below the bar; queen + knight no better than queen + bishop, a knight gains about
   10 cp per own pawn over 5 in end games. Not implemented.
+- 2026-12-03: coarse weights (king safety, space, passed pawn level) fitted continuously (50): -0.07% test /
+  -0.22% selection for all six, below the bar; a finer scale would not bring much.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
