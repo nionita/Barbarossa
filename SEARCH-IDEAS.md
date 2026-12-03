@@ -255,6 +255,10 @@ BlockO 15, Min 37, MyCtrl 5, YoCtrl 9; king attack `ks1.cfg`: Fine 1, P 5, N 12,
 Free 6, Shift 16, Cubic 103). Yardstick of both together: selection -0.018%, test -0.047% (about the sum of 46
 and 47). Export `eval` identical to `kspar` with both configs (0 of 547931 rows differ). Fast build for the
 user's GUI games against 0.9.0 (practical look, no measurement).
+2026-12-03, more eval terms on the data, all below the bar (TUNING-HISTORY 49-52): piece combinations and piece
+values by pawns -0.14%, coarse weights at a finer scale -0.07%, pawn storm and shelter nothing, threatened
+pieces of both sides (the threat features of S14) nothing. The threat idea stays open in the search: threats
+in the pruning of interior nodes ("RFP: cut more when an opponent piece hangs").
 
 ### Root best move deprioritized deeper (status: open)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a

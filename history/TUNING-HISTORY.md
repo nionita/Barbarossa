@@ -46,6 +46,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 49 | Piece combinations and piece values by pawns (`hv_feat.py --set comb`: queen + knight / bishop, number of pieces, knights, bishops, rooks times pawns; user's idea) | features over the weights alone: test -0.14%, selection -0.03%; Q + N no better than Q + B; knight +11 cp per own pawn over 5 (end) | below the bar, not implemented |
 | 50 | Coarse weights at a finer scale (user's idea: `ewKingSafe` 1 / 0, `ewSpace` 1 / 0, `ewPassPawnLev` -1 / 8, `ewKingOpen`, `ewKingPlaceCent`, `ewKingPlacePwns`): only these free, continuous | all six test -0.068%, selection -0.22%; `ewKingSafe` alone 1 -> 1.4 test -0.05% | below the bar: the granularity costs little |
 | 51 | Pawn storm and shelter on the king's files (`hv_feat.py --set storm`, `Eval/EVAL-REVIEW-MISSING.md` 2; user: the storm as a forecast before the pawn reaches the king zone) | features over the weights alone: selection -0.12%, test +0.09% (worse); weights unstable | no gain, not implemented |
+| 52 | Threatened pieces of both sides (`hv_feat.py --set threat`, S14; user: `enPrise` counts only the mover's pieces) | features over the weights alone: selection +0.004%, test 0.000%; double threat about -1 cp per pawn unit | no eval error; the search route stays open |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -592,6 +593,23 @@ valleys problem); piece value constants with variant builds (done differently: m
     as in 44: nothing. Reading: the storm before contact is not where the loss is; what matters of it is
     already seen when the pawn attacks the zone (`kingSafe`) or opens a file (`ewKingOpen`). Not implemented.
     Work files `C:\Learn\Tune\r100fit` (`exp-storm-*`, `fit-storm`, `fit-storm.log`).
+
+52. Threatened pieces of both sides (S14 of 0.9.0; user: `enPrise` counts only the mover's pieces, right in QS
+    leaves but imprecise in interior nodes, where the static eval decides RFP and futility). `hv_feat.py --set
+    threat`: a piece is threatened when attacked and not defended or attacked by a cheaper piece (values 1, 3, 3,
+    5, 9); mover and other apart (not differences): value of the most valuable and second most valuable
+    threatened piece and "two or more" (`tM1`, `tM2`, `tM2n` mover; `tO1`, `tO2`, `tO2n` other, capturable by the
+    mover). Check: the hanging part recomputes `ewEnpHanging` exactly (0 of 88000 rows differ). Frequencies
+    (validation rows): mover threatened 27.5%, two or more 3.4%; other side 8.2%, two or more 0.7%. Prediction:
+    `tM2` clearly negative in the middle game, the other side rare and unstable, together -0.05 .. -0.3%. Result
+    against the weights alone: selection +0.004%, test 0.000%: nothing. Weights (cp per unit of value, mid /
+    end): `tM1` -2 / +1, `tM2` -1 / -1, `tM2n` +1 / +3 (the double threat against the mover is not an error of
+    the eval in these positions), `tO2` / `tO2n` large and opposite (0.7% of the rows, noise). The training rows
+    are the leaves of searched lines in games: where the search let a double threat stand, it was not costly.
+    So the eval needs no threat term for its leaves; the user's point stays: in interior nodes the static eval
+    is used for pruning, and the threat bitboards could steer RFP and futility (register: "RFP: cut more when an
+    opponent piece hangs", S13, S12/S22 adopted for own hanging pieces). That is a search test (cut rates, games),
+    not a loss test. Work files `C:\Learn\Tune\r100fit` (`exp-threat-*`, `fit-threat`, `fit-threat.log`).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

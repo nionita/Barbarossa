@@ -28,7 +28,8 @@ and only the winners are written in Haskell. The general method of the fits: ski
   export byte identical, perf nodes), then the tangent fit, then the yardstick on the `eval` column.
   Detune test (48): the loss is a fair guide in play near the optimum (8 .. 15 Elo per 1%). Piece
   combinations and piece values by pawns (`--set comb`, 49): -0.14%, below the bar. Coarse weights at a
-  finer scale (50): -0.07%. Pawn storm and shelter (`--set storm`, 51): no gain.
+  finer scale (50): -0.07%. Pawn storm and shelter (`--set storm`, 51): no gain. Threatened pieces of
+  both sides (`--set threat`, 52): no gain; threats belong to the search (pruning), not the eval.
 - Bias tables: run `hv_bias.py` per group of sources (self-play, stronger, even, ahead; hard links of the
   export files per group), otherwise the k of the opponents poses as a bias; below about 100k validation rows
   a group's gains of +-1% are noise. Its descriptors cover material and pawn structure; `--king` adds king
