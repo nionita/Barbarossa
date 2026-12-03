@@ -76,6 +76,9 @@ and only the winners are written in Haskell. The general method of the fits: ski
   0.1-0.2% from noise alone (40). Interval by game blocks: `hv_cand_eval.py`.
 - A gain in play needs about -0.8 .. -1% test loss (yardstick offset, finding 29): the drawishness scale gave -2.0%
   and +4 Elo timed (37), the engine games x5 -2.2 .. -2.8% and +27 (38). Below the bar: record, do not implement.
+- The bar is necessary, not sufficient: a scale table by material (54, -0.87%) lost -15.6 +- 6.4 at 10k nodes (56).
+  A multiplicative scale with steps between material classes misleads the search; judge a scale only by matches,
+  part by part (a switch per part). The weight of the engine games: x1 (55); a candidate's noise about +-0.15%.
 
 ## 5. Implement the winner
 
