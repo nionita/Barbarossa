@@ -38,6 +38,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
 - 2026-12-03: the king attack constants as eval parameters (branch `kspar`, identical) and their tangents (47):
   -0.01 .. -0.04%, at their optimum too. Over 41-47 the HCE terms, their shapes and constants are where the data
   wants them; the eval has no lever left that this data and this loss can see.
+- 2026-12-03: detune test (48): the passed pawn and king attack constants moved 4 x against their tangent step
+  (+0.76% loss) cost -6 Elo at 1000 nodes and -7 at 10k nodes, 2 x costs -5 / -3: the loss does not
+  underrate them near the optimum, and the play is even flatter than the loss at 10k nodes. No tuning in play.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

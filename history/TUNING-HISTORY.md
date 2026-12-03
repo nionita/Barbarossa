@@ -42,6 +42,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 45 | King attack as 14 additive features (review `Eval/EVAL-REVIEW-EXISTING.md` 1, 44), tested in Python | added -0.03% test beyond the weight refit; replacing `kingSafe` +0.22% (worse than the compiled term) | no gain, not implemented |
 | 46 | Tangent export of the passed pawn constants (`epPassKingProx, BlockO, BlockA, Min, MyCtrl, YoCtrl`; `TUNING-REVIEW.md` 1) | linear step: BlockO 11 -> 15, Min 30 -> 37, MyCtrl 6 -> 5, YoCtrl 7 -> 9, predicted -0.018%; real eval (yardstick) selection -0.019%, test -0.009% | constants at their optimum, no change |
 | 47 | King attack constants as eval parameters (branch `kspar`, `epKs*`), tangent export of 10 of them | refactor identical (export, perf nodes); linear step predicted -0.032%, real eval -0.01 .. -0.04% | constants at their optimum, no change; `kspar` stays local |
+| 48 | Detune test: passed pawn and king attack constants moved 2 x and 4 x against the fitted step (loss +0.34% / +0.76%), SelfPlay 10k games each at 1000 and 10k nodes (MEMO) | 1000 nodes `det2` -5.1, `det4` -5.9; 10k nodes `det2` -2.6, `det4` -7.4 (+- 6, 95%) | the loss does not underrate the constants near the optimum; no tuning in play |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -524,6 +525,27 @@ valleys problem); piece value constants with variant builds (done differently: m
     the passed pawn constants (46): the hand-set shapes of the HCE terms are not where the loss is. Not merged
     (no gain; the parameters would cost a little speed for nothing). Work files `C:\Learn\Tune\r100fit`
     (`exp-ksfine-*`, `exp-kstan-*`, `fit-kstan`, `ksfine.cfg`, `ks1.cfg`, `ks1h.cfg`, `yard-*`).
+
+48. Detune test of the loss as a guide to play (user's question after 46, 47: does a small loss gain near the
+    optimum count more in play than the 0.8.0 rule of thumb says?). The passed pawn and king attack constants moved
+    against the fitted tangent step, `det2` (2 x: loss +0.32% selection / +0.36% test) and `det4` (4 x: +0.75 /
+    +0.77%), configs `hvar\cand\det2.cfg`, `det4.cfg` (`epKsFine = 1`), SelfPlay `kspar` with the config against
+    `kspar` compiled (= rel100 eval), 4 shards x 1250 pairs, openings 0-4999 of the SelfPlay opening file, MEMO,
+    2026-12-03 (about 2.5 h per slot at 10k nodes). Elo of the detuned side (95%, game level):
+
+    | nodes | `det2` | `det4` | predicted `det2` | predicted `det4` |
+    |---|---|---|---|---|
+    | 1000 | -5.1 +- 6.2 | -5.9 +- 6.3 | -6 (-3 .. -10) | -13 (-8 .. -20) |
+    | 10k | -2.6 +- 5.7 | -7.4 +- 5.7 | -12 .. -25 | -25 .. -55 |
+
+    Reading: the detuned constants cost little in play, at most what the loss predicts and at 10k nodes far less
+    (no amplification with depth as in finding 29: the search makes up for the eval errors of these terms). In Elo
+    per 1% loss: about 8 .. 15 at 1000 nodes, 8 .. 10 at 10k nodes (the low end of the calibration of finding 29).
+    The user's hypothesis (`det2` worse than -10 at 1000 nodes, near `det4`) does not hold: `det2` -5; that `det2`
+    and `det4` are close at 1000 nodes is within the noise (+- 6). So the -0.02 .. -0.04% gains of 46, 47 are
+    worth well below 1 Elo, and a tuning of `epKs*`, `epPass*` in play (SPSA) would need far more games than such
+    a gain can repay: not done. The constants stay compiled as they are; `kspar` stays local. Results
+    `C:\Learn\Data\results\memo\det*`, groups on MEMO in `C:\Learn\Tune\hvar\groups`.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

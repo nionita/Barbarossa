@@ -246,6 +246,10 @@ nodes on MEMO. **Prediction** if the loss is a fair guide (finding 29: 15 .. 20 
 `det4` -25 .. -55; Elo roughly proportional to the loss (`det4` / `det2` about 2.2). The user's hypothesis instead:
 `det2` costs clearly more than its share (worse than -10 at 1000 nodes, near `det4`): then the loss underrates the
 constants and a tuning in play (SPSA on `epKs*`, `epPass*`) is worth a try.
+**Result** (2026-12-03, TUNING-HISTORY 48, +- 6 Elo at 95%): 1000 nodes `det2` -5.1, `det4` -5.9; 10k nodes
+`det2` -2.6, `det4` -7.4. At 1000 nodes as predicted (`det4` a little less), at 10k nodes far below the
+prediction: no amplification with depth for these terms. The hypothesis does not hold (`det2` not worse than
+-10); the loss is a fair or even generous guide here. No SPSA in play on these constants (status: closed).
 
 ### Root best move deprioritized deeper (status: open)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
