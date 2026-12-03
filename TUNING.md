@@ -41,6 +41,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
 - 2026-12-03: detune test (48): the passed pawn and king attack constants moved 4 x against their tangent step
   (+0.76% loss) cost -6 Elo at 1000 nodes and -7 at 10k nodes, 2 x costs -5 / -3: the loss does not
   underrate them near the optimum, and the play is even flatter than the loss at 10k nodes. No tuning in play.
+- 2026-12-03: piece combinations and piece values by pawns (49, user's idea): -0.14% test / -0.03% selection
+  over the weights alone, below the bar; queen + knight no better than queen + bishop, a knight gains about
+  10 cp per own pawn over 5 in end games. Not implemented.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

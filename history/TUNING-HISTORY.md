@@ -43,6 +43,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 46 | Tangent export of the passed pawn constants (`epPassKingProx, BlockO, BlockA, Min, MyCtrl, YoCtrl`; `TUNING-REVIEW.md` 1) | linear step: BlockO 11 -> 15, Min 30 -> 37, MyCtrl 6 -> 5, YoCtrl 7 -> 9, predicted -0.018%; real eval (yardstick) selection -0.019%, test -0.009% | constants at their optimum, no change |
 | 47 | King attack constants as eval parameters (branch `kspar`, `epKs*`), tangent export of 10 of them | refactor identical (export, perf nodes); linear step predicted -0.032%, real eval -0.01 .. -0.04% | constants at their optimum, no change; `kspar` stays local |
 | 48 | Detune test: passed pawn and king attack constants moved 2 x and 4 x against the fitted step (loss +0.34% / +0.76%), SelfPlay 10k games each at 1000 and 10k nodes (MEMO) | 1000 nodes `det2` -5.1, `det4` -5.9; 10k nodes `det2` -2.6, `det4` -7.4 (+- 6, 95%) | the loss does not underrate the constants near the optimum; no tuning in play |
+| 49 | Piece combinations and piece values by pawns (`hv_feat.py --set comb`: queen + knight / bishop, number of pieces, knights, bishops, rooks times pawns; user's idea) | features over the weights alone: test -0.14%, selection -0.03%; Q + N no better than Q + B; knight +11 cp per own pawn over 5 (end) | below the bar, not implemented |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -546,6 +547,23 @@ valleys problem); piece value constants with variant builds (done differently: m
     worth well below 1 Elo, and a tuning of `epKs*`, `epPass*` in play (SPSA) would need far more games than such
     a gain can repay: not done. The constants stay compiled as they are; `kspar` stays local. Results
     `C:\Learn\Data\results\memo\det*`, groups on MEMO in `C:\Learn\Tune\hvar\groups`.
+
+49. Piece combinations and piece values by the number of pawns (user's idea: the material of the eval is linear;
+    queen and knight are a good team, more pieces against fewer bigger ones, knights lose and bishops gain with
+    fewer pawns). `hv_feat.py --set comb` (side to move minus other): `cQN`, `cQB` (queen with at least one
+    knight / bishop), `cPcs` (pieces N + B + R + Q), `cNP`, `cBP`, `cRP` (knights, bishops, rooks times own pawns
+    - 5), `cNPa`, `cBPa` (knights, bishops times all pawns - 10). Fit as 41 and 43 (weights and features, PST
+    fixed, offset and k per source). Prediction: -0.05 .. -0.2% together, below the bar. Result against the
+    weights alone (`fit1`): test -0.144%, selection -0.035% (imbalances 43: -0.23% / -0.12%); the halves differ
+    as much as the gain, so it is mostly noise. Fitted values (cp per unit, mid / end): `cQN` -5 / +23, `cQB`
+    +1 / +22 (any queen with a minor gets about +22 cp in end games, a knight no more than a bishop: the queen and
+    knight team is not seen), `cPcs` +47 / -25 (more pieces good in the middle game, fewer in the end game; it
+    trades with the piece values and the pawn products), `cNP` -2 / +11 and `cNPa` +2 / -1 (a knight gains about
+    10 cp per own pawn over 5 in the end game: the Kaufman direction), `cBP` +4 / -4 and `cBPa` +1 / +4 (bishop
+    nearly flat), `cRP` +3 / -3 (rook a little better with fewer own pawns). Below the bar (-0.8 .. -1%), not
+    implemented; with finding 48 the gain would be worth about 1 Elo at most. If ever: `cNP` end alone (one
+    weight, the old commented NRCorrection of `Eval/Core.hs` in another form). Work files `C:\Learn\Tune\r100fit`
+    (`exp-comb-*`, `fit-comb`, `fit-comb.log`).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
