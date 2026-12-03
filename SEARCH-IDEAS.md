@@ -267,6 +267,15 @@ material signature (rook endings 0.77, bishops 0.41, knight against bishop 0.79)
 give -0.62% test additive, -0.85% with phase x pawns cells; the bound of any scale by piece counts is -0.80%.
 At the lower edge of the bar, about +2 Elo by 37. Open: a compact form (refit drawScale, pawn difference,
 phase, about 20 signatures) and a 10k-node match, only if wanted.
+2026-12-03, branch `sctab` (local, 6b3c13e, from rel100 e469faf): the compact table (140 factors: pawns of the
+stronger side, pawn difference, one wing, number of pieces, phase x pawns cells, 20 signatures) in `drawScale`,
+switch `epScTab` (0 = old eval exactly). Data: -0.80% test / -0.79% selection, integer form -0.87% +- 0.31
+(self-play -1.5%, engines -0.35%). Checks: export = model (0 rows outside 4 cp + 1%), `epScTab = 0` identical
+export and perf nodes 10251160, symmetry, perft; perf nodes with the table 10272642; speed: the table costs
+about 1.9%, nps 2.4 .. 4% lower with the changed tree. Prediction before the match (SelfPlay 10k nodes, 8000
+games, sctab against itself with `epScTab = 0`): by 37 (-2.0% gave +10.6 at 10k nodes) about +4 +- 6.5, so
+likely not significant; a result below -3 would mean the table hurts in play. Timed (MEMO 10+0.1) only if the
+10k result is positive; there the speed cost takes about 2 Elo back.
 
 ### Root best move deprioritized deeper (status: open)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
