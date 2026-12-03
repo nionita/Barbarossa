@@ -51,6 +51,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 54 | Scale table by material signature, phase and pawns on top of the compiled eval (`hv_scale_table.py`) | log factors, additive (158) -0.62% test / -0.58% sel; with phase x pawns cells (173) -0.85% / -0.77%; bound of any scale by piece counts and phase -0.80%, with pawn files -1.04%, with the eval -1.37% | at the lower edge of the bar; a compact form (refit drawScale, pawn difference, phase, ~20 signatures) would give about +2 Elo by 37 |
 | 55 | Loss weight of the engine games in the refit (as 38's x5), on the data of 40 | weights refitted with the engine sources x0.3 .. x4: test per group (95%) self-play +0.17 .. +0.82%, engines -0.15 .. -0.38%, all -0.05 .. +0.17%, each +-0.15 .. 0.4 | no weighting better than x1; the noise floor of one candidate on this test half is about +-0.15% |
 | 56 | Scale table of 54 in the engine (branch `sctab`, 140 factors in `drawScale`, switch `epScTab`) | data -0.87% +- 0.31 test loss; 10k nodes, 8004 games: the table **-15.6 +- 6.4** (table off scores 52.2%) | rejected: a better loss of a scale table does not carry into play, it loses clearly |
+| 57 | Static eval against the root score at 287,912 roots of the 1.0.0 games (every 8th search, `root_positions.py`) | err = root score - eval: median -6, sd 224; P(err < -100) quiet 9.5%, own piece threatened 16.1%, opponent's piece capturable 13.0%; quiet by phase 3.8% (full material) .. 13.1% (end games); threat features explain 26% of the variance, nearly all of it the capture | RFP's +100 with own pieces hanging fits; no case for cutting more when an opponent piece hangs; the error grows 3x from the middle game to the end game: a phase-dependent RFP margin is the open lever |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -696,6 +697,30 @@ valleys problem); piece value constants with variant builds (done differently: m
     The loss alone cannot judge a scale; a scale needs a match per part. Open, not done: which part hurts (the
     refit of the old drawScale factors, the pawn difference, the signatures, the middle game factors above 1).
     Results `C:\Learn\Tune\hvar\groups\sctab-off-10k`.
+57. Static eval at the roots of real games (user's idea: root positions are not quiet and stand for the interior
+    nodes, where the eval drives the pruning). Data: the `-d` files of the 1.0.0 games (r100 runs), every 8th
+    search, |score| <= 2000: 289,649 roots (`root_positions.py`, `C:\Learn\Tune\roots`), exported with the rel100
+    TuneSGD, threat features of 52 added (`exp-threat`); 287,912 without special eval. err = root score - static
+    eval (cp, mover's view): mean +16.5, median -6, sd 224, percentiles 1/5/25/75/95/99 -620 / -212 / -46 / 39 /
+    386 / 963. By the threat situation, P(err < -50 / -100 / -200 / -300) (the static eval too high: the error a
+    reverse futility cut makes):
+    quiet (no piece threatened by a cheaper one, 60%) 21.6 / 9.5 / 4.1 / 2.5%;
+    own piece threatened (tM1 > 0) 27.7 / 16.1 / 7.6 / 4.6%;
+    opponent's piece capturable (tO1 > 0) 20.9 / 13.0 / 6.7 / 4.3%; err there is mostly positive (median by
+    the value of the piece 3 / 5 / 9: +282 / +394 / +1064), but a static eval raised by the median gain would be
+    too high in 18% of these positions by 200 (the capture is often not free).
+    Quiet positions by phase (P(err < -100), sd): full material 3.8%, 66; then 8.2%, 107; 10.2%, 123; end games
+    (phase < 64) 13.1%, 160. A boosted model of err (clipped +-600) on the threat features and phase explains
+    26% of its variance (sd 175 -> 151), almost all of it the capture of a hanging piece.
+    Reading for the search: RFP (cut when eval - 50 * depth >= beta, +100 when own pieces hang) is in line with
+    the data: with own pieces hanging P(err < -150) 10.6% is near quiet P(err < -100) 9.5%. Cutting more when an
+    opponent piece hangs (register, S13) finds no support: the raw tail is not smaller than quiet and the
+    corrected one is larger. The error of the eval grows about 3x from full material to the end game at the
+    same margin: a phase-dependent RFP margin (smaller with full material, larger in end games) is the lever
+    the data shows. Caveats: the root score is a deep search, the pruning compares with depth 1-6, so these
+    tails are upper bounds of the error of a cut; roots are positions of play, not all interior nodes.
+    For training: on roots the threat features add nothing linear (52); the quiet roots are what the QS
+    leaves already give, so root positions as training data for the weights promise little beyond them.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

@@ -59,6 +59,8 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   than x1; the noise of one candidate on the test half is about +-0.15%.
 - 2026-12-03: the scale table in the engine (56, branch `sctab`): -0.87% loss, but -15.6 +- 6.4 Elo at 10k
   nodes. A scale with steps between material classes misleads the search; the loss cannot judge a scale.
+- 2026-12-03: eval error at 288k roots of real games (57): no case for more RFP cuts when an opponent
+  piece hangs; the +100 with own pieces hanging fits; the error grows 3x from full material to end games.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

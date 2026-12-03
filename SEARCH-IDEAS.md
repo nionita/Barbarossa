@@ -297,6 +297,11 @@ Less or no LMR where alpha is a being-mated score. Measure on a mate-escape test
 
 ### RFP: cut more when an opponent piece hangs (status: open)
 Wrong rate 0.3x (S13).
+2026-12-03, root data (TUNING-HISTORY 57): at 288k roots of 1.0.0 games the static eval is too high by more than
+100 in 13.0% of the positions with a capturable opponent piece, 9.5% of the quiet ones: no support for cutting more
+there. The +100 with own pieces hanging fits the data. New lever: the error depends on the phase (P(err < -100)
+3.8% with full material, 13.1% in end games): a phase-dependent RFP margin, e.g. `epRFutM` scaled by phase
+(mid 40, end 60), screened at 10k nodes, then SPRT [0, 5]. Not started.
 
 ### Parked forms with a reopening condition
 | Idea | Form, result | Reopen when | 0.9.0 block |
