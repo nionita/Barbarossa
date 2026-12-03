@@ -276,6 +276,9 @@ about 1.9%, nps 2.4 .. 4% lower with the changed tree. Prediction before the mat
 games, sctab against itself with `epScTab = 0`): by 37 (-2.0% gave +10.6 at 10k nodes) about +4 +- 6.5, so
 likely not significant; a result below -3 would mean the table hurts in play. Timed (MEMO 10+0.1) only if the
 10k result is positive; there the speed cost takes about 2 Elo back.
+2026-12-03, result (TUNING-HISTORY 56): 8004 games at 10k nodes, the table off +15.6 +- 6.4 (52.2%): the table
+loses about 16 Elo, prediction (+4) wrong. Rejected as a whole; `sctab` stays local. Open: which part hurts
+(a switch per part and a match each), only if wanted.
 
 ### Root best move deprioritized deeper (status: open)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a

@@ -57,6 +57,8 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   about +2 Elo. The rest of the scale headroom is pawn structure and the size of the eval.
 - 2026-12-03: weight of the engine games (55): x0.3 .. x4 trade self-play against engine games, none better
   than x1; the noise of one candidate on the test half is about +-0.15%.
+- 2026-12-03: the scale table in the engine (56, branch `sctab`): -0.87% loss, but -15.6 +- 6.4 Elo at 10k
+  nodes. A scale with steps between material classes misleads the search; the loss cannot judge a scale.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

@@ -50,6 +50,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 53 | Headroom on the residuals of the compiled eval (`hv_headroom.py`, gradient boosting, `TUNING.md` 3 c) | free correction -1.9% test (without the 50 moves counter), a scale of the eval alone -1.8%; beyond the scale additive -0.24% (tabular inputs), the full board nothing | additive terms have no headroom above the bar on this data; the lever left is a scale by material (drawishness) |
 | 54 | Scale table by material signature, phase and pawns on top of the compiled eval (`hv_scale_table.py`) | log factors, additive (158) -0.62% test / -0.58% sel; with phase x pawns cells (173) -0.85% / -0.77%; bound of any scale by piece counts and phase -0.80%, with pawn files -1.04%, with the eval -1.37% | at the lower edge of the bar; a compact form (refit drawScale, pawn difference, phase, ~20 signatures) would give about +2 Elo by 37 |
 | 55 | Loss weight of the engine games in the refit (as 38's x5), on the data of 40 | weights refitted with the engine sources x0.3 .. x4: test per group (95%) self-play +0.17 .. +0.82%, engines -0.15 .. -0.38%, all -0.05 .. +0.17%, each +-0.15 .. 0.4 | no weighting better than x1; the noise floor of one candidate on this test half is about +-0.15% |
+| 56 | Scale table of 54 in the engine (branch `sctab`, 140 factors in `drawScale`, switch `epScTab`) | data -0.87% +- 0.31 test loss; 10k nodes, 8004 games: the table **-15.6 +- 6.4** (table off scores 52.2%) | rejected: a better loss of a scale table does not carry into play, it loses clearly |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -677,6 +678,24 @@ valleys problem); piece value constants with variant builds (done differently: m
     on this half is about +-0.15% (all) and +-0.2 .. 0.4% per group: a term worth -0.1 .. -0.2% cannot be shown
     on this data alone (more games of the same kind would sharpen the measurement, not move the eval).
     Work files `C:\Learn\Tune\r100fit` (`fit-w*`, `exp-w*-val`).
+
+56. The compact scale table of 54 in the engine (branch `sctab`, local, 6b3c13e from rel100 e469faf; built in a
+    feature session). `drawScale` multiplies after its old factors the table factors (1/1024): pawns of the
+    stronger side, pawn difference, one wing, number of pieces, phase x pawns cells, 20 signatures; `epScTab = 0`
+    is the old eval exactly. Checks: the export equals the Python model (546k rows, 0 outside 4 cp + 1%),
+    `epScTab = 0` gives the identical export and the perf nodes of rel100 (10251160), colour symmetric, perft;
+    perf nodes with the table 10272642; speed: the table costs about 1.9%. Data (54): -0.80% test / -0.79%
+    selection, integer form -0.87% +- 0.31 (self-play -1.5%, engines -0.35%). Prediction: about +4 +- 6.5 at
+    10k nodes (by 37). Match: SelfPlay `sctab` at 10k nodes, 8004 games (3 shards, mini), the table off
+    (`hvar\cand\sctab-off.cfg`) against the compiled table: table off **+15.6 +- 6.4** (52.2%, W/D/L 3007 /
+    2348 / 2649), so the table loses about 16 Elo. Reading: the largest loss gain of the eval since 38 turns
+    into a clear loss in play. The scale is the one kind of change the loss rewards without bounds on its
+    side effects: factors that jump between material classes (signatures, number of pieces, pawn difference,
+    phase cells) make trades look better or worse than they are, and the search follows these steps (finding
+    13's overshoot in another form); 37's scale was smoother (few factors, all below 1 in end games) and gained.
+    The loss alone cannot judge a scale; a scale needs a match per part. Open, not done: which part hurts (the
+    refit of the old drawScale factors, the pawn difference, the signatures, the middle game factors above 1).
+    Results `C:\Learn\Tune\hvar\groups\sctab-off-10k`.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
