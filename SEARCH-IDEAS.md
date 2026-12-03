@@ -303,6 +303,23 @@ there. The +100 with own pieces hanging fits the data. New lever: the error depe
 3.8% with full material, 13.1% in end games): a phase-dependent RFP margin, e.g. `epRFutM` scaled by phase
 (mid 40, end 60), screened at 10k nodes, then SPRT [0, 5]. Not started.
 
+### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
+User's ideas, 2026-12-03, not yet designed:
+- Probabilistic LMR. The reduction jumps by a whole ply from one quiet move to the next of the same node, so the
+  reduction as a function of the move number w is a staircase. Take a continuous target reduction r(w) (and depth)
+  and reduce by floor(r) or floor(r) + 1 with probability frac(r): every search still has an integer reduction,
+  but the average follows the formula. The random bit must be cheap and reproducible: a hash of the Zobrist key,
+  the ply and w (no global generator), so the perf build stays deterministic and a position gets the same
+  reduction when searched again (TT consistency). Test: perf nodes and cut rates first, then 10k nodes, SPRT
+  [0, 5].
+- Pruning that measures itself (futility, RFP, perhaps null move): when the condition to prune holds, now and
+  then (e.g. 1 in 64, chosen by the same kind of hash) search the move or node anyway and record whether the
+  pruning would have been wrong (the move raised alpha / the node did not fail high). The counts per depth (and
+  phase, finding 57) give the error rate of each margin at no great cost, and the margins can be adjusted from
+  them: offline as a measurement for retuning, or online within a game. Online adaptation makes the search
+  depend on its history (not deterministic across positions); the measurement alone is the first step and
+  answers how wrong the current margins are where the engine really prunes.
+
 ### Parked forms with a reopening condition
 | Idea | Form, result | Reopen when | 0.9.0 block |
 |---|---|---|---|

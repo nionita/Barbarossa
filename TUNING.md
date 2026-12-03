@@ -174,3 +174,10 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
 6. Remaining terms that are partly piece-square: `ewAdvPawn5/6` (non passed pawns), `ewKingPlaceCent`
    (opponent material, queens, pawn shelter).
 7. A longer time control test (60+1) of the current engine against `boas`.
+8. Root positions as a source of their own (user, 2026-12-03). Earlier Texel attempts with root positions, also
+   quiet ones, failed for Barbarossa, which is why the QS leaves became the data (as in most engines). Finding 57 says
+   the same on the 1.0.0 roots: the threat features add nothing linear, the quiet roots give what the leaves give.
+   Still worth one try: the roots (or only the quiet ones) mixed in as their own source (offset, k), with the game
+   result joined, or the root score as target, so the eval may learn to look a little forward (the score comes from
+   a search). Data: `root_positions.py` (the result is a placeholder 1 until joined), `C:\Learn\Tune\roots`.
+   Yardstick and bar as always: the test loss on the leaves of the other sources must not get worse.
