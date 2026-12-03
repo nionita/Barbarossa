@@ -294,6 +294,16 @@ near the whole table's -15.6.
 -4.3, each +- 6.3; predicted -8, 0, -4. Every part loses about 4-8 (mean -6.3 +- 3.2), the sum (-25) exceeds the
 whole table (-15.6): a common cost of any such scale, not a bad part; the trade-step ranking was wrong. Closed: no
 part kept, `sctab` stays local.
+Blind-spot weights `bsw` (TUNING-HISTORY 58, 59): the HCE weights refitted with the blind set against Stockfish
+16 as a source x5 (`bsw-bs5-w.cfg`, weights only: mobility, king threat, king safety up; benchmark loss +0.10%
+against compiled, blind loss -19%). Test as a gauntlet against stronger engines (user's choice: the gain is meant
+against them): `r100b` data build compiled against `r100b` with the config, both against MagicTree, GreKo 2026,
+Pluto, Cadence (r100a/b 28-39% against them), 10+0.1, hash 16, same openings for both, 2 versions per run plus
+their head-to-head games; on MEMO, two runs (one per slot) of 4500 games, about 4500 per version together.
+Smoke on mini 2026-12-03 (18 games): names, both data folders, no time losses. Prediction: bs5 against compiled
++5 +- 14 (95%, the difference of two versions in the pool); the head-to-head games too few to read alone. A gain
+above about +10 goes to an SPRT [0, 5] at 10+0.1; the benchmark-only refit (`bsw-fit1.cfg`) is the next
+comparison if bs5 gains.
 
 ### Root best move deprioritized deeper (status: open)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
