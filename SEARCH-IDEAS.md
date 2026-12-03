@@ -279,6 +279,14 @@ likely not significant; a result below -3 would mean the table hurts in play. Ti
 2026-12-03, result (TUNING-HISTORY 56): 8004 games at 10k nodes, the table off +15.6 +- 6.4 (52.2%): the table
 loses about 16 Elo, prediction (+4) wrong. Rejected as a whole; `sctab` stays local. Open: which part hurts
 (a switch per part and a match each), only if wanted.
+2026-12-03, per part (user's choice): `epScTab` is a bit mask on `sctab` (f912fd6; 1 pawns, 2 pawn difference, 4
+wing, 8 number of pieces, 16 phase x pawns, 32 signature; 63 = all = 6b3c13e's export, 0 = rel100's export, both
+identical). Data gain of each part alone (factors of the joint fit, test loss, 95%): pawns + pawn difference + wing
+(7) -0.43 +- 0.14%, number of pieces (8) -0.29 +- 0.12%, phase x pawns (16) -0.05 +- 0.19%, signatures (32)
+-0.11 +- 0.15%. Matches on MEMO, each part against the table off (`-Base sctab-off.cfg`), 8000 games at 10k
+nodes. Prediction (hypothesis: the steps of a factor at a trade mislead the search; every trade changes the
+number of pieces): pieces (8) -8, signatures (32) -4, pawns (7) -3, phase x pawns (16) 0, each +- 6.5; the sum
+near the whole table's -15.6.
 
 ### Root best move deprioritized deeper (status: open)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
