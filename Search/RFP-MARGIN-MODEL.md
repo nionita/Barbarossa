@@ -129,6 +129,13 @@ one sided at each step:
    this file and order. 1006 fens end the board part with `/` (accepted by the engine, python-chess needs it cut).
 2. Quantiles of eval - v_d by depth and phase (the 4 phase bins of 65), fit the curve per phase (saturating
    against sqrt), compare sigmaInf with the deep root point.
+   Prediction (2026-12-04, before the fits; roots with |root score| <= 300, not in check, the 9 special endgames
+   out; q_hi(d) = 98% quantile of stat - v_d, the RFP tail; q_lo(d) = 98% quantile of v_d - stat, the futility
+   tail): (a) compiled q_hi: d1 120 .. 180 cp, d6 200 .. 280, d10 220 .. 320, the ratio d10 / d1 1.5 .. 2.2 (a
+   linear margin grows 10x); (b) the saturating curve fits at least as well as sqrt(d); (c) odd depths above the
+   mean of their even neighbours by 5 .. 20%; (d) q_lo above q_hi by 20 .. 50% at d1 .. d3 (asymmetric); (e) the
+   kq 60 eval within +-5% of compiled at every depth; (f) by phase q_hi largest at 64 .. 191, smallest at full
+   material.
 3. Margin table m(d, phase) at a constant risk p, p taken as the risk of the current margin at d3 .. d4 (about
    1-3%); compare with 50 d: where the shape differs most.
 4. Candidate for matches: the margin from the fitted curve (per phase if the phases differ, which 65 suggests: sd
