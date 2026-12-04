@@ -56,6 +56,14 @@ params = [
         ("epRFutA",             0),
         ("epRFutM",            50),
         ("epRFutT",           100),
+        -- reverse futility margin of the depth d = 1 .. 6 (cp); 0 = the linear form epRFutA + epRFutM * d
+        -- (Search.Core.rfutMarginsOf; depths over 6 always linear)
+        ("epRFut1",             0),
+        ("epRFut2",             0),
+        ("epRFut3",             0),
+        ("epRFut4",             0),
+        ("epRFut5",             0),
+        ("epRFut6",             0),
         -- late move reduction: fixed level (0 = least reductions .. 15 = most), -1 = adaptive (Search.Core.moreLMR)
         ("epLmrFix",           -1),
         -- late move reduction: start of the adaptive LMR in every iteration (Search.Core.alphaBeta): level and node limit

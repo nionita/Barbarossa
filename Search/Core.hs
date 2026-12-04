@@ -165,8 +165,7 @@ data PVStRO
           lmrnd  :: !Int,	-- late move reduction: none up to this depth
           lmrmx  :: !Int,	-- late move reduction: highest level of the adaptive LMR
           lmrfl  :: !Int,	-- late move reduction: floor of the reduced depth in eighths of the depth (0 = off)
-          rfuta  :: !Int,	-- reverse futility pruning: constant margin (cp)
-          rfutm  :: !Int,	-- reverse futility pruning: margin per depth (cp)
+          rfutmr :: !(UArray Int Int),	-- reverse futility pruning: margins of the depths 1 .. rfutd (index d - 1)
           rfutt  :: !Int,	-- reverse futility pruning: extra margin with own pieces hanging (cp, 0 = off)
           pvsnt  :: !Bool	-- PV nodes: the moves after the first one are zero window also when it failed low
     } deriving Show
@@ -304,7 +303,7 @@ pvro00 :: PVStRO
 pvro00 = PVStRO { draft = 0, tuning = False, abpol = NoAbort, cmfrom = 0, futmar = defaultFutMargins,
                   cmv = False, chp = 0, chw = 4, lmrfx = -1, lmrpv = 0,
                   lmrtb = lmrTable 120, lmrpn = lmrPenTable 20, lmrnd = 1,
-                  lmrmx = lmrLevDef, lmrfl = 0, rfutd = 0, rfuta = 0, rfutm = 0, rfutt = 0,
+                  lmrmx = lmrLevDef, lmrfl = 0, rfutd = 0, rfutmr = rfutMarginsOf 0 0 0 [], rfutt = 0,
                   pvsnt = False }
 
 alphaBeta :: ABControl -> Game (Int, [Move], [Move], Bool, Int, Int)
@@ -326,10 +325,12 @@ alphaBeta abc = do
                             lmrnd = max 1 $ epLmrNoD (esEParams est),	-- 0 would reduce d1 = 0 to 1
                             lmrmx = max lmrLevMin $ min lmrLevMax $ epLmrMax (esEParams est),
                             lmrfl = max 0 $ min 7 $ epLmrFlr (esEParams est),
-                            rfutd = epRFutD (esEParams est), rfuta = epRFutA (esEParams est),
-                            rfutm = epRFutM (esEParams est),
+                            rfutd = epRFutD (esEParams est),
+                            rfutmr = rfutMarginsOf (epRFutD ep) (epRFutA ep) (epRFutM ep)
+                                         [epRFut1 ep, epRFut2 ep, epRFut3 ep, epRFut4 ep, epRFut5 ep, epRFut6 ep],
                             rfutt = epRFutT (esEParams est),
                             pvsnt = epPvsNt (esEParams est) /= 0 }
+        ep = esEParams est
         lv0 | lmrfx pvro >= 0 = lmrfx pvro
             | otherwise       = max lmrLevMin $ min lmrLevMax $ epLmrIni (esEParams est)
         pvs0 = pvsInit { ronly = pvro, lmrlv = lv0, lmrhi = epLmrLim (esEParams est) }	-- :: PVState
@@ -1027,14 +1028,23 @@ isPruneFutil fm pv d a v
     | otherwise                = v + fm `unsafeAt` (d - 1) <= a
 
 -- Reverse futility pruning (beta side): in a zero window node of remaining depth d <= rfutd the node fails
--- high without search when the static score is over beta by a margin rfuta + rfutm * depth, plus rfutt when
+-- high without search when the static score is over beta by the margin of the depth (rfutmr), plus rfutt when
 -- own pieces hang (the static score does not see the threat); not in check, not near mate and not with only
 -- king and pawns (zugzwang, as for the null move)
 isRevFutil :: PVStRO -> MyPos -> Int -> Int -> Bool
 isRevFutil ro pos b d
     | d > rfutd ro || nearmate b || tacticalPos pos || zugZwang pos = False
     | otherwise = v >= b && (rfutt ro == 0 || v - rfutt ro >= b || ownHanging pos == 0)
-    where v = staticScore pos - rfuta ro - rfutm ro * d
+    where v = staticScore pos - rfutmr ro `unsafeAt` (d - 1)
+
+-- Reverse futility margins of the depths 1 .. max 6 maxd (index d - 1): the table value of the depth when > 0,
+-- else the linear form a + m * d (depths over the table always linear)
+rfutMarginsOf :: Int -> Int -> Int -> [Int] -> UArray Int Int
+rfutMarginsOf maxd a m tab = listArray (0, n - 1) [ marg d | d <- [1 .. n] ]
+    where n = max 6 maxd
+          marg d | t > 0     = t
+                 | otherwise = a + m * d
+              where t = if d <= length tab then tab !! (d - 1) else 0
 
 -- Own pieces (no king) attacked by a cheaper enemy piece (as in the quiet sort by threats) or attacked and
 -- not defended
