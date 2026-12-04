@@ -57,6 +57,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 60 | Shelter while the enemy has a queen (`hv_feat.py --set shelq`, 6 features: half-open and open files at the king, king file without shelter pawn, shelter pawn on rank 3 / 4+, king off its back ranks), on the benchmark plus the blind set of 59 (x1, x5), also replacing `ewKingPlaceCent` | benchmark test against the blind refit of 59: x1 +0.07%, x5 +0.14% (selection -0.10% both); blind test a further -3.0 (x1) / -4.2 (x5) points of the compiled loss; without `ewKingPlaceCent` the same losses | the gated shelter is a blind-spot term: nothing on the benchmark, a clear part of the blind loss; it can replace the castle term at equal loss; weights unstable between phases; waits for the `bsw` gauntlet (does blind loss turn into Elo) |
 | 61 | Shape of the castle term (`ewKingPlaceCent`): per corner M * P * (c0 + c1 S + c2 S^2) in place of the linear M * P * S, S = 2 * shelter pawns on rank 2 + rank 3 (`hv_feat.py --set kcq`, exact recompute) | benchmark test / selection against the linear refit: quadratic -0.01% / +0.02%, with the constant -0.00% / +0.01%; blind test -0.5% with the constant, the rest nothing; c2 < 0 in the middle game (the first shelter pawns count more than the last) | the data does not tell the shapes apart: the linear form is as good; nothing to change |
 | 62 | Mobility in the enemy king's wing (`hv_feat.py --set wmob`: safe squares of N, B, R, Q on the three files around the enemy king, whole files and the king's half), on the benchmark plus the blind set as 59 (x1, x5) | benchmark test / selection against 59: x1 +0.05% / -0.03%, x5 +0.07% / -0.02%; blind test a further -1.3 / -1.5 points; rook and queen weights positive, a rook square in the king's half about 2.8x a normal one | a small blind-spot signal, half of the shelter's (60), nothing elsewhere; not implemented |
+| 63 | Shelter (60) and wing mobility (62) together, trained without the blind set, test loss per source group (`hv_fit.py --groups`): six middle game weights replacing `ewKingPlaceCent`, and all 14 free | strong opponents (`um*`, 29k test rows) against the plain refit: six -0.24% / -0.03% (selection / test), all 14 -0.09% / +0.12%; self-play and the other groups within +-0.1%; the plain refit itself: strong -1.40% / -0.48%, self-play -0.07% / +0.24% against compiled | in unselected games against strong engines the features add nothing: the blind gains of 60 and 62 come from the selection of the blind set; not implemented |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -885,6 +886,33 @@ valleys problem); piece value constants with variant builds (done differently: m
     adds. Not implemented; like 60 it waits for the `bsw` gauntlet (whether a lower blind loss gains Elo against
     strong engines). If it does: the rook and knight squares in the king's half as an input of the `kingSafe`
     attack index (the user's "in conjunction with king safety") rather than as linear terms.
+63. Shelter and wing mobility together, judged per source group (user's question after 62: why do features that
+    predict the Stockfish games much better do nothing on the general fit). Reading before the fit: the benchmark
+    labels come from games where nobody punishes the blind spot (self-play shares it, 44), and the blind set is
+    selected (Stockfish already winning, every label a loss), so any feature that marks sharp positions gains
+    there; the honest test is unselected games against strong engines. `hv_fit.py --groups 'NAME=REGEX;...'`
+    (BarbarossaTuning) reports selection and test loss per group of sources; `hv_feat.py --set kshw` = shelq +
+    wmob. Training: the benchmark of 40 without the blind set (`C:\Learn\Tune\bsfit`, `exp-kshw-*`); groups
+    self-play (`so*`, 136k test rows), 0.8.0 (`sv*`, 12k), strong opponents (`um*`: ByteKnight, GreKo 2026,
+    MagicTree, Pluto, against which `r100a/b` scored 28-39%; 27k selection, 29k test rows), others (`uj`, `uo`,
+    `uq`, `uz`). Fits: plain refit (`j-base`), six middle game weights (open, half-open, king file without shelter
+    pawn; knight and rook squares in the king's half, queen squares on the wing files) replacing
+    `ewKingPlaceCent`, end weights fixed at 0 (`j-six`), all 14 free with `ewKingPlaceCent` (`j-all`). Prediction
+    (TUNING.md, before the fit): strong test -0.1 .. -0.3% against the refit, the other groups within +-0.05%.
+    Group losses of hce-tuned, selection / test: plain refit self 0.065626 / 0.066463, 0.8.0 0.067647 / 0.074616,
+    strong 0.094009 / 0.086082, others 0.091957 / 0.093342; six: 0.065565 / 0.066499, 0.068019 / 0.075292,
+    0.093787 / 0.086057, 0.091855 / 0.093422; all 14: 0.065511 / 0.066483, 0.067713 / 0.075365, 0.093924 /
+    0.086185, 0.091862 / 0.093385. Against the plain refit: six strong -0.24% / -0.03%, self -0.09% / +0.05%,
+    others -0.11% / +0.09%, 0.8.0 +0.55% / +0.91% (12k rows); all 14 strong -0.09% / +0.12%, self -0.18% /
+    +0.03%, others -0.10% / +0.05%, 0.8.0 +0.10% / +1.01%. Weights of six (mid): half-open -88, open -82, king
+    file +13, queen wing squares +15, knight squares in the king's half +30, rook +82. The plain refit itself
+    against compiled: strong -1.40% / -0.48%, others -0.20% / -0.32%, self -0.07% / +0.24%.
+    Prediction wrong: on unselected games against strong engines the features gain nothing (test -0.03% and
+    +0.12%, inside the noise of the halves). Reading: the gains of 60 and 62 on the blind set are a selection
+    effect (or a signal too small to show in 29k rows of games against these engines), not a missing eval
+    knowledge that costs points against them in general. Shelter and wing mobility are closed for now. Side
+    result: the plain refit of 40 (never played) helps most against the strong opponents (-0.48% test) and costs
+    in self-play (+0.24%): `bsw-fit1.cfg` is that refit; the `bsw` gauntlet plays its blind x5 variant.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

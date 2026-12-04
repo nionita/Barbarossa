@@ -92,6 +92,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   knight squares in the king's half, queen squares on the wing) replacing `ewKingPlaceCent`, and all 14
   free. Prediction before the fit: strong opponents (`um*`) test -0.1 .. -0.3% against the refit, self-play
   and the other groups within +-0.05%.
+  Result: nothing on the strong opponents (test -0.03% six, +0.12% all 14): the blind gains of 60 and 62
+  are a selection effect. Shelter and wing mobility closed for now. The plain refit of 40 helps most
+  against strong opponents (-0.48% test) and costs in self-play (+0.24%).
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
