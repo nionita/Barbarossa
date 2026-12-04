@@ -327,6 +327,10 @@ measurable speed cost; perf nodes a (40/60) 9549747 (-6.8%), b (35/70) 9620128 (
 `rfpph-off.cfg` (50/50), openings 0-6399. Prediction: a +3 +- 5.1, b +1 +- 5.1
 (the middle game cuts fewer nodes for the same depth; at fixed nodes that is a little more depth; the end game
 margin above 60 costs as much as it saves). Above +5: an SPRT [0, 5] at 10+0.1 on MEMO.
+2026-12-04, result (S78): a +2.4 +- 5.0, b +3.3 +- 5.0 (12800 games each, 10k nodes). Prediction right for a,
+b within its interval. Below the +5 set for an SPRT: a small gain at fixed nodes, about +3, not enough to spend an
+SPRT slot on by the rule. Open: `b` (35 / 70) as the form to take if a slot is free, or together with another
+small change in one SPRT.
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:

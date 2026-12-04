@@ -91,3 +91,18 @@ candidate's side, with 95% error bars. How to test and record: skill `search-ide
 ## Findings (1.0.0)
 
 From S78 on.
+
+**S78.** RFP margin by game phase at 10k nodes (2026-12-03/04). `rfpph` 219c08d (from rel100 f51a89c): the margin
+per depth m = (`epRFutM` * gph + `epRFutME` * (256 - gph)) >> 8 with the eval's game phase; `a` (`epRFutM` 40,
+`epRFutME` 60) and `b` (35 / 70) against the defaults (50 / 50 = rel100, `rfpph-off.cfg`), SelfPlay at 10k nodes,
+MEMO, 12800 games each (4 shards x 1600 pairs), openings 0-6399 of `cxig/open/open-moves-uniq.fen`. Perf nodes
+against the defaults: a -6.8%, b -6.2%. The idea came from the root data of TUNING-HISTORY 57 (the static eval's
+error grows from full material to end games).
+Prediction (register, before any game): a +3 +- 5.1, b +1 +- 5.1; above +5 an SPRT [0, 5] at 10+0.1.
+Result: a +2.4 +- 5.0 (W/D/L 4422 / 4046 / 4332, 50.4%, LOS about 83%), b +3.3 +- 5.0 (4497 / 3925 / 4376, 50.5%,
+12798 games, LOS about 90%).
+Prediction right for a, b within its interval (2.3 above the most likely value). Both forms gain a little, neither
+reaches the +5 that was set for an SPRT; the two share the openings and the opponent, so they do not pool into a
+tighter estimate. The gain at fixed nodes, if real, is about +3: the smaller middle game margin buys depth, the
+larger end game margin costs nothing measurable.
+Results in `C:\Learn\Data\results\memo\rfpph-a-10k`, `rfpph-b-10k`.
