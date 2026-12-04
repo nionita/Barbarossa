@@ -95,6 +95,10 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   Result: nothing on the strong opponents (test -0.03% six, +0.12% all 14): the blind gains of 60 and 62
   are a selection effect. Shelter and wing mobility closed for now. The plain refit of 40 helps most
   against strong opponents (-0.48% test) and costs in self-play (+0.24%).
+- 2026-12-04: full refit on the roots instead of the leaves (64, user's idea; `uci_data.py --root`, the same
+  2.30M searches of the benchmark). Prediction before the fit: the root loss well above the leaf loss (not
+  quiet), the refit on roots -1 .. -3% on root test against compiled, mostly by the en prise and threat
+  weights; its weights +0.3 .. +1% worse on the leaf test than the leaf refit.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
