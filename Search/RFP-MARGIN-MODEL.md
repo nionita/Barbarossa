@@ -168,3 +168,17 @@ one sided at each step:
    slope); screened against S78 (RFP by phase), SPRT at 10+0.1 as search changes.
 5. Normal futility (forward, the eval too low; margins 24 << (d-1)): the same data with v0 (`SelfPlay
    --perf-qs`, branch `pscqs`), q_lo(d) from d0, roots in check apart; its own discussion.
+   Done before in finding 35 (2026-10, 5k quiet positions of self-play, `--perf-quiet`, `hv_margins.py`): harmful
+   cuts at the current margins d1 14.4%, d2 8.9%, d3 5.0%, d4 2.4%, d5 1.1%, d6 0.25%; five margin directions at
+   50k nodes all negative (100-400 games each, +-27 .. 55): the margins a local optimum, equal risk no predictor.
+   Repeated 2026-12-04 on the 50k roots (`roots\depth\quiet-<c>.csv`, `SelfPlay -P --perf-quiet -d 6`, rel100
+   perf build): per root and d the best value of the prunable quiet moves Q_d and of the other moves R_d, each
+   child to d - 1 (QS at d1). A cut at margin m is harmful when Q_d > max(R_d, static + m) (the smallest alpha
+   that prunes, worst case: an upper bound). Rows as in 2 (|score| <= 300, special endgames out); new against 35:
+   real game roots, the current eval, in check apart, ten times the data.
+   Prediction (before the run ends): (a) harmful at the current margins, not in check: d1 13 .. 18%, d2 8 .. 11%,
+   d3 4 .. 6%, d4 2 .. 3%, d5 0.8 .. 1.5%, d6 0.2 .. 0.4% (a little above 35: the roots carry pending tactics);
+   (b) the margins for a constant risk grow much slower than doubling, as in 35 (2%: about 70 .. 300 for d1 ..
+   d6); (c) by phase the transition needs the largest margins, the end game not more than the middle game; (d) in
+   check (2,824 rows in the pruning zone) the harmful share is lower than not in check, by at least 20% at d1 ..
+   d3 (the user's argument: the static eval overrates the side in check, a quiet evasion rarely gains).
