@@ -761,6 +761,13 @@ valleys problem); piece value constants with variant builds (done differently: m
     of the variance, and all windows end in losses (no label signal beyond the evals). Next: the blind set as a
     source of its own in a fit (offset and k per source) on top of `sp50x-a`/`-b` (and `-c`), to see whether king
     safety and mobility weights move and the yardstick on the other sources holds.
+    Note 2026-12-04 (user's question: `kingSafe` counts an attack only while the attacker has a queen, the
+    gate in `ksSide`): queens in the blind positions, Barbarossa's view (`diag\diag_queens.py`, `diag_queens.txt`):
+    all 11,671 window positions both 63.4%, none 33.9%, opponent only 1.8%, Barbarossa only 0.9%; matched as above,
+    blind against control: both 59.5 / 59.8%, none 37.7 / 39.0%, opponent only 1.8 / 0.8%, Barbarossa only 1.0 /
+    0.5%. In about 36% of the blind positions the opponent has no queen, so the attack on Barbarossa's king counts
+    0 there, but no more often than in control positions of the same phase and score: the gate is not where the
+    blind spots gather (the matching on phase takes most queen differences out; unmatched control has 52% none).
 59. Blind set of 58 in a refit (user's go-ahead after 58). Data: the benchmark of 40 (`C:\Learn\Tune\r100fit`,
     1.6M training rows, its selection and test halves) plus the blind windows as a source `bs` with its own offset
     and k: shards 1-3 for training (8,848 rows), shard 4 split by game into selection (1,371) and test (1,452)
@@ -782,6 +789,8 @@ valleys problem); piece value constants with variant builds (done differently: m
     (x5), both with `epScTab = 0` for SelfPlay `sctab`; a screen at 10k nodes against `sctab-off.cfg`, and since
     the gain is meant against stronger engines, a gauntlet against strong opponents rather than self-play
     decides.
+    Note 2026-12-04: `ewKingThreat` ("king threat" above) is the king attacking enemy pieces no pawn defends
+    (`kingPlace`), not a threat to the king.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
