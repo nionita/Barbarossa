@@ -59,6 +59,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 62 | Mobility in the enemy king's wing (`hv_feat.py --set wmob`: safe squares of N, B, R, Q on the three files around the enemy king, whole files and the king's half), on the benchmark plus the blind set as 59 (x1, x5) | benchmark test / selection against 59: x1 +0.05% / -0.03%, x5 +0.07% / -0.02%; blind test a further -1.3 / -1.5 points; rook and queen weights positive, a rook square in the king's half about 2.8x a normal one | a small blind-spot signal, half of the shelter's (60), nothing elsewhere; not implemented |
 | 63 | Shelter (60) and wing mobility (62) together, trained without the blind set, test loss per source group (`hv_fit.py --groups`): six middle game weights replacing `ewKingPlaceCent`, and all 14 free | strong opponents (`um*`, 29k test rows) against the plain refit: six -0.24% / -0.03% (selection / test), all 14 -0.09% / +0.12%; self-play and the other groups within +-0.1%; the plain refit itself: strong -1.40% / -0.48%, self-play -0.07% / +0.24% against compiled | in unselected games against strong engines the features add nothing: the blind gains of 60 and 62 come from the selection of the blind set; not implemented |
 | 64 | Full refit of the HCE weights on the roots of the benchmark's searches instead of their leaves (`uci_data.py --root`, the same 2.30M searches, 1.60M training rows), PST fixed | root test: refit -1.29% against compiled; leaf test: the root weights +3.45% (scale refitted), the leaf weights on root test -0.03%; the root weights move far (king threat mid -170 -> +306, rook on the king's rank -91 -> -735, knight mobility mid 76 -> -9, bishop pair mid 227 -> -54) | the weights absorb the pending tactics of the roots; they do not transfer to the quiet leaves the engine evaluates; no candidate |
+| 65 | A pruning eval (user: one eval for interior nodes, one for leaves): the HCE weights fitted on the roots of 64 with the root score as the target (`hv_fit -q 1`), PST fixed | spread of root score - calibrated eval on root test: compiled 184 cp, root score fit 174 (-6%); in the pruning zone (|score| <= 300) 131 -> 123, but the tail that makes a reverse futility cut wrong (eval too high) gets worse: P(< -100) 7.9 -> 8.5%, P(< -200) 1.2 -> 1.4% | the gain is in the other tail (captures the static eval misses); no pruning eval |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -944,6 +945,29 @@ valleys problem); piece value constants with variant builds (done differently: m
     eval (QS leaves): the leaf fit stays the right one for the weights, and the leaf weights lose nothing on the
     roots (-0.03%). The root gain is the tactics the search already resolves. As 57 said: roots as training data
     for the weights promise nothing; their use is in the margins of the pruning (57: RFP by phase, now S78).
+65. A pruning eval (user's question after 64: two evals, one for the interior nodes and one for the leaves). At
+    interior nodes the eval only feeds the pruning (reverse futility, futility, the null move condition), compared
+    with beta, a search score: the target is the search value, not the game result. Data: the roots of 64; the HCE
+    weights fitted with the root score as the target (`hv_fit.py -q 1`, kq 200, one c and k, PST fixed;
+    `C:\Learn\Tune\roots\q1-roots`): loss -7.9% on root test against compiled (sigmoid of the score, k 257).
+    The spread (`roots\spread.py`, `spread.txt`): per weight set a calibration score ~ a * eval + b on the training
+    roots (scores clipped +-1000), residual r = root score - calibrated eval on the root test (278k). Prediction
+    (TUNING.md, before the fit): the sd drops from about 199 cp to 180 .. 190; below 170 a pruning eval is worth a
+    branch.
+    sd / MAD / P(r < -100) / P(r < -200), all roots: compiled 184.2 / 41.5 / 14.0% / 6.0% (percentiles 1, 5, 95,
+    99: -502, -227, 313, 716), leaf refit of 40 184.6 / 42.0 / 14.0% / 5.9%, root score fit 173.5 / 44.0 / 13.9% /
+    5.5% (-474, -215, 272, 684). In the pruning zone (|root score| <= 300, 232k): compiled 130.5 / 31.9 / 7.9% /
+    1.2% (-213, -122, 198, 557), root score fit 122.7 / 34.9 / 8.5% / 1.4% (-220, -126, 172, 522). sd by phase
+    (>= 192, 128-191, 64-127, < 64): compiled 121, 225, 202, 181; root score fit 108, 216, 193, 168. Its weights
+    move as those of 64 (king threat mid +521, rook on the king's rank -851, knight mobility mid -32, bishop pair
+    mid -262 / end +758).
+    Prediction a little too cautious (sd 174, below the range) but under the bar of 170. Reading: the spread falls
+    by 6%, but in the upper tail (the eval too low: captures and threats it does not see, p95 313 -> 272); the lower
+    tail, where a reverse futility cut is wrong (the eval too high), does not shrink, in the pruning zone it grows
+    (P(r < -100) 7.9 -> 8.5%) and the MAD grows. A pruning eval with these weights would cut no safer; what the
+    pruning needs is the error by phase (the full material roots have the smallest spread, 121 cp, the
+    transition to the middle game the largest, 225), as 57 found and S78 tests. No branch. Caveat: roots are
+    positions of play; interior nodes include positions after bad moves.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

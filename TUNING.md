@@ -106,6 +106,8 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   fitted on the roots with the root score as the target (`hv_fit -q 1`). Prediction before the fit: the
   spread of root score - eval on root test drops from about 199 cp (compiled) to 180 .. 190 cp; below
   170 a pruning eval would be worth a branch.
+  Result: sd 184 -> 174 cp (-6%), but only in the tail of missed captures; the tail that makes a cut
+  wrong grows in the pruning zone (P(r < -100) 7.9 -> 8.5%). No pruning eval.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
