@@ -119,6 +119,14 @@ one sided at each step:
    depths d = 0 (QS), 1, 2, 3, 4, 6; store v_0 .. v_6 with the static eval of compiled and kq 60 (deterministic
    perf build, so the values are reproducible). Check first whether SelfPlay can print the score per position and
    depth, otherwise a small option.
+   Done 2026-12-04: `C:\Learn\Tune\roots\depth` (`sample.py`, `join.py`, `values.csv`): 50,000 roots drawn
+   at random from the root test (41.8k with |score| <= 300), deterministic perf build of rel100 (`SelfPlay -P
+   --perf-scores`, d 1 .. 10, 4 processes, 70 min); v0 by `--perf-qs` (branch `pscqs`, local, a2d6311, -d 1).
+   Columns: the sample (fen, root score, result, phase, source, compiled eval, eval of the kq 60 fit), stat, v0 ..
+   v10 (side to move), check (3,852 in check). Checks: stat = export eval within 2 cp except 9 endgames with
+   special knowledge (KRK, KNNK); v0 < stat only in check (and 4 others); v1 differs between the depth 10 run and
+   the v0 run in 918 roots (1.8%, median 24 cp): the hash carries over between positions, the values hold for
+   this file and order. 1006 fens end the board part with `/` (accepted by the engine, python-chess needs it cut).
 2. Quantiles of eval - v_d by depth and phase (the 4 phase bins of 65), fit the curve per phase (saturating
    against sqrt), compare sigmaInf with the deep root point.
 3. Margin table m(d, phase) at a constant risk p, p taken as the risk of the current margin at d3 .. d4 (about

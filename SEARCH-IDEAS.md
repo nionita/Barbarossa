@@ -341,6 +341,9 @@ margins: no second eval. User's model: the error spread grows with depth like a 
 (sigmaInf - sigma0) (1 - e^(-k d)) (alternative sqrt(d)); the roots give only one smeared deep point. Next: fixed
 depth values v_0 .. v_6 of about 50k test roots (perf build), quantiles by depth and phase, curve fit, margin table
 at constant risk, then a candidate against `rfpph` b (S78). Normal futility: same data, its own discussion later.
+2026-12-04: experiment 1 done: v0 .. v10 of 50k test roots (`roots\depth\values.csv`), v0 by `SelfPlay
+--perf-qs` (branch `pscqs`, local, a2d6311). Design additions: stand pat makes two tails (RFP from d1,
+futility from d0), parity, in check. Next: the curve fits (experiment 2), prediction first.
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
