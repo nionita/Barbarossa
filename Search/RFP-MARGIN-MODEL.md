@@ -136,6 +136,31 @@ one sided at each step:
    mean of their even neighbours by 5 .. 20%; (d) q_lo above q_hi by 20 .. 50% at d1 .. d3 (asymmetric); (e) the
    kq 60 eval within +-5% of compiled at every depth; (f) by phase q_hi largest at 64 .. 191, smallest at full
    material.
+   Result (`roots\depth\curves.py`, `curves.txt`; 39,008 roots): compiled q_hi d1 .. d10: 60, 79, 92, 104, 108,
+   116, 124, 132, 136, 144, the root score 152. sqrt fits as well as the saturating curve (rmse 1.8 against 2.2
+   cp; 27 + 37 sqrt(d)); the saturating fit has k 0.15 and sigmaInf 170, above the deep point: no saturation
+   visible up to d10. No parity effect (odd against even neighbours -2 .. +5%, parity term -2 cp). Risk of the
+   current margin, P(stat - v_d > 50 d): d1 2.73%, d2 1.05%, d3 0.65%, d4 0.32%, d5 0.22%, d6 0.13%, d10 0.03%: a
+   factor 20 from d1 to d6. Margins at the constant risk 0.48% (the mean of d3, d4): d1 .. d6 120, 148, 168, 180,
+   184, 194 (now 50 .. 300): 2.4x at d1, equal at d3, 0.65x at d6; about 70 + 50 sqrt(d). By phase (d1 .. d6 at
+   that risk): >= 192 128 .. 188, 128-191 118 .. 202, 64-127 139 .. 215, < 64 104 .. 176: the middle game
+   (64 .. 191) needs about +10%, the end game (< 64) about -10%. The kq 60 eval is worse at small depths (q_hi d1
+   71, +18%; risk of 50 d at d1 4.45% against 2.73%), equal from d5. q_lo is flat at about 450 from d0 (456) to
+   d10 (447): the roots carry captures pending for the side to move, QS takes them all at d0. Futility never
+   prunes captures (`canPruneMove`), so v_d is the wrong reference for it: its tail needs the best quiet move
+   (`SelfPlay --perf-quiet`).
+   Prediction: (a) wrong, the levels are half (d1 60, d6 116, d10 144), the ratio d10 / d1 2.4 just above; (b)
+   wrong, sqrt fits as well; (c) wrong, no parity; (d) the direction right, the measure not meaningful for
+   futility; (e) wrong at small depths (+18% at d1); (f) half right: largest at 64 .. 191, but smallest in the end
+   game, not at full material. Finding 57 (errors largest in end games) holds only with the decided positions:
+   with |score| > 300 included, P(stat - score > 100) is 13.1% for phase < 64; in the pruning zone 4.7%, as at
+   full material. So `rfpph` b (mid 35, end 70; S78 +3.3 +- 5.0) raises the margin where the data asks for less.
+   Readings: the eval for interior nodes stays the compiled one (the root fit is worse where RFP cuts most). The
+   linear margin is far from a constant risk: too tight at d1 (risk 2.7%), too wide from d4. The margin should
+   grow like sqrt(d) (no saturation within d <= 10, so the user's saturating model and sqrt agree here), plus a
+   phase factor (middle game more, end game less). The risk itself is an upper bound (beta must lie in the gap),
+   and the +100 with own pieces hanging is not modelled: the overall scale and the slope of the risk with depth
+   (p1, r) are for the matches.
 3. Margin table m(d, phase) at a constant risk p, p taken as the risk of the current margin at d3 .. d4 (about
    1-3%); compare with 50 d: where the shape differs most.
 4. Candidate for matches: the margin from the fitted curve (per phase if the phases differ, which 65 suggests: sd

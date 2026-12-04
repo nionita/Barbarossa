@@ -344,6 +344,12 @@ at constant risk, then a candidate against `rfpph` b (S78). Normal futility: sam
 2026-12-04: experiment 1 done: v0 .. v10 of 50k test roots (`roots\depth\values.csv`), v0 by `SelfPlay
 --perf-qs` (branch `pscqs`, local, a2d6311). Design additions: stand pat makes two tails (RFP from d1,
 futility from d0), parity, in check. Next: the curve fits (experiment 2), prediction first.
+2026-12-04, experiment 2 (curve fits, RFP-MARGIN-MODEL.md): the RFP tail (98% of stat - v_d, pruning zone) grows
+like sqrt(d): d1 60, d6 116, d10 144; no parity effect; the risk of 50 d falls from 2.7% at d1 to 0.13% at d6.
+Constant risk margins d1 .. d6: 120, 148, 168, 180, 184, 194 (about 70 + 50 sqrt(d)); middle game +10%, end
+game -10% (against `rfpph` b, which raises the end game margin). The root-fitted eval is worse at small depths:
+compiled stays. Futility needs the best quiet move (`--perf-quiet`), not v_d. Next: a candidate, the existing
+`epRFutA` / `epRFutM` give a linear approximation without code (e.g. 100 + 15 d), a sqrt table needs a branch.
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
