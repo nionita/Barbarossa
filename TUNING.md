@@ -75,6 +75,10 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   Result: benchmark nothing (test +0.07%, selection -0.10% against 59), blind test -3.0 / -4.2 points
   (x1 / x5); it can replace `ewKingPlaceCent` at equal loss. A blind-spot term: waits for the `bsw`
   gauntlet.
+- 2026-12-04: the castle term in shapes (61, `hv_feat.py --set kcq`, user's idea: quadratic in the shelter
+  pawns): per corner M * P * (c0 + c1 S + c2 S^2) in place of the linear M * P * S. Prediction before the
+  fit: c2 > 0 in the middle game (a full shelter worth more than its pawns), benchmark test -0.01 .. -0.05%
+  against 59 x1, below the bar.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
