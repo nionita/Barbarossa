@@ -87,6 +87,11 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   blind test 1 .. 3 points below 59 x1.
   Result: benchmark nothing (+0.05% / -0.03%), blind -1.3 / -1.5 points (x1 / x5); rook and knight
   squares in the king's half count 2-3x. A small blind-spot term, waits for the `bsw` gauntlet as 60.
+- 2026-12-04: shelter and wing mobility together, per source group (63; `hv_fit.py --groups`), trained
+  without the blind set: 6 middle game weights (open, half-open, king file without shelter pawn; rook and
+  knight squares in the king's half, queen squares on the wing) replacing `ewKingPlaceCent`, and all 14
+  free. Prediction before the fit: strong opponents (`um*`) test -0.1 .. -0.3% against the refit, self-play
+  and the other groups within +-0.05%.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
