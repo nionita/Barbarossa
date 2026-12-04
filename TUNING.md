@@ -68,6 +68,10 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
 - 2026-12-03: the blind set in a refit (59): the benchmark refit of 40 already cuts the blind loss 8%, with
   the blind set x5 19% for +0.18% on the benchmark (mobility, king threat, king safety up). Configs
   `bsw-fit1`, `bsw-bs5` wait for a screen.
+- 2026-12-04: shelter while the enemy has a queen (60, `hv_feat.py --set shelq`; after 58: broken shelters
+  in the blind spots only with the attacker's queen on; 51 tested shelter without the gate). Prediction
+  before the fit: benchmark test -0.02 .. -0.1% (below the bar), blind test a further 1 .. 4 points below
+  the blind refit of 59 at the same blind weight.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
