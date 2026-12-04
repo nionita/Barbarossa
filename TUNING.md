@@ -85,6 +85,8 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   N, B, R, Q on the three files around the enemy king, whole files and the king's half). Prediction before
   the fit: rook and queen weights positive, benchmark test -0.02 .. -0.1% against 59 x1 (below the bar),
   blind test 1 .. 3 points below 59 x1.
+  Result: benchmark nothing (+0.05% / -0.03%), blind -1.3 / -1.5 points (x1 / x5); rook and knight
+  squares in the king's half count 2-3x. A small blind-spot term, waits for the `bsw` gauntlet as 60.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

@@ -56,6 +56,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 59 | Refit of the HCE weights on the benchmark of 40 plus the blind set of 58 as a source of its own (x1, x5, x20), PST fixed | blind test (held-out games) against the compiled eval: benchmark-only refit -8.1%, x1 -10.1%, x5 -19.1%, x20 -24.7%; benchmark test against its own refit: x1 +0.01%, x5 +0.18%, x20 +1.0%; mobility, king threat and king safety weights grow with the blind weight | the refit of 40 already points the way the blind spots want, the blind set extends it; x5 buys -19% on blind positions for +0.18% elsewhere; no Elo scale for the blind loss: a screen decides (`bsw-fit1`, `bsw-bs5`) |
 | 60 | Shelter while the enemy has a queen (`hv_feat.py --set shelq`, 6 features: half-open and open files at the king, king file without shelter pawn, shelter pawn on rank 3 / 4+, king off its back ranks), on the benchmark plus the blind set of 59 (x1, x5), also replacing `ewKingPlaceCent` | benchmark test against the blind refit of 59: x1 +0.07%, x5 +0.14% (selection -0.10% both); blind test a further -3.0 (x1) / -4.2 (x5) points of the compiled loss; without `ewKingPlaceCent` the same losses | the gated shelter is a blind-spot term: nothing on the benchmark, a clear part of the blind loss; it can replace the castle term at equal loss; weights unstable between phases; waits for the `bsw` gauntlet (does blind loss turn into Elo) |
 | 61 | Shape of the castle term (`ewKingPlaceCent`): per corner M * P * (c0 + c1 S + c2 S^2) in place of the linear M * P * S, S = 2 * shelter pawns on rank 2 + rank 3 (`hv_feat.py --set kcq`, exact recompute) | benchmark test / selection against the linear refit: quadratic -0.01% / +0.02%, with the constant -0.00% / +0.01%; blind test -0.5% with the constant, the rest nothing; c2 < 0 in the middle game (the first shelter pawns count more than the last) | the data does not tell the shapes apart: the linear form is as good; nothing to change |
+| 62 | Mobility in the enemy king's wing (`hv_feat.py --set wmob`: safe squares of N, B, R, Q on the three files around the enemy king, whole files and the king's half), on the benchmark plus the blind set as 59 (x1, x5) | benchmark test / selection against 59: x1 +0.05% / -0.03%, x5 +0.07% / -0.02%; blind test a further -1.3 / -1.5 points; rook and queen weights positive, a rook square in the king's half about 2.8x a normal one | a small blind-spot signal, half of the shelter's (60), nothing elsewhere; not implemented |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -860,6 +861,30 @@ valleys problem); piece value constants with variant builds (done differently: m
     rows). Reading: the data does not tell the shapes apart; the linear form of the compiled term is as good as any.
     With 60 (the per-file shelter replaces the term at equal loss) the castle term carries what the data shows of
     the shelter; a better shape is not where a gain is. Not implemented.
+62. Mobility in the enemy king's wing (user's idea: the room the opponent's pieces have to bring an attack, before
+    they touch the king zone, e.g. a queen that can go safely to the f, g, h files of a castled king).
+    `hv_feat.py --set wmob` (BarbarossaTuning): wing = the three files around the enemy king (king file clipped to
+    b..g); per piece type the wing squares a piece attacks that are not occupied by its own pieces and not attacked
+    by any defending piece, pawn or king, summed over the pieces: `wmN`, `wmB`, `wmR`, `wmQ` on the whole files,
+    `whN` .. `whQ` only in the defender's half (its ranks 1-4); the side to move's attack minus the other's; checked
+    by hand on a position. Fits as 59 (`C:\Learn\Tune\bsfit`, `exp-wmob-*`, `wm-*`, `wm5-*`), added to the weights,
+    PST fixed. Prediction (TUNING.md, before the fit): rook and queen weights positive, benchmark test -0.02 ..
+    -0.1% against 59 x1, blind test 1 .. 3 points lower.
+    Benchmark test / selection: x1 0.078636 / 0.078104 against 59's 0.078600 / 0.078129 (+0.05% / -0.03%), x5
+    0.078792 / 0.078281 against 0.078733 / 0.078293 (+0.07% / -0.02%). Blind test / selection (compiled 0.151760 /
+    0.164536): x1 0.131406 (-13.4%) / 0.144930 against 59's 0.133371 (-12.1%) / 0.146563; x5 0.121638 (-19.9%) /
+    0.136771 against 0.123902 (-18.4%) / 0.138669. Weights x1, mid / end (cp units of the mobility weights, which
+    the fit set to N 80, B 45, R 45, Q 30 in the middle game): `wmN` -5 / -10, `wmB` +1 / -2, `wmR` +22 / -5, `wmQ`
+    +21 / 0, `whN` +63 / -24, `whB` -5 / +18, `whR` +59 / +10, `whQ` -6 / -5; x5 alike, larger (`whR` +100). A safe
+    rook square in the enemy king's half counts about 45 + 22 + 59 = 126 in the middle game, 2.8x a rook square
+    elsewhere; a knight square there 80 - 5 + 63 = 138, 1.7x; the queen's wing squares +21 on 30 wherever they are.
+    Prediction right for the signs of rook and queen and for the blind set (1.3, 1.5 points), wrong for the
+    benchmark (nothing: the halves go opposite ways). Reading: as 60, a signal only in the positions a strong
+    opponent wins; half the size of the shelter's (3.0, 4.2 points) and not tested together with it. In self-play
+    and against equal or weaker engines the eval's mobility and `kingSafe` already carry what the wing mobility
+    adds. Not implemented; like 60 it waits for the `bsw` gauntlet (whether a lower blind loss gains Elo against
+    strong engines). If it does: the rook and knight squares in the king's half as an input of the `kingSafe`
+    attack index (the user's "in conjunction with king safety") rather than as linear terms.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
