@@ -55,6 +55,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 58 | Blind spots against Stockfish 16 (`ug-sf-a`, 2400 games at 10+0.1, `r100b` 0.4%): 1,556 windows, 11,671 positions where Barbarossa sees about equal and Stockfish already +150 | matched on phase and Barbarossa's score: exposed kings (shelter, open files: TV 0.24-0.25), passed pawns (0.17) and imbalances (0.16) on either side; Barbarossa's own king safety, mobility, advanced attacks and space lower; the disagreement with Stockfish explained 2.7% by score and phase, 10.7% with the eval columns, king safety and mobility first | sharp, unbalanced positions; at equal score the eval underrates a deficit in king safety and mobility against a strong opponent (self-play shows no such bias, 44); a hint, not a measure: next a fit with the blind set as a source |
 | 59 | Refit of the HCE weights on the benchmark of 40 plus the blind set of 58 as a source of its own (x1, x5, x20), PST fixed | blind test (held-out games) against the compiled eval: benchmark-only refit -8.1%, x1 -10.1%, x5 -19.1%, x20 -24.7%; benchmark test against its own refit: x1 +0.01%, x5 +0.18%, x20 +1.0%; mobility, king threat and king safety weights grow with the blind weight | the refit of 40 already points the way the blind spots want, the blind set extends it; x5 buys -19% on blind positions for +0.18% elsewhere; no Elo scale for the blind loss: a screen decides (`bsw-fit1`, `bsw-bs5`) |
 | 60 | Shelter while the enemy has a queen (`hv_feat.py --set shelq`, 6 features: half-open and open files at the king, king file without shelter pawn, shelter pawn on rank 3 / 4+, king off its back ranks), on the benchmark plus the blind set of 59 (x1, x5), also replacing `ewKingPlaceCent` | benchmark test against the blind refit of 59: x1 +0.07%, x5 +0.14% (selection -0.10% both); blind test a further -3.0 (x1) / -4.2 (x5) points of the compiled loss; without `ewKingPlaceCent` the same losses | the gated shelter is a blind-spot term: nothing on the benchmark, a clear part of the blind loss; it can replace the castle term at equal loss; weights unstable between phases; waits for the `bsw` gauntlet (does blind loss turn into Elo) |
+| 61 | Shape of the castle term (`ewKingPlaceCent`): per corner M * P * (c0 + c1 S + c2 S^2) in place of the linear M * P * S, S = 2 * shelter pawns on rank 2 + rank 3 (`hv_feat.py --set kcq`, exact recompute) | benchmark test / selection against the linear refit: quadratic -0.01% / +0.02%, with the constant -0.00% / +0.01%; blind test -0.5% with the constant, the rest nothing; c2 < 0 in the middle game (the first shelter pawns count more than the last) | the data does not tell the shapes apart: the linear form is as good; nothing to change |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -837,6 +838,28 @@ valleys problem); piece value constants with variant builds (done differently: m
     classes trade with the castle term, as 51's storm weights did. No Elo scale for the blind loss: the `bsw`
     gauntlet (59's weights x5) tells first whether a lower blind loss gains against strong engines; only then is
     the shelter worth a branch (a middle game term, end weights at 0 or a phase gate), tested the same way.
+61. Shape of the castle term (user's idea: the shelter part of `kingMaterBonus` is linear in the pawns on rank 2
+    and 3, a full shelter may be worth more than its pawns, perhaps minus a constant). `hv_feat.py --set kcq`
+    (BarbarossaTuning): per king, only while the other side has a queen, per corner block (a-c, f-h) S = 2 * own
+    pawns on relative rank 2 + own pawns on rank 3, P = the king's nearness to the corner (proxyBonus of the
+    distance to b1 / g1, a quarter of it to a1 / h1), M = the other side's material factor; columns `kcP` = M * P,
+    `kcS` = M * S * P (the compiled column before its shift), `kcS2` = M * S^2 * P / 6, mover minus other, / 32.
+    `--check ewKingPlaceCent`: 0 of 134,823 rows differ. Fits as 59 x1 (`C:\Learn\Tune\bsfit`, `exp-kcq-*`,
+    `kq-<form>-bench` / `-bs`), `--drop ewKingPlaceCent` and the shape columns in its place: linear (`kcS` only),
+    quadratic (`kcS`, `kcS2`), free (all three). Prediction (TUNING.md, before the fit): c2 > 0 in the middle game,
+    benchmark test -0.01 .. -0.05% against 59 x1.
+    Benchmark test / selection: linear 0.078600 / 0.078129 (= 59 x1, the check of the setup), quadratic 0.078592 /
+    0.078143, free 0.078598 / 0.078134. Blind test / selection: linear 0.133342 / 0.146581, quadratic 0.133490 /
+    0.146490, free 0.132626 / 0.145766. Weights (mid / end): linear `kcS` 2.4 / 2.7; quadratic `kcS` 3.8 / 2.1,
+    `kcS2` -1.5 / 0.6; free `kcP` 18.4 / -62.6, `kcS` -3.5 / 26.8, `kcS2` 3.3 / -15.9. Value per unit of M * P in the
+    middle game at S = 0, 3, 6 (6 = full shelter on rank 2): linear 0, 7.2, 14.4; quadratic 0, 9.2, 13.8 (concave);
+    free 18.4, 13.9, 17.2 (a U, ill-determined: near a corner the king nearly always has pawns, constant and slope
+    trade).
+    Prediction wrong: c2 is negative in the middle game, the first shelter pawns are worth more than the last, and
+    no shape gains (-0.01% at most, the selection half the other way; blind -0.5% with the constant, noise at 1,452
+    rows). Reading: the data does not tell the shapes apart; the linear form of the compiled term is as good as any.
+    With 60 (the per-file shelter replaces the term at equal loss) the castle term carries what the data shows of
+    the shelter; a better shape is not where a gain is. Not implemented.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

@@ -79,6 +79,8 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   pawns): per corner M * P * (c0 + c1 S + c2 S^2) in place of the linear M * P * S. Prediction before the
   fit: c2 > 0 in the middle game (a full shelter worth more than its pawns), benchmark test -0.01 .. -0.05%
   against 59 x1, below the bar.
+  Result: no shape gains (quadratic -0.01%, with a constant -0.00%); c2 < 0 in the middle game (the first
+  shelter pawns count more). The linear term stays.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
