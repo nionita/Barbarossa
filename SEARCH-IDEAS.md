@@ -366,6 +366,13 @@ is the next question (one SPRT with `rfpph` b's phase split added).
 Result (S79): a -10.5 +- 5.0, b -4.0 +- 5.0: wider margins at d1, d2 lose at fixed nodes, about -1 Elo per +1%
 perf nodes together with S78. Constant risk is not the target; RFP only narrower than 50 d (from d4), with the
 phase split of S78.
+2026-12-05, user's reading of S79: not the lower risk at small depths loses, but the higher risk at large depths
+(a, b take 0.6 .. 0.7% at d4 .. d6 against 0.13 .. 0.32% of 50 d; an error near the root goes more directly into
+the root score). S79 cannot tell the two apart: a is both wider at d1, d2 and narrower at d5, d6 than b. Tests
+that can: `futfl-2` for futility (the d1, d2 margins unchanged, only more risk at d3 .. d6: under the user's reading
+it loses, under the node reading it gains; prediction +3 stays as committed), and for RFP a margin table (one value
+per depth, a branch) with two forms that change one end only: L wider at d1, d2 (115, 130, then 50 d), H narrower
+at d4 .. d6 (50 d up to d3, then 160, 175, 190).
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
