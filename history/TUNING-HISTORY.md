@@ -58,6 +58,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 61 | Shape of the castle term (`ewKingPlaceCent`): per corner M * P * (c0 + c1 S + c2 S^2) in place of the linear M * P * S, S = 2 * shelter pawns on rank 2 + rank 3 (`hv_feat.py --set kcq`, exact recompute) | benchmark test / selection against the linear refit: quadratic -0.01% / +0.02%, with the constant -0.00% / +0.01%; blind test -0.5% with the constant, the rest nothing; c2 < 0 in the middle game (the first shelter pawns count more than the last) | the data does not tell the shapes apart: the linear form is as good; nothing to change |
 | 62 | Mobility in the enemy king's wing (`hv_feat.py --set wmob`: safe squares of N, B, R, Q on the three files around the enemy king, whole files and the king's half), on the benchmark plus the blind set as 59 (x1, x5) | benchmark test / selection against 59: x1 +0.05% / -0.03%, x5 +0.07% / -0.02%; blind test a further -1.3 / -1.5 points; rook and queen weights positive, a rook square in the king's half about 2.8x a normal one | a small blind-spot signal, half of the shelter's (60), nothing elsewhere; not implemented |
 | 63 | Shelter (60) and wing mobility (62) together, trained without the blind set, test loss per source group (`hv_fit.py --groups`): six middle game weights replacing `ewKingPlaceCent`, and all 14 free | strong opponents (`um*`, 29k test rows) against the plain refit: six -0.24% / -0.03% (selection / test), all 14 -0.09% / +0.12%; self-play and the other groups within +-0.1%; the plain refit itself: strong -1.40% / -0.48%, self-play -0.07% / +0.24% against compiled | in unselected games against strong engines the features add nothing: the blind gains of 60 and 62 come from the selection of the blind set; not implemented |
+| 64 | Full refit of the HCE weights on the roots of the benchmark's searches instead of their leaves (`uci_data.py --root`, the same 2.30M searches, 1.60M training rows), PST fixed | root test: refit -1.29% against compiled; leaf test: the root weights +3.45% (scale refitted), the leaf weights on root test -0.03%; the root weights move far (king threat mid -170 -> +306, rook on the king's rank -91 -> -735, knight mobility mid 76 -> -9, bishop pair mid 227 -> -54) | the weights absorb the pending tactics of the roots; they do not transfer to the quiet leaves the engine evaluates; no candidate |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -913,6 +914,36 @@ valleys problem); piece value constants with variant builds (done differently: m
     knowledge that costs points against them in general. Shelter and wing mobility are closed for now. Side
     result: the plain refit of 40 (never played) helps most against the strong opponents (-0.48% test) and costs
     in self-play (+0.24%): `bsw-fit1.cfg` is that refit; the `bsw` gauntlet plays its blind x5 variant.
+64. Full refit on the roots instead of the leaves (user's idea, "radical": all root positions of the training
+    data, the eval features as they are). `uci_data.py --root` (BarbarossaTuning) writes the root fen, root score
+    and the result from the mover's side for every search that has a leaf (the same searches as the leaf join);
+    `finish_data_run.py --root` runs it on a stored run without touching the run folder. The 8 runs of the
+    benchmark of 40 with their prefixes: 2,301,882 roots, per source exactly as many as leaves; prep as 40 (per
+    source, shard s4 held out, `hv_prep_sp.py`): 1,597,965 training rows (leaves 1,597,762), 270k selection, 278k
+    test; export with the rel100 TuneSGD (linear, reconstruction 0.5 cp). `C:\Learn\Tune\roots` (`ugdata`,
+    `prep`, `exp-*`, `r-on-r` .. `lw-on-r`; regenerable). Fits with an offset and k per source and the groups of
+    63. Roots are always Barbarossa to move: the offset per source takes its score level (so10 at 10+0.1 against
+    20+0.2: c -86, 32% score), k 150 against 93 on the leaves; the static eval correlates 0.77 with the root score
+    (sd of the difference 199 cp). Prediction (TUNING.md, before the fit): the root loss well above the leaf loss,
+    the root refit -1 .. -3% on root test, mostly by the en prise and threat weights, its weights +0.3 .. +1%
+    worse on the leaf test than the leaf refit.
+    Root test: compiled 0.097401, root refit 0.096147 (-1.29%; self-play -1.58%, 0.8.0 +0.47%, strong -0.58%,
+    others -1.36%), the leaf refit's weights (scale and offsets refitted on the roots) 0.097370 (-0.03%). Leaf
+    test: compiled 0.078655, leaf refit 0.078590 (-0.08%), the root refit's weights (scale refitted, k 128)
+    0.081368 (+3.45%; self-play +5.1%, strong +1.6%). The cross tests use the configs of hv_fit (weights rounded
+    to integers). Root weights against the leaf refit's (mid / end, compiled first): king threat -170 / 268 ->
+    +306 / 122 (leaves -332 / 264), rook on the king's rank -91 / 154 -> -735 / 310, rook connected 13 / 143 ->
+    65 / 317, knight mobility 76 / 30 -> -9 / 121, bishop pair 227 / 472 -> -54 / 789, weak squares A 91 -> -20,
+    advanced pawns 5 -177 -> -5, en prise mid -40 -> +5, end -15 -> -88, hanging end -59 -> -1, pawn blocked by own
+    piece mid -20 -> -207.
+    Prediction right for the root gain (-1.29%), wrong for its source (the en prise and threat weights move little;
+    nearly all weights move, many far) and for the size of the transfer (+3.45%, not +0.3 .. +1%). Reading: at a
+    root a tactic is often pending (a piece hangs, a recapture is due); the result follows the tactic, and the
+    linear weights take it up through whatever correlates with it (a rook on the enemy king's rank, a king near
+    enemy pieces, knights out of play). These weights are wrong for quiet positions, where the engine uses the
+    eval (QS leaves): the leaf fit stays the right one for the weights, and the leaf weights lose nothing on the
+    roots (-0.03%). The root gain is the tactics the search already resolves. As 57 said: roots as training data
+    for the weights promise nothing; their use is in the margins of the pruning (57: RFP by phase, now S78).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

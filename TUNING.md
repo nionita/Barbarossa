@@ -99,6 +99,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   2.30M searches of the benchmark). Prediction before the fit: the root loss well above the leaf loss (not
   quiet), the refit on roots -1 .. -3% on root test against compiled, mostly by the en prise and threat
   weights; its weights +0.3 .. +1% worse on the leaf test than the leaf refit.
+  Result: root test -1.29%, but the root weights are +3.45% worse on the leaves (they absorb the pending
+  tactics: king threat, rook on the king's rank, knight mobility flip); the leaf weights lose nothing on
+  the roots. Roots are not training data for the weights.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
