@@ -106,3 +106,20 @@ reaches the +5 that was set for an SPRT; the two share the openings and the oppo
 tighter estimate. The gain at fixed nodes, if real, is about +3: the smaller middle game margin buys depth, the
 larger end game margin costs nothing measurable.
 Results in `C:\Learn\Data\results\memo\rfpph-a-10k`, `rfpph-b-10k`.
+
+**S79.** RFP margins at about constant risk at 10k nodes (2026-12-04, night). From the eval error model
+(`Search/RFP-MARGIN-MODEL.md`, experiment 2: the RFP tail grows like sqrt(d), the linear 50 d takes a risk of 2.7%
+at d1 and 0.13% at d6), linear approximations without code, configs for `rfpph` 219c08d: `a` 100 + 15 d (risk 0.55
+.. 0.69% at d1 .. d6), `b` 60 + 25 d (1.0% at d1 falling to 0.39% at d6), against 0 + 50 d (`rfpph-off.cfg`, =
+rel100), SelfPlay at 10k nodes, MEMO, 12800 games each (4 shards x 1600 pairs), openings 0-6399 of
+`cxig/open/open-moves-uniq.fen`. Perf nodes against rel100: a +10.0%, b +5.1%.
+Prediction (register, before any game): a -2 +- 5.0, b +1 +- 5.0.
+Result: a -10.5 +- 5.0 (W/D/L 4227 / 3958 / 4615, 48.5%), b -4.0 +- 5.0 (4289 / 4076 / 4435, 49.4%).
+Prediction wrong for a (8.5 below), b at the lower edge of its interval. Both lose, in the order of their extra
+nodes: with S78 (a -6.8% nodes +2.4, b -6.2% +3.3) the four RFP forms lie near -1 Elo per +1% perf nodes. At a
+fixed node budget the cost of the wider margins at d1, d2 (fewer cuts where most RFP nodes are) is not paid back
+by the safer cuts; the narrower margins from d4 (a 160 at d4 against 200) do not help either. A constant risk per
+depth is not the target (as finding 35 found for futility): the risk of a cut near the horizon is cheap, the
+nodes count. Next for RFP: only narrower, never wider than 50 d (the constant-risk curve where it is below 50 d,
+from d4), and the phase split of S78; the risk model gives the shape of the error, the matches the price.
+Results in `C:\Learn\Data\results\memo\rfpsq-a-10k`, `rfpsq-b-10k`.
