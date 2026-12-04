@@ -332,6 +332,16 @@ b within its interval. Below the +5 set for an SPRT: a small gain at fixed nodes
 SPRT slot on by the rule. Open: `b` (35 / 70) as the form to take if a slot is free, or together with another
 small change in one SPRT.
 
+### RFP margins from a model of the eval error by depth (status: open)
+2026-12-04, design `Search/RFP-MARGIN-MODEL.md` (side chat after TUNING-HISTORY 65, 66; script
+`C:\Learn\Tune\roots\margins.py`). A margin is a quantile of eval - v_d: at the current 50 d the share of roots
+(|score| <= 300) where a cut can be wrong falls from about 19% at d1 to 0.4% at d6, far from a constant risk (too
+tight at small depths, generous at large ones). The root-fitted eval (66, kq 60) is no safer at the engine's
+margins: no second eval. User's model: the error spread grows with depth like a saturating curve sigma0 +
+(sigmaInf - sigma0) (1 - e^(-k d)) (alternative sqrt(d)); the roots give only one smeared deep point. Next: fixed
+depth values v_0 .. v_6 of about 50k test roots (perf build), quantiles by depth and phase, curve fit, margin table
+at constant risk, then a candidate against `rfpph` b (S78). Normal futility: same data, its own discussion later.
+
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
 - Probabilistic LMR. The reduction jumps by a whole ply from one quiet move to the next of the same node, so the

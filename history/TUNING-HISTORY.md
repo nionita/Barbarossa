@@ -994,6 +994,8 @@ valleys problem); piece value constants with variant builds (done differently: m
     than the bar of -15%. The calibrated kq (105) is neutral on the tail. At no kq do the weights give a safer
     pruning eval; 65 holds, the lever stays the margins by phase (S78). Side fact: kq for the score target in later
     fits is 105, not 200 (`--kq 105`).
+    Follow-up: the margins themselves as quantiles of the eval error by depth, design
+    `Search/RFP-MARGIN-MODEL.md` (register: "RFP margins from a model of the eval error by depth").
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
