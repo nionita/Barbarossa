@@ -373,6 +373,14 @@ that can: `futfl-2` for futility (the d1, d2 margins unchanged, only more risk a
 it loses, under the node reading it gains; prediction +3 stays as committed), and for RFP a margin table (one value
 per depth, a branch) with two forms that change one end only: L wider at d1, d2 (115, 130, then 50 d), H narrower
 at d4 .. d6 (50 d up to d3, then 160, 175, 190).
+2026-12-05, matches `rfptab` (local branch, 69d8bd4: `epRFut1 .. 6`, the margin per depth, 0 = linear; defaults
+and a 50 d table give rel100's perf nodes 10251160 exactly): `rfptab-L.cfg` (115, 130 at d1, d2), `rfptab-H.cfg`
+(160, 175, 190 at d4 .. d6) against `rfptab-off.cfg` (50 d), SelfPlay `SelfPlay-rfptab.exe` (normal build). Perf
+nodes: L 11356034 (+10.8%, about all of `rfpsq` a's +10.0%), H 10293539 (+0.4%). Smoke 20 games each on mini,
+clean. MEMO after `futfl`, 10k nodes, 4 shards x 1600 pairs, openings 0-6399 of `cxig/open/open-moves-uniq.fen`.
+Prediction (the node reading, about -1 Elo per +1% nodes): L -8 +- 5.0, H -1 +- 5.0. The user's reading predicts
+H clearly negative (more risk at d4 .. d6 at almost the same nodes). H below -5: the risk at large depths costs,
+the RFP margins stay at least 50 d there; L near rfpsq a: the d1, d2 nodes explain S79.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
