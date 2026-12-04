@@ -371,6 +371,13 @@ and below 35); the tail is nearly flat in d (margins at 2% risk 56, 64, 76, 76, 
 doubling prunes riskily at d1, d2 and almost nothing from d4. In check less harmful at d1, d2 (-52%, -35%).
 Candidates as configs (`epFutil1 .. 6`): F1 56/64/76/80/80/80, F2 24/48/76/80/80/80; 10k nodes on MEMO after
 `rfpsq`, prediction before.
+2026-12-04, matches `futfl` (no branch: configs for `SelfPlay-rfpph.exe`, 219c08d, on MEMO): `futfl-1.cfg` F1,
+`futfl-2.cfg` F2, each with `rfpph-off.cfg`'s RFP (= rel100) against `rfpph-off.cfg`. Perf nodes against rel100
+(10251160): F1 9900634 (-3.4%), F2 9679396 (-5.6%). Smoke 20 games each on mini, clean. MEMO after `rfpsq`,
+SelfPlay 10k nodes, 4 shards x 1600 pairs (12800 games), openings 0-6399 of `cxig/open/open-moves-uniq.fen` (as
+S78, `rfpsq`). Prediction: F1 +1 +- 5.0, F2 +3 +- 5.0 (the risk moves from d1, d2 to d3 .. d6, where the current
+margins prune nothing; at a fixed node budget more pruning pays, S78; 35's small tests point the other way).
+Above +5: an SPRT [0, 5] at 10+0.1; F2 above F1: the d1, d2 margins stay, the flat rest is the gain.
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
