@@ -81,6 +81,10 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   against 59 x1, below the bar.
   Result: no shape gains (quadratic -0.01%, with a constant -0.00%); c2 < 0 in the middle game (the first
   shelter pawns count more). The linear term stays.
+- 2026-12-04: mobility in the enemy king's wing (62, `hv_feat.py --set wmob`, user's idea: safe squares of
+  N, B, R, Q on the three files around the enemy king, whole files and the king's half). Prediction before
+  the fit: rook and queen weights positive, benchmark test -0.02 .. -0.1% against 59 x1 (below the bar),
+  blind test 1 .. 3 points below 59 x1.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
