@@ -72,6 +72,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   in the blind spots only with the attacker's queen on; 51 tested shelter without the gate). Prediction
   before the fit: benchmark test -0.02 .. -0.1% (below the bar), blind test a further 1 .. 4 points below
   the blind refit of 59 at the same blind weight.
+  Result: benchmark nothing (test +0.07%, selection -0.10% against 59), blind test -3.0 / -4.2 points
+  (x1 / x5); it can replace `ewKingPlaceCent` at equal loss. A blind-spot term: waits for the `bsw`
+  gauntlet.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

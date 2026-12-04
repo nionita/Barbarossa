@@ -54,6 +54,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 57 | Static eval against the root score at 287,912 roots of the 1.0.0 games (every 8th search, `root_positions.py`) | err = root score - eval: median -6, sd 224; P(err < -100) quiet 9.5%, own piece threatened 16.1%, opponent's piece capturable 13.0%; quiet by phase 3.8% (full material) .. 13.1% (end games); threat features explain 26% of the variance, nearly all of it the capture | RFP's +100 with own pieces hanging fits; no case for cutting more when an opponent piece hangs; the error grows 3x from the middle game to the end game: a phase-dependent RFP margin is the open lever |
 | 58 | Blind spots against Stockfish 16 (`ug-sf-a`, 2400 games at 10+0.1, `r100b` 0.4%): 1,556 windows, 11,671 positions where Barbarossa sees about equal and Stockfish already +150 | matched on phase and Barbarossa's score: exposed kings (shelter, open files: TV 0.24-0.25), passed pawns (0.17) and imbalances (0.16) on either side; Barbarossa's own king safety, mobility, advanced attacks and space lower; the disagreement with Stockfish explained 2.7% by score and phase, 10.7% with the eval columns, king safety and mobility first | sharp, unbalanced positions; at equal score the eval underrates a deficit in king safety and mobility against a strong opponent (self-play shows no such bias, 44); a hint, not a measure: next a fit with the blind set as a source |
 | 59 | Refit of the HCE weights on the benchmark of 40 plus the blind set of 58 as a source of its own (x1, x5, x20), PST fixed | blind test (held-out games) against the compiled eval: benchmark-only refit -8.1%, x1 -10.1%, x5 -19.1%, x20 -24.7%; benchmark test against its own refit: x1 +0.01%, x5 +0.18%, x20 +1.0%; mobility, king threat and king safety weights grow with the blind weight | the refit of 40 already points the way the blind spots want, the blind set extends it; x5 buys -19% on blind positions for +0.18% elsewhere; no Elo scale for the blind loss: a screen decides (`bsw-fit1`, `bsw-bs5`) |
+| 60 | Shelter while the enemy has a queen (`hv_feat.py --set shelq`, 6 features: half-open and open files at the king, king file without shelter pawn, shelter pawn on rank 3 / 4+, king off its back ranks), on the benchmark plus the blind set of 59 (x1, x5), also replacing `ewKingPlaceCent` | benchmark test against the blind refit of 59: x1 +0.07%, x5 +0.14% (selection -0.10% both); blind test a further -3.0 (x1) / -4.2 (x5) points of the compiled loss; without `ewKingPlaceCent` the same losses | the gated shelter is a blind-spot term: nothing on the benchmark, a clear part of the blind loss; it can replace the castle term at equal loss; weights unstable between phases; waits for the `bsw` gauntlet (does blind loss turn into Elo) |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -802,6 +803,40 @@ valleys problem); piece value constants with variant builds (done differently: m
     decides.
     Note 2026-12-04: `ewKingThreat` ("king threat" above) is the king attacking enemy pieces no pawn defends
     (`kingPlace`), not a threat to the king.
+60. Shelter while the enemy has a queen (user's question after 58: the open files at the king are in the blind
+    spots, the eval has king openness and a castle term but nothing that looks at the shelter pawns per file; 58's
+    split showed the signal only with the attacker's queen on; 51 tested shelter without that gate: nothing).
+    `hv_feat.py --set shelq` (BarbarossaTuning d015297): per king, counted only when the other side has a queen,
+    the three files around it (king file clipped to b..g), ranks relative to the king's back rank, mover minus
+    other: `qHalf` (no own shelter pawn, enemy pawn on the file), `qOpen` (no pawn), `qKMiss` (king file without
+    own shelter pawn), `qR3`, `qR4` (shelter pawn on rank 3, >= 4), `qUp` (king on rank >= 3). Non-zero in the
+    blind training rows / self-play (so10): qHalf 29 / 15%, qOpen 9 / 10%, qKMiss 16 / 12%, qR3 35 / 18%, qR4
+    32 / 15%, qUp 2 / 6%. Code facts behind the question (`Eval/Core.hs`): `ewKingOpen` counts the lines from the
+    king blocked by any pawn (a half-open file with an enemy pawn counts as closed), weighted by the enemy rooks
+    and queens; `ewKingPlaceCent` (`kingMaterBonus`) counts own pawns in a fixed block a-c or f-h (rank 2 double,
+    rank 3 single) times the king's nearness to the castled corner and the enemy material, only with the enemy
+    queen; `ewKingPlacePwns` is the king near passed pawns, `ewKingPawn` the pawns the king attacks.
+    Data and fit as 59 (`C:\Learn\Tune\bsfit`, `exp-shelq-*`; `bq-*` scored on the benchmark without blind rows,
+    `vq-*` on the blind rows, `fit-q*` on both). Prediction (TUNING.md, before the fit): benchmark test -0.02 ..
+    -0.1%, blind test a further 1 .. 4 points below 59 at the same blind weight.
+    Benchmark test / selection (compiled 0.078655 / 0.078341): 59 x1 0.078600 / 0.078129, shelq x1 0.078657 /
+    0.078048; 59 x5 0.078733 / 0.078293, shelq x5 0.078843 / 0.078216; shelq x1 without `ewKingPlaceCent`
+    0.078654 / 0.078039. Blind test / selection (c and k of the fit; compiled 0.151760 / 0.164536): 59 x1
+    0.133371 (-12.1%) / 0.146563, shelq x1 0.128859 (-15.1%) / 0.143344, without `ewKingPlaceCent` 0.129394
+    (-14.7%); 59 x5 0.123902 (-18.4%) / 0.138669, shelq x5 0.117496 (-22.6%) / 0.134130. (In hv_fit's own c and k
+    59's blind losses are a little lower than with the export refit of 59: -12.1 against -10.1% at x1; compare
+    within one method.) Weights x1, mid / end (cp per file): qOpen -164 / +204, qKMiss -45 / +95, qHalf -13 / -61,
+    qR3 +25 / -102, qR4 +81 / -79, qUp +59 / +20; x5 the same signs, larger (qOpen mid -280); without
+    `ewKingPlaceCent` qHalf mid -167, qOpen -338, qR3 -73, qR4 -78: the castle term held the shelter part.
+    Prediction wrong for the benchmark (no gain at all on the test half, -0.10% on the selection half: noise),
+    right for the blind set (3.0 and 4.2 points, both halves). Reading: the gated shelter is a blind-spot term:
+    nothing in self-play and against equal or weaker engines, a clear part of the loss in positions a strong
+    opponent wins. A file next to the king without pawns while the enemy has a queen costs about 1.5 pawns in the
+    middle game. It can replace `ewKingPlaceCent` at equal loss (cleaner: per file, any king file), but the end
+    weights flip sign (with queens on in the end game, the open king is an active king) and the shelter pawn
+    classes trade with the castle term, as 51's storm weights did. No Elo scale for the blind loss: the `bsw`
+    gauntlet (59's weights x5) tells first whether a lower blind loss gains against strong engines; only then is
+    the shelter worth a branch (a middle game term, end weights at 0 or a phase gate), tested the same way.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
