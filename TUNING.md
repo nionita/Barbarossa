@@ -117,6 +117,10 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   Result: a larger kq lowers the sd and raises the wrong-cut tail (pruning zone P(r < -100): kq 60 7.5%,
   105 7.9%, 200 8.5%, 400 9.5%); the best (kq 60) is -5%, far from the bar. No pruning eval at any kq.
   Score targets in later fits: `--kq 105` (calibrated).
+- 2026-12-04: the blind-spot weights in play (67, `bsw` gauntlet on MEMO, 9000 games against MagicTree, GreKo
+  2026, Pluto, Cadence at 10+0.1). Prediction before the runs: bs5 - compiled +5 +- 14.
+  Result: -12.5 +- 12.8 paired, head-to-head -16.7 +- 16.6: the blind loss does not turn into Elo. The
+  blind-spot terms (60, 62) stay closed, `bsw-fit1` is not played.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

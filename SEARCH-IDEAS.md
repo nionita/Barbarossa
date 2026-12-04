@@ -304,6 +304,10 @@ Smoke on mini 2026-12-03 (18 games): names, both data folders, no time losses. P
 +5 +- 14 (95%, the difference of two versions in the pool); the head-to-head games too few to read alone. A gain
 above about +10 goes to an SPRT [0, 5] at 10+0.1; the benchmark-only refit (`bsw-fit1.cfg`) is the next
 comparison if bs5 gains.
+2026-12-04, result (MEMO `bsw-g1`, `bsw-g2`, 9000 games; TUNING-HISTORY 67): against the opponents compiled 32.4%
+(-128.1 +- 9.4), bs5 30.8% (-140.5 +- 9.6); bs5 - compiled -12.5 +- 12.8 on 4000 paired games, head-to-head bs5
+-16.7 +- 16.6; bs5 better only against Pluto. Prediction wrong: the blind loss does not turn into Elo. Closed: no
+SPRT, `bsw-fit1` not played, the blind-spot terms (60, 62) stay closed.
 
 ### Root best move deprioritized deeper (status: open)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a

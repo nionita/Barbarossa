@@ -61,6 +61,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 64 | Full refit of the HCE weights on the roots of the benchmark's searches instead of their leaves (`uci_data.py --root`, the same 2.30M searches, 1.60M training rows), PST fixed | root test: refit -1.29% against compiled; leaf test: the root weights +3.45% (scale refitted), the leaf weights on root test -0.03%; the root weights move far (king threat mid -170 -> +306, rook on the king's rank -91 -> -735, knight mobility mid 76 -> -9, bishop pair mid 227 -> -54) | the weights absorb the pending tactics of the roots; they do not transfer to the quiet leaves the engine evaluates; no candidate |
 | 65 | A pruning eval (user: one eval for interior nodes, one for leaves): the HCE weights fitted on the roots of 64 with the root score as the target (`hv_fit -q 1`), PST fixed | spread of root score - calibrated eval on root test: compiled 184 cp, root score fit 174 (-6%); in the pruning zone (|score| <= 300) 131 -> 123, but the tail that makes a reverse futility cut wrong (eval too high) gets worse: P(< -100) 7.9 -> 8.5%, P(< -200) 1.2 -> 1.4% | the gain is in the other tail (captures the static eval misses); no pruning eval |
 | 66 | kq of the score target of 65 (user: the 200 was never tuned): calibrated on the roots (sigmoid(score / kq) against the result) kq 105; score fits at kq 60, 105, 200, 400 judged by the spread of 65 | pruning zone (|score| <= 300) sd / P(r < -100): compiled 130.5 / 7.9%, kq 60 126.9 / 7.5%, 105 124.7 / 7.9%, 200 122.7 / 8.5%, 400 119.8 / 9.5% | a larger kq lowers the sd and raises the tail that makes a cut wrong; the best tail (kq 60) is -5%, far from the bar (-15%); no pruning eval at any kq |
+| 67 | The blind-spot weights of 59 (x5, `bsw-bs5-w.cfg`) in play: gauntlet of `r100b` compiled and `r100b` with the config against MagicTree, GreKo 2026, Pluto, Cadence at 10+0.1 (MEMO, `bsw-g1`, `bsw-g2`, 9000 games, the same openings for both versions) | against the opponents compiled 32.4% (-128.1 +- 9.4), bs5 30.8% (-140.5 +- 9.6); bs5 - compiled -12.5 +- 12.8 on 4000 paired games; head-to-head bs5 47.6% (-16.7 +- 16.6); bs5 better only against Pluto | the blind loss (-19%) does not turn into Elo, it costs about 12-17; the blind spots against Stockfish are no lever against engines of this level; the blind-spot terms (60, 62) stay closed |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -996,6 +997,25 @@ valleys problem); piece value constants with variant builds (done differently: m
     fits is 105, not 200 (`--kq 105`).
     Follow-up: the margins themselves as quantiles of the eval error by depth, design
     `Search/RFP-MARGIN-MODEL.md` (register: "RFP margins from a model of the eval error by depth").
+67. The blind-spot weights in play (the test 59 waited for; the user's choice: a gauntlet against stronger engines,
+    where the gain is meant). `r100b` data build compiled and the same build with `hvar\cand\bsw-bs5-w.cfg` (59 x5,
+    weights only: mobility, king threat, king safety up; benchmark loss +0.10%, blind loss -19%) against MagicTree,
+    GreKo 2026, Pluto, Cadence, 10+0.1, hash 16, MEMO, two runs (`bsw-g1`, `bsw-g2`, 4500 games each, openings
+    10626-11125 of `open-moves-uniq-fm1`, both versions the same openings), data with `-d` for both versions.
+    Prediction (register, before the runs): bs5 - compiled +5 +- 14.
+    Result (`pgn_versions.ps1`, 9000 games): against the opponents compiled 4000 games 32.4% (-128.1 +- 9.4), bs5
+    30.8% (-140.5 +- 9.6); per opponent (bs5 - compiled) Cadence -20, GreKo -21, MagicTree -26, Pluto +19;
+    bs5 - compiled -12.5 +- 12.8 on 4000 paired games (unpaired -12.5 +- 13.4); head-to-head 1000 games, bs5 47.6%
+    (-16.7 +- 16.6). Both readings point the same way: together about -14 +- 10.
+    Prediction wrong (the sign; the result lies outside the interval of the prediction, -9 .. +19).
+    Reading: a lower loss on the blind set does not buy Elo; the weights it moves (mobility, king threat and king
+    safety up) cost in play, also against the engines the blind spots were meant for. The blind set is selected on
+    positions where Stockfish 16 wins and Barbarossa sees equal: what is wrong there is the depth, not the
+    weights, or it is specific to how Stockfish wins (63 showed the same: the blind gains of 60 and 62 vanish on
+    the games of the strong opponents). The blind-spot terms (shelter with the queen on, 60; wing mobility, 62)
+    stay closed; `bsw-fit1` (the benchmark-only refit) is not played: its gain on the strong opponents (-0.48% test
+    in 63) is below the bar. The data of both versions is joined (sources `uw1`, `uw2` compiled, `uv1`, `uv2` bs5,
+    per opponent; DATA.md).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
