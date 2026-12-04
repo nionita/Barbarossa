@@ -108,6 +108,12 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   170 a pruning eval would be worth a branch.
   Result: sd 184 -> 174 cp (-6%), but only in the tail of missed captures; the tail that makes a cut
   wrong grows in the pruning zone (P(r < -100) 7.9 -> 8.5%). No pruning eval.
+- 2026-12-04: kq of the score target (66, user: the 200 of 65 was never tuned). Calibrated on the training
+  roots (sigmoid(score / kq) against the result): kq 105 (offset per source 108; by phase 95 .. 124). Scan of
+  the score fit at kq 60, 105, 400, judged by the spread of 65 (independent of kq). Prediction before the fits:
+  a smaller kq moves the gain into the pruning zone a little (kq 105: sd there 120 .. 124, P(r < -100) 7.5 ..
+  8.2%), kq 400 the opposite; none reaches the bar for a pruning eval branch: in the pruning zone sd <= 115 and
+  P(r < -100) <= 6.7% (-15% against compiled 7.9%).
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
