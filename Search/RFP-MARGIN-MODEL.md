@@ -57,6 +57,24 @@ first (a pawn push forking two pieces shows within a ply or two), then slower, b
 - What we have: one point, smeared over the final depths of timed searches, on the flat part. It cannot fit three
   parameters; at most it checks sigmaInf.
 
+## Two refinements (user, 2026-12-04)
+
+- sigma0 is not a constant. The jump from the static eval to the QS value depends on the position: how many
+  pieces are attacked (both sides: hanging, en prise, attacked) and how open the kings are (checks). It can enter
+  later as a factor on sigma0 (or on the whole margin), m(d) = f(position) * g(d). The export of every sample root
+  has the matching columns (`ewEnpHanging`, `ewEnpEnPrise`, `ewEnpAttacked`, `ewKingOpen`, ...): a quantile
+  regression of eval - v_1 on them gives f. `--perf-scores` starts at depth 1, which already contains QS plus one
+  ply; a clean v_0 (QS only) would need a small option in SelfPlay.
+- The same risk is not worth the same at every depth. A wrong cut matters only when it changes the root score.
+  Near the horizon the cut nodes are many but each covers a small subtree, and their errors are often overwritten:
+  the parent has other moves, the line is searched again at the next iteration, minimax damps them. A wrong cut
+  with more remaining depth decides about a larger subtree and reaches the root more directly (and with less
+  total depth also closer to the root in plies). On the other side the cut saves more there (subtree ~ b^d). So
+  the risk p should be a function of d as well: p(d) = p1 * r^(d-1), with r < 1 meaning more caution with depth.
+  Only matches can weigh it: the candidate gets two free parameters, the overall scale p1 and the slope r, instead
+  of one scale. Remaining depth and distance from the root are different things (in a search of depth 20 a node of
+  remaining depth 6 lies at ply 14); a ply term is a later question.
+
 ## Experiments
 
 1. Per-depth values: a sample of the test roots (about 50k, all phases), searched by the compiled engine at fixed
@@ -68,6 +86,6 @@ first (a pawn push forking two pieces shows within a ply or two), then slower, b
 3. Margin table m(d, phase) at a constant risk p, p taken as the risk of the current margin at d3 .. d4 (about
    1-3%); compare with 50 d: where the shape differs most.
 4. Candidate for matches: the margin from the fitted curve (per phase if the phases differ, which 65 suggests: sd
-   121 at full material, 225 in the transition) with one free scale; screened against S78 (RFP by phase), SPRT at
-   10+0.1 as search changes.
+   121 at full material, 225 in the transition) at the risk p(d) = p1 r^(d-1) (two free parameters, scale and
+   slope); screened against S78 (RFP by phase), SPRT at 10+0.1 as search changes.
 5. Normal futility (forward, the eval too low; margins 24 << (d-1)): the same data, its own discussion.
