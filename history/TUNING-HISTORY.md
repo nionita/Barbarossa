@@ -768,6 +768,17 @@ valleys problem); piece value constants with variant builds (done differently: m
     0.5%. In about 36% of the blind positions the opponent has no queen, so the attack on Barbarossa's king counts
     0 there, but no more often than in control positions of the same phase and score: the gate is not where the
     blind spots gather (the matching on phase takes most queen differences out; unmatched control has 52% none).
+    Split by the opponent's queen, each part matched again (`diag_queens2.py`, `diag_queens2.txt`): with its queen
+    (4,654 blind, phase 181) the king signal of 58 is all there: shelter and open files TV 0.25 on both kings
+    (Barbarossa's king 1+ open files 47 / 21%), attackers 0.06, safe checks 0.05; eval columns king safety -0.23,
+    advanced attacks -0.37, space -0.31, rook mobility -0.29; ridge of O + B R2 0.002 -> 0.119, king safety the
+    largest coefficient (-23.5 cp per sd). Without its queen (3,048 blind, phase 82, nearly all without any queen)
+    king exposure differs little (shelter 0.09-0.10, open files 0.12, attackers 0.06-0.08, safe checks 0.01-0.02);
+    the blind spots there are piece activity in the end game: bishop mobility -0.34, advanced attacks -0.35, centre
+    bishop attacks -0.32, bishop distance to the own king -0.27, space -0.26; ridge R2 0.048 -> 0.090 (knight
+    mobility, king pawn distance, advanced attacks, passed pawn levers). Reading: the queen gate hides no king
+    attack blind spot; a gate-free `kingSafe` has no support here. The queenless blind spots are about activity,
+    which the refit of 59 (mobility weights up) already addresses.
 59. Blind set of 58 in a refit (user's go-ahead after 58). Data: the benchmark of 40 (`C:\Learn\Tune\r100fit`,
     1.6M training rows, its selection and test halves) plus the blind windows as a source `bs` with its own offset
     and k: shards 1-3 for training (8,848 rows), shard 4 split by game into selection (1,371) and test (1,452)
