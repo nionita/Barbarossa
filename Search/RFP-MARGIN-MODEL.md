@@ -75,6 +75,44 @@ first (a pawn push forking two pieces shows within a ply or two), then slower, b
   of one scale. Remaining depth and distance from the root are different things (in a search of depth 20 a node of
   remaining depth 6 lies at ply 14); a ply term is a later question.
 
+## Stand pat: two tails, not one spread (2026-12-04)
+
+Every search value rests on QS leaves, and QS lets the side to move stand pat: it takes the captures that help it
+and keeps the static eval otherwise; threats against it are never searched. So the error e_d = static - v_d is
+one sided at each step:
+
+| tail | meaning | first visible | matters for |
+|---|---|---|---|
+| v_d > static (eval too low) | own captures and threats of the side to move | d0: v0 >= static (except in check) | normal futility |
+| v_d < static (eval too high) | the opponent's captures and threats | d1: the opponent needs a move | RFP |
+
+- sigma0 is two numbers: for RFP the curve starts at d1 (the first answer of the opponent; v0 is 0 in this
+  tail by construction), for futility at d0. Fit two quantile curves, q_hi(d) of static - v_d (RFP) and q_lo(d)
+  of v_d - static (futility), not one symmetric spread; the sd of 65 and 66 mixed them, and their gains were in
+  the futility tail. This is also a reason why the futility margins need not be the mirror of the RFP margins
+  (user's suspicion: they cannot be symmetric).
+- Odd and even depths: the side that stands pat at the leaves alternates. At odd d it is the opponent (our
+  threats of the last move stay unanswered: v_d pessimistic for us, static - v_d larger), at even d it is us.
+  Fit per parity or with a parity term, else the zigzag goes into the noise. RFP at depth d is judged against a
+  depth d search with the same bias, so the measurement stays consistent; a smooth margin averages over it.
+- The position factor of sigma0 splits by side: the RFP tail by own pieces attacked or hanging and the own king
+  open (the +100 `epRFutT` with own pieces hanging is a crude form of it), the futility tail by the opponent's
+  attacked pieces and king. Finding 57 (no support for cutting more when an opponent piece hangs) fits: that
+  feature belongs to the other tail.
+
+## In check (user, 2026-12-04)
+
+- RFP is optimistic (the side to move is assumed to be fine): in check it is off (`isRevFutil`: `tacticalPos`),
+  as is the null move. Right: being in check is bad for the side to move, the static eval does not see it.
+- Normal futility is pessimistic (the eval is so bad that only captures could save the node): in check it is
+  on (`isPruneFutil` has no check condition). Captures, checks and passed pawn moves are never pruned
+  (`canPruneMove`), so only quiet evasions go; in a zero window node all of them, and the node fails low when
+  every legal move was pruned (stalemate checked). The user's argument: being in check makes the position worse
+  than the static eval, so the futility pruning should stay allowed. A cut is wrong when a quiet evasion reaches
+  static + margin; the risk is an evasion that gains (an interposition with an attack, a king move to safety
+  with a counter threat), not seen by the static eval either. To measure: q_lo(d) on the roots in check against
+  the others (in check v0 can be below the static eval: QS searches the evasions, no stand pat).
+
 ## Experiments
 
 1. Per-depth values: a sample of the test roots (about 50k, all phases), searched by the compiled engine at fixed
@@ -88,4 +126,5 @@ first (a pawn push forking two pieces shows within a ply or two), then slower, b
 4. Candidate for matches: the margin from the fitted curve (per phase if the phases differ, which 65 suggests: sd
    121 at full material, 225 in the transition) at the risk p(d) = p1 r^(d-1) (two free parameters, scale and
    slope); screened against S78 (RFP by phase), SPRT at 10+0.1 as search changes.
-5. Normal futility (forward, the eval too low; margins 24 << (d-1)): the same data, its own discussion.
+5. Normal futility (forward, the eval too low; margins 24 << (d-1)): the same data with v0 (`SelfPlay
+   --perf-qs`, branch `pscqs`), q_lo(d) from d0, roots in check apart; its own discussion.
