@@ -366,6 +366,11 @@ is the next question (one SPRT with `rfpph` b's phase split added).
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
+Result: harmful at the current margins d1 9.2%, d2 3.3%, d3 1.0%, d4 0.17%, d5, d6 about 0 (below the prediction
+and below 35); the tail is nearly flat in d (margins at 2% risk 56, 64, 76, 76, 80, 80 against 24 .. 768): the
+doubling prunes riskily at d1, d2 and almost nothing from d4. In check less harmful at d1, d2 (-52%, -35%).
+Candidates as configs (`epFutil1 .. 6`): F1 56/64/76/80/80/80, F2 24/48/76/80/80/80; 10k nodes on MEMO after
+`rfpsq`, prediction before.
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:

@@ -182,3 +182,28 @@ one sided at each step:
    d6); (c) by phase the transition needs the largest margins, the end game not more than the middle game; (d) in
    check (2,824 rows in the pruning zone) the harmful share is lower than not in check, by at least 20% at d1 ..
    d3 (the user's argument: the static eval overrates the side in check, a quiet evasion rarely gains).
+   Result (`roots\depth\futq.py`, `futq.txt`; 49,962 roots with a prunable quiet move, 39,008 in the pruning
+   zone not in check, 2,796 in check): a quiet move is the best move in 64 .. 69% of the roots (in check 86%).
+   Harmful at the current margins, not in check: d1 9.17%, d2 3.26%, d3 1.02%, d4 0.17%, d5 0.01%, d6 0.00%.
+   Margins for a constant risk (d1 .. d6): 5% 40, 40, 48, 48, 48, 48; 2% 56, 64, 76, 76, 80, 80; 1% 72, 88, 100,
+   103, 104, 108 (now 24, 48, 96, 192, 384, 768). By phase at 2%: middle 64 .. 84, transition 60 .. 88, end game
+   48 .. 72. In check against not in check, harmful at the current margins: d1 0.48, d2 0.65, d3 0.85, d4 1.93,
+   d5 10.5 (few cuts there); margins at 2% in check 44, 52, 72, 72, 76, 80.
+   Prediction: (a) wrong, the harmful shares are lower at every depth (9.2% at d1, 35 had 14.4%; from d4 almost
+   none: 35 had 2.4, 1.1, 0.25%; the cause is open: the eval since 35, quiet positions there against real roots
+   here); (b) right and stronger: the tail is nearly flat in d (2%: 56 .. 80), flatter than in 35 (72 .. 292);
+   (c) half right: middle and transition equal and largest, the end game smallest (-15 .. -25%); (d) right at
+   d1, d2 (-52%, -35%), not at d3 (-15%); from d4 in check is worse, with few cuts.
+   Readings: the futility tail does not grow with depth, unlike the RFP tail (sqrt(d), experiment 2): a quiet
+   move gains over the static eval about as much at d6 as at d2, the deeper search mostly finds the captures, and
+   those are searched anyway. The doubling schedule spends its risk at d1, d2 (9%, 3%) and prunes nearly nothing
+   from d4 (192 .. 768 cp above alpha: a quiet move that the static eval puts there is rare). A flat margin at a
+   constant risk would prune less at d1, d2 and much more at d3 .. d6. Finding 35's match tests (A 72 / 144 / 192
+   / 224 / 248 / 296: -45 +- 55; E no futility at d5, d6: -14 +- 27) were too small to judge this and did not try
+   a flat schedule. In check the static eval overrates the mover at small depths, as the user argued: futility
+   in check is safe at d1, d2. Candidates (configs, `epFutil1 .. 6`, no code): F1 flat at 2% (56, 64, 76, 80,
+   80, 80), F2 the current d1, d2 with a flat rest (24, 48, 76, 80, 80, 80: only more pruning at d3 .. d6);
+   10k-node SelfPlay against rel100 on MEMO after `rfpsq`, prediction before.
+   Repeat: `SelfPlay -P -i <fens> -d 6 --perf-quiet <out>` grows in memory with the roots (3 of 4 processes of
+   12,500 roots died with a full page file); run pieces of 1,000 roots (`qpieces\`), about 45 min for 50k on
+   mini with 4 processes.
