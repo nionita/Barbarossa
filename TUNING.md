@@ -114,6 +114,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   a smaller kq moves the gain into the pruning zone a little (kq 105: sd there 120 .. 124, P(r < -100) 7.5 ..
   8.2%), kq 400 the opposite; none reaches the bar for a pruning eval branch: in the pruning zone sd <= 115 and
   P(r < -100) <= 6.7% (-15% against compiled 7.9%).
+  Result: a larger kq lowers the sd and raises the wrong-cut tail (pruning zone P(r < -100): kq 60 7.5%,
+  105 7.9%, 200 8.5%, 400 9.5%); the best (kq 60) is -5%, far from the bar. No pruning eval at any kq.
+  Score targets in later fits: `--kq 105` (calibrated).
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

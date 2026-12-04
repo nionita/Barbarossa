@@ -60,6 +60,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 63 | Shelter (60) and wing mobility (62) together, trained without the blind set, test loss per source group (`hv_fit.py --groups`): six middle game weights replacing `ewKingPlaceCent`, and all 14 free | strong opponents (`um*`, 29k test rows) against the plain refit: six -0.24% / -0.03% (selection / test), all 14 -0.09% / +0.12%; self-play and the other groups within +-0.1%; the plain refit itself: strong -1.40% / -0.48%, self-play -0.07% / +0.24% against compiled | in unselected games against strong engines the features add nothing: the blind gains of 60 and 62 come from the selection of the blind set; not implemented |
 | 64 | Full refit of the HCE weights on the roots of the benchmark's searches instead of their leaves (`uci_data.py --root`, the same 2.30M searches, 1.60M training rows), PST fixed | root test: refit -1.29% against compiled; leaf test: the root weights +3.45% (scale refitted), the leaf weights on root test -0.03%; the root weights move far (king threat mid -170 -> +306, rook on the king's rank -91 -> -735, knight mobility mid 76 -> -9, bishop pair mid 227 -> -54) | the weights absorb the pending tactics of the roots; they do not transfer to the quiet leaves the engine evaluates; no candidate |
 | 65 | A pruning eval (user: one eval for interior nodes, one for leaves): the HCE weights fitted on the roots of 64 with the root score as the target (`hv_fit -q 1`), PST fixed | spread of root score - calibrated eval on root test: compiled 184 cp, root score fit 174 (-6%); in the pruning zone (|score| <= 300) 131 -> 123, but the tail that makes a reverse futility cut wrong (eval too high) gets worse: P(< -100) 7.9 -> 8.5%, P(< -200) 1.2 -> 1.4% | the gain is in the other tail (captures the static eval misses); no pruning eval |
+| 66 | kq of the score target of 65 (user: the 200 was never tuned): calibrated on the roots (sigmoid(score / kq) against the result) kq 105; score fits at kq 60, 105, 200, 400 judged by the spread of 65 | pruning zone (|score| <= 300) sd / P(r < -100): compiled 130.5 / 7.9%, kq 60 126.9 / 7.5%, 105 124.7 / 7.9%, 200 122.7 / 8.5%, 400 119.8 / 9.5% | a larger kq lowers the sd and raises the tail that makes a cut wrong; the best tail (kq 60) is -5%, far from the bar (-15%); no pruning eval at any kq |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -968,6 +969,31 @@ valleys problem); piece value constants with variant builds (done differently: m
     pruning needs is the error by phase (the full material roots have the smallest spread, 121 cp, the
     transition to the middle game the largest, 225), as 57 found and S78 tests. No branch. Caveat: roots are
     positions of play; interior nodes include positions after bad moves.
+66. kq of the score target (user after 65: the 200 in sigmoid(score / 200) acts like k and should be tuned). It
+    is the default of `hv_fit.py --kq`, never fitted. kq cannot be chosen by the loss (it changes the target; the
+    loss falls as kq grows), so two ways: calibrate it, and scan it with a yardstick independent of kq, the spread of
+    65. Calibration (`C:\Learn\Tune\roots\kq_calib.py`, `kq_calib.txt`): sigmoid(root score / kq) against result
+    / 2 on the 1.6M training roots: kq 105.1 (mse 0.07948; at 200 0.08541, +7%), with an offset per source 108, by
+    phase (>= 192, 128-191, 64-127, < 64) 95, 94, 103, 124. The search score is about twice as steep as the
+    200 assumed. Scan (`kq_scan.sh`, `q1-k<kq>`, `xk<kq>-*`, `spread-kq.txt`): the score fit of 65 at kq 60, 105,
+    400 (200 is 65), PST fixed, exported linear. Prediction (TUNING.md, before the fits): kq 105 in the pruning zone
+    sd 120 .. 124, P(r < -100) 7.5 .. 8.2%, kq 400 the opposite; none reaches the bar (pruning zone sd <= 115 and
+    P(r < -100) <= 6.7%).
+    Test loss against compiled (each in its own target, not comparable across kq): kq 60 -3.89%, 105 -5.13%, 200
+    -7.88%, 400 -10.81%. Spread, all roots sd / MAD / P(r < -100) / P(r < -200): compiled 184.2 / 41.5 / 14.0% /
+    6.0%, kq 60 179.2 / 40.1 / 13.4% / 5.6%, 105 176.4 / 41.4 / 13.6% / 5.6%, 200 173.5 / 44.0 / 13.9% / 5.5%, 400
+    170.0 / 47.5 / 14.6% / 5.7%. Pruning zone (232k): compiled 130.5 / 31.9 / 7.9% / 1.2%, kq 60 126.9 / 30.9 /
+    7.5% / 1.2%, 105 124.7 / 32.2 / 7.9% / 1.2%, 200 122.7 / 34.9 / 8.5% / 1.4%, 400 119.8 / 38.3 / 9.5% / 1.6%.
+    Weights (mid king threat / mid rook on the king's rank / mid bishop pair; compiled -170 / -91 / 227): kq 60 25 /
+    -353 / 115, 105 386 / -578 / -75, 200 521 / -851 / -262, 400 573 / -1017 / -339.
+    Prediction right (kq 105: sd 124.7, just above the range, P 7.9% inside; 400 the opposite; no form at the bar).
+    Reading: kq moves the fit along one line. A large kq makes the target nearly linear in the score, so the fit
+    approaches least squares on the score, which is what the sd measures: the sd falls, but by chasing the big
+    tactical scores (extreme weights) and at the cost of the typical position (MAD) and of the tail where the eval
+    is too high. A small kq stays near the compiled weights and improves the tail a little (kq 60: -5%), far less
+    than the bar of -15%. The calibrated kq (105) is neutral on the tail. At no kq do the weights give a safer
+    pruning eval; 65 holds, the lever stays the margins by phase (S78). Side fact: kq for the score target in later
+    fits is 105, not 200 (`--kq 105`).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
