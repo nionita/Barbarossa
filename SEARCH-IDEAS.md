@@ -350,6 +350,15 @@ Constant risk margins d1 .. d6: 120, 148, 168, 180, 184, 194 (about 70 + 50 sqrt
 game -10% (against `rfpph` b, which raises the end game margin). The root-fitted eval is worse at small depths:
 compiled stays. Futility needs the best quiet move (`--perf-quiet`), not v_d. Next: a candidate, the existing
 `epRFutA` / `epRFutM` give a linear approximation without code (e.g. 100 + 15 d), a sqrt table needs a branch.
+2026-12-04, matches `rfpsq` (no branch: configs for `SelfPlay-rfpph.exe`, 219c08d, already on MEMO; `epRFutME`
+= `epRFutM`, so no phase): `rfpsq-a.cfg` 100 + 15 d (risk 0.55 .. 0.69% at d1 .. d6, about constant),
+`rfpsq-b.cfg` 60 + 25 d (risk 1.0% at d1 falling to 0.39% at d6: more risk near the horizon), against
+`rfpph-off.cfg` (0 + 50 d = rel100). Perf nodes against rel100 (10251160): a +10.0%, b +5.1% (fewer cuts at d1,
+d2, where most RFP nodes are). Smoke 20 games each on mini, clean. MEMO, SelfPlay 10k nodes, 4 shards x 1600
+pairs (12800 games), openings 0-6399 of `cxig/open/open-moves-uniq.fen` (as S78). Prediction: a -2 +- 5.0, b +1
++- 5.0 (the safer cuts at small depths pay for part of the nodes, not all; a fixed node budget favours more
+pruning, as S78 showed). Above +5: an SPRT [0, 5] at 10+0.1; between 0 and +5: the shape is right, the scale
+is the next question (one SPRT with `rfpph` b's phase split added).
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
