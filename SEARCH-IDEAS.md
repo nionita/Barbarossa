@@ -424,6 +424,17 @@ check the large-depth readings, they are not expected to bring much.
 Result `lowd` (S82): R +6.2 +- 5.0, F +3.0 +- 5.0 (prediction +3, +2: right, both within). Both gain about their nodes
 (-3.8%, -3.1%); R the first margin change above +5 since S78. Next (committed rule): R to an SPRT [0, 5] at 10+0.1 (fast
 UCI build of `rfptab`, `-p epRFut1=35,epRFut2=75` against rel100), R2 (25, 60) and R+F at 10k; prediction before each.
+2026-12-05, prepared: (1) SPRT `rfptab-lowdR-r100b-tc10` on MEMO, `rfptab` fast build (69d8bd4) as `rfptab-lowdR`
+with `-p epRFut1=35,epRFut2=75` against `r100b` (frozen 9cf06a0, the base of `rfptab`; the rfptab defaults equal it),
+10+0.1, hash 16, [0, 5], up to 10000 rounds, openings from 21981. Smokes on mini, 16 games each at 10+0.1: defaults
+against `r100b` 9.5 / 16, R 9.0 / 16 (a first R smoke 0.5 / 8, broken off: noise), all terminations normal. (2) 10k
+nodes as S82 against `rfptab-off.cfg`: R2 (`lowd-R2.cfg`, RFP 25, 60 at d1, d2; perf nodes -4.5%) and R+F (`lowd-RF.cfg`,
+RFP 35, 75 and futility 16, 32; -5.6%, less than the -6.9% of the sum: the two prune partly the same nodes); smoke 20
+games each on mini, clean.
+Prediction: (1) +1.5 at 10+0.1 (depth about 10: the Elo per 1% nodes is smaller than at 10k, and all earlier SPRT
+predictions were too optimistic, Methods), H0 more likely than H1 (60 : 40); (2) R2 +5 +- 5.0 (more nodes saved than R,
+the risk at d1 rises: no more than R), R+F +7 +- 5.0 (below the sum +9.2 of S82, as the nodes). If the SPRT accepts H1:
+a fixed match at 60+1 decides (Methods); if R2 or R+F beat R by more than 3 at 10k, they replace R in the next timed test.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
