@@ -208,6 +208,12 @@ one sided at each step:
    in check is safe at d1, d2. Candidates (configs, `epFutil1 .. 6`, no code): F1 flat at 2% (56, 64, 76, 80,
    80, 80), F2 the current d1, d2 with a flat rest (24, 48, 76, 80, 80, 80: only more pruning at d3 .. d6);
    10k-node SelfPlay against rel100 on MEMO after `rfpsq`, prediction before.
+   Played (S80, 2026-12-05): F1 -13.0 +- 5.0, F2 -0.4 +- 5.0 (perf nodes -3.4%, -5.6%). The price of a wrong cut
+   grows with the depth: at d1, d2 the cuts are worth far more than their risk (F1 - F2 about -12.6 at +2.3%
+   nodes), at d3 .. d6 2% risk costs about what 5.6% nodes gain. Constant risk per depth is not the target for
+   futility either (as for RFP, S79); the measured tails give the error, a model of its price per depth is
+   missing (the user: an error near the root goes into the root score, one near the horizon is often
+   overwritten).
    Repeat: `SelfPlay -P -i <fens> -d 6 --perf-quiet <out>` grows in memory with the roots (3 of 4 processes of
    12,500 roots died with a full page file); run pieces of 1,000 roots (`qpieces\`), about 45 min for 50k on
    mini with 4 processes.

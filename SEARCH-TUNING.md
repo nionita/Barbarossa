@@ -123,3 +123,23 @@ depth is not the target (as finding 35 found for futility): the risk of a cut ne
 nodes count. Next for RFP: only narrower, never wider than 50 d (the constant-risk curve where it is below 50 d,
 from d4), and the phase split of S78; the risk model gives the shape of the error, the matches the price.
 Results in `C:\Learn\Data\results\memo\rfpsq-a-10k`, `rfpsq-b-10k`.
+
+**S80.** Futility margins flat in depth at 10k nodes (2026-12-05). From the futility tail on the 50k roots
+(`Search/RFP-MARGIN-MODEL.md`, experiment 5: the tail of the best quiet move over the static eval is nearly flat in d,
+the doubling margins 24 << (d-1) prune riskily at d1, d2 and almost nothing from d4), configs `epFutil1 .. 6` for
+`rfpph` 219c08d with the RFP of rel100: F1 56/64/76/80/80/80 (flat at 2% risk), F2 24/48/76/80/80/80 (the current d1,
+d2, flat from d3), against `rfpph-off.cfg` (24/48/96/192/384/768 = rel100), SelfPlay at 10k nodes, MEMO, 12800 games
+each, openings 0-6399 of `cxig/open/open-moves-uniq.fen`. Perf nodes against rel100: F1 -3.4%, F2 -5.6%.
+Prediction (register, before any game): F1 +1 +- 5.0, F2 +3 +- 5.0. The user's reading of S79 (risk at large depths
+costs) predicted F2 negative.
+Result: F1 -13.0 +- 5.0 (W/D/L 4210 / 3900 / 4690, 48.1%), F2 -0.4 +- 5.0 (4355 / 4074 / 4371, 49.9%).
+Prediction wrong for F1 (14 below), F2 within its interval (3.4 below the most likely value). Readings: F1 and F2
+differ only at d1, d2 (56 / 64 against 24 / 48): the wider margins there cost about 12.6 at +2.3% nodes, far more than
+the nodes explain (-1 Elo per +1% in S78, S79). At small depths a risky cut is cheap and the cuts themselves are
+worth more than their nodes: the user's point (2026-12-04) that errors at low depth are overwritten by the rest of
+the tree. F2 adds risk at d3 .. d6 (from almost none to about 2% at the bound) for -5.6% nodes and lands at 0: the
+node gain and the cost of the risk at larger depths about cancel, so neither reading alone holds; the risk at
+larger depths costs (the user's reading), about as much as the nodes it saves. The risk model measures the error
+right but weighs it wrong: the price of a wrong cut grows with depth. Futility stays as it is; candidates now go the
+other way at d1, d2 (finding 35's D, 16/32 at d1, d2, was -23.5 +- 26.7 on 400 games: not judged).
+Results in `C:\Learn\Data\results\memo\futfl-1-10k`, `futfl-2-10k`.

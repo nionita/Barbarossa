@@ -381,6 +381,10 @@ clean. MEMO after `futfl`, 10k nodes, 4 shards x 1600 pairs, openings 0-6399 of 
 Prediction (the node reading, about -1 Elo per +1% nodes): L -8 +- 5.0, H -1 +- 5.0. The user's reading predicts
 H clearly negative (more risk at d4 .. d6 at almost the same nodes). H below -5: the risk at large depths costs,
 the RFP margins stay at least 50 d there; L near rfpsq a: the d1, d2 nodes explain S79.
+Result `futfl` (S80): F1 -13.0 +- 5.0, F2 -0.4 +- 5.0. The wider futility margins at d1, d2 alone (F1 - F2) cost
+about 12.6 at +2.3% nodes: cuts at small depths are worth more than their nodes, a risky cut there is cheap. More
+risk at d3 .. d6 (F2) gains its 5.6% nodes back only to 0: the risk at larger depths costs about as much as it saves.
+The flat (constant risk) futility margins are rejected; futility stays 24 << (d-1).
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
