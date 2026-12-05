@@ -397,6 +397,16 @@ Result `rfptab` (S81): L -13.2 +- 5.0, H -2.0 +- 5.0. L alone repeats `rfpsq` a 
 S79); H (more risk at d4 .. d6, the same nodes) is not clearly negative, the user's reading is not confirmed, and it
 gains nothing: RFP stays 50 d. Left in this block: more cuts at d1, d2 (finding 35's D for futility, 16 / 32; a
 narrower RFP at d1, d2), not started.
+2026-12-05, matches `lowd` (no branch: configs for `SelfPlay-rfptab.exe`, 69d8bd4, on MEMO since `rfptab`): more cuts
+at d1, d2 only, the rest as rel100. `lowd-R.cfg` RFP 35, 75 at d1, d2 (now 50, 100), `lowd-F.cfg` futility 16, 32 at
+d1, d2 (now 24, 48; finding 35's D), each against `rfptab-off.cfg` (= rel100). Perf nodes against rel100 (10251160,
+`rfptab` perf build, `roots\lowd`): R 9859234 (-3.8%), F 9928958 (-3.1%); not played: R2 25, 60 (-4.5%), F2 12, 24
+(-5.0%). Smoke 20 games each on mini, clean. MEMO, 10k nodes, 4 shards x 1600 pairs, openings 0-6399 of
+`cxig/open/open-moves-uniq.fen`. Prediction: R +3 +- 5.0, F +2 +- 5.0 (the node rule gives +3.8, +3.1; S80, S81 say
+the cuts at d1, d2 are worth at least their nodes, finding 35 that narrower futility margins lost at 50k nodes, D
+-23.5 +- 26.7 on 400 games: the risk grows as the margin shrinks, so a little below the node rule). Above +5: an SPRT
+[0, 5] at 10+0.1 and the next step (R2, F2); between 0 and +5: R and F together; below 0: the d1, d2 margins are at
+their optimum, the block closes.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
