@@ -389,6 +389,10 @@ The flat (constant risk) futility margins are rejected; futility stays 24 << (d-
 the local branch `errinj` (937fbcc, perf build only), forced RFP or futility cuts at one depth, root best move and
 score against the clean search on 2,000 roots at depth 10. Prediction: the root change per forced cut rises from d1
 to d6 by a factor 5 .. 30, RFP type above futility type, log price about linear in d.
+Result: a few forced cuts per root are absorbed (root move swaps, no loss). At a high dose (12.5% of the nodes of one
+depth) the loss of the root move stays below 1 cp per root at depth 10 (futility d6 1.2 cp, the only clear one), and
+the forced cuts raise the node count by 3 .. 14%. The price of a wrong cut at fixed depth does not explain S79, S80:
+the margins act through nodes and search dynamics; they are decided by matches at fixed nodes. Closed.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.

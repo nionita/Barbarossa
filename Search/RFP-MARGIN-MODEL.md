@@ -239,6 +239,25 @@ one sided at each step:
    (b) wrong, the futility type changes the root more per cut at every depth; (c) not testable at this dose.
    Reading: a few forced cuts per search are absorbed, the root move is robust; a price per cut needs a dose of
    the size a margin change has (a share of all nodes at a depth), next: 12.5% of the eligible nodes per depth.
+   Result, high dose (rate 128/1024 at every depth; `roots\errinj\hi\`, `hi-stage1.txt`, `hi-stage2.txt`): forced
+   cuts per root RFP type d1 .. d6 2535, 1012, 487, 224, 98, 45, futility type 1941, 563, 293, 143, 67, 32. The root
+   best move changes in 13 .. 23% of the roots, the root score by 3 .. 7 cp on average. Loss of the changed moves
+   (depth 11, clean), per change / per root in cp, RFP type d1 .. d6: 4.0 / 0.80, 1.7 / 0.34, 2.6 / 0.49, 0.9 / 0.16,
+   0.7 / 0.11, 3.2 / 0.41 (se per change 1.5 .. 2.9); futility type: 1.6 / 0.35, 2.0 / 0.45, 1.0 / 0.19, 0.1 / 0.02,
+   3.3 / 0.50, 8.6 / 1.17 (se 1.1 .. 3.3). Per forced cut the loss rises from d1 to d6 about 30x (RFP) and 180x
+   (futility), but only futility at d6 is clearly above zero (2.6 se); the rest is within 2 se of 0, together a
+   small positive loss (about 2 cp per changed move). The forced cuts cost nodes instead of saving them: +8 ..
+   +14% (RFP type), +3 .. +13% (futility type) at the same depth 10 (contradicting entries in the TT, re-searches).
+   Prediction (a) right in the direction per cut (larger than 5 .. 30x for futility), but resting on losses mostly
+   within the noise; (b) wrong, RFP type is not dearer per cut; (c) not resolved.
+   Readings: the root is robust: even an eighth of the nodes of one depth cut without regard to the eval moves the
+   chosen root move by well under 1 cp per root at depth 10 (only futility at d6 1.2 cp). At a fixed depth the
+   price of wrong cuts is far too small to explain S79 and S80 (up to -13 Elo for margin changes that touch fewer
+   nodes than this dose); the matches act through the node budget and the search dynamics (forced cuts here raise
+   the node count by up to 14%), not through the quality of the root move at a given depth. So the model of the
+   error (experiments 1 .. 5) and of its price at fixed depth (6) do not predict the matches; margins are decided
+   by matches at fixed nodes. The one price that shows: futility at the largest depth, which matches F2 (S80: more
+   risk at d3 .. d6 bought nothing). Experiment 6 closed; `errinj` stays local, measurement only.
    Repeat: `SelfPlay -P -i <fens> -d 6 --perf-quiet <out>` grows in memory with the roots (3 of 4 processes of
    12,500 roots died with a full page file); run pieces of 1,000 roots (`qpieces\`), about 45 min for 50k on
    mini with 4 processes.
