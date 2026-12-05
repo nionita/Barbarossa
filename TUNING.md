@@ -130,6 +130,10 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   (+0.2% and more) from king threat, king safety, mobility and the passed pawn terms. Gains in play would only
   come from a term whose drop costs nothing (speed) or through new self-play data without the term (the
   on-policy fixed point), not from this sweep.
+  Result: no drop gains on both halves (best `ewAdvPawn6` +0.04 / -0.05%); the costs are larger than predicted:
+  passed pawn level +4.6% test, king place pawns, rook and knight mobility, king safety +0.7 .. +0.9%, space
+  +0.18% (+0.02% with the PST refitted: mostly pawn placement), king threat only +0.02%; the 13 cheapest terms
+  together +0.20%. No term holds the weights in a worse optimum; the fixed point of the data needs new data.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

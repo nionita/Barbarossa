@@ -62,6 +62,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 65 | A pruning eval (user: one eval for interior nodes, one for leaves): the HCE weights fitted on the roots of 64 with the root score as the target (`hv_fit -q 1`), PST fixed | spread of root score - calibrated eval on root test: compiled 184 cp, root score fit 174 (-6%); in the pruning zone (|score| <= 300) 131 -> 123, but the tail that makes a reverse futility cut wrong (eval too high) gets worse: P(< -100) 7.9 -> 8.5%, P(< -200) 1.2 -> 1.4% | the gain is in the other tail (captures the static eval misses); no pruning eval |
 | 66 | kq of the score target of 65 (user: the 200 was never tuned): calibrated on the roots (sigmoid(score / kq) against the result) kq 105; score fits at kq 60, 105, 200, 400 judged by the spread of 65 | pruning zone (|score| <= 300) sd / P(r < -100): compiled 130.5 / 7.9%, kq 60 126.9 / 7.5%, 105 124.7 / 7.9%, 200 122.7 / 8.5%, 400 119.8 / 9.5% | a larger kq lowers the sd and raises the tail that makes a cut wrong; the best tail (kq 60) is -5%, far from the bar (-15%); no pruning eval at any kq |
 | 67 | The blind-spot weights of 59 (x5, `bsw-bs5-w.cfg`) in play: gauntlet of `r100b` compiled and `r100b` with the config against MagicTree, GreKo 2026, Pluto, Cadence at 10+0.1 (MEMO, `bsw-g1`, `bsw-g2`, 9000 games, the same openings for both versions) | against the opponents compiled 32.4% (-128.1 +- 9.4), bs5 30.8% (-140.5 +- 9.6); bs5 - compiled -12.5 +- 12.8 on 4000 paired games; head-to-head bs5 47.6% (-16.7 +- 16.6); bs5 better only against Pluto | the blind loss (-19%) does not turn into Elo, it costs about 12-17; the blind spots against Stockfish are no lever against engines of this level; the blind-spot terms (60, 62) stay closed |
+| 68 | Drop sweep of the 40 HCE weights (user: local optima?), each dropped and the others refitted on the benchmark of 40, PST refits for space and the 13 cheapest | no drop gains on both halves; costs `ewPassPawnLev` +4.6% test, king place pawns, rook and knight mobility, king safety +0.7 .. +0.9%, space +0.18% (with the PST +0.02%), the 13 cheapest together +0.20% | no local optimum in the weights; every term carries something; the on-policy fixed point needs new data to test |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1016,6 +1017,36 @@ valleys problem); piece value constants with variant builds (done differently: m
     stay closed; `bsw-fit1` (the benchmark-only refit) is not played: its gain on the strong opponents (-0.48% test
     in 63) is below the bar. The data of both versions is joined (sources `uw1`, `uw2` compiled, `uv1`, `uv2` bs5,
     per opponent; DATA.md).
+
+68. Drop sweep of the HCE weights (2026-12-05; user's idea: some terms may hold the eval in a local optimum, space
+    the most obscure). On the benchmark of 40 (`r100fit`, offset and k per source), `hv_fit.py --drop <term>`
+    (the compiled contribution of the term out of the eval) for each of the 40 weights, the others refitted with the
+    PST fixed (`hce-tuned`), against the refit without a drop (selection 0.078120, test 0.078590; the compiled eval
+    is +0.28% / +0.08% above it). Then the PST refit (`hce-tuned+pst`, tau 10 .. 80) for space, for a group of
+    the 13 cheapest drops together, and without a drop.
+    Prediction (`TUNING.md`, before the fits): no drop below the noise (-0.03%); most drops below +0.05%, `ewSpace`
+    about +0.02%; the largest costs from king threat, king safety, mobility, passed pawns.
+    Result, single drops after the refit (selection / test): `ewPassPawnLev` +5.0 / +4.6% (the advanced pawn
+    terms take over part), `ewKingPlacePwns` +0.99 / +0.93%, `ewMobilityRook` +0.96 / +0.80%, `ewKingSafe` +1.05 /
+    +0.78%, `ewMobilityKnight` +0.71 / +0.72%, `ewCenterBAtts` +0.36 / +0.67%, `ewWepAttacked` +0.46 / +0.59%,
+    `ewKingOpen` +0.32 / +0.49%, `ewIsolPassed` +0.39 / +0.40%, `ewBishopPair` +0.61 / +0.30%, 13 more between
+    +0.1 and +0.3% test, `ewSpace` +0.42 / +0.18%. Below +0.07 / +0.05%: `ewKingPlaceCent`, `ewRookKingRank`,
+    `ewPawnBlockO`, `ewRookConn`, `ewWeakSq`, `ewKingThreat` (+0.00 / +0.02%: the en-prise and hanging terms
+    take it over), `ewEnpAttacked`, `ewRookKingFile`, `ewCenterRAtts`, `ewAdvAtts`, `ewBackPOpen`, `ewPawnBlockP`,
+    `ewAdvPawn6`. Best single drops `ewAdvPawn6` +0.04 / -0.05%, `ewBishopPawns` +0.24 / -0.01%: no drop gains on
+    both halves. With the PST refitted (against the PST refit without a drop, selection 0.078181, test 0.078741;
+    the PST overfits as in 40, +0.11% test over the compiled eval): `ewSpace` +0.10 / +0.02% (the PST takes over
+    about three quarters, pawn advancement), the group of 13 +0.35 / +0.18% (weights only +0.41 / +0.20%: the
+    small costs add up, the PST takes over little).
+    Prediction: no gain right; the costs wrong, larger than predicted (27 of 40 above +0.05%; space +0.18% test,
+    king threat only +0.02%).
+    Reading: no term holds the weights in a worse optimum on this data; every term carries something, the cheap
+    ones together +0.2% test (a speed candidate only if they cost more than a few percent of the eval time, not
+    measured). Space is real but partly a pawn placement the PST can take. The user's idea in its strong form,
+    the on-policy fixed point (the data comes from games played with the term), is not tested by a refit on the
+    same data: that needs self-play data without the term, then a refit and a match. Work files
+    `C:\Learn\Tune\r100fit\drop` (`drop_sum.py`, `drop_sum.txt`, one folder and log per drop, `pst-*`;
+    regenerable, about 30 min for the sweep and 1 h for the PST fits on mini).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
