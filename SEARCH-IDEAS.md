@@ -41,6 +41,14 @@ review of 2026-11-15 (`history/METHOD-REVIEW.md`) and 0.9.0: "Methods".
   The screening held in sum (S46: +82.5 at 60+1 for about +80 of short SPRTs); exceptions are parameters that act with the size
   of the search (LMR cap, S37, S40). A setting that wins clearly at 60+1 and loses up to about 10 at 10+0.1 is kept. A middle
   step: 30+0.3. Online tournaments give diagnostics, not tuning evidence.
+- Depth by budget (2026-12-05): SelfPlay at 10k nodes completes depth 6.6 on average (median 7, 90% of the searches 5 .. 8;
+  20 games of rel100, Info log, 479 searches; the node margin of 50% starts a draft only when it is expected to fit). On MEMO
+  (fastchess, last reported depth) 10+0.1 about 10.3 (9.8 in the opening, 10.9 at moves 41-60), 60+1 about 13.9 (12.8 ..
+  14.7). With a branching factor near 2, 100k nodes are about 10+0.1. Pruning margins up to d6 (RFP, futility): at 10k the
+  pruning zone is almost the whole tree and a node at d4 .. d6 is 1 .. 3 plies below the root, at 60+1 it is 8 .. 10 plies
+  deep. So 10k screens margins at d1, d2 (near the horizon at every budget; the Elo per 1% nodes shrinks with depth, so a
+  10k gain is an upper bound), but overstates the price of risk at d4 .. d6: a margin change there is judged at 10+0.1 or
+  more (readings at 10k: S80 F2, S81 H, to be re-run).
 
 | Method | For | Status | Ref |
 |---|---|---|---|
@@ -50,7 +58,7 @@ review of 2026-11-15 (`history/METHOD-REVIEW.md`) and 0.9.0: "Methods".
 | Node totals at fixed depth | search quality | identity check only (placebo spread 3-5%) | S2, S18, S20 |
 | Node minimum at fixed depth | pruning parameters | refuted | S10, S13 |
 | Overlap of the top 1% roots | anomalies | useful | S13 |
-| 10k-node games | large effects, pruning | limited (depth 4-5 only) | S3, S5, S8 |
+| 10k-node games | large effects, pruning at d1, d2 | limited (completed depth 6.6, the pruning zone is the whole tree; not for margins at d4 .. d6) | S3, S5, S8, Methods "Depth by budget" |
 | Timed SPRT on MEMO, 10+0.1 | strength | screens search changes, decides eval changes | |
 | Fixed matches at 60+1 (MEMO) or 192+3.2 (boxes) | strength, search | decides | S40, S46, S48 |
 | GHC profiler | time shares | counts only (3x slower, misleads) | S16, `PROFILING.md` |
@@ -407,6 +415,12 @@ the cuts at d1, d2 are worth at least their nodes, finding 35 that narrower futi
 -23.5 +- 26.7 on 400 games: the risk grows as the margin shrinks, so a little below the node rule). Above +5: an SPRT
 [0, 5] at 10+0.1 and the next step (R2, F2); between 0 and +5: R and F together; below 0: the d1, d2 margins are at
 their optimum, the block closes.
+2026-12-05, depth at 10k nodes measured (Methods, "Depth by budget"): completed depth 6.6, so at 10k a d4 .. d6 node
+lies 1 .. 3 plies below the root, and the readings on the risk at large depths (S80 F2, S81 H) rest on a budget that
+overstates its price. To re-run when MEMO has free slots, at 10+0.1 (depth about 10): `rfptab` H (RFP 160, 175, 190 at d4
+.. d6) and F2 (futility 24/48/76/80/80/80), each against rel100 (fast UCI build of `rfptab`, `-p` settings), prediction
+before. The user (2026-12-05): the gain potential of the margins looks small, at least at these depths; the re-runs
+check the large-depth readings, they are not expected to bring much.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
