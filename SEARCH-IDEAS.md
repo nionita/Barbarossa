@@ -393,6 +393,10 @@ Result: a few forced cuts per root are absorbed (root move swaps, no loss). At a
 depth) the loss of the root move stays below 1 cp per root at depth 10 (futility d6 1.2 cp, the only clear one), and
 the forced cuts raise the node count by 3 .. 14%. The price of a wrong cut at fixed depth does not explain S79, S80:
 the margins act through nodes and search dynamics; they are decided by matches at fixed nodes. Closed.
+Result `rfptab` (S81): L -13.2 +- 5.0, H -2.0 +- 5.0. L alone repeats `rfpsq` a (the wider d1, d2 margins explain
+S79); H (more risk at d4 .. d6, the same nodes) is not clearly negative, the user's reading is not confirmed, and it
+gains nothing: RFP stays 50 d. Left in this block: more cuts at d1, d2 (finding 35's D for futility, 16 / 32; a
+narrower RFP at d1, d2), not started.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.

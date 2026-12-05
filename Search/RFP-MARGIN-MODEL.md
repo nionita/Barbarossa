@@ -170,6 +170,9 @@ one sided at each step:
    10k nodes: a -10.5 +- 5.0, b -4.0 +- 5.0 (perf nodes +10.0%, +5.1%). With S78 about -1 Elo per +1% nodes: the
    risk at small depths is cheap, the nodes there are many. The model gives the shape of the error, not the
    target: a margin may go below 50 d where the curve is below (from d4), it may not go above it at d1, d2.
+   Played (S81, 2026-12-05), one end at a time (branch `rfptab`, a margin per depth): L 115, 130 at d1, d2 -13.2
+   +- 5.0 (+10.8% nodes), H 160, 175, 190 at d4 .. d6 -2.0 +- 5.0 (+0.4%). The d1, d2 side explains S79; going
+   below 50 d from d4 gains nothing (and more risk there costs little or nothing, as experiment 6 found).
 5. Normal futility (forward, the eval too low; margins 24 << (d-1)): the same data with v0 (`SelfPlay
    --perf-qs`, branch `pscqs`), q_lo(d) from d0, roots in check apart; its own discussion.
    Done before in finding 35 (2026-10, 5k quiet positions of self-play, `--perf-quiet`, `hv_margins.py`): harmful

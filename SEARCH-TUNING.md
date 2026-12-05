@@ -143,3 +143,22 @@ larger depths costs (the user's reading), about as much as the nodes it saves. T
 right but weighs it wrong: the price of a wrong cut grows with depth. Futility stays as it is; candidates now go the
 other way at d1, d2 (finding 35's D, 16/32 at d1, d2, was -23.5 +- 26.7 on 400 games: not judged).
 Results in `C:\Learn\Data\results\memo\futfl-1-10k`, `futfl-2-10k`.
+
+**S81.** RFP margin table, one end changed at a time, at 10k nodes (2026-12-05). To tell apart the two readings of S79
+(the node reading: the wider margins at d1, d2 cost their nodes; the user's reading: the higher risk at d4 .. d6 costs),
+branch `rfptab` (69d8bd4, local: `epRFut1 .. 6`, the margin per depth, 0 = 50 d) with L 115, 130 at d1, d2 (50 d from
+d3) and H 160, 175, 190 at d4 .. d6 (50 d up to d3) against `rfptab-off.cfg` (50 d = rel100), SelfPlay at 10k nodes,
+MEMO, 12800 games each, openings 0-6399 of `cxig/open/open-moves-uniq.fen`. Perf nodes against rel100: L +10.8%,
+H +0.4%.
+Prediction (register, before any game; the node reading, about -1 Elo per +1% nodes): L -8 +- 5.0, H -1 +- 5.0. The
+user's reading predicted H clearly negative (below -5).
+Result: L -13.2 +- 5.0 (W/D/L 4200 / 3913 / 4687, 48.1%), H -2.0 +- 5.0 (4384 / 3959 / 4457, 49.7%).
+Prediction: L 5.2 below (at the edge of its interval, about 2 se), H within (1 below). Readings: L alone loses as
+much as `rfpsq` a (-10.5 at +10.0% nodes), so the wider d1, d2 margins explain S79 a; with F1 - F2 of S80 (-12.6 at
++2.3% nodes) the cuts at d1, d2 are worth at least their nodes, for RFP and futility. H, more risk at d4 .. d6 at
+the same nodes, is not clearly negative: the user's reading is not confirmed, a cost up to about 7 Elo not excluded;
+it gains nothing either, so the "narrower than 50 d from d4" candidate of S79 is out. With experiment 6 (the price of
+a forced cut at fixed depth is below 1 cp per root) the cost of risk at large depths is small or none; what loses
+is fewer cuts at small depths. RFP stays 50 d, futility 24 << (d-1); the only direction left: more cuts at d1, d2
+(finding 35's D for futility, a narrower RFP at d1, d2), each a 10k-node test with a prediction first.
+Results in `C:\Learn\Data\results\memo\rfptab-L-10k`, `rfptab-H-10k`.
