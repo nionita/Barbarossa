@@ -385,6 +385,10 @@ Result `futfl` (S80): F1 -13.0 +- 5.0, F2 -0.4 +- 5.0. The wider futility margin
 about 12.6 at +2.3% nodes: cuts at small depths are worth more than their nodes, a risky cut there is cheap. More
 risk at d3 .. d6 (F2) gains its 5.6% nodes back only to 0: the risk at larger depths costs about as much as it saves.
 The flat (constant risk) futility margins are rejected; futility stays 24 << (d-1).
+2026-12-05, the price of a wrong cut by depth (user's idea; RFP-MARGIN-MODEL.md experiment 6): error injection on
+the local branch `errinj` (937fbcc, perf build only), forced RFP or futility cuts at one depth, root best move and
+score against the clean search on 2,000 roots at depth 10. Prediction: the root change per forced cut rises from d1
+to d6 by a factor 5 .. 30, RFP type above futility type, log price about linear in d.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.

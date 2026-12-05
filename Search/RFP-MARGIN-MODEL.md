@@ -214,6 +214,20 @@ one sided at each step:
    futility either (as for RFP, S79); the measured tails give the error, a model of its price per depth is
    missing (the user: an error near the root goes into the root score, one near the horizon is often
    overwritten).
+6. The price of a wrong cut by depth (user, 2026-12-05): a wrong cut at remaining depth d reaches the root only
+   if it survives every ancestor; at a cut node it dies when another move refutes too (survival q), at an all
+   node it passes, so about q^(h/2) at the height h = D - d. Measured directly by error injection (local branch
+   `errinj` 937fbcc, perf build, measurement only): `epErrD` (depth), `epErrP` (rate in 1/1024), `epErrT` (1: a
+   reverse futility cut where RFP does not cut, 2: futility pruning where futility does not prune), the choice per
+   node fixed by the zobrist key; `SelfPlay --perf-root` gives per root score, best move, nodes and injections, each
+   root with a fresh TT and history (`roots\errinj`: 2,000 roots of the pruning zone, not in check, seed
+   20261205; search to depth 10). Off = rel100 (perf nodes 10251160). A forced cut is wrong only sometimes (the
+   node may fail high or low anyway); the measure is the root change per forced cut, compared across depths.
+   Prediction (before any injected run): (a) the share of roots whose best move changes, per injected cut, rises
+   with d, by a factor 5 .. 30 from d1 to d6 (q about 0.5: a factor 2 per two plies, plus fewer forced cuts that
+   are harmless at small d); (b) per injected cut the RFP type costs more than the futility type at the same d
+   (it skips the whole node, futility only the quiet moves); (c) log of the price per cut about linear in d (the
+   q^(h/2) shape), no parity effect worth a factor 2.
    Repeat: `SelfPlay -P -i <fens> -d 6 --perf-quiet <out>` grows in memory with the roots (3 of 4 processes of
    12,500 roots died with a full page file); run pieces of 1,000 roots (`qpieces\`), about 45 min for 50k on
    mini with 4 processes.
