@@ -121,6 +121,15 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   2026, Pluto, Cadence at 10+0.1). Prediction before the runs: bs5 - compiled +5 +- 14.
   Result: -12.5 +- 12.8 paired, head-to-head -16.7 +- 16.6: the blind loss does not turn into Elo. The
   blind-spot terms (60, 62) stay closed, `bsw-fit1` is not played.
+- 2026-12-05: drop sweep (68, user's idea: some terms may hold the eval in a local optimum). Each of the 40 HCE
+  weights in turn dropped (`hv_fit.py --drop`, its compiled contribution out of the eval), the other weights
+  refitted (PST fixed), on the benchmark of 40, against the refit without a drop (test 0.078590). Then the PST
+  refit for the most suspicious drops. Prediction (before the fits): no drop lowers the test loss beyond the noise
+  (-0.03%); the weights are a smooth fit on fixed features, a drop can only win by less overfitting. Most drops
+  cost less than +0.05% (redundant with mobility, PST, other terms), `ewSpace` about +0.02%; the largest costs
+  (+0.2% and more) from king threat, king safety, mobility and the passed pawn terms. Gains in play would only
+  come from a term whose drop costs nothing (speed) or through new self-play data without the term (the
+  on-policy fixed point), not from this sweep.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
