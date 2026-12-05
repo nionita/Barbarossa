@@ -228,6 +228,17 @@ one sided at each step:
    are harmless at small d); (b) per injected cut the RFP type costs more than the futility type at the same d
    (it skips the whole node, futility only the quiet moves); (c) log of the price per cut about linear in d (the
    q^(h/2) shape), no parity effect worth a factor 2.
+   Result, low dose (`roots\errinj\errinj.py`, `stage1.txt`, `stage2.txt`; rate 2^(d-1)/1024, about 8 .. 16
+   forced cuts per root): the root best move changes in 5 .. 9% of the roots; per forced cut (moves changed /
+   cuts) RFP type d1 .. d6 0.0034, 0.0052, 0.0057, 0.0062, 0.0085, 0.0086, futility type 0.0045, 0.0088, 0.0080,
+   0.0089, 0.0099, 0.0107. A deeper clean search (depth 11) of both moves of every changed root: the changed moves
+   are as good as the clean ones, mean loss -4 .. +8 cp (se 2 .. 5, median 0 in every run; losses >= 50 cp about
+   as frequent as gains >= 50 cp), only futility d6 hints at a loss (+7.6 +- 4.7). The changes are swaps between
+   near equal moves (any change of the tree reshuffles them), not damage.
+   Prediction: (a) wrong, the change rate per cut rises only 2.4 .. 2.6x from d1 to d6, and it measures no loss;
+   (b) wrong, the futility type changes the root more per cut at every depth; (c) not testable at this dose.
+   Reading: a few forced cuts per search are absorbed, the root move is robust; a price per cut needs a dose of
+   the size a margin change has (a share of all nodes at a depth), next: 12.5% of the eligible nodes per depth.
    Repeat: `SelfPlay -P -i <fens> -d 6 --perf-quiet <out>` grows in memory with the roots (3 of 4 processes of
    12,500 roots died with a full page file); run pieces of 1,000 roots (`qpieces\`), about 45 min for 50k on
    mini with 4 processes.
