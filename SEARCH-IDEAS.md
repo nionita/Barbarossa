@@ -421,6 +421,9 @@ overstates its price. To re-run when MEMO has free slots, at 10+0.1 (depth about
 .. d6) and F2 (futility 24/48/76/80/80/80), each against rel100 (fast UCI build of `rfptab`, `-p` settings), prediction
 before. The user (2026-12-05): the gain potential of the margins looks small, at least at these depths; the re-runs
 check the large-depth readings, they are not expected to bring much.
+Result `lowd` (S82): R +6.2 +- 5.0, F +3.0 +- 5.0 (prediction +3, +2: right, both within). Both gain about their nodes
+(-3.8%, -3.1%); R the first margin change above +5 since S78. Next (committed rule): R to an SPRT [0, 5] at 10+0.1 (fast
+UCI build of `rfptab`, `-p epRFut1=35,epRFut2=75` against rel100), R2 (25, 60) and R+F at 10k; prediction before each.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.

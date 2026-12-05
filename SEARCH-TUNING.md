@@ -162,3 +162,17 @@ a forced cut at fixed depth is below 1 cp per root) the cost of risk at large de
 is fewer cuts at small depths. RFP stays 50 d, futility 24 << (d-1); the only direction left: more cuts at d1, d2
 (finding 35's D for futility, a narrower RFP at d1, d2), each a 10k-node test with a prediction first.
 Results in `C:\Learn\Data\results\memo\rfptab-L-10k`, `rfptab-H-10k`.
+
+**S82.** More cuts at d1, d2 at 10k nodes (2026-12-05). After S80, S81 (fewer cuts at d1, d2 lose more than their nodes),
+the other direction, configs for `rfptab` 69d8bd4 with the rest as rel100: R RFP 35, 75 at d1, d2 (now 50, 100), F
+futility 16, 32 at d1, d2 (now 24, 48; finding 35's D), each against `rfptab-off.cfg` (= rel100), SelfPlay at 10k nodes,
+MEMO, 12800 games each, openings 0-6399 of `cxig/open/open-moves-uniq.fen`. Perf nodes against rel100: R -3.8%, F -3.1%.
+Prediction (register, before any game): R +3 +- 5.0, F +2 +- 5.0 (a little below the node rule).
+Result: R +6.2 +- 5.0 (W/D/L 4517 / 3993 / 4290, 50.9%), F +3.0 +- 5.0 (4413 / 4086 / 4301, 50.4%).
+Prediction right in direction and within the intervals (R 3.2 above, F 1.0 above). Readings: both gain about what
+the node rule says (R +6.2 for -3.8% nodes, F +3.0 for -3.1%), R a little more; with S79 .. S81 the d1, d2 margins act
+by their nodes in both directions, the extra risk of the narrower margins costs little at 10k. R is the first margin
+change above +5 since S78; F is below. At 10k a gain is an upper bound (Methods, "Depth by budget": the Elo per 1% nodes
+shrinks with depth), so neither is adopted from 10k. Next by the committed rule: R to an SPRT [0, 5] at 10+0.1 and R2
+(25, 60, -4.5% nodes) at 10k; F with R together (R+F).
+Results in `C:\Learn\Data\results\memo\lowd-R-10k`, `lowd-F-10k`.

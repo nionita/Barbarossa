@@ -173,6 +173,8 @@ one sided at each step:
    Played (S81, 2026-12-05), one end at a time (branch `rfptab`, a margin per depth): L 115, 130 at d1, d2 -13.2
    +- 5.0 (+10.8% nodes), H 160, 175, 190 at d4 .. d6 -2.0 +- 5.0 (+0.4%). The d1, d2 side explains S79; going
    below 50 d from d4 gains nothing (and more risk there costs little or nothing, as experiment 6 found).
+   Played (S82, 2026-12-05), the other direction at d1, d2: RFP 35, 75 +6.2 +- 5.0 (-3.8% nodes), futility 16, 32
+   +3.0 +- 5.0 (-3.1%). The d1, d2 margins act by their nodes in both directions; narrower ones gain at 10k.
 5. Normal futility (forward, the eval too low; margins 24 << (d-1)): the same data with v0 (`SelfPlay
    --perf-qs`, branch `pscqs`), q_lo(d) from d0, roots in check apart; its own discussion.
    Done before in finding 35 (2026-10, 5k quiet positions of self-play, `--perf-quiet`, `hv_margins.py`): harmful
