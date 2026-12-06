@@ -185,5 +185,9 @@ Result R2: +8.0 +- 5.0 (W/D/L 4536 / 4023 / 4241, 51.2%). Prediction right in di
 Reading: R2 gains more than its nodes (+8.0 for -4.5%), as R (+6.2 for -3.8%); the step R -> R2 (+1.8) is below the
 interval of a difference of two runs (about +- 7), and below the 3 of the committed rule: R stays the candidate of the
 timed test (SPRT running). The d1, d2 RFP margins have not yet reached the point where the risk outweighs the nodes
-at 10k; at 10k a gain is an upper bound (Methods, "Depth by budget"). R+F running.
-Results in `C:\Learn\Data\results\memo\lowd-R2-10k`.
+at 10k; at 10k a gain is an upper bound (Methods, "Depth by budget").
+Result R+F: +6.1 +- 5.0 (W/D/L 4481 / 4062 / 4257, 50.9%). Prediction right in direction and within (0.9 below).
+Reading: R+F gains as much as R alone (+6.2), less than its nodes (-5.6%): on top of the narrower RFP the narrower
+futility adds nothing (alone +3.0 in S82); where RFP already cuts, the futility nodes saved are the risky ones.
+Futility stays 24 << (d-1); the d1, d2 line goes on with RFP only (R the timed candidate, R2 the narrower option).
+Results in `C:\Learn\Data\results\memo\lowd-R2-10k`, `lowd-RF-10k`.
