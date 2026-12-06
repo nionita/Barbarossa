@@ -478,6 +478,29 @@ S78, `rfpsq`). Prediction: F1 +1 +- 5.0, F2 +3 +- 5.0 (the risk moves from d1, d
 margins prune nothing; at a fixed node budget more pruning pays, S78; 35's small tests point the other way).
 Above +5: an SPRT [0, 5] at 10+0.1; F2 above F1: the d1, d2 margins stay, the flat rest is the gain.
 
+### King pressure and futility: what the loss test of king terms misses (status: open)
+The user (2026-12-06): king safety terms (mobility in the king zone, on the king files) were rejected by an almost zero
+loss gain (findings 44, 45). The loss weighs all positions alike against the result; it does not see the effect of a
+term on futility. Futility is decided per node (`isPruneFutil`: static + margin <= alpha, then all prunable quiet moves
+skipped); with a king pressure term the attacker's static score rises where its pieces press the king, fewer such
+nodes prune, the quiet moves that build the attack are searched, and one ply later the defender's static score shows
+the threat (RFP, stand pat). Already in the engine: `canPruneMove` never prunes checks, passed pawn moves and a quiet
+queen move that starts an attack on the king zone when there is pressure (`newQueenAttack`).
+Test (2026-12-06, no engine change): on the roots of experiment 5 (`Search/RFP-MARGIN-MODEL.md`, 50k roots,
+`roots\depth\quiet-*.csv`, harmful cut at d: Q_d > max(R_d, static + 24 << (d-1))), king zone features per root from
+the FEN (the mover's attacks on the opponent king zone, its attacking pieces, quiet moves that add attacks on the zone,
+open files at the king, the opponent's shelter; the same against the mover's own king), against a control set (phase,
+queens, total mobility of both sides). Measures per d1 .. d3: harmful share by feature group, the margins at 2% risk
+by group (as the phase groups of experiment 5), and the gain in AUC of a logistic model with the king features over
+the control set (5-fold).
+Prediction (before the features are computed): the king pressure of the mover raises the harmful share, at d1 the top
+fifth against roots without attacks on the zone 1.5 .. 2x, at d2, d3 more (2 .. 3x); the margin at 2% risk 20 .. 30%
+above the low group; the strongest feature the number of quiet moves that add attacks on the zone; the AUC gain over
+the controls small, +0.01 .. +0.03 (the total mobility carries part of it); pressure against the mover's own king
+raises the harm less (1.2 .. 1.5x). Decision: a ratio of 2x or more at d1, d2 with an AUC gain of +0.02 or more makes a
+king pressure margin for futility (and for RFP of the defender) a candidate at 10k nodes, a cheaper form than an eval
+term; below, the rejected king terms lose nothing through futility either.
+
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
 - Probabilistic LMR. The reduction jumps by a whole ply from one quiet move to the next of the same node, so the
