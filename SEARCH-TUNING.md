@@ -176,3 +176,14 @@ change above +5 since S78; F is below. At 10k a gain is an upper bound (Methods,
 shrinks with depth), so neither is adopted from 10k. Next by the committed rule: R to an SPRT [0, 5] at 10+0.1 and R2
 (25, 60, -4.5% nodes) at 10k; F with R together (R+F).
 Results in `C:\Learn\Data\results\memo\lowd-R-10k`, `lowd-F-10k`.
+
+**S83.** Still more cuts at d1, d2 at 10k nodes (2026-12-06). After S82, as S82 against `rfptab-off.cfg` (= rel100),
+configs for `rfptab` 69d8bd4: R2 RFP 25, 60 at d1, d2 (perf nodes -4.5%), R+F RFP 35, 75 and futility 16, 32 at d1,
+d2 (-5.6%); MEMO, 12800 games each, openings 0-6399.
+Prediction (register, before the runs): R2 +5 +- 5.0, R+F +7 +- 5.0.
+Result R2: +8.0 +- 5.0 (W/D/L 4536 / 4023 / 4241, 51.2%). Prediction right in direction and within (3.0 above).
+Reading: R2 gains more than its nodes (+8.0 for -4.5%), as R (+6.2 for -3.8%); the step R -> R2 (+1.8) is below the
+interval of a difference of two runs (about +- 7), and below the 3 of the committed rule: R stays the candidate of the
+timed test (SPRT running). The d1, d2 RFP margins have not yet reached the point where the risk outweighs the nodes
+at 10k; at 10k a gain is an upper bound (Methods, "Depth by budget"). R+F running.
+Results in `C:\Learn\Data\results\memo\lowd-R2-10k`.

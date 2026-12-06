@@ -435,6 +435,9 @@ Prediction: (1) +1.5 at 10+0.1 (depth about 10: the Elo per 1% nodes is smaller 
 predictions were too optimistic, Methods), H0 more likely than H1 (60 : 40); (2) R2 +5 +- 5.0 (more nodes saved than R,
 the risk at d1 rises: no more than R), R+F +7 +- 5.0 (below the sum +9.2 of S82, as the nodes). If the SPRT accepts H1:
 a fixed match at 60+1 decides (Methods); if R2 or R+F beat R by more than 3 at 10k, they replace R in the next timed test.
+Result R2 (S83, 2026-12-06): +8.0 +- 5.0 (prediction +5: right, within). More than its nodes (-4.5%), as R; only +1.8
+above R, below the rule's 3: R stays the timed candidate. The d1, d2 RFP margins still gain at 10k when narrowed;
+an upper bound (depth 6.6). R+F running on MEMO.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
