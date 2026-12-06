@@ -447,6 +447,9 @@ the static eval's error at d1 (futility at d1 is 24). Smoke 20 games on mini, cl
 Prediction: +5 +- 5.0, below R2 (+8.0) and far below the node rule (+11.5): the risk at d1 rises fast below 25 (the
 harmful share of futility at d1 was 9.2% already at 24, experiment 5). If R3 beats R2 by more than 3, it replaces R2
 as the narrow option; if it falls below R (+6.2), 25, 60 is about the turn.
+Result R3 (S84, 2026-12-06): +7.4 +- 5.0 (prediction +5: right, within). A plateau at 10k: R +6.2, R2 +8.0, R3 +7.4
+for -3.8%, -4.5%, -11.5% nodes; the turn is about at R2, narrower is not tested further. R stays the timed candidate
+(SPRT running), R2 next.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.

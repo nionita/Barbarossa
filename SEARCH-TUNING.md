@@ -191,3 +191,15 @@ Reading: R+F gains as much as R alone (+6.2), less than its nodes (-5.6%): on to
 futility adds nothing (alone +3.0 in S82); where RFP already cuts, the futility nodes saved are the risky ones.
 Futility stays 24 << (d-1); the d1, d2 line goes on with RFP only (R the timed candidate, R2 the narrower option).
 Results in `C:\Learn\Data\results\memo\lowd-R2-10k`, `lowd-RF-10k`.
+
+**S84.** RFP 15, 45 at d1, d2 at 10k nodes (2026-12-06). After S83 (R2 25, 60 +8.0), to find where narrowing turns:
+R3 `lowd-R3.cfg` for `rfptab` 69d8bd4, the rest as rel100, against `rfptab-off.cfg` (= rel100), MEMO, 12800 games,
+openings 0-6399. Perf nodes -11.5% (R2 -4.5%).
+Prediction (register, before the run): +5 +- 5.0 (below R2, far below the node rule).
+Result: +7.4 +- 5.0 (W/D/L 4565 / 3942 / 4293, 51.1%). Prediction right in direction and within (2.4 above).
+Reading: the d1, d2 RFP margins form a plateau at 10k: R 35, 75 +6.2, R2 25, 60 +8.0, R3 15, 45 +7.4, all within one
+interval of each other, while the nodes saved go -3.8%, -4.5%, -11.5%. From R2 to R3 the extra 7% nodes are eaten by
+the risk: the turn lies about at R2. R3 does not replace R2 (rule: more than 3); a narrower margin than 25, 60 is not
+tested further. At greater depth the risk side weighs more (Methods, "Depth by budget"): of the plateau, the wider
+end (R) is the safer timed candidate, and R2 the next if the SPRT of R passes.
+Results in `C:\Learn\Data\results\memo\lowd-R3-10k`.
