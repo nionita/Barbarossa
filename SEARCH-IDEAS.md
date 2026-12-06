@@ -440,6 +440,13 @@ above R, below the rule's 3: R stays the timed candidate. The d1, d2 RFP margins
 an upper bound (depth 6.6).
 Result R+F (S83): +6.1 +- 5.0 (prediction +7: right, within). As R alone, less than its nodes (-5.6%): the narrower
 futility adds nothing on top of the narrower RFP. Futility stays as rel100; the line goes on with RFP at d1, d2 only.
+2026-12-06, prepared: R3 at 10k nodes as S83 (`lowd-R3.cfg`, RFP 15, 45 at d1, d2, the rest as rel100), against
+`rfptab-off.cfg`, MEMO slot 2, 12800 games, openings 0-6399; to find where narrowing turns. Perf nodes -11.5% (9067546
+against 10251160; R2 -4.5%): the step 25 -> 15 at d1 cuts far more than 35 -> 25, a margin of 15 lies inside the bulk of
+the static eval's error at d1 (futility at d1 is 24). Smoke 20 games on mini, clean.
+Prediction: +5 +- 5.0, below R2 (+8.0) and far below the node rule (+11.5): the risk at d1 rises fast below 25 (the
+harmful share of futility at d1 was 9.2% already at 24, experiment 5). If R3 beats R2 by more than 3, it replaces R2
+as the narrow option; if it falls below R (+6.2), 25, 60 is about the turn.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
