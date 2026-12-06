@@ -527,6 +527,19 @@ queen's approach. The loss readings of 44, 45 stand for futility. RFP has a conc
 attackers on the king zone a static score over beta is twice to four times as often wrong, but in under 1% of the
 nodes; a form (no RFP, or the margin +50, when 3+ opponent pieces attack the king zone; the attack bitboards are at
 hand) costs few nodes and could gain only a little; a 10k screen is the test, low priority (expected within +- 3).
+2026-12-06, built: branch `rfpka` (local; identity 518d42a, feature 16ce020, from rel100 17a73d0, a feature
+session), `epRFutK` (cp, 0 = off) extra RFP margin when at least `epRFutKN` (3) enemy pieces attack the own king zone
+(`Search.Core.kingPressed`, tested only when the plain RFP would cut). Perf build, tests.fen d10: defaults 10251160
+(= rel100), K 50 10208195 (-0.42%), K 1000 (no RFP there) 10251756 (+0.01%); touched 0.42% of the RFP cut
+candidates (the roots gave 0.9% of nodes), counts checked against python-chess; perft right.
+Prepared: 10k nodes on MEMO slot 2, one after the other, SelfPlay `SelfPlay-rfpka.exe` (normal flavour) against
+`rfpka-off.cfg` (= rel100), 12800 games each, openings 0-6399: `rfpka-K1000-10k` (no RFP when pressed), then
+`rfpka-K50-10k`. Smoke 20 games each on mini.
+Prediction: K1000 +1 +- 5.0, K50 +0.5 +- 5.0: the cuts touched are 0.4% and about 3% of them wrong (98% quantile of
+the error twice the margin), so the gain is well under 1 Elo by the size of the effect; both results inside +- 5,
+undecided. 10k understates the price of risk deeper in the tree (S85), so a timed SPRT is the only test that could
+show it, and a [0, 5] SPRT cannot resolve below 1 Elo either. If K1000 shows +5 or more, an SPRT at 10+0.1 follows;
+otherwise the form is recorded as harmless and too small to measure, and not merged.
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
