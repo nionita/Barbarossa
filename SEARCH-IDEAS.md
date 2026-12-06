@@ -49,6 +49,9 @@ review of 2026-11-15 (`history/METHOD-REVIEW.md`) and 0.9.0: "Methods".
   deep. So 10k screens margins at d1, d2 (near the horizon at every budget; the Elo per 1% nodes shrinks with depth, so a
   10k gain is an upper bound), but overstates the price of risk at d4 .. d6: a margin change there is judged at 10+0.1 or
   more (readings at 10k: S80 F2, S81 H, to be re-run).
+  2026-12-06, S85: the direction was wrong for the risk at d3 .. d6: F2 (futility narrower from d3, -0.4 at 10k) lost
+  -25.1 +- 13.3 at 10+0.1. A wrong cut deep in the tree costs more with depth: 10k understates the price of risk at d3
+  and above. Margins at d3 and above are judged at 10+0.1 or more; narrower ones there are expected to lose.
 
 | Method | For | Status | Ref |
 |---|---|---|---|
@@ -462,6 +465,9 @@ Prediction: F2 +1.5 (nodes -5.6% at a depth where 1% is worth less than at 10k; 
 experiment 5, but at 10k it ate the nodes), H0 more likely than H1 (60 : 40). H -1 (no nodes saved, only risk), H0
 (90 : 10); H checks only whether 10k overstated its price (-2.0); it may be skipped when MEMO is wanted for else.
 If F2 accepts H1: a fixed match at 60+1 decides (Methods), together with R if that passes.
+Result F2 (S85, 2026-12-06): -25.1 +- 13.3 in 1246 games, H0 (prediction +1.5: wrong). The risk at d3 .. d6 costs more
+with depth, not less (Methods, "Depth by budget", corrected). H is expected to lose too (no nodes saved at depth 10, risk
+deeper in the tree); it stays queued only as the check of that reading, at the user's choice.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.

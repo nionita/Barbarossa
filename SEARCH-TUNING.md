@@ -203,3 +203,19 @@ the risk: the turn lies about at R2. R3 does not replace R2 (rule: more than 3);
 tested further. At greater depth the risk side weighs more (Methods, "Depth by budget"): of the plateau, the wider
 end (R) is the safer timed candidate, and R2 the next if the SPRT of R passes.
 Results in `C:\Learn\Data\results\memo\lowd-R3-10k`.
+
+**S85.** Futility F2 at 10+0.1 (2026-12-06), the re-run of S80 F2 (-0.4 at 10k) at the depth of timed games (Methods,
+"Depth by budget": 10k was thought to overstate the price of risk at d4 .. d6). SPRT [0, 5] on MEMO, hash 16, `rfptab`
+fast (69d8bd4) as `rfptab-F2` with `-p epFutil3=76,epFutil4=80,epFutil5=80,epFutil6=80` (futility 24/48/76/80/80/80,
+now 24/48/96/192/384/768) against `r100b`, openings from 31981. Perf nodes at depth 10 -5.6%.
+Prediction (register, before the run): +1.5, H0 more likely (60 : 40).
+Result: -25.1 +- 13.3 (1246 games, W/D/L 294 / 568 / 384, LOS 0.01%), H0 accepted. Prediction wrong in direction and
+far below.
+Reading: the opposite of the hypothesis behind the re-run: at depth 10 the narrower futility at d3 .. d6 costs far
+more than at 10k (-0.4), though it saves the same nodes. A wrong cut at d4 .. d6 is 4 .. 6 plies deep in a tree of 10:
+it hides a whole subtree that the deeper search would have used, while at 10k such a node is near the root's horizon
+anyway. So the price of risk at d4 .. d6 grows with the depth, and 10k understates it (not overstates). For the
+margins: 10k screens d1, d2 (S82 .. S84), a margin change at d3 and above is judged only at 10+0.1 or more, and a
+narrower one there is expected to lose. The doubling 24 << (d-1) stays. For H (narrower RFP at d4 .. d6, S81 -2.0 at
+10k, no nodes saved at depth 10) the same reading predicts a loss.
+Results in `C:\Learn\Data\results\memo\rfptab-F2-r100b-tc10`.
