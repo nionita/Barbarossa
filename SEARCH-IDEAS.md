@@ -450,6 +450,18 @@ as the narrow option; if it falls below R (+6.2), 25, 60 is about the turn.
 Result R3 (S84, 2026-12-06): +7.4 +- 5.0 (prediction +5: right, within). A plateau at 10k: R +6.2, R2 +8.0, R3 +7.4
 for -3.8%, -4.5%, -11.5% nodes; the turn is about at R2, narrower is not tested further. R stays the timed candidate
 (SPRT running), R2 next.
+2026-12-06, prepared: the re-runs at 10+0.1 of the large-depth margins (Methods, "Depth by budget"), MEMO slot 2, one
+after the other, each an SPRT [0, 5], hash 16, up to 10000 rounds, `rfptab` fast build (69d8bd4) with `-p` against
+`r100b`: (1) `rfptab-F2-r100b-tc10`, futility 24/48/76/80/80/80 (`epFutil3=76,epFutil4=80,epFutil5=80,epFutil6=80`;
+S80 at 10k -0.4), openings 31981-41980; (2) `rfptab-H-r100b-tc10`, RFP 160, 175, 190 at d4 .. d6
+(`epRFut4=160,epRFut5=175,epRFut6=190`; S81 at 10k -2.0), openings 41981-51980. Perf nodes at depth 10 (`rfptab` perf
+build, against 10251160): F2 9679396 (-5.6%), H 10293539 (+0.4%: the narrower RFP at d4 .. d6 saves no nodes at depth
+10, the cuts it adds are made a little later by other prunings). Smokes on mini, 16 games each at 10+0.1, hash 16:
+F2 6.5 / 16, H 7.0 / 16, no time losses, the parameters in the manifest.
+Prediction: F2 +1.5 (nodes -5.6% at a depth where 1% is worth less than at 10k; the risk at d3 .. d6 is small,
+experiment 5, but at 10k it ate the nodes), H0 more likely than H1 (60 : 40). H -1 (no nodes saved, only risk), H0
+(90 : 10); H checks only whether 10k overstated its price (-2.0); it may be skipped when MEMO is wanted for else.
+If F2 accepts H1: a fixed match at 60+1 decides (Methods), together with R if that passes.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
