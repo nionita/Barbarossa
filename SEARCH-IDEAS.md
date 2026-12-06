@@ -468,6 +468,7 @@ If F2 accepts H1: a fixed match at 60+1 decides (Methods), together with R if th
 Result F2 (S85, 2026-12-06): -25.1 +- 13.3 in 1246 games, H0 (prediction +1.5: wrong). The risk at d3 .. d6 costs more
 with depth, not less (Methods, "Depth by budget", corrected). H is expected to lose too (no nodes saved at depth 10, risk
 deeper in the tree); it stays queued only as the check of that reading, at the user's choice.
+2026-12-06: H not played (the user): S85 is reading enough; margins at d3 and above stay as rel100.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
