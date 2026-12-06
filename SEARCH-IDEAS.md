@@ -500,6 +500,26 @@ the controls small, +0.01 .. +0.03 (the total mobility carries part of it); pres
 raises the harm less (1.2 .. 1.5x). Decision: a ratio of 2x or more at d1, d2 with an AUC gain of +0.02 or more makes a
 king pressure margin for futility (and for RFP of the defender) a candidate at 10k nodes, a cheaper form than an eval
 term; below, the rejected king terms lose nothing through futility either.
+Result (2026-12-06, `roots\depth\kpfut.py`, `kpfut.txt`; 39,008 roots not in check): weak for futility. Harmful at
+d1 (all 9.2%): by the quiet moves that add attacks on the zone 8.1 .. 8.5% in the lower four groups, 12.2% in the top
+quarter (5 .. 22 moves; 1.5x), but by the mover's mobility alone 6.3% .. 11.0% (1.7x), the same gradient; by attacked
+zone squares or attacking pieces flat (8.3 .. 10.9%), open files 10.2 against 9.0%. At d2, d3 no group above 1.4x
+(but 250 roots with 3+ attackers at d3: 2.4%, 6 cuts). Margins at 2% risk by group 52 .. 68 at d1 (all 56), +14% at
+most. AUC over the controls: d1 +0.019, d2 +0.000, d3 +0.017; the defence features add nothing. Prediction: the d1
+ratio at its low end, the strongest feature right, the AUC gain right; d2, d3 (2 .. 3x) and the margins (+20 .. 30%)
+wrong, too high.
+Added after the prediction (`kprfp.py`, `kprfp.txt`), the second half of the user's mechanism, RFP of the side whose
+king is pressed (experiment 2's error stat - v_d > 50 d on the same rows): with 3+ opponent pieces attacking its king
+zone (365 roots, 0.9%) the error is 4.9 / 3.6 / 1.6% at d1 / d2 / d3 against 2.8 / 0.9 / 0.5% without attackers
+(1.8x, 3.9x, 3.2x), the 98% quantile 112 .. 124 against 56 .. 92; with 2 attackers 1.2 .. 1.9x. The side to move's own
+attacks raise its RFP error too (3+ attacked zone squares 1.5 .. 1.9x: the static overrates the attacker). AUC over
+the controls +0.005 .. +0.010.
+Reading: futility does not lose much by the missing king terms: the quiet moves that build an attack are pruned about
+as often wrongly as any quiet move in a position with many moves, and `canPruneMove` already keeps checks and the
+queen's approach. The loss readings of 44, 45 stand for futility. RFP has a concentrated signal: with 3 or more
+attackers on the king zone a static score over beta is twice to four times as often wrong, but in under 1% of the
+nodes; a form (no RFP, or the margin +50, when 3+ opponent pieces attack the king zone; the attack bitboards are at
+hand) costs few nodes and could gain only a little; a 10k screen is the test, low priority (expected within +- 3).
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
