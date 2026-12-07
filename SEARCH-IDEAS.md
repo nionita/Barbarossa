@@ -540,6 +540,8 @@ the error twice the margin), so the gain is well under 1 Elo by the size of the 
 undecided. 10k understates the price of risk deeper in the tree (S85), so a timed SPRT is the only test that could
 show it, and a [0, 5] SPRT cannot resolve below 1 Elo either. If K1000 shows +5 or more, an SPRT at 10+0.1 follows;
 otherwise the form is recorded as harmless and too small to measure, and not merged.
+Result K1000 (S86, 2026-12-07): -0.2 +- 5.0 in 12800 games (prediction +1 +- 5: right). Below +5: no SPRT, not
+merged; K50 runs as prepared.
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:

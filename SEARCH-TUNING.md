@@ -219,3 +219,14 @@ margins: 10k screens d1, d2 (S82 .. S84), a margin change at d3 and above is jud
 narrower one there is expected to lose. The doubling 24 << (d-1) stays. For H (narrower RFP at d4 .. d6, S81 -2.0 at
 10k, no nodes saved at depth 10) the same reading predicts a loss.
 Results in `C:\Learn\Data\results\memo\rfptab-F2-r100b-tc10`.
+
+**S86.** RFP off under king pressure at 10k nodes (2026-12-06/07), the first form of the king-pressure idea (register, RFP margins
+block; the user's idea that king terms act through pruning). Branch `rfpka` (16ce020):
+`epRFutK` = 1000, no RFP when 3+ enemy pieces attack the own king zone (0.42% of the RFP candidates). SelfPlay on MEMO
+against `rfpka-off.cfg` (= rel100), 12800 games, openings 0-6399. Perf nodes at depth 10 +0.01%.
+Prediction (register, before the run): +1 +- 5.0.
+Result: -0.2 +- 5.0 (W/D/L 4356 / 4080 / 4364). Prediction right (inside the band, as expected undecided).
+Reading: no effect measurable at 10k; with 0.4% of the RFP cuts touched and about 3% of those wrong, the size of the
+effect is well under 1 Elo, and no test here resolves that. Below the bar for an SPRT (+5); the form is harmless (no
+nodes, no loss) but not merged. K50 follows as prepared (expected the same).
+Results in `C:\Learn\Data\results\memo\rfpka-K1000-10k`.
