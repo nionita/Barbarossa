@@ -661,6 +661,14 @@ two `reduceLmr` lookups use max 0 (lmrlv - k), `lmrlv` and `moreLMR` unchanged; 
 state, tested at most once per node, not at all when off. Perf build, tests.fen d10: defaults 10251160 (= rel100, same
 time); KA 2 10484928 (+2.3%), KA 4 10603019 (+3.4%), KA 2 S 1 10646185 (+3.9%), KA 4 S 1 10843462 (+5.8%); time
 +2 .. +7% alike. Perft right, no warnings.
+2026-12-07, a look in games (the user; not counted): mini, 12 games at 60+1, hash 64, 2 parallel, `lmrkp` fast
+(8aa4270) with `epLmrKA=2` against `r100b`, from 6 balanced positions of the king-attack set (3 attackers on the side
+to move's king, both engines' scores within +- 0.6, 20-25 pieces; `C:\Learn\Tune\kingatt\open-kingatt-6.epd`),
+colours reversed (`hvarast\lmrkp-k2-r100b-tc60-ka6`). lmrkp +1 =9 -2; depth 17.2 against 18.1. The defender of
+the start position won all 3 decisive games (lmrkp twice as attacker lost, once as defender won); at the turning
+points 0 .. 2 attackers on the loser's king and 8 .. 18 pieces: the attacks dissolved into exchanges, and the losses
+came later (a slow drift in game 2, the opponent's eval ahead at every drop; a king walk in an endgame in game 5).
+No game turned on a king attack in which the lever acts; 12 games show nothing about it either way.
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
