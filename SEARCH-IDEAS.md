@@ -510,7 +510,7 @@ S78, `rfpsq`). Prediction: F1 +1 +- 5.0, F2 +3 +- 5.0 (the risk moves from d1, d
 margins prune nothing; at a fixed node budget more pruning pays, S78; 35's small tests point the other way).
 Above +5: an SPRT [0, 5] at 10+0.1; F2 above F1: the d1, d2 margins stay, the flat rest is the gain.
 
-### King pressure and futility: what the loss test of king terms misses (status: closed, S86, S88)
+### King pressure and futility: what the loss test of king terms misses (status: pruning closed, S86, S88; eval open)
 The user (2026-12-06): king safety terms (mobility in the king zone, on the king files) were rejected by an almost zero
 loss gain (findings 44, 45). The loss weighs all positions alike against the result; it does not see the effect of a
 term on futility. Futility is decided per node (`isPruneFutil`: static + margin <= alpha, then all prunable quiet moves
@@ -569,6 +569,29 @@ Result K1000 (S86, 2026-12-07): -0.2 +- 5.0 in 12800 games (prediction +1 +- 5: 
 merged; K50 runs as prepared.
 Result K50 (S88, 2026-12-07): -1.4 +- 5.0 (prediction +0.5 +- 5: right). Closed: the signal is real but in under 1% of
 the nodes, too rare to show in play; `rfpka` not merged (the branch stays, its commits are cited here).
+2026-12-07, the user: self-play cannot show this (both sides share the blind spot); against stronger engines a missed
+attack may cost a game now and then (one loss instead of a draw in 6 games would be about -60 Elo; S86/S88 exclude
+that size in self-play), and the window may be short (Barbarossa sees the threat one move later, the drop may be
+small). Look at the games against other engines (`C:\Learn\Data\kingatt`, DATA.md): per move of Barbarossa its
+score drop from its previous move, the opponent's score of the move before (gap = own + opponent's score: how much
+more optimistic Barbarossa is about almost the same position) and the enemy N, B, R, Q on its king zone.
+Result, the `bsw` gauntlet (4000 games of `r100b` against Cadence, GreKo, MagicTree, Pluto at 10+0.1; 142k moves with
+|score| < 3, more than 10 pieces): drops of 0.5 or more per move with 0 / 1 / 2 / 3+ attackers 4.9 / 7.2 / 10.2 /
+14.3% (by material and by the own attack the same order); the opponents in the same games under pressure on their
+king 3.1 / 4.1 / 6.3 / 10.3%: the same relative rise, so drops under pressure are a property of sharp positions, not
+Barbarossa's alone. The difference is the gap: Barbarossa's optimism over the opponent rises with the pressure on its
+own king, +0.94 / +1.14 / +1.50 / +1.81, while the opponents' rises hardly with the pressure on theirs, +0.66 / +0.69 /
++0.70 / +0.75. Short window: no; drops right after the pressure rose are as frequent as while it stays (6.8 against
+7.2% at 1, 11.4 against 10.2% at 2), the misjudgement lasts over several moves. The 41 tournament games (12m+8, 0.9.0,
+picked, mostly losses) show the same pattern.
+Reading: the signal points at the eval, not at the pruning: Barbarossa rates the danger to its own king lower than
+the stronger engines do (by about 0.2 .. 0.9 pawns, growing with the attackers), over several moves; when it attacks,
+it agrees with them. A per-node pruning change cannot fix that (S86, S88). Caveats: the engines' score scales differ
+(the base gap +0.94 includes them), the opponents may overrate attacks, and correlation is not a missed move. Next
+(proposal): a set of these positions (2+ attackers on Barbarossa's king, gap >= 1; thousands in the gauntlet) as a
+targeted test for king terms: which features explain the gap (pawn storm, open files, safe checks, attacker
+weights), fitted against the stronger engine's score or the game result on that set, then checked in play against
+the stronger engines (the `bsw` lesson: a gain on a selected set must still show there).
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
