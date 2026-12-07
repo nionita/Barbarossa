@@ -696,6 +696,14 @@ the start position won all 3 decisive games (lmrkp twice as attacker lost, once 
 points 0 .. 2 attackers on the loser's king and 8 .. 18 pieces: the attacks dissolved into exchanges, and the losses
 came later (a slow drift in game 2, the opponent's eval ahead at every drop; a king walk in an endgame in game 5).
 No game turned on a king attack in which the lever acts; 12 games show nothing about it either way.
+2026-12-07, 200 games on mini at 10+0.1, hash 16, 2 parallel, the same players, from 100 balanced positions of the
+king-attack set (88 with 3 attackers on the side to move's king, 8 with 2, 4 with 4; one position drawn 3 times;
+`C:\Learn\Tune\kingatt\open-kingatt-100.epd`), colours reversed, sequential (`hvar\fast\lmrkp-k2-r100b-tc10-ka100`):
+lmrkp 52.5% (+42 =126 -32; about +17 +- 24, LOS 91%), as attacker of the start position 51.0%, as defender 54.0%; no
+time losses. Of the 74 decisive games the start attacker lost 40, the defender 34; the loser's king had at most 2.7
+attackers on average during the game (3+: 49 games): the games are about king attacks. A weak positive hint, not
+specific to the attacker side, as the census suggested; not significant. Targeted positions concentrate the effect:
+in normal games the lever acts in fewer nodes. The SPRT at 10+0.1 from normal openings decides.
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
