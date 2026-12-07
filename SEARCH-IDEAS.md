@@ -339,6 +339,22 @@ stability bias. Form `epHRoot=3`, a perf diagnostic first, then SPRT [0, 5]. 0.9
 ### LMR: mate escape (status: open)
 Less or no LMR where alpha is a being-mated score. Measure on a mate-escape test set, then SPRT [-3, 2]. 0.9.0: "LMR: mate escape".
 
+### LMR: a broader next draft after a score drop (status: open, for later)
+The user (2026-12-07): when the root score drops, the time management gives the next drafts more time in the hope of
+a rescue; the next draft could also start with a lower LMR level, so the search is broader where a rescue is looked
+for. State of the code (rel100): the time factor `reds = timeProlongation osc sc` (`Main/Barbarossa.hs`) compares the
+draft's score with the score of the engine's previous move (`lmvScore`), not of the previous draft: factor 1 down to a
+drop of 8, then 1 + ln(drop / 8). The LMR level restarts at `epLmrIni` (8) in every draft (`Search/Core.hs`, `lv0`) and
+adapts inside the draft (`moreLMR`). Form: a parameter k, the draft after a draft whose `reds` > 1 (or a drop above a
+margin) starts at `epLmrIni - k` (perhaps with a higher `lmrhi`, so that the level climbs back more slowly); the drop
+must reach the search's draft parameters (the root call that sets `lv0`). Comments: the adaptation raises the level
+again after `epLmrLim` expected fail-lows, so the broader search lands mostly in the first part of the draft, which
+is the best move's subtree (searched first); it acts only in the moves with a drop, and costs time where time is
+already extended; deterministic perf nodes cannot show it (the drop comes from the previous move), so the test is in
+play: an SPRT at 10+0.1, then the long time control, where the rescue time matters more. Independent of `lmrkp`
+(king pressure); test after it. Before a build, the logs of timed games could show how often a draft after a drop
+changes the best move (time_log.py: long moves with `reds` > 1).
+
 ### RFP: cut more when an opponent piece hangs (status: open)
 Wrong rate 0.3x (S13).
 2026-12-03, root data (TUNING-HISTORY 57): at 288k roots of 1.0.0 games the static eval is too high by more than
