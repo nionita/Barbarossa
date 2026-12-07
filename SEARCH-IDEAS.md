@@ -704,6 +704,16 @@ time losses. Of the 74 decisive games the start attacker lost 40, the defender 3
 attackers on average during the game (3+: 49 games): the games are about king attacks. A weak positive hint, not
 specific to the attacker side, as the census suggested; not significant. Targeted positions concentrate the effect:
 in normal games the lever acts in fewer nodes. The SPRT at 10+0.1 from normal openings decides.
+2026-12-07, prepared: SPRT `lmrkp-k2-r100b-tc10` on MEMO, queued after the R batches at 60+1 (one slot), [0, 5],
+10+0.1, hash 16, up to 10000 rounds, openings from 52981 (`open-moves-uniq-fm1.fen`), `lmrkp` fast (8aa4270) as
+`lmrkp-k2` with `-p epLmrKA=2` (attacker only, 2 attackers) against `r100b`. The 200 games from king-attack positions
+(10+0.1, hash 16, the exact players; no time losses) serve as the smoke. Zip `lmrkp-fast` (SHA-256 37BE3429AED8).
+Prediction: +1.5, H0 more likely than H1 (65 : 35). Reasons: the wrong reductions it repairs are under 0.5% of the
+reduced searches in 18% of them; the nodes cost +2.3% (about -2 Elo at this depth by the node rule); the targeted
+games gave +17 +- 24 where every game is about a king attack, in normal games a fraction of that; LMR changes act
+more with depth, so 10+0.1 understates rather than overstates. If H1: a fixed match at 60+1 (Methods); then the forms
+k 4 and S 1 at 10+0.1. If H0 near 0: k 4 is not tried (more nodes for the same repairs); the idea is recorded as
+measured.
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
