@@ -610,6 +610,24 @@ Reading: the earlier reading (the eval underrates the danger to its own king) is
 opponents' scores is theirs (their scale, or their optimism when attacking), not a misjudgement that costs results.
 King terms in the eval: no evidence here for more weight; the `katt` gain is below the bar and does not generalize.
 The idea is closed for the eval as well (status line updated); the set stays for later king terms.
+2026-12-07, LMR under king pressure (the user: quiet moves that change the king safety may sit late in the move list
+and be reduced; less LMR in nodes with king attackers, either side). Diagnostic before any lever: branch `lmrka`
+(local, 25d3a23, from `rfpka`; census build only, search unchanged: tests.fen d10 10251160 nodes) splits the LMR
+census (`lmrcensus`) by the node's king pressure (2+ enemy N, B, R, Q on a king zone): none, the mover's king, the
+other king (the mover attacks), both. Deterministic perf build at depth 10 on 1500 roots of each group of the
+king-attack set (`C:\Learn\Tune\roots\lmrka`, 485M nodes, 45.7M reduced searches; BarbarossaTuning `kingatt_lmr.py`).
+Result, per reduced search: fail high (re-searched) / confirmed by the full depth re-search (the reduction hid a
+cut), standardized to the cells (level, d1, w) of the nodes without pressure:
+none 0.46% / 0.22%; the mover's king pressed 0.53% / 0.29% (1.3x); the other king pressed 0.63% / 0.42% (1.9x);
+both 0.72% / 0.47% (2.1x). Same order in every d1 and w class (e.g. d1 4-6: 0.14, 0.18, 0.32, 0.36% confirmed).
+Nodes with pressure hold 35% of the reduced searches (the other king or both: 18%).
+Reading: the user's mechanism is there, mainly for the attacker: in nodes where the side to move presses the other
+king, its reduced quiet moves turn out to cut about twice as often; the defender's own moves only 1.3x. The census
+sees only the wrong reductions the re-search repairs (at the cost of the re-search); those that fail low wrongly
+stay invisible and are assumed to scale alike. Absolute rates stay small (under 0.5% of the reduced searches), so a
+gain needs a cheap form. Lever (proposal): one reduction step less (or the LMR level -k) in nodes where the mover
+has 2+ pieces on the other king's zone (`kingPressedYo`), first form attacker only, second form both; perf nodes
+first, then an SPRT [0, 5] at 10+0.1 (LMR effects grow with depth: no 10k screen), prediction before.
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
