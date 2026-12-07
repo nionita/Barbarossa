@@ -510,7 +510,7 @@ S78, `rfpsq`). Prediction: F1 +1 +- 5.0, F2 +3 +- 5.0 (the risk moves from d1, d
 margins prune nothing; at a fixed node budget more pruning pays, S78; 35's small tests point the other way).
 Above +5: an SPRT [0, 5] at 10+0.1; F2 above F1: the d1, d2 margins stay, the flat rest is the gain.
 
-### King pressure and futility: what the loss test of king terms misses (status: pruning closed, S86, S88; eval open)
+### King pressure and futility: what the loss test of king terms misses (status: closed, S86, S88, king-attack set)
 The user (2026-12-06): king safety terms (mobility in the king zone, on the king files) were rejected by an almost zero
 loss gain (findings 44, 45). The loss weighs all positions alike against the result; it does not see the effect of a
 term on futility. Futility is decided per node (`isPruneFutil`: static + margin <= alpha, then all prunable quiet moves
@@ -592,6 +592,24 @@ it agrees with them. A per-node pruning change cannot fix that (S86, S88). Cavea
 targeted test for king terms: which features explain the gap (pawn storm, open files, safe checks, attacker
 weights), fitted against the stronger engine's score or the game result on that set, then checked in play against
 the stronger engines (the `bsw` lesson: a gain on a selected set must still show there).
+2026-12-07, the set built (BarbarossaTuning `kingatt_set.py`, `kingatt_fit.py`, `kingatt_bias.py`; data
+`C:\Learn\Tune\kingatt`): from the `bsw` gauntlet (`r100b` against the 4 engines, 4000 games), the quiet leaves of
+Barbarossa's searches with |root score| <= 3, group press (2+ attackers on its king zone at the root, 25.5k
+positions, 2965 games) and ctrl (no attacker, every 4th such move, 18k positions), labelled with the game result;
+TuneSGD -X export (`rfpph` build, eval = rel100), candidate sets `katt`, `storm`, `shelq` (hv_feat.py).
+Result 1, the question itself (Barbarossa's view, a calibration of eval to result fitted on ctrl): Barbarossa scores
+below its eval's prediction in both groups, by the opponents' strength: ctrl -0.138, press -0.112 (s.e. 0.002;
+eval bins and opponents alike). Under pressure it does not do worse than its eval says; if anything a little better
+(the press bias equals ctrl's with its eval shifted by +18 cp, i.e. slightly too pessimistic). Its eval there is
+already lower (mean -41 cp against -1 on ctrl): it sees the pressure.
+Result 2, the features (leaf's view, train shards 1-3, test 4, loss gain over the eval alone): `katt` (attackers per
+piece type, weighted, zone, checks) -0.82% on press, +0.13% on ctrl; one model on both -0.67% / +0.51%. `storm`
+-0.47% / -0.07% (joint -0.30 / +0.08), `shelq` and the compiled king columns about 0. The attacker counts make
+sharp positions more decisive for either side; they are no blind spot of one side and do not carry to ctrl.
+Reading: the earlier reading (the eval underrates the danger to its own king) is withdrawn: the growing gap to the
+opponents' scores is theirs (their scale, or their optimism when attacking), not a misjudgement that costs results.
+King terms in the eval: no evidence here for more weight; the `katt` gain is below the bar and does not generalize.
+The idea is closed for the eval as well (status line updated); the set stays for later king terms.
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
