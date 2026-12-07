@@ -13,19 +13,31 @@ History: the full register of 0.9.0 (forms, evidence tables, predictions, interp
 branches (before 0.8.0, e.g. `lmrfix`, `hlmr`, `slmr`, `ttlmr`, `hiss`, `mpru`) hold earlier tries, not reviewed. The user's
 experience: negative history and squared bonuses lost Elo each time.
 
-## Now (2026-11-30)
+## Now (2026-12-07)
 
-- 1.0.0 development started 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code), only the version changed
-  (1.0.0, identity `rel100`, c0cc374). Feature branches fork from `rel100` and merge back when adopted. `rel090` stays frozen.
-- Engine = release 0.9.0: the `r90e` search (LMR cap 15, floor 4, TT replacement fix, PV node type after a fail low, mate bound
-  fixes `mbsp`, depth cap 40) + UCI pondering + default hash 64 MB. Perf reference 10251160 nodes (tests.fen, depth 10,
-  deterministic perf build).
-- Strength: about 2730 on CCRL Blitz, +110 over 0.8.0 (gauntlet S77); self-play against 0.8.0 +139 (S74, inflated).
-- Match builds: the frozen base for 1.0.0 work is `r100b` (2026-12-01: the 0.9.0 search + the time management fixes `tmov`,
-  `tlow`, `currm` and the `bmrace` fix; table "Match builds and players"); `r100a` (`tmov` only) still plays in running data runs.
-- Running: nothing; the boxes m3a, m3b are off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
-- Candidates for 1.0.0 (none decided): time management changes A, D, B; `improving`; singular extensions; Syzygy; the trace
-  probe for lost games; speed (mutable search state); the eval phase (reviews in `Eval/`, KPK done); threat features.
+- 1.0.0 development since 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code). Feature branches fork from
+  `rel100` and merge back when adopted; `rel090` stays frozen.
+- Engine on `rel100` = the 0.9.0 search (LMR cap 15, floor 4, TT replacement fix, PV node type after a fail low, mate bound
+  fixes, depth cap 40, pondering, hash 64 MB) + the merged UCI and time fixes `tmov`, `tlow`, `currm`, `bmrace`; search and
+  eval unchanged since 0.9.0. Perf reference 10251160 nodes (tests.fen, depth 10, deterministic perf build). Strength:
+  about 2730 CCRL Blitz (S77). Frozen match base: `r100b` (table "Match builds and players").
+- Pruning margins (2026-12-03 .. 07, S78 .. S88; block "RFP margins from a model of the eval error by depth"):
+  - Candidate: R, RFP margins 35, 75 at d1, d2 (`epRFut1`, `epRFut2`; rel100 wider), the rest as rel100. 10k +6.2 (S82),
+    SPRT at 10+0.1 +6.1 +- 4.9 H1 (S87), nodes -3.8%. Next: fixed games at 60+1, two pooled batches of 1000 on MEMO
+    (prepared, prediction +4 +- 10); LOS >= 95% adopts (merge on the user's request). Then R2 (25, 60; 10k +8.0) at
+    10+0.1. Branch `rfptab` (local) holds the margin parameters.
+  - Learned: narrowing near the horizon (d1, d2) gains at every depth tested; margin changes at d3 and above cost more
+    with depth (F2 -25.1 at 10+0.1, S85) and are judged only at 10+0.1 or more (Methods, "Depth by budget"). Futility
+    stays as rel100 (flat forms and narrower d1, d2 forms: S80, S83); phase-dependent RFP +2.4 / +3.3 (S78, not
+    pursued); constant-risk and wider forms lose (S79, S81).
+  - Closed: king pressure in RFP (`rfpka`, S86, S88: the signal is real but in under 1% of the nodes, no effect).
+- Eval phase (2026-12-03 .. 04, block "Eval"; TUNING-HISTORY 46 .. 67): no gain in play. Tangent steps of passed pawns
+  and king attack at their optimum (detune test: the loss is a fair guide), new terms below the bar, scale table
+  `sctab` -15.6 (every part loses), blind-spot weights `bsw` -12.5 against stronger engines. Closed for now.
+- Running: nothing; MEMO free for the R batches (the user starts them); boxes m3a, m3b off since 2026-11-21 (lab
+  `AVAILABILITY.md`, `RUNS.md`).
+- Candidates for 1.0.0 (open): R (above), then R2; time management changes A, D, B; `improving`; singular extensions;
+  Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
 ## Methods
