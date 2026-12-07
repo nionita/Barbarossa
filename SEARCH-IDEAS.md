@@ -472,6 +472,16 @@ deeper in the tree); it stays queued only as the check of that reading, at the u
 Result R (S87, 2026-12-07): SPRT at 10+0.1 +6.1 +- 4.9 in 10026 games, H1 accepted (prediction +1.5, H0 more likely:
 wrong, too low). The d1, d2 margins gain at depth 10 as at 10k (+6.2): risk at the horizon stays cheap with depth (the
 mirror of S85). Next (committed rule): a fixed match at 60+1 decides R (Methods); R2 the next timed form.
+2026-12-07, prepared: R at 60+1, fixed games, two pooled batches on MEMO in parallel (slots 1 and 2, lab `MATCHES.md`
+"Pooled batches"; planned before the first: 2 batches, no batch read before the pooling): `rfptab-lowdR-r100b-tc60-b1`
+(openings 51981-52480) and `-b2` (52481-52980), each 500 rounds (1000 games, about 17 h), hash 64, `rfptab` fast
+(69d8bd4) as `rfptab-lowdR` with `-p epRFut1=35,epRFut2=75` against `r100b`. Pooled: 2000 games, about +- 10. Smoke on
+mini, 16 games at 10+0.1, hash 64: 6.0 / 16, all terminations normal, the parameters in the manifest.
+Prediction: +4 +- 10 pooled (the gain at the horizon held from 10k to 10+0.1, S87; at depth 14 the d1, d2 nodes are a
+smaller part of the work, so a little less), LOS >= 95% less likely than not (35 : 65). Decision (Methods): LOS >= 95%
+adopts R (merge of the defaults 35, 75 into rel100 on the user's request); below, with a non-negative result, R is not
+adopted yet and the user chooses between more batches and R2 at 10+0.1; a negative result rejects R for the long time
+controls.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
