@@ -339,7 +339,7 @@ stability bias. Form `epHRoot=3`, a perf diagnostic first, then SPRT [0, 5]. 0.9
 ### LMR: mate escape (status: open)
 Less or no LMR where alpha is a being-mated score. Measure on a mate-escape test set, then SPRT [-3, 2]. 0.9.0: "LMR: mate escape".
 
-### LMR: a broader next draft after a score drop (status: open, for later)
+### Score swings: more time and a broader next draft (status: open, for later)
 The user (2026-12-07): when the root score drops, the time management gives the next drafts more time in the hope of
 a rescue; the next draft could also start with a lower LMR level, so the search is broader where a rescue is looked
 for. State of the code (rel100): the time factor `reds = timeProlongation osc sc` (`Main/Barbarossa.hs`) compares the
@@ -354,6 +354,16 @@ already extended; deterministic perf nodes cannot show it (the drop comes from t
 play: an SPRT at 10+0.1, then the long time control, where the rescue time matters more. Independent of `lmrkp`
 (king pressure); test after it. Before a build, the logs of timed games could show how often a draft after a drop
 changes the best move (time_log.py: long moves with `reds` > 1).
+The user (2026-12-07, extension): the score's swings between drafts as a signal of a complicated position, for more
+time and for a broader next draft (lower LMR start level), beside the two signals in use now: the best move changes
+(`ch`, `totch`) and the drop against the previous move (`reds`). State of the code: `exte` (`Main/Barbarossa.hs`,
+`extendScoreMargin` 24) already reacts to a drop of more than 24 against the previous draft's score (`lsc`) or the
+previous move's: then `stopByChance` does not stop early (the draft may run up to the hard limit). Not used: rises,
+and the size of the swings over several drafts (e.g. the mean |score(d) - score(d-1)| of the last 3 drafts, or
+fail-high / fail-low re-searches of the aspiration window). Form: a volatility measure v; time factor 1 + c v and
+LMR start level `epLmrIni` - k when v is above a margin. Before a build: from Info logs of timed games
+(`Draft .. Score ..` lines), the distribution of v and whether a high v at a move predicts a later best move change
+or a score drop of the next moves (then it signals what the time is for).
 
 ### RFP: cut more when an opponent piece hangs (status: open)
 Wrong rate 0.3x (S13).
