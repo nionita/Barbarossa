@@ -469,6 +469,9 @@ Result F2 (S85, 2026-12-06): -25.1 +- 13.3 in 1246 games, H0 (prediction +1.5: w
 with depth, not less (Methods, "Depth by budget", corrected). H is expected to lose too (no nodes saved at depth 10, risk
 deeper in the tree); it stays queued only as the check of that reading, at the user's choice.
 2026-12-06: H not played (the user): S85 is reading enough; margins at d3 and above stay as rel100.
+Result R (S87, 2026-12-07): SPRT at 10+0.1 +6.1 +- 4.9 in 10026 games, H1 accepted (prediction +1.5, H0 more likely:
+wrong, too low). The d1, d2 margins gain at depth 10 as at 10k (+6.2): risk at the horizon stays cheap with depth (the
+mirror of S85). Next (committed rule): a fixed match at 60+1 decides R (Methods); R2 the next timed form.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
@@ -485,7 +488,7 @@ S78, `rfpsq`). Prediction: F1 +1 +- 5.0, F2 +3 +- 5.0 (the risk moves from d1, d
 margins prune nothing; at a fixed node budget more pruning pays, S78; 35's small tests point the other way).
 Above +5: an SPRT [0, 5] at 10+0.1; F2 above F1: the d1, d2 margins stay, the flat rest is the gain.
 
-### King pressure and futility: what the loss test of king terms misses (status: open)
+### King pressure and futility: what the loss test of king terms misses (status: closed, S86, S88)
 The user (2026-12-06): king safety terms (mobility in the king zone, on the king files) were rejected by an almost zero
 loss gain (findings 44, 45). The loss weighs all positions alike against the result; it does not see the effect of a
 term on futility. Futility is decided per node (`isPruneFutil`: static + margin <= alpha, then all prunable quiet moves
@@ -542,6 +545,8 @@ show it, and a [0, 5] SPRT cannot resolve below 1 Elo either. If K1000 shows +5 
 otherwise the form is recorded as harmless and too small to measure, and not merged.
 Result K1000 (S86, 2026-12-07): -0.2 +- 5.0 in 12800 games (prediction +1 +- 5: right). Below +5: no SPRT, not
 merged; K50 runs as prepared.
+Result K50 (S88, 2026-12-07): -1.4 +- 5.0 (prediction +0.5 +- 5: right). Closed: the signal is real but in under 1% of
+the nodes, too rare to show in play; `rfpka` not merged (the branch stays, its commits are cited here).
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:

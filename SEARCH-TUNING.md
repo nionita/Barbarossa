@@ -230,3 +230,26 @@ Reading: no effect measurable at 10k; with 0.4% of the RFP cuts touched and abou
 effect is well under 1 Elo, and no test here resolves that. Below the bar for an SPRT (+5); the form is harmless (no
 nodes, no loss) but not merged. K50 follows as prepared (expected the same).
 Results in `C:\Learn\Data\results\memo\rfpka-K1000-10k`.
+
+**S87.** RFP R (35, 75 at d1, d2) at 10+0.1 (2026-12-06/07), the timed screen of S82 R (+6.2 at 10k, nodes -3.8%). SPRT
+[0, 5] on MEMO, hash 16, `rfptab` fast (69d8bd4) as `rfptab-lowdR` with `-p epRFut1=35,epRFut2=75` against `r100b`,
+openings from 21981.
+Prediction (register, before the run): +1.5, H0 more likely (60 : 40).
+Result: +6.1 +- 4.9 (10026 games, W/D/L 2828 / 4547 / 2651, LOS 99.35%, pentanomial 303 / 1191 / 1903 / 1258 / 358),
+H1 accepted after 22 h. One time loss of the candidate (none of the opponent), no crash. Prediction wrong (too low):
+the first of the margin predictions to err on the pessimistic side.
+Reading: the narrower RFP at d1, d2 gains at depth about 10 as much as at 10k (+6.2), for the same -3.8% of nodes: at
+the horizon the Elo per 1% nodes did not shrink with depth as assumed (Methods, "Depth by budget": 10k gains there were
+taken as an upper bound). It is the mirror of S85: risk near the horizon is cheap at every depth, risk deeper costs more
+with depth. Next by the committed rule: a fixed match at 60+1 decides (Methods); R2 (25, 60; +8.0 at 10k) is the next
+timed form.
+Results in `C:\Learn\Data\results\memo\rfptab-lowdR-r100b-tc10`.
+
+**S88.** RFP margin +50 under king pressure at 10k nodes (2026-12-07), the second form after S86. `rfpka` (16ce020),
+`epRFutK` = 50 (3+ enemy pieces on the own king zone), SelfPlay on MEMO against `rfpka-off.cfg` (= rel100), 12800 games,
+openings 0-6399. Perf nodes at depth 10 -0.42%.
+Prediction (register, before the run): +0.5 +- 5.0.
+Result: -1.4 +- 5.0 (W/D/L 4354 / 4041 / 4405). Prediction right (within).
+Reading: as S86, no effect measurable. The king-pressure idea is closed for RFP and futility: the signal in the data is
+real (2 .. 4 times the RFP error) but too rare (under 1% of the nodes) to show in play. `rfpka` not merged.
+Results in `C:\Learn\Data\results\memo\rfpka-K50-10k`.
