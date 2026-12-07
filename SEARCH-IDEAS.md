@@ -332,6 +332,33 @@ comparison if bs5 gains.
 -16.7 +- 16.6; bs5 better only against Pluto. Prediction wrong: the blind loss does not turn into Elo. Closed: no
 SPRT, `bsw-fit1` not played, the blind-spot terms (60, 62) stay closed.
 
+2026-12-07, two ideas of the user for the eval phase (open, for later):
+(1) Targets with traces (TD(lambda)). The result as target labels every position of a lost game alike, the early
+nearly equal ones as the late guilty ones. Sound (the logistic fit estimates the expected result; over many games
+the early positions' labels average to about 0.5: the Monte Carlo return, lambda = 1, unbiased) but the noisiest
+choice: the early positions carry almost no information and cost data. And the result measures the value under
+Barbarossa's own later play: systematic misplay of a kind of position teaches the eval to avoid it (the eval then
+compensates a search weakness). TD(lambda) / TDLeaf(lambda) (KnightCap, Giraffe): the target of the position at move
+t is the lambda-return, (1 - lambda) sum_n lambda^(n-1) sigmoid(score(t+n)) + lambda^(N-t) result, from the game's own
+later search scores: less variance, some bias from the current evaluator; the early positions get mostly the scores
+shortly after them, the late ones the result. The q-mix tried before (score of the same position, one weight for all
+positions) did worse (high q with a wrong k lost 20 .. 50 Elo; Stockfish labels no gain); a decay by the distance
+to the game end was not tried. Test without new games: the data files hold the root score of every move; lambda
+targets for the benchmark of 40, fits at a few lambda (1 = today), judged on result-labelled test games, then in play
+(a loss gain alone has not carried to Elo lately: `sctab`, `bsw`). The quickest possible win: the same fit from
+fewer games.
+(2) What the eval cannot see. The eval sees a position only through its feature columns (40 weights, mid and end,
+the PST 6 x 64, the phase; plus the non-linear parts: king attack index, scale); positions with the same columns are
+the same position for it. Group the training positions by equal (or nearly equal) feature vectors and look at the
+groups whose positions differ in value: what tells them apart is what the eval misses. Notes: with the PST in the
+vector, exact matches are mostly the same position (transpositions); groups by the 40 HCE columns and the phase,
+with the PST part of the eval as a covariate, or nearest neighbours in the feature space, give real groups. The
+value must be per position, not the game result (far too noisy for pairs): Stockfish scores at fixed nodes
+(BarbarossaTuning `rescore_sf.py`) or a stronger engine's search. Rank the groups by the spread of the reference
+score beyond the spread of the eval, and show the top pairs as boards side by side for a look by hand. The headroom
+test (53) found by a boosted model on the residuals -1.9%, mostly a scale; this looks for single missing features
+in the positions themselves. Sequential, but it may give hints that no feature proposal from reading the code gives.
+
 ### Root best move deprioritized deeper (status: open)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
 stability bias. Form `epHRoot=3`, a perf diagnostic first, then SPRT [0, 5]. 0.9.0: "Root best move deprioritized deeper".
