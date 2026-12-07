@@ -644,6 +644,13 @@ stay invisible and are assumed to scale alike. Absolute rates stay small (under 
 gain needs a cheap form. Lever (proposal): one reduction step less (or the LMR level -k) in nodes where the mover
 has 2+ pieces on the other king's zone (`kingPressedYo`), first form attacker only, second form both; perf nodes
 first, then an SPRT [0, 5] at 10+0.1 (LMR effects grow with depth: no 10k screen), prediction before.
+2026-12-07, built (the user chose the level offset): branch `lmrkp` (local; identity 5ca20e9, feature 8aa4270, from
+rel100 7182bff; a feature session). `epLmrKA` (levels, 0 = off), `epLmrKAN` (attackers, 2), `epLmrKAS` (0: only when
+the mover presses the other king, `kingPressedYo`; 1: also its own king pressed, `kingPressed`); in a pressed node the
+two `reduceLmr` lookups use max 0 (lmrlv - k), `lmrlv` and `moreLMR` unchanged; the offset is a lazy field of the node
+state, tested at most once per node, not at all when off. Perf build, tests.fen d10: defaults 10251160 (= rel100, same
+time); KA 2 10484928 (+2.3%), KA 4 10603019 (+3.4%), KA 2 S 1 10646185 (+3.9%), KA 4 S 1 10843462 (+5.8%); time
++2 .. +7% alike. Perft right, no warnings.
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:
