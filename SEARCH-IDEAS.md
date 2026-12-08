@@ -13,19 +13,20 @@ History: the full register of 0.9.0 (forms, evidence tables, predictions, interp
 branches (before 0.8.0, e.g. `lmrfix`, `hlmr`, `slmr`, `ttlmr`, `hiss`, `mpru`) hold earlier tries, not reviewed. The user's
 experience: negative history and squared bonuses lost Elo each time.
 
-## Now (2026-12-07)
+## Now (2026-12-08)
 
 - 1.0.0 development since 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code). Feature branches fork from
   `rel100` and merge back when adopted; `rel090` stays frozen.
 - Engine on `rel100` = the 0.9.0 search (LMR cap 15, floor 4, TT replacement fix, PV node type after a fail low, mate bound
-  fixes, depth cap 40, pondering, hash 64 MB) + the merged UCI and time fixes `tmov`, `tlow`, `currm`, `bmrace`; search and
-  eval unchanged since 0.9.0. Perf reference 10251160 nodes (tests.fen, depth 10, deterministic perf build). Strength:
-  about 2730 CCRL Blitz (S77). Frozen match base: `r100b` (table "Match builds and players").
+  fixes, depth cap 40, pondering, hash 64 MB) + the merged UCI and time fixes `tmov`, `tlow`, `currm`, `bmrace` + RFP R
+  (`rfptab`, merged 2026-12-08: margins 35, 75 at d1, d2; S89); eval unchanged since 0.9.0. Perf reference 9859234 nodes
+  (tests.fen, depth 10, deterministic perf build; 10251160 before R). Strength: about 2730 CCRL Blitz (S77) before R.
+  Frozen match base: `r100c` (= `r100b` + R); `r100b` stays for runs started against it (`lmrkp`).
 - Pruning margins (2026-12-03 .. 07, S78 .. S88; block "RFP margins from a model of the eval error by depth"):
   - Passed: R, RFP margins 35, 75 at d1, d2 (`epRFut1`, `epRFut2`; rel100 wider), the rest as rel100. 10k +6.2 (S82),
-    SPRT at 10+0.1 +6.1 +- 4.9 H1 (S87), 60+1 pooled +12.3 +- 9.4, LOS 99.5% (S89, 2026-12-08), nodes -3.8%. Adopted by
-    the rule; merge of the defaults into rel100 on the user's request, then a new frozen base. Then R2 (25, 60; 10k
-    +8.0) at 10+0.1. Branch `rfptab` (local) holds the margin parameters.
+    SPRT at 10+0.1 +6.1 +- 4.9 H1 (S87), 60+1 pooled +12.3 +- 9.4, LOS 99.5% (S89, 2026-12-08), nodes -3.8%. Merged into
+    rel100 2026-12-08 (`rfptab` with the defaults 35, 75; the margin parameters `epRFut1 .. 6` now on rel100), base
+    `r100c`. Next: R2 (25, 60; 10k +8.0) at 10+0.1 against `r100c` (`-p epRFut1=25,epRFut2=60`), prediction before.
   - Learned: narrowing near the horizon (d1, d2) gains at every depth tested; margin changes at d3 and above cost more
     with depth (F2 -25.1 at 10+0.1, S85) and are judged only at 10+0.1 or more (Methods, "Depth by budget"). Futility
     stays as rel100 (flat forms and narrower d1, d2 forms: S80, S83); phase-dependent RFP +2.4 / +3.3 (S78, not
@@ -92,6 +93,7 @@ Names `r<version><letters>`: `r100a`, `r100b`, ... for 1.0.0; the newest base is
 | `r90e` | `rel090` 9271a47 | 565c94f | the 0.9.0 search: `epLmrMax` 15, `epLmrFlr` 4, `epTTRep` 2, `epPvsNt` 1, `maxSearchDepth` 40 | 10251160 |
 | `r100a` | `rel100` 297dd83 | 50fcf56 | `r90e` + `tmov` (UCI parser for negative clocks, clock <= 0, `Move Overhead` 100, plan below 2 s); same search | 10251160 |
 | `r100b` | `rel100` 9cf06a0 | d776e97 | `r100a` + `tlow` (low-clock regime 2 s .. 16 increments), `currm` (currmove after 1 s), `bmrace` (no lost bestmove on forced moves); same search and eval | 10251160 |
+| `r100c` | `rel100` 325c6f6 | 10c84a8 | `r100b` + RFP R (`epRFut1` 35, `epRFut2` 75; = player `rfptab-lowdR` of S87, S89) | 9859234 |
 
 Earlier bases `r080`, `r90a` ... `r90d` and the player comparisons of 0.9.0: 0.9.0: "Match builds and players".
 
@@ -551,6 +553,8 @@ Result R at 60+1 (S89, 2026-12-08): pooled +12.3 +- 9.4 in 2000 games, LOS 99.49
 spread between the batches, noted). Prediction +4 +- 10, LOS >= 95% less likely: wrong, too low. By the committed rule R
 is adopted: the defaults `epRFut1` 35, `epRFut2` 75 into rel100 on the user's request (a new frozen base after the merge,
 perf nodes 9859234 expected). Next: R2 (25, 60) at 10+0.1 against that base, prediction before.
+2026-12-08, merged (the user): `rfptab` 9c8a23e (defaults `epRFut1` 35, `epRFut2` 75) into rel100 (656e9ad, identity
+325c6f6); perf nodes 9859234 (= R of S82). Frozen base `r100c` (10c84a8) from 325c6f6.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
@@ -761,7 +765,7 @@ User's ideas, 2026-12-03, not yet designed:
 | History gravity | rejected | clearly worse alone | S21 |
 | Reverse futility pruning D6 / M50 | adopted | +17.6 +- 9.9 | S8 |
 | RFP margin +100 when own pieces hang | adopted | +4.8 +- 4.6 (no decision); skipping RFP there -12.5 | S12, S22 |
-| RFP margins 35, 75 at d1, d2 (R) | passed, merge pending | +6.1 +- 4.9 at 10+0.1, +12.3 +- 9.4 at 60+1 | S82, S87, S89 |
+| RFP margins 35, 75 at d1, d2 (R) | adopted (merged 2026-12-08) | +6.1 +- 4.9 at 10+0.1, +12.3 +- 9.4 at 60+1 | S82, S87, S89 |
 | LMR without the near-mate guard | adopted | +13.0 +- 8.2; worst roots 344x cheaper | S13 |
 | Fixed LMR level | rejected | 14 -36.4, 11 -8.6 against adaptive | S13 |
 | LMR level carried over between iterations | rejected | -25.0: the restart at level 8 is worth about 25 | S33 |
