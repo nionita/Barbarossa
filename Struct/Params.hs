@@ -58,8 +58,8 @@ params = [
         ("epRFutT",           100),
         -- reverse futility margin of the depth d = 1 .. 6 (cp); 0 = the linear form epRFutA + epRFutM * d
         -- (Search.Core.rfutMarginsOf; depths over 6 always linear)
-        ("epRFut1",             0),
-        ("epRFut2",             0),
+        ("epRFut1",            35),
+        ("epRFut2",            75),
         ("epRFut3",             0),
         ("epRFut4",             0),
         ("epRFut5",             0),
