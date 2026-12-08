@@ -253,3 +253,18 @@ Result: -1.4 +- 5.0 (W/D/L 4354 / 4041 / 4405). Prediction right (within).
 Reading: as S86, no effect measurable. The king-pressure idea is closed for RFP and futility: the signal in the data is
 real (2 .. 4 times the RFP error) but too rare (under 1% of the nodes) to show in play. `rfpka` not merged.
 Results in `C:\Learn\Data\results\memo\rfpka-K50-10k`.
+
+**S89.** RFP R (35, 75 at d1, d2) at 60+1 (2026-12-07/08), the deciding fixed match after S87 (Methods). Two pooled
+batches on MEMO in parallel, planned before the first, none read before the pooling: `rfptab-lowdR-r100b-tc60-b1`
+(openings 51981-52480) and `-b2` (52481-52980), each 1000 games, hash 64, `rfptab` fast (69d8bd4) as `rfptab-lowdR`
+with `-p epRFut1=35,epRFut2=75` against `r100b`; about 15 h each.
+Prediction (register, before the run): +4 +- 10 pooled, LOS >= 95% less likely than not (35 : 65).
+Result, pooled (lab `pool_results.py`): +12.3 +- 9.4 (2000 games, LOS 99.49%, pentanomial 32 / 213 / 447 / 268 / 40).
+Batches: b1 +0.7 +- 13.5 (W/D/L 208 / 586 / 206), b2 +24.0 +- 13.1 (246 / 577 / 177); their difference is 2.4 standard
+errors (about 1 in 65 by chance, same builds and conditions, disjoint openings): noted, the pooled number is the one
+planned. Prediction wrong (too low), as for S87: the second pessimistic miss in a row for R.
+Reading: LOS >= 95%: R is adopted by the committed rule (merge of the defaults 35, 75 into rel100 on the user's
+request). The gain of the narrower horizon margins does not shrink with depth: 10k +6.2 (S82), 10+0.1 +6.1 (S87),
+60+1 +12.3 +- 9.4 (S89). The margin predictions assumed a gain that falls with depth; for the d1, d2 margins it does
+not. R2 (25, 60; +8.0 at 10k, nodes -4.5%) is the next form, at 10+0.1 against the new base.
+Results in `C:\Learn\Data\results\memo\rfptab-lowdR-r100b-tc60-b1` and `-b2`.
