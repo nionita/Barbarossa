@@ -22,11 +22,11 @@ experience: negative history and squared bonuses lost Elo each time.
   (`rfptab`, merged 2026-12-08: margins 35, 75 at d1, d2; S89); eval unchanged since 0.9.0. Perf reference 9859234 nodes
   (tests.fen, depth 10, deterministic perf build; 10251160 before R). Strength: about 2730 CCRL Blitz (S77) before R.
   Frozen match base: `r100c` (= `r100b` + R); `r100b` stays for runs started against it (`lmrkp`).
-- Pruning margins (2026-12-03 .. 07, S78 .. S88; block "RFP margins from a model of the eval error by depth"):
+- Pruning margins (2026-12-03 .. 09, S78 .. S90, closed; block "RFP margins from a model of the eval error by depth"):
   - Passed: R, RFP margins 35, 75 at d1, d2 (`epRFut1`, `epRFut2`; rel100 wider), the rest as rel100. 10k +6.2 (S82),
     SPRT at 10+0.1 +6.1 +- 4.9 H1 (S87), 60+1 pooled +12.3 +- 9.4, LOS 99.5% (S89, 2026-12-08), nodes -3.8%. Merged into
     rel100 2026-12-08 (`rfptab` with the defaults 35, 75; the margin parameters `epRFut1 .. 6` now on rel100), base
-    `r100c`. Next: R2 (25, 60; 10k +8.0) at 10+0.1 against `r100c` (`-p epRFut1=25,epRFut2=60`), prediction before.
+    `r100c`. R2 (25, 60) against R at 10k +1.8 +- 5.0 (S90): no step, R stays; the d1, d2 margins are closed.
   - Learned: narrowing near the horizon (d1, d2) gains at every depth tested; margin changes at d3 and above cost more
     with depth (F2 -25.1 at 10+0.1, S85) and are judged only at 10+0.1 or more (Methods, "Depth by budget"). Futility
     stays as rel100 (flat forms and narrower d1, d2 forms: S80, S83); phase-dependent RFP +2.4 / +3.3 (S78, not
@@ -414,7 +414,7 @@ b within its interval. Below the +5 set for an SPRT: a small gain at fixed nodes
 SPRT slot on by the rule. Open: `b` (35 / 70) as the form to take if a slot is free, or together with another
 small change in one SPRT.
 
-### RFP margins from a model of the eval error by depth (status: open)
+### RFP margins from a model of the eval error by depth (status: closed, R adopted S89; R2 no step S90)
 2026-12-04, design `Search/RFP-MARGIN-MODEL.md` (side chat after TUNING-HISTORY 65, 66; script
 `C:\Learn\Tune\roots\margins.py`). A margin is a quantile of eval - v_d: at the current 50 d the share of roots
 (|score| <= 300) where a cut can be wrong falls from about 19% at d1 to 0.4% at d6, far from a constant risk (too
@@ -563,6 +563,9 @@ against `r100c` at 10+0.1 would test a step of 1 .. 2 Elo, most likely long and 
 step cheaply (about 4 h). Prediction: +1.0 +- 5.0 (the step of S83, the plateau of S84). Decision: above +5 an SPRT
 [0, 5] at 10+0.1 of R2 against `r100c` (`-p epRFut1=25,epRFut2=60`), prediction before; below +5 R stays the form,
 the d1, d2 margins close.
+Result R2 against R (S90, 2026-12-09): +1.8 +- 5.0 (prediction +1.0: right). Below +5: R stays, no timed R2. The
+block is closed (status line): R adopted, d3 and above as rel100 (S85), futility as rel100 (S80, S83), king pressure
+closed (S86, S88). Left in it for later only the large-depth re-runs that were set aside by the user (2026-12-06).
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.

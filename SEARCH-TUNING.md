@@ -268,3 +268,12 @@ request). The gain of the narrower horizon margins does not shrink with depth: 1
 60+1 +12.3 +- 9.4 (S89). The margin predictions assumed a gain that falls with depth; for the d1, d2 margins it does
 not. R2 (25, 60; +8.0 at 10k, nodes -4.5%) is the next form, at 10+0.1 against the new base.
 Results in `C:\Learn\Data\results\memo\rfptab-lowdR-r100b-tc60-b1` and `-b2`.
+
+**S90.** RFP R2 (25, 60 at d1, d2) against R (35, 75) directly at 10k nodes (2026-12-09), the screen of the step after
+R was adopted (S89). MEMO, SelfPlay `SelfPlay-rfptab.exe` (69d8bd4), `lowd-R2.cfg` against `lowd-R.cfg`, 4 shards x
+1600 pairs, openings 0-6399 of `open-moves-uniq.fen` (as S82 .. S84).
+Prediction (register, before the run): +1.0 +- 5.0.
+Result: +1.8 +- 5.0 (12800 games, W/D/L 4371 / 4123 / 4306, 50.3%). Prediction right (within).
+Reading: the step R -> R2 is within the noise, as the plateau of S82 .. S84 said (R +6.2, R2 +8.0, R3 +7.4 against the
+old rel100). Below the committed bar (+5): no timed test of R2; R stays the form, the d1, d2 margins are closed.
+Results in `C:\Learn\Data\results\memo\lowd-R2-R-10k`.
