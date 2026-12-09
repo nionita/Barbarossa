@@ -111,6 +111,11 @@ score (6% of the time at 4+1). 0.9.0: "Time management at long time controls".
 
 ### `improving` (status: open)
 Not built; `staticScore` two plies back is on `stack`, so cheap. Also the condition for a new try of late move pruning.
+2026-12-09, building (the user): branch `improving` (local, worktree `C:\Learn\Tune\improving`, from rel100 4ce15dc),
+feature session. Flag: static score above the one two plies back (in check: not improving; two back in check: four back;
+none: improving). Levers, default 0 = rel100 (perf nodes 9859234): `epImpRF` RFP margin lower when improving, `epImpNRF`
+RFP margin higher when not, `epImpFut` futility margin higher when improving, `epImpLmr` plies less LMR when improving.
+Then 10k screens on MEMO (configs for a normal SelfPlay build), prediction before.
 
 ### Singular extensions (status: open)
 Not built; needs good ordering and TT (both done in 0.9.0).
