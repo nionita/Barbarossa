@@ -555,6 +555,14 @@ is adopted: the defaults `epRFut1` 35, `epRFut2` 75 into rel100 on the user's re
 perf nodes 9859234 expected). Next: R2 (25, 60) at 10+0.1 against that base, prediction before.
 2026-12-08, merged (the user): `rfptab` 9c8a23e (defaults `epRFut1` 35, `epRFut2` 75) into rel100 (656e9ad, identity
 325c6f6); perf nodes 9859234 (= R of S82). Frozen base `r100c` (10c84a8) from 325c6f6.
+2026-12-09, prepared: R2 against R directly at 10k nodes, `lowd-R2-R-10k` on MEMO (slot 2, next to the `lmrkp` SPRT):
+`lowd-R2.cfg` (RFP 25, 60 at d1, d2) against `lowd-R.cfg` (35, 75 = the new rel100), SelfPlay `SelfPlay-rfptab.exe`
+(69d8bd4, both configs on MEMO), 4 shards x 1600 pairs (12800 games), openings 0-6399 as S82 .. S84. Why: R2 and R
+were only measured against the old rel100 (+8.0, +6.2, each +- 5.0); their difference is noise, and an SPRT of R2
+against `r100c` at 10+0.1 would test a step of 1 .. 2 Elo, most likely long and H0. The direct 10k match screens the
+step cheaply (about 4 h). Prediction: +1.0 +- 5.0 (the step of S83, the plateau of S84). Decision: above +5 an SPRT
+[0, 5] at 10+0.1 of R2 against `r100c` (`-p epRFut1=25,epRFut2=60`), prediction before; below +5 R stays the form,
+the d1, d2 margins close.
 2026-12-04, experiment 5 (normal futility, RFP-MARGIN-MODEL.md): finding 35 repeated on the 50k roots with
 `--perf-quiet -d 6`, in check apart. Prediction: harmful at the current margins d1 13 .. 18% falling to d6 0.2 ..
 0.4%, the transition needs the largest margins, in check at least 20% less harmful at d1 .. d3.
