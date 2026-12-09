@@ -35,8 +35,9 @@ experience: negative history and squared bonuses lost Elo each time.
 - Eval phase (2026-12-03 .. 04, block "Eval"; TUNING-HISTORY 46 .. 67): no gain in play. Tangent steps of passed pawns
   and king attack at their optimum (detune test: the loss is a fair guide), new terms below the bar, scale table
   `sctab` -15.6 (every part loses), blind-spot weights `bsw` -12.5 against stronger engines. Closed for now.
-- Running (2026-12-09): MEMO slot 1 the `lmrkp` SPRT (block "King pressure and futility", LMR part); slot 2 free; boxes
-  m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
+- Running (2026-12-10): nothing; MEMO free. Last: `lmrkp` -6.6 H0 (S91, king pressure closed for the search too),
+  `improving` RFP form -9.6 H0 (S92; futility and LMR forms open). Boxes m3a, m3b off since 2026-11-21 (lab
+  `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; `improving`; singular extensions;
   Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
@@ -132,6 +133,10 @@ depth); the narrower part lands where the static score rises, where a cut is saf
 but the narrowing reaches d3 .. d6, where S85 showed risk costs more with depth, and R2 / R3 found no gain from
 narrowing d1, d2 further (S84, S90). If H1: a fixed match at 60+1. If H0: the futility form (`epImpFut`) and the LMR
 form (`epImpLmr` 1, +15.6% nodes: expensive, needs depth) as the next SPRTs, prediction before each.
+Result (S92, 2026-12-09): -9.6 +- 8.9 in 2956 games, H0 (prediction +2, H0 more likely: right for the decision, too
+high). The narrower RFP in improving nodes loses, as every narrowing beyond R did (S84, S85, S90). Open: the futility
+form (`epImpFut`, prunes less when improving) and the LMR form (`epImpLmr` 1), prediction before each; at the user's
+choice.
 
 ### Singular extensions (status: open)
 Not built; needs good ordering and TT (both done in 0.9.0).
@@ -754,6 +759,9 @@ games gave +17 +- 24 where every game is about a king attack, in normal games a 
 more with depth, so 10+0.1 understates rather than overstates. If H1: a fixed match at 60+1 (Methods); then the forms
 k 4 and S 1 at 10+0.1. If H0 near 0: k 4 is not tried (more nodes for the same repairs); the idea is recorded as
 measured.
+Result (S91, 2026-12-09): -6.6 +- 7.7 in 4124 games, H0 (prediction +1.5, H0 more likely: right for the decision, too
+high). The repairs are too rare for their +2.3% nodes. k 4 and S 1 not tried, `lmrkp` not merged: king pressure as a
+search condition is closed for RFP, futility and LMR (S86, S88, S91).
 
 ### Brainstorming: smooth reductions, self-measuring pruning (status: idea, for later)
 User's ideas, 2026-12-03, not yet designed:

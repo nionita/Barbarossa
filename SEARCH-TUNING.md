@@ -277,3 +277,26 @@ Result: +1.8 +- 5.0 (12800 games, W/D/L 4371 / 4123 / 4306, 50.3%). Prediction r
 Reading: the step R -> R2 is within the noise, as the plateau of S82 .. S84 said (R +6.2, R2 +8.0, R3 +7.4 against the
 old rel100). Below the committed bar (+5): no timed test of R2; R stays the form, the d1, d2 margins are closed.
 Results in `C:\Learn\Data\results\memo\lowd-R2-R-10k`.
+
+**S91.** LMR under king pressure, `lmrkp` k 2 at 10+0.1 (2026-12-09): the LMR level 2 lower in nodes where the side to
+move has 2+ pieces on the other king's zone (the diagnostic: wrong reductions 1.9x more frequent there). SPRT [0, 5] on
+MEMO, hash 16, `lmrkp` fast (8aa4270) as `lmrkp-k2` with `-p epLmrKA=2` against `r100b`, openings from 52981.
+Prediction (register, before the run): +1.5, H0 more likely (65 : 35).
+Result: -6.6 +- 7.7 (4124 games, W/D/L 1091 / 1864 / 1169, pentanomial 168 / 482 / 803 / 478 / 131), H0 after 9 h. No
+crash reported. Prediction right for the decision, too high (-6.6 against +1.5, at the edge of the interval).
+Reading: the repairs are real but rare (under 0.5% of the reduced searches); the +2.3% nodes cost more than they bring.
+Like the RFP and futility forms (S86, S88), king pressure as a search condition does not pay. k 4 and S 1 not tried;
+`lmrkp` not merged. 200 targeted games had given +17 +- 24: the gain in king-attack positions, if any, does not
+carry to normal games.
+Results in `C:\Learn\Data\results\memo\lmrkp-k2-r100b-tc10`.
+
+**S92.** `improving`, RFP form at 10+0.1 (2026-12-09): RFP margin 20 lower when the static score of the side to move rose
+over two plies, 20 higher when not (`-p epImpRF=20,epImpNRF=20`; at d1 15 / 55 against R's 35, up to d6), nodes -7.1%.
+SPRT [0, 5] on MEMO, hash 16, `improving` fast (f69b39d) as `improving-rf20` against `r100c`, openings from 62981.
+Prediction (register, before the run): +2, H0 more likely (60 : 40).
+Result: -9.6 +- 8.9 (2956 games, W/D/L 751 / 1372 / 833, pentanomial 113 / 353 / 607 / 313 / 92), H0 after 6.6 h.
+Prediction right for the decision, too high.
+Reading: the narrower RFP in improving nodes costs more than its 7% nodes bring, as every narrowing beyond R did (S84,
+S90 at d1, d2; S85 at d3 .. d6). The improving split does not make narrower margins safe here. The forms in the other
+direction remain: futility wider when improving (`epImpFut`, prunes less) and less LMR when improving (`epImpLmr`).
+Results in `C:\Learn\Data\results\memo\improving-rf20-r100c-tc10`.
