@@ -137,6 +137,20 @@ Result (S92, 2026-12-09): -9.6 +- 8.9 in 2956 games, H0 (prediction +2, H0 more 
 high). The narrower RFP in improving nodes loses, as every narrowing beyond R did (S84, S85, S90). Open: the futility
 form (`epImpFut`, prunes less when improving) and the LMR form (`epImpLmr` 1), prediction before each; at the user's
 choice.
+2026-12-10, prepared (the user): both forms in parallel on MEMO, each an SPRT [0, 5] at 10+0.1, hash 16, up to 10000
+rounds, `improving` fast (f69b39d, on MEMO) against `r100c`; smoke on mini 16 games each, all terminations normal.
+(1) `improving-fut30-r100c-tc10` (slot 1, openings from 72981), `-p epImpFut=30`: futility margin 30 wider in improving
+nodes (fewer quiet moves pruned there), nodes +4.9%. Prediction: -1, H0 (75 : 25). The node rule gives about -4; the
+narrower futility forms lost (S80, S83, S85), so the margins sit near the risk edge and a wider one in the nodes where
+the static score rises may repair a little, but the improving nodes are the ones where futility prunes rarely anyway
+(the static score is high, below alpha less often).
+(2) `improving-lmr1-r100c-tc10` (slot 2, openings from 82981), `-p epImpLmr=1`: one ply less reduction in improving
+nodes, nodes +15.6% at depth 10. Prediction: -3, H0 (80 : 20). Less reduction in 60% of the nodes is a broad LMR
+change; the adaptive level (`moreLMR`) counts the re-searches and may push the level up in the other nodes; the LMR
+start and level forms that reduced less lost (S33, S34; PV 1 -6.7). For: in Stockfish the improving term in LMR is a
+standard gain, and LMR changes act more with depth (10+0.1 understates).
+If either reaches H1: a fixed match at 60+1. If both H0: `improving` closed (branch kept; the flag stays a tool for a
+later late move pruning try).
 
 ### Singular extensions (status: open)
 Not built; needs good ordering and TT (both done in 0.9.0).
