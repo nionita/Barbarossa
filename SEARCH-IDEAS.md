@@ -35,9 +35,9 @@ experience: negative history and squared bonuses lost Elo each time.
 - Eval phase (2026-12-03 .. 04, block "Eval"; TUNING-HISTORY 46 .. 67): no gain in play. Tangent steps of passed pawns
   and king attack at their optimum (detune test: the loss is a fair guide), new terms below the bar, scale table
   `sctab` -15.6 (every part loses), blind-spot weights `bsw` -12.5 against stronger engines. Closed for now.
-- Running: nothing; MEMO free for the R batches (the user starts them); boxes m3a, m3b off since 2026-11-21 (lab
-  `AVAILABILITY.md`, `RUNS.md`).
-- Candidates for 1.0.0 (open): R (above), then R2; time management changes A, D, B; `improving`; singular extensions;
+- Running (2026-12-09): MEMO slot 1 the `lmrkp` SPRT (block "King pressure and futility", LMR part); slot 2 free; boxes
+  m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
+- Candidates for 1.0.0 (open): time management changes A, D, B; `improving`; singular extensions;
   Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
