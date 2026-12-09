@@ -116,6 +116,22 @@ feature session. Flag: static score above the one two plies back (in check: not 
 none: improving). Levers, default 0 = rel100 (perf nodes 9859234): `epImpRF` RFP margin lower when improving, `epImpNRF`
 RFP margin higher when not, `epImpFut` futility margin higher when improving, `epImpLmr` plies less LMR when improving.
 Then 10k screens on MEMO (configs for a normal SelfPlay build), prediction before.
+2026-12-09, built (feature session; checked here by reading the diff): `improving` 7fe1bf9 identity, f69b39d feature.
+Flag `isImproving` (`Moves/Internal/Base.hs`) over the plies from the root (`sply` in NodeState; positions before the
+root carry stale static scores, so never looked at); computed once per node after the TT probe in `pvSearch` and
+`pvZeroW`, only when a lever is on. Defaults: perf nodes 9859234 (= rel100), perft right, no warnings. Perf nodes at
+depth 10: `epImpRF` 20 -6.7%; `epImpNRF` 20 +0.9%; both -7.1%; `epImpFut` 30 +4.9%; `epImpLmr` 1 +15.6%. Improving
+share 60.5% of the nodes where it is computed (68% of those not in check).
+No 10k screens: every lever acts at d3 .. d6 too (RFP and futility up to d6), and LMR changes grow with depth; by
+Methods ("Depth by budget", S85) both are judged at 10+0.1 or more.
+2026-12-09, prepared: SPRT `improving-rf20-r100c-tc10` on MEMO slot 2 (next to the `lmrkp` SPRT), [0, 5], 10+0.1, hash 16,
+up to 10000 rounds, openings from 62981, `improving` fast (f69b39d) as `improving-rf20` with `-p epImpRF=20,epImpNRF=20`
+against `r100c` (the RFP form: margin 20 lower when improving, 20 higher when not; at d1 15 / 55 against R's 35, at d2
+55 / 95 against 75). Prediction: +2, H0 more likely (60 : 40). Reasons: -7.1% nodes (the node rule about +6 at this
+depth); the narrower part lands where the static score rises, where a cut is safer, the wider part where it falls;
+but the narrowing reaches d3 .. d6, where S85 showed risk costs more with depth, and R2 / R3 found no gain from
+narrowing d1, d2 further (S84, S90). If H1: a fixed match at 60+1. If H0: the futility form (`epImpFut`) and the LMR
+form (`epImpLmr` 1, +15.6% nodes: expensive, needs depth) as the next SPRTs, prediction before each.
 
 ### Singular extensions (status: open)
 Not built; needs good ordering and TT (both done in 0.9.0).
