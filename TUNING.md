@@ -154,6 +154,10 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   (Pearson -0.68 / -0.20), and gets the scale table and the blind-spot weights right where Texel was wrong; it misses
   the new scaling and `evcomb`. A second look next to the Texel loss: a candidate that the loss likes and the move
   choice dislikes is suspect (the trade errors show in the capture moves).
+- 2026-12-11: HCE weights fitted on Texel + move choice with the own teacher (73): better on both yardsticks of 72 on
+  held-out games, but -4.8 +- 5.1 at 10k nodes (prediction +4 +- 6), closed. A yardstick cannot screen a candidate
+  fitted to it. The refit of the 40 weights on the benchmark came with both recent losses (70, 73) and was never
+  played alone. Stockfish's move as the teacher is in work (register).
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

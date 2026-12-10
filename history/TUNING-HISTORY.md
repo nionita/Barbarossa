@@ -67,6 +67,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 70 | Twelve features of 69 in the engine (`evcomb`: pieces with 0 / 1 safe squares, candidate passers, pawn behind its passer, piece count, knights x pawns, queen against rook, the exchange), all HCE weights refitted with them, PST fixed | test -0.30% +- 0.21 / selection -0.39% against compiled; 10k nodes against compiled (MEMO, 12800 games) **-6.0 +- 5.0**, all 4 shards negative; prediction +3 +- 5 wrong | a loss gain near the noise floor turns into a loss in play again (56, 67); closed by the rule of the register (below -3), no on-policy round |
 | 71 | Off-policy positions with own search labels: 299k chilo positions labelled by `r100c` at depth 7, blended with the result (q 0.5, kq 105), fitted alone (F1) and with the benchmark (F2), PST fixed, judged on the benchmark with game results | F2 +0.014% +- 0.029 against the plain refit F0 (-0.083% against compiled); F1 +0.78% worse than compiled at the same k; no phase gains, late end games neither | the off-policy rows add nothing to the on-policy benchmark; no match; closed |
 | 72 | Move-choice yardstick (MCY): the eval of the leaves of all legal moves against the teacher's move (softmax cross entropy), 95.5k roots of the `bsw` games (T3 the opponents' moves, T1 `r100b`'s own), 33 candidate evals in 35 pairs with Elo measured in play, Texel on the same games beside it | 10k nodes (17 pairs) Spearman / Pearson: T3 -0.57 / -0.68, T1 -0.64 / -0.78, Texel -0.54 / -0.20; signs on the 20 clear pairs T3 15, T1 16, Texel 14; sctab (and parts) and bs5 right where Texel was wrong, the new scaling and evcomb wrong | the registered rule (80% signs) is missed by one pair: MCY becomes a second look next to the Texel loss, not the screen; it sees the trade errors (capture moves) that Texel rewards |
+| 73 | HCE weights fitted on Texel + move choice (`mcyfit`): teacher `r100b`'s own move in the benchmark games of 40 (153k roots), objective Ltex/Ltex0 + lam Lmcy/Lmcy0, all 80 weights, PST fixed, candidate lam 0.3 by the registered rule | held out: bsw T1 -0.36%, T3 -0.54%, bsw Texel -0.70%, benchmark test -0.05%; learning curve: 1/4 of the roots gives the same; 10k nodes **-4.8 +- 5.1** (prediction +4 +- 6) | closed for the own teacher: a yardstick cannot screen a candidate fitted to it; the refit of the 40 weights came with both losses (70, 73) and was never played alone |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1165,6 +1166,44 @@ valleys problem); piece value constants with variant builds (done differently: m
     misses evcomb as Texel did and dislikes the new scaling, which played well. Neither yardstick separates candidates
     of a few Elo alone; together they would have saved the `sctab` and `bsw` matches. Open: a teacher without either
     bias (T2: a deep own search on the opponents' positions), the MCY gradient in the fit.
+73. HCE weights fitted on Texel + move choice (`mcyfit`, 2026-12-10/11; the user's choice after 72; design, expectation,
+    candidate rule and prediction in the register block "Move-choice yardstick", each written before its step).
+    Teacher: `r100b`'s own move in the benchmark games of 40 (self-play with time odds and the gauntlets at 10+0.1 and
+    20+0.2, about depth 10): 153,325 roots (every 12th search, 37,733 games), 4.46M moves, 4.42M leaves (SelfPlay
+    `--move-leaves` of `mcy` 587c90f). Objective Ltex / Ltex0 + lam Lmcy / Lmcy0: Ltex the plain refit of 40 (offset
+    and k per source), Lmcy the cross entropy of the teacher's move under softmax(leaf eval / T), T free; all 80 HCE
+    weights, PST fixed; the eval is linear in the weights, so the fit needs one feature export of the leaves
+    (BarbarossaTuning `mcy` 2ebacb2, `mcy_fit.py`; `C:\Learn\Tune\mcy-data\fit1`; gradient checked numerically).
+    Held out (change of the loss in % of the compiled eval's; bsw = the games of 72, not in the fit):
+
+    | lam | benchmark Texel test | bsw Texel | bsw T1 | bsw T3 | training move choice |
+    |---|---|---|---|---|---|
+    | 0 (= F0) | -0.08 | -0.78 | +0.09 | -0.17 | +0.18 |
+    | 0.3 | -0.05 | -0.70 | -0.36 | -0.54 | -0.35 |
+    | 1 | +0.22 | -0.73 | -0.68 | -0.82 | -0.90 |
+    | 10 | +1.94 | +0.20 | -1.35 | -1.33 | -1.57 |
+
+    The agreement with the teachers hardly moves (T1 36.8 .. 37.1%, T3 30.2 .. 30.6%); the gain is largest on the
+    teacher moves that capture (lam 0.3: T1 -1.0%, T3 -1.3%). Candidate by the rule: lam 0.3 (`mcyfit-l03.cfg`);
+    against compiled ewKingThreat mid -170 -> -236, ewRookConn mid 13 -> 47, mobility mid N +10, R +12, Q +16,
+    ewMobilityQueen end 40 -> 14, ewIsolPawns mid -59 -> -91, ewBishopPair mid 227 -> 307, ewAdvPawn6 mid -414 -> -314,
+    ewPawnBlockP end -151 -> -239. The config through the engine's export gives the fit's numbers.
+    Learning curve (the fit on 1/4, 1/2 and all roots, disjoint subsets by game): the held-out numbers are equal
+    within the subsets' noise; the weight noise of the full fit is about 2 units RMS (disjoint halves 3.8, quarters
+    6.4; the move-choice part of the change 15.9, its correlation between halves 0.98). The roots are not the limit.
+    Match: SelfPlay `mcy` at 10k nodes, `mcyfit-l03.cfg` against `mcyfit-off.cfg` (compiled), 12800 games, openings
+    0-6399, 4 shards, MEMO slot 1, 2026-12-10/11, with data: **-4.8 +- 5.1** (49.3%, W/D/L 4433 / 3759 / 4608;
+    shards -2.4, -16.8, -2.7, +2.9).
+    Prediction (register, before the run): +4 +- 6; wrong (the result lies at its lower edge, the sign is wrong).
+    Reading: the candidate passed the joint screen of 72 by construction: its yardsticks were the fit's own losses on
+    other games. A held-out game set guards against noise, not against the loss being the wrong target; so a
+    yardstick says nothing about a candidate fitted to it (the fourth loss gain that turned into a loss, after 56, 67
+    and 70). The match does not separate the two parts of the change: the plain refit F0 (lam 0; never played, 40
+    "fixed point, no candidate") and the move-choice shift (lam 0.3 minus lam 0, RMS 15.9 of 25.7 units). Common to
+    the last two losses (`evcomb` -6.0, `mcyfit` -4.8): the refit of all 40 weights on the benchmark. By the rule of
+    the register (below 0) the fit with the own teacher on these roots is closed; more roots would not help. Open
+    (register): Stockfish's move as the teacher; a match that separates F0 from the move-choice shift. Results
+    `C:\Learn\Data\results\memo\mcyfit-l03-10k` (with both configs).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

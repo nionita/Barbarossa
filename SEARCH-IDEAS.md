@@ -43,15 +43,16 @@ experience: negative history and squared bonuses lost Elo each time.
 - Move-choice yardstick (block, finding 72): how a candidate's eval of the leaves of all legal moves picks the teacher's
   move. Against 35 played pairs it ranks about like the Texel loss (10k Spearman -0.57 / -0.54), better by size, and gets
   sctab and bs5 right where Texel was wrong; rule missed by one pair: a second look next to the Texel loss. Fit of the
-  weights on Texel + move choice: candidate `mcyfit-l03` to MEMO at 10k nodes (prediction +4 +- 6).
+  weights on Texel + move choice with the own teacher: -4.8 +- 5.1 at 10k nodes (73; prediction +4 +- 6), closed;
+  Stockfish's move as the teacher in work.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
 - Running (2026-12-10): MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
   deeper", prediction about +1, H0). Last: `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form
   -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
-- Candidates for 1.0.0 (open): eval weights fitted on Texel + move choice (`mcyfit`), eval terms with the move choice as
-  a second look (block "Eval"); time management changes A, D, B; singular extensions; Syzygy; the trace probe for lost
-  games; LMR mate escape; speed (mutable search state; before the release).
+- Candidates for 1.0.0 (open): eval weights fitted with Stockfish's move as the teacher, eval terms with the move choice
+  as a second look (block "Eval"); time management changes A, D, B; singular extensions; Syzygy; the trace probe for
+  lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
 ## Methods
@@ -434,7 +435,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Move-choice yardstick (status: second look next to the Texel loss; rule missed by one pair, finding 72)
+### Move-choice yardstick (status: second look, 72; own-teacher fit lost, 73; Stockfish teacher in work)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
 while many HCE engines are hundreds of Elo stronger). Why: the Texel test loss gates changes it cannot resolve. Elo per
 1% of loss varies by more than 10 x (`r2-both` -0.39% gave +6.8 at 10k, 34; `sctab` -0.87% gave -15.6, 56; detuned
@@ -539,6 +540,9 @@ yardstick's teacher. Agreement of the compiled eval with Stockfish's move about 
 as before. Watch the en-prise and Wep weights (the group of the SF-score loss): large moves there are a warning.
 Candidate: the largest lam with sf, t1 and t3 better on bsw and the Texel test no worse than +0.15%; its match at
 10k nodes waits for `mcyfit-l03-10k` (MEMO slot 1), then the two are compared directly.
+Result `mcyfit-l03-10k` (2026-12-11): -4.8 +- 5.1 (finding 73; prediction +4 +- 6 wrong). By the rule the fit with the
+own teacher is closed. Consequences for the Stockfish teacher: its yardstick numbers on bsw cannot screen a candidate
+fitted to them; the result does not separate the plain refit F0 from the move-choice shift, and both fits share F0.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
