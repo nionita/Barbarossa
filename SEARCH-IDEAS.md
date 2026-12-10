@@ -41,15 +41,17 @@ experience: negative history and squared bonuses lost Elo each time.
   not rejected on the loss alone. Off-policy positions with own search labels: no gain (71, closed). A PST refit needs
   about 3.5M+ rows (skill `eval-term-test`).
 - Move-choice yardstick (block, finding 72): how a candidate's eval of the leaves of all legal moves picks the teacher's
-  move. Fit of the weights on Texel + move choice: candidate `mcyfit-l03` to MEMO at 10k nodes (prediction +4 +- 6). Against 35 played pairs it ranks about like the Texel loss (10k Spearman -0.57 / -0.54), better by size, and gets
-  sctab and bs5 right where Texel was wrong; rule missed by one pair: a second look next to the Texel loss.
+  move. Against 35 played pairs it ranks about like the Texel loss (10k Spearman -0.57 / -0.54), better by size, and gets
+  sctab and bs5 right where Texel was wrong; rule missed by one pair: a second look next to the Texel loss. Fit of the
+  weights on Texel + move choice: candidate `mcyfit-l03` to MEMO at 10k nodes (prediction +4 +- 6).
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
 - Running (2026-12-10): MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
   deeper", prediction about +1, H0). Last: `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form
   -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
-- Candidates for 1.0.0 (open): eval terms, screened by the move-choice yardstick if it passes (block "Eval"); time management changes A, D, B; singular
-  extensions; Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
+- Candidates for 1.0.0 (open): eval weights fitted on Texel + move choice (`mcyfit`), eval terms with the move choice as
+  a second look (block "Eval"); time management changes A, D, B; singular extensions; Syzygy; the trace probe for lost
+  games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
 ## Methods
