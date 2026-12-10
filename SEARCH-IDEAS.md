@@ -40,8 +40,9 @@ experience: negative history and squared bonuses lost Elo each time.
   known from other engines or human judgement are implemented, fitted and played, then judged after an on-policy round,
   not rejected on the loss alone. Off-policy positions with own search labels: no gain (71, closed). A PST refit needs
   about 3.5M+ rows (skill `eval-term-test`).
-- Move-choice yardstick (block, 2026-12-10): candidates judged by how their eval of the leaves of all legal moves picks
-  the opponents' moves in the `bsw` games; validation against 35 played pairs running on mini (prediction in the block).
+- Move-choice yardstick (block, finding 72): how a candidate's eval of the leaves of all legal moves picks the teacher's
+  move. Against 35 played pairs it ranks about like the Texel loss (10k Spearman -0.57 / -0.54), better by size, and gets
+  sctab and bs5 right where Texel was wrong; rule missed by one pair: a second look next to the Texel loss.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
 - Running (2026-12-10): MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
@@ -431,7 +432,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Move-choice yardstick (status: open, validation running)
+### Move-choice yardstick (status: second look next to the Texel loss; rule missed by one pair, finding 72)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
 while many HCE engines are hundreds of Elo stronger). Why: the Texel test loss gates changes it cannot resolve. Elo per
 1% of loss varies by more than 10 x (`r2-both` -0.39% gave +6.8 at 10k, 34; `sctab` -0.87% gave -15.6, 56; detuned
@@ -474,6 +475,16 @@ ended; the match ended first (-6.0, 70), so `evcomb` is one more played pair, no
 Then, if adopted: the features of 69 screened by MCY; a fit on the move choice (the export is linear in the weights, so
 the gradient of the cross entropy comes from the feature columns; MCY + Texel jointly); a deeper own search as a third
 teacher (T2).
+Result (2026-12-10, finding 72): agreement T1 37.1%, T3 30.2%. 10k regime Spearman / Pearson: T3 -0.57 / -0.68, T1
+-0.64 / -0.78, Texel on the same games -0.54 / -0.20. Signs on the 20 clear pairs: T3 15, T1 16, Texel 14. Named: sctab
++0.93% (Texel -0.21%), bs5 +0.86% (Texel -1.03%), w5 - r4 -0.31%: 3 of 3 right. Misses of T3: the new scaling (clin,
+r4 +10.6 at 10k, MCY +0.17 / +0.32%), evcomb (-6.0, MCY -0.32%), pst40-pos, sp-tuned. Prediction: agreement right,
+Spearman of T3 right, Texel's -0.3 wrong (-0.54), named pairs right, rule met 0.3: not met. Rule: (a) 75%, missed by one
+pair; (b) met within noise; (c) met. So: a second look next to the Texel loss, not the screen. Post hoc, to check on the
+next candidates: "Texel better and T3 not worse" passes w5, w15, esimp, sp-both and evcomb, rejects sctab (all parts),
+bs5, det, cpow and also clin, r4. The capture moves show the trade errors (sctab +2.9%, bs5 +4.1% on T3). Next, if
+pursued: T2 (deep own search on the opponents' positions) as a teacher without either home bias; the MCY gradient in
+the fit. The `mcy` branches (SelfPlay `--move-leaves`, the tools) stay local until the user decides.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable

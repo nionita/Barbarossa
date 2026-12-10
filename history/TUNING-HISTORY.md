@@ -66,6 +66,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 69 | New eval feature candidates by a score test (user's and a GM's ideas, 2026-12-10, `evscan`): unopposed and candidate pawns, passer distance, low mobility, quiet and safe checks, pins and defence, forks, K+P king distance; plus `comb` (49) and `imb` (43) | each new set -0.01 .. -0.07% test beyond the weight refit; best combination with `comb` + `imb` -0.42% +- 0.22 test / -0.19% sel (new sets add -0.10%); K+P: 0 rows in the benchmark | below the bar, not implemented; the score test (`hv_score.py`) predicts the real fits and is the screen for later candidates |
 | 70 | Twelve features of 69 in the engine (`evcomb`: pieces with 0 / 1 safe squares, candidate passers, pawn behind its passer, piece count, knights x pawns, queen against rook, the exchange), all HCE weights refitted with them, PST fixed | test -0.30% +- 0.21 / selection -0.39% against compiled; 10k nodes against compiled (MEMO, 12800 games) **-6.0 +- 5.0**, all 4 shards negative; prediction +3 +- 5 wrong | a loss gain near the noise floor turns into a loss in play again (56, 67); closed by the rule of the register (below -3), no on-policy round |
 | 71 | Off-policy positions with own search labels: 299k chilo positions labelled by `r100c` at depth 7, blended with the result (q 0.5, kq 105), fitted alone (F1) and with the benchmark (F2), PST fixed, judged on the benchmark with game results | F2 +0.014% +- 0.029 against the plain refit F0 (-0.083% against compiled); F1 +0.78% worse than compiled at the same k; no phase gains, late end games neither | the off-policy rows add nothing to the on-policy benchmark; no match; closed |
+| 72 | Move-choice yardstick (MCY): the eval of the leaves of all legal moves against the teacher's move (softmax cross entropy), 95.5k roots of the `bsw` games (T3 the opponents' moves, T1 `r100b`'s own), 33 candidate evals in 35 pairs with Elo measured in play, Texel on the same games beside it | 10k nodes (17 pairs) Spearman / Pearson: T3 -0.57 / -0.68, T1 -0.64 / -0.78, Texel -0.54 / -0.20; signs on the 20 clear pairs T3 15, T1 16, Texel 14; sctab (and parts) and bs5 right where Texel was wrong, the new scaling and evcomb wrong | the registered rule (80% signs) is missed by one pair: MCY becomes a second look next to the Texel loss, not the screen; it sees the trade errors (capture moves) that Texel rewards |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1121,6 +1122,49 @@ valleys problem); piece value constants with variant builds (done differently: m
     deeper labels would cost hours of MEMO for a gain the phase split does not hint at. Files in
     `C:\Learn\Tune\offpol-data` (`c300-r100c-d7`, `exp-c300-train`, `fit-F0`, `fit-F1`, `fit-F2`; the labels are not
     regenerable exactly: the UCI search is not deterministic).
+72. Move-choice yardstick (MCY) against the played candidates (2026-12-10; the user's choice after the method review of
+    the same day; design, prediction and rule in the register block "Move-choice yardstick", written before the run).
+    Roots from the `bsw` games (67, the compiled `r100b` side, 4000 games): T3 38,747 with the opponents' moves
+    (MagicTree, GreKo, Pluto, Cadence), T1 56,767 with `r100b`'s own; 2.88M moves, 2.85M leaves (SelfPlay
+    `--move-leaves`, branch `mcy` 587c90f, depth 1; 4 processes, 5 min on mini; 0.9% of the moves without a leaf,
+    mostly into a mate). 33 candidate evals exported with their own builds (`TuneSGD -X -c`, about 30 s each); loss =
+    cross entropy of the teacher's move under softmax(value / T), T fitted per candidate (44 .. 62 cp); Texel on the
+    joined leaves of the same games (227k; offset and scale per opponent run, cross-fitted halves by games). Tools on
+    BarbarossaTuning branch `mcy` 6e07455 (`mcy_roots.py`, `mcy_leaves.py`, `mcy_texel.py`, `mcy_eval.py`); work files
+    `C:\Learn\Tune\mcy-data` (`pairs.csv`, `report-1.txt`). Agreement of the compiled eval with the teacher: T1 37.1%,
+    T3 30.2%. The paired changes are precise (95% by games about +-0.05 .. 0.15%): the misses below are systematic.
+
+    | yardstick | 10k Spearman / Pearson (17 pairs) | signs right on the clear pairs (20, all regimes) | Spearman pooled (34) |
+    |---|---|---|---|
+    | MCY T3 | -0.57 / -0.68 | 15 | -0.58 |
+    | MCY T1 | -0.64 / -0.78 | 16 | -0.67 |
+    | Texel, same games | -0.54 / -0.20 | 14 | -0.30 |
+
+    Pairs (T3 / Texel, change of the loss; Elo in play): sctab table +0.93 / -0.21% (-15.6: MCY right, Texel wrong),
+    its 4 parts +0.12 .. +0.48 / -0.02 .. -0.06% (all lost: MCY right), bs5 +0.86 / -1.03% (-12.5: MCY right), w5 - r4
+    -0.31 / -0.88% (both right), det2, det4 +0.06, +0.10 / +0.25, +0.51% (both right), evcomb -0.32 / -0.99% (-6.0:
+    both wrong), the new scaling against the old (clin, K20, K40, r4) +0.17 .. +0.32 / -0.81 .. -1.77% (clin and r4
+    +10.6 at 10k: MCY wrong, Texel right; timed clin +3.7), sp-both against the old eval -0.52 / -0.18% (+75 at 10k:
+    both right, Texel within noise). Misses of T3 on clear pairs: pst40-pos and sp-tuned (1000 nodes, search of
+    `nopr`), clin, r4, evcomb.
+    What it sees that Texel does not: the teacher moves that capture or promote (17.6%): sctab +2.9%, bs5 +4.1% on T3.
+    Scales by material class and weights that misjudge trades show there (the trade steps of 56).
+    Prediction: agreement T1 35 .. 40%, T3 30 .. 35%: right; Spearman of T3 at 10k about -0.5: right (-0.57); Texel
+    about -0.3: wrong (-0.54, it ranks better on these games than expected, but its Pearson is low); the named pairs
+    (sctab 0.6, bs5 0.6, w5 - r4 0.65) 3 of 3 right; rule met 0.3: not met.
+    Rule: (a) 80% of the signs: 75%, missed by one pair (some clear pairs lie near their error, so noise in the Elo
+    alone costs a perfect yardstick a pair or two); (b) T3 more negative than Texel at 10k: -0.57 against -0.54, met
+    within noise; (c) 3 of 3. So MCY does not replace the Texel loss as the screen; it is a second look next to it.
+    Post hoc (not registered; to check on the next candidates): the joint screen "Texel better and T3 not worse"
+    passes at 10k w5, w15, esimp, sp-both (all won) and evcomb (lost), and rejects sctab with its parts, bs5, det2,
+    det4, cpow (all lost or 0), but also clin and r4 (won). Each teacher has a bias: T1 toward `r100b`'s eval, T3
+    perhaps toward the opponents' (evcomb's features come from other engines; T3 likes them at 40+ non pawn material,
+    -0.64%, T1 does not, +0.12%).
+    Reading: by rank the move choice is about as good as the Texel loss, by size clearly better (Pearson), and it
+    catches the two failures of the last weeks that Texel rewarded (the scale table, the blind-spot weights); it
+    misses evcomb as Texel did and dislikes the new scaling, which played well. Neither yardstick separates candidates
+    of a few Elo alone; together they would have saved the `sctab` and `bsw` matches. Open: a teacher without either
+    bias (T2: a deep own search on the opponents' positions), the MCY gradient in the fit.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

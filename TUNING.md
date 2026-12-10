@@ -148,6 +148,12 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   blended with the result, added to the benchmark: +0.014% +- 0.029 against the plain refit, alone +0.78% worse; no
   phase gains. Closed; the tools (`uci_label.py`, `chilo_sample.py`, `hv_fit --q-src`, `--val-q`) are on
   BarbarossaTuning main.
+- 2026-12-10: move-choice yardstick (72): a candidate's eval of the leaves of all legal moves of a root, judged by the
+  cross entropy of the teacher's move (the opponents' moves in the `bsw` games, or `r100b`'s own). Against 35 pairs with
+  Elo from play it ranks about as well as the Texel loss on the same games (10k Spearman -0.57 / -0.54), better by size
+  (Pearson -0.68 / -0.20), and gets the scale table and the blind-spot weights right where Texel was wrong; it misses
+  the new scaling and `evcomb`. A second look next to the Texel loss: a candidate that the loss likes and the move
+  choice dislikes is suspect (the trade errors show in the capture moves).
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
