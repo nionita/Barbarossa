@@ -420,7 +420,7 @@ Prediction (2026-12-10, before the run): +3 +- 5. Basis: `r2-both` -0.39% gave +
 Then: above +6, an on-policy round (data with the candidate compiled, refit: do the new weights move on) and an
 SPRT at 10+0.1 with the speed cost; 0 .. +6, the on-policy round decides whether to continue; below -3, closed.
 
-### Off-policy positions with own search labels (status: open, prerequisites missing)
+### Off-policy positions with own search labels (status: open, tools built, ready to label)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
 (deterministic engines: the ratios pi/b are 0 or infinite, no MultiPV); the bootstrap form is: positions from any
 source, labelled by Barbarossa's own search, independent of who reached them. Tried so far: off-policy positions and
@@ -443,6 +443,23 @@ regex expects `info depth .. score`, Barbarossa writes `info score cp .. depth .
 *-filt.csv (result mapped to 0/1/2, every k-th position, dedup), opponent positions from the PGNs. Cost: r100c at
 about 590k nps; at about 20k nodes per position 300k positions take about 45 min with 4 workers on mini, 1M or deeper
 labels go to MEMO (one slot, 4 workers).
+2026-12-10, tools built (feature session, BarbarossaTuning branch `offpol` 71e2175, local): `uci_label.py` (any UCI
+engine, `--engine-args "-l 5"`, labels by depth, a fresh hash per position), `uci_label_cal.py`, `chilo_sample.py`
+(every k-th row, game-disjoint shards by source file, drops duplicates, benchmark positions, no legal move, in check;
+keeps captures like the benchmark, 62% with a capture). chilo: 198M rows in 72 files, result from the side to move
+(score sign agrees in 98-100% of decisive rows); K+P endings 1.0% (benchmark 0%); phases close to the benchmark,
+more late end games (phase 200+: 18.5% against 12.9%). Calibration (r100c, 2000 positions, 4 workers on mini): depth
+6 / 7 / 8 / 9 / 10 mean 10k / 21k / 42k / 78k / 134k nodes; depth 7 chosen, 47.6 positions/s (about 270k nps per
+process under load, not 590k): 300k positions 1.75 h, 1M 5.8 h with 4 workers on mini. Smoke: 20,823 positions
+sampled, labelled at depth 7 (438 s), exported (`TuneSGD-rel100 -X`, label in the score column, 0 skipped), a small
+`hv_fit -q 0.5 --kq 105` ran (pipeline only). 7.7% of the labels beyond +-2000 (dropped by the fit).
+Found in Barbarossa's UCI on the way (not fixed): the hash survives `ucinewgame` (a second search of the same
+position took 3k instead of 10k nodes; the labeller resizes the hash twice per position); no `bestmove` in a
+position without legal moves (`info string empty pv` only; a GUI would wait); labels repeat only to about 10% of
+the positions (node counts differ 1-10% between fresh processes; mean 2.6 cp, 6 in 2000 by more than 100 cp);
+cp scores beyond the mate range (`cp 18288`, clamped to +-3000).
+Judging: `hv_fit` uses its `-q` for the validation too; the candidate must be judged on the benchmark test half with
+q = 0 (game results only), as a config through `hv_cand_eval.py` or a second evaluation without the blend.
 
 ### Root best move deprioritized deeper (status: open, SPRT running)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
