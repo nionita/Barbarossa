@@ -526,6 +526,19 @@ between halves 0.98), so about 1.9 units for all roots; noisiest ewKingThreat mi
 other). The roots are not the limit for these 80 weights: more roots would not change the candidate; if the fit wins,
 the next steps are a deeper teacher or more freedom (PST, new terms; about 10x more values per root, the curve to be
 repeated then). BarbarossaTuning `mcy` 884ba35 (`mcy_fit.py --mcy-games`, `mcy_lc_compare.py`).
+Stockfish as the teacher (the user's proposal, 2026-12-10; written before the results). Only its move, not its
+score (unlike findings 16-19: SF scores as Texel labels lost -22 Elo through the en-prise group); the leaves stay
+Barbarossa's. Stockfish 18 at 100k nodes, one thread, fresh hash per root (median depth 15). Probe on 1198 training
+roots: the move at 100k = the move at 1M nodes in 74% (30k 67%, 300k 83%), = Barbarossa's own move in 46% at every
+limit from 100k. Scored: the 153k training roots and the 95k bsw roots (`mcy_sf_teacher.py`, kind `sf`). Steps and
+expectations: (1) yardstick: the CE of Stockfish's move on the bsw roots against the 35 played pairs (as 72):
+Spearman at 10k about -0.6 (T1 -0.64, T3 -0.57); clearly better than both (-0.75 or lower) would make it the
+yardstick's teacher. Agreement of the compiled eval with Stockfish's move about 31% (T1 37%, T3 30%). (2) Fit as
+`mcyfit` with Stockfish's move on the training roots, lam path 0 .. 10: at lam 1 the training CE -0.7 .. -1.2%, bsw sf
+-0.5 .. -1%, t3 as with the own teacher (-0.5 .. -0.8%), t1 less (-0.2 .. -0.5%: the home bias is gone); Texel costs
+as before. Watch the en-prise and Wep weights (the group of the SF-score loss): large moves there are a warning.
+Candidate: the largest lam with sf, t1 and t3 better on bsw and the Texel test no worse than +0.15%; its match at
+10k nodes waits for `mcyfit-l03-10k` (MEMO slot 1), then the two are compared directly.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
