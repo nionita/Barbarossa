@@ -44,15 +44,15 @@ experience: negative history and squared bonuses lost Elo each time.
   move. Against 35 played pairs it ranks about like the Texel loss (10k Spearman -0.57 / -0.54), better by size, and gets
   sctab and bs5 right where Texel was wrong; rule missed by one pair: a second look next to the Texel loss. Fit of the
   weights on Texel + move choice with the own teacher: -4.8 +- 5.1 at 10k nodes (73; prediction +4 +- 6), closed;
-  Stockfish's move as the teacher in work.
+  Stockfish's move as the teacher gives the same shift (correlation 0.96); open: which part lost, F0 or the shift.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
 - Running (2026-12-10): MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
   deeper", prediction about +1, H0). Last: `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form
   -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
-- Candidates for 1.0.0 (open): eval weights fitted with Stockfish's move as the teacher, eval terms with the move choice
-  as a second look (block "Eval"); time management changes A, D, B; singular extensions; Syzygy; the trace probe for
-  lost games; LMR mate escape; speed (mutable search state; before the release).
+- Candidates for 1.0.0 (open): the move-choice shift alone on the compiled weights (if it, not F0, did not lose), eval
+  terms with the move choice as a second look (block "Eval"); time management changes A, D, B; singular extensions;
+  Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
 ## Methods
@@ -435,7 +435,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Move-choice yardstick (status: second look, 72; own-teacher fit lost, 73; Stockfish teacher in work)
+### Move-choice yardstick (status: second look, 72; own-teacher fit lost, 73; Stockfish shift = own shift)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
 while many HCE engines are hundreds of Elo stronger). Why: the Texel test loss gates changes it cannot resolve. Elo per
 1% of loss varies by more than 10 x (`r2-both` -0.39% gave +6.8 at 10k, 34; `sctab` -0.87% gave -15.6, 56; detuned
@@ -543,6 +543,20 @@ Candidate: the largest lam with sf, t1 and t3 better on bsw and the Texel test n
 Result `mcyfit-l03-10k` (2026-12-11): -4.8 +- 5.1 (finding 73; prediction +4 +- 6 wrong). By the rule the fit with the
 own teacher is closed. Consequences for the Stockfish teacher: its yardstick numbers on bsw cannot screen a candidate
 fitted to them; the result does not separate the plain refit F0 from the move-choice shift, and both fits share F0.
+Stockfish teacher, results (2026-12-11; scored 248k roots in 1.7 h on mini, 6 processes). (1) Yardstick: Stockfish's
+move = the bsw teachers' in 48.5% (T1 47.0%, T3 50.6%); the compiled eval agrees with it in 29.4% (expected 31%); 10k
+Spearman / Pearson -0.65 / -0.63 (T1 -0.64 / -0.78, T3 -0.57 / -0.68), clear signs 14 of 20 (T1 16): as expected,
+not better than T1, so it does not become the yardstick's teacher. (2) Fit (`C:\Learn\Tune\mcy-data\fit-sf`): lam
+0.1 / 0.3 / 1 / 3: benchmark Texel test -0.07 / -0.03 / +0.22 / +1.00%, bsw sf -0.23 / -0.35 / -0.64 / -1.00%, t1
+-0.07 / -0.19 / -0.51 / -0.84%, t3 -0.32 / -0.46 / -0.79 / -1.24%; candidate by the rule lam 0.3. Its move-choice shift
+(lam minus lam 0) points as the own teacher's: correlation +0.96 (lam 0.3 and 1), RMS 9.9 against 15.9 at lam 0.3; the
+en-prise / Wep group moves little (lam 1: ewEnpEnPrise mid -19, ewWepTotal mid -19). So the shift is a property of
+what the leaves need, not of the teacher, and the Stockfish candidate (F0 + 0.6 x the lost shift) would replay
+`mcyfit-l03` (held out it is nearly the same: Texel test +0.006 / +0.000%, t3 -0.46 / -0.54%). Not played.
+Held-out numbers of the parts (weights rounded, offsets and k refitted; % against compiled; Texel sel / test, bsw
+Texel, sf, t1, t3): F0 -0.19 / -0.05, -0.78, -0.10, +0.09, -0.17; own shift 0.3 alone +0.10 / +0.08, +0.04, -0.23,
+-0.36, -0.30; Stockfish shift 1 alone (RMS 25) +0.32 / +0.31, -0.03, -0.57, -0.63, -0.67. The open question is which
+part lost: F0 (the refit shared with `evcomb`) or the move-choice shift; a match of one part alone answers it.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
