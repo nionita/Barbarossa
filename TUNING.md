@@ -134,6 +134,18 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   passed pawn level +4.6% test, king place pawns, rook and knight mobility, king safety +0.7 .. +0.9%, space
   +0.18% (+0.02% with the PST refitted: mostly pawn placement), king threat only +0.02%; the 13 cheapest terms
   together +0.20%. No term holds the weights in a worse optimum; the fixed point of the data needs new data.
+- 2026-12-10: new feature candidates by a score test (69, `hv_score.py`: expected gain of a refit without one, it
+  matches the real fits). The user's and a GM's ideas (unopposed and candidate pawns, passer distance, low mobility,
+  quiet and safe checks, pins, defence, forks, K+P king distance): each set -0.01 .. -0.07% test, the best combination
+  with `comb` and `imb` -0.42% +- 0.22, below the bar. K+P endings: 0 rows in the benchmark (dropped on the data path).
+  Method (user): ideas known from other engines or human judgement are implemented, fitted and played, then judged
+  after an on-policy round, not on the loss alone; so 12 of them (`evcomb`, -0.30% test) play at 10k nodes on MEMO
+  (`evcomb-10k`, prediction +3 +- 5, finding 70 when it ends). The PST did not overfit in the 0.8.0 fits with 3.5M
+  rows of one engine (28): a PST refit needs data of that size.
+- 2026-12-10: off-policy positions with own search labels (71): 299k chilo positions labelled by `r100c` at depth 7,
+  blended with the result, added to the benchmark: +0.014% +- 0.029 against the plain refit, alone +0.78% worse; no
+  phase gains. Closed; the tools (`uci_label.py`, `chilo_sample.py`, `hv_fit --q-src`, `--val-q`) are on
+  BarbarossaTuning main.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

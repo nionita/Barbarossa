@@ -13,7 +13,7 @@ History: the full register of 0.9.0 (forms, evidence tables, predictions, interp
 branches (before 0.8.0, e.g. `lmrfix`, `hlmr`, `slmr`, `ttlmr`, `hiss`, `mpru`) hold earlier tries, not reviewed. The user's
 experience: negative history and squared bonuses lost Elo each time.
 
-## Now (2026-12-08)
+## Now (2026-12-10)
 
 - 1.0.0 development since 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code). Feature branches fork from
   `rel100` and merge back when adopted; `rel090` stays frozen.
@@ -32,15 +32,21 @@ experience: negative history and squared bonuses lost Elo each time.
     stays as rel100 (flat forms and narrower d1, d2 forms: S80, S83); phase-dependent RFP +2.4 / +3.3 (S78, not
     pursued); constant-risk and wider forms lose (S79, S81).
   - Closed: king pressure in RFP (`rfpka`, S86, S88: the signal is real but in under 1% of the nodes, no effect).
-- Eval phase (2026-12-03 .. 04, block "Eval"; TUNING-HISTORY 46 .. 67): no gain in play. Tangent steps of passed pawns
-  and king attack at their optimum (detune test: the loss is a fair guide), new terms below the bar, scale table
-  `sctab` -15.6 (every part loses), blind-spot weights `bsw` -12.5 against stronger engines. Closed for now.
-- Running (2026-12-10): MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
-  deeper"); slot 1 free. Last: `lmrkp` -6.6 H0 (S91, king pressure closed for the search too), `improving` closed (RFP
-  form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0). Boxes m3a, m3b off since 2026-11-21 (lab
-  `AVAILABILITY.md`, `RUNS.md`).
-- Candidates for 1.0.0 (open): time management changes A, D, B; `improving`; singular extensions;
-  Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
+- Direction (user, 2026-12-10): search work paused. Several pruning and reduction forms that work in other engines
+  lose here (`improving` S92 .. S94, king pressure S86, S88, S91), probably because the adaptive LMR already takes their
+  share; singular extensions stay for later. Focus again on the eval.
+- Eval (block "Eval"; TUNING-HISTORY 46 .. 71): the weights are at the fixed point of their features (68). New features
+  by the score test (`hv_score.py`, 69): every set below the bar, the best combination -0.42% test. Method (user): ideas
+  known from other engines or human judgement are implemented, fitted and played, then judged after an on-policy round,
+  not rejected on the loss alone. Off-policy positions with own search labels: no gain (71, closed). A PST refit needs
+  about 3.5M+ rows (skill `eval-term-test`).
+- Running (2026-12-10): MEMO slot 1 `evcomb-10k` (12 features of 69 + the fitted HCE weights against compiled, 10k nodes,
+  with data; prediction +3 +- 5, finding 70 when it ends; above +6: on-policy round + SPRT, 0 .. +6: the on-policy round
+  decides, below -3: closed); MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
+  deeper", prediction about +1, H0). Last: `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form
+  -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
+- Candidates for 1.0.0 (open): eval terms after `evcomb` (block "Eval"); time management changes A, D, B; singular
+  extensions; Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
 ## Methods
