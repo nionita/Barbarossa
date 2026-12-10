@@ -63,6 +63,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 66 | kq of the score target of 65 (user: the 200 was never tuned): calibrated on the roots (sigmoid(score / kq) against the result) kq 105; score fits at kq 60, 105, 200, 400 judged by the spread of 65 | pruning zone (|score| <= 300) sd / P(r < -100): compiled 130.5 / 7.9%, kq 60 126.9 / 7.5%, 105 124.7 / 7.9%, 200 122.7 / 8.5%, 400 119.8 / 9.5% | a larger kq lowers the sd and raises the tail that makes a cut wrong; the best tail (kq 60) is -5%, far from the bar (-15%); no pruning eval at any kq |
 | 67 | The blind-spot weights of 59 (x5, `bsw-bs5-w.cfg`) in play: gauntlet of `r100b` compiled and `r100b` with the config against MagicTree, GreKo 2026, Pluto, Cadence at 10+0.1 (MEMO, `bsw-g1`, `bsw-g2`, 9000 games, the same openings for both versions) | against the opponents compiled 32.4% (-128.1 +- 9.4), bs5 30.8% (-140.5 +- 9.6); bs5 - compiled -12.5 +- 12.8 on 4000 paired games; head-to-head bs5 47.6% (-16.7 +- 16.6); bs5 better only against Pluto | the blind loss (-19%) does not turn into Elo, it costs about 12-17; the blind spots against Stockfish are no lever against engines of this level; the blind-spot terms (60, 62) stay closed |
 | 68 | Drop sweep of the 40 HCE weights (user: local optima?), each dropped and the others refitted on the benchmark of 40, PST refits for space and the 13 cheapest | no drop gains on both halves; costs `ewPassPawnLev` +4.6% test, king place pawns, rook and knight mobility, king safety +0.7 .. +0.9%, space +0.18% (with the PST +0.02%), the 13 cheapest together +0.20% | no local optimum in the weights; every term carries something; the on-policy fixed point needs new data to test |
+| 69 | New eval feature candidates by a score test (user's and a GM's ideas, 2026-12-10, `evscan`): unopposed and candidate pawns, passer distance, low mobility, quiet and safe checks, pins and defence, forks, K+P king distance; plus `comb` (49) and `imb` (43) | each new set -0.01 .. -0.07% test beyond the weight refit; best combination with `comb` + `imb` -0.42% +- 0.22 test / -0.19% sel (new sets add -0.10%); K+P: 0 rows in the benchmark | below the bar, not implemented; the score test (`hv_score.py`) predicts the real fits and is the screen for later candidates |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1047,6 +1048,37 @@ valleys problem); piece value constants with variant builds (done differently: m
     same data: that needs self-play data without the term, then a refit and a match. Work files
     `C:\Learn\Tune\r100fit\drop` (`drop_sum.py`, `drop_sum.txt`, one folder and log per drop, `pst-*`;
     regenerable, about 30 min for the sweep and 1 h for the PST fits on mini).
+
+69. New eval feature candidates, ranked by a score test (2026-12-10; the user's ideas: safe checks, forks, king
+    proximity to weak pawns in K+P endings, zero mobility (the old `zemo` try); a GM's ideas for Stockfish's HCE:
+    unopposed and candidate pawns, passer distance, a pawn behind a passer, pins, defended pieces, double attacked
+    squares, open directions). Done in a feature session on BarbarossaTuning branch `evscan` (75b37db, local): new
+    `hv_feat.py` sets `pstr` (9 features), `zmob` (14), `chks` (11), `kpe` (3), `pind` (5), `fork` (6), all with
+    `comb` (49) and `imb` (43) in one export (`evscan`, 63 features); `--check` against the engine columns (passed
+    set, mobility area, weak pawns): 0 differences in 44,000 rows; unit tests on hand-checked FENs. New
+    `hv_score.py`: the score test (`Eval/TUNING-REVIEW.md` 6), expected gain -g'S^-1 g / 2 with the Schur complement
+    on train, and the Newton step applied on the held-out halves; it reproduces the real fits within 0.003% (pstr,
+    chks, zmob) and the earlier `comb` (-0.143% against 49's -0.144%) and `imb` (-0.223% against -0.23%); 75 s for 63
+    features. Benchmark of 40 (`r100fit`), PST fixed, offset and k per source.
+    Expectation (integration session, before the run; not a written prediction): small gains, the pawn structure,
+    low mobility and safe checks the best chances, pins and defence little (52).
+    Result, against the plain weight refit (selection / test): pstr +0.013 / -0.008%, chks -0.049 / -0.029%, zmob
+    -0.013 / -0.065%; pind, fork expected below 0.05% (score test sel / test -0.048 / -0.023%, -0.025 / -0.039%);
+    `comb` + `imb` -0.134 / -0.312% +- 0.197; pstr + chks + zmob + comb + imb -0.189 / -0.415% +- 0.215 (95% by game
+    blocks; the new sets add -0.055 / -0.103% +- 0.087 on top of comb + imb); all 63 -0.264 / -0.477% +- 0.217.
+    Against the compiled eval the best combination is -0.47 / -0.50% +- 0.29. `kpe`: 0 of 1.6M training rows are
+    K+P endings: the data path drops them before the export (`prep\*\data-train`); untestable here (the engine
+    scores many of them by `pawnEndGame` / KPK anyway).
+    Fitted weights (cp, mid / end) and the share of rows: candidate passer rank 4 +12 / +1 (12.6%), rank 5+ +19 /
+    +14 (6.1%); pawn behind its own passer 0 / -25 (1.1%); knight with 0 safe squares +5 / -71 (0.12%), rook with 0
+    -2 / -50 (0.11%), knight with 1 -23 / -12 (1.0%); quiet rook check squares +14 / -4 (35%), safe checks a few cp;
+    pawn push fork 0.24% of the rows, knight fork 1.4%: too rare at the leaves.
+    Reading: no new set passes the bar (-0.8 .. -1% test); the combination with the earlier below-bar sets is half
+    of it, by 48 about 2-4 Elo at most, not worth an implementation now. It agrees with the headroom of 53 (about
+    -0.25% left for additive terms). The trapped piece and the doubled passer are real but rare. The score test is
+    now the first screen for any new term: one pass, before any fit. Open: K+P endings need a data run that keeps
+    them. Report `C:\Learn\Tune\evscan\EVSCAN-REPORT.md`; files in `C:\Learn\Tune\r100fit` (`exp-evscan-*`,
+    `score-evscan`, `fit-ev-*`; regenerable, export 4 min with 4 workers).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

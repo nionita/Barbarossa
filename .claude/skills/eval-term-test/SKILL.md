@@ -22,7 +22,8 @@ and only the winners are written in Haskell. The general method of the fits: ski
   Tangent export of the passed pawn constants (46, at their optimum): `hv_feat.py --set ptan` writes
   d(column)/d(constant), `hv_fit.py --free 't_.*[.]end'` fits only those, step = weight / compiled
   weight; yardstick on the `eval` column of `TuneSGD -X -c` (its feature columns ignore config eval
-  parameters). Left from the reviews: safe checks and pawn shelter as eval terms (44 shows no bias for
+  parameters). Finding 69 (score test): pawn structure (unopposed, candidate passers), low mobility,
+  checks, pins, forks: each -0.01 .. -0.07%, with `comb` and `imb` -0.42% test; K+P endings are missing in the data. Left from the reviews: safe checks and pawn shelter as eval terms (44 shows no bias for
   them), forks. King attack constants: eval parameters on the local branch `kspar`, tangents (`--set
   kstan`, 47): at their optimum. A hidden constant becomes a parameter on a branch first (identity:
   export byte identical, perf nodes), then the tangent fit, then the yardstick on the `eval` column.
@@ -63,7 +64,8 @@ and only the winners are written in Haskell. The general method of the fits: ski
   source options of section 2: once added, once with `--drop <old weight>` (finding 41).
 - Refining an existing term: `hv_fit.py --drop <weight>` takes its compiled contribution out of the eval; the refined
   features go in as new columns (finding 39 used `--drop` this way).
-- Score test: the gradient of the loss at weight 0 ranks many candidates in one pass, without a refit. A feature
+- Score test (`hv_score.py`, finding 69; first screen for any new term, about 75 s for 60 features): the gradient
+  of the loss at weight 0 ranks many candidates in one pass, without a refit. A feature
   that is nearly a combination of existing ones (or of the PST) looks big and gains nothing: rank by the expected
   gain after a refit, `g' S^-1 g / 2` with the Schur complement `S` (`TUNING-REVIEW.md` 6).
 - Shapes (thresholds, distances, tables) are scanned as a few variants, chosen on the selection loss. Values of
