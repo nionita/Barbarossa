@@ -41,7 +41,7 @@ experience: negative history and squared bonuses lost Elo each time.
   not rejected on the loss alone. Off-policy positions with own search labels: no gain (71, closed). A PST refit needs
   about 3.5M+ rows (skill `eval-term-test`).
 - Move-choice yardstick (block, finding 72): how a candidate's eval of the leaves of all legal moves picks the teacher's
-  move. Against 35 played pairs it ranks about like the Texel loss (10k Spearman -0.57 / -0.54), better by size, and gets
+  move. Fit of the weights on Texel + move choice: candidate `mcyfit-l03` to MEMO at 10k nodes (prediction +4 +- 6). Against 35 played pairs it ranks about like the Texel loss (10k Spearman -0.57 / -0.54), better by size, and gets
   sctab and bs5 right where Texel was wrong; rule missed by one pair: a second look next to the Texel loss.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
@@ -494,6 +494,27 @@ benchmark test half (Texel), the `bsw` games (Texel on their leaves, MCY with T1
 (test -0.08%); with lam > 0 the training cross entropy falls 1 .. 3%, bsw T1 -0.5 .. -2%, T3 less (-0.2 .. -1%); the
 Texel test costs grow with lam, about +0.1 .. +0.3% at lam 1. Candidate: the largest lam with bsw T1 and T3 better and
 the benchmark Texel test no worse than +0.15% (the joint screen of 72); then a prediction and a match at 10k nodes.
+Fit result (2026-12-10, `C:\Learn\Tune\mcy-data\fit1`): lam 0 = F0 (test -0.083%). For lam 0.1 / 0.3 / 1 / 3 / 10:
+benchmark Texel test -0.08 / -0.05 / +0.22 / +0.91 / +1.94%; move choice training -0.04 / -0.35 / -0.90 / -1.35 / -1.57%;
+bsw T1 -0.11 / -0.36 / -0.68 / -1.09 / -1.35%, T3 -0.33 / -0.54 / -0.82 / -1.14 / -1.33%, bsw Texel -0.75 / -0.70 / -0.73
+/ -0.40 / +0.20%. The agreement hardly moves (T1 36.8 .. 37.1%, T3 30.2 .. 30.6%): the gain is in the order of the other
+moves more than in the top choice. Against the expectation: the training cross entropy fell less (-0.9% at lam 1), bsw
+T1 and the Texel cost as expected, T3 more. Candidate by the rule: lam 0.3 (`hvar\cand\mcyfit-l03.cfg`; lam 1 costs
++0.22% on the Texel test). Its main changes against the compiled weights (F0 in brackets): ewKingThreat mid -170 -> -236
+(-331), ewRookConn mid 13 -> 47 (20), ewRookHOpen mid 82 -> 101 (80), ewRookKingRank end 154 -> 104 (121), mobility mid
+N 76 -> 86, R 40 -> 52, Q 19 -> 35 (31), ewMobilityQueen end 40 -> 14 (21), ewIsolPawns mid -59 -> -91 (-82),
+ewBishopPair mid 227 -> 307 (300), ewAdvPawn6 mid -414 -> -314 (-369), ewPawnBlockP end -151 -> -239 (-250). Engine
+check: the config through `TuneSGD -X` gives the fit's numbers (bsw T1 -0.361, T3 -0.544%); against F0 the move-choice
+part is T1 -0.45, T3 -0.38% for +0.08% Texel on the bsw games.
+Run `mcyfit-l03-10k` (MEMO slot 1): SelfPlay `mcy` 587c90f (rel100 d575502 + the leaf mode; play unchanged),
+`mcyfit-l03.cfg` against `mcyfit-off.cfg` (the compiled weights), 12800 games at 10k nodes, openings 0-6399, with data.
+Smoke 80 games on mini: normal.
+Prediction (2026-12-10, before the run): +4 +- 6. Basis: it passes the joint screen of 72 (Texel -0.05% benchmark,
+-0.70% bsw; both teachers better), which at 10k passed four candidates that won and one that lost (evcomb); but it is
+fitted to both yardsticks, so their record overstates it, and pairs with both teachers better include pst40-pos (-11.7
+at 1000 nodes). Then: above +5, an SPRT at 10+0.1 [0, 5] against `r100c` with the config, and lam 0.3 against lam 0 at
+10k nodes (the move choice or the refit); 0 .. +5, lam 1 at 10k nodes (a larger step the same way) decides; below 0,
+the move-choice fit on these roots is closed (a deeper teacher or more roots before another try).
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
