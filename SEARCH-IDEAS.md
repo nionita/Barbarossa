@@ -405,6 +405,20 @@ value must be per position, not the game result (far too noisy for pairs): Stock
 score beyond the spread of the eval, and show the top pairs as boards side by side for a look by hand. The headroom
 test (53) found by a boosted model on the residuals -1.9%, mostly a scale; this looks for single missing features
 in the positions themselves. Sequential, but it may give hints that no feature proposal from reading the code gives.
+2026-12-10, `evcomb` (TUNING-HISTORY 69; user: features known from other engines or human judgement are judged in play
+and by an on-policy round, not by the loss alone): 12 features of 69 as HCE weights on branch `evcomb` from rel100 5039e61
+(86e883b, feature session): pieces with 0 / 1 safe squares (N 0, N 1, B 0, R 0, R 1), candidate passers rank 4, 5+, pawn
+behind its own passer, piece count, knights x pawns, queen against rook, the exchange. Compiled 0 (engine identical:
+eval column, perf nodes 9859234); fit with all HCE weights, PST fixed (BarbarossaTuning `evcomb` f38b501): test /
+selection -0.30% +- 0.21 / -0.39% against the compiled eval; checks: new columns = Python (0 differences), symmetry,
+perft; speed +6.0% at equal nodes (not a factor at fixed nodes; before any timed test). Smoke 80 games at 10k nodes
+on mini, normal.
+Run `evcomb-10k` (MEMO slot 1): SelfPlay `evcomb` 86e883b, `evcomb-cand.cfg` (104 values: fitted HCE + the 12) against
+`evcomb-off.cfg` (compiled), 12800 games at 10k nodes, openings 0-6399.
+Prediction (2026-12-10, before the run): +3 +- 5. Basis: `r2-both` -0.39% gave +6.8 at 10k (34), the yardstick offset
+(29) says less; the user's case (rare, large errors underrated by the loss) shows as clearly more, above +6.
+Then: above +6, an on-policy round (data with the candidate compiled, refit: do the new weights move on) and an
+SPRT at 10+0.1 with the speed cost; 0 .. +6, the on-policy round decides whether to continue; below -3, closed.
 
 ### Root best move deprioritized deeper (status: open, SPRT running)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
