@@ -517,6 +517,15 @@ fitted to both yardsticks, so their record overstates it, and pairs with both te
 at 1000 nodes). Then: above +5, an SPRT at 10+0.1 [0, 5] against `r100c` with the config, and lam 0.3 against lam 0 at
 10k nodes (the move choice or the refit); 0 .. +5, lam 1 at 10k nodes (a larger step the same way) decides; below 0,
 the move-choice fit on these roots is closed (a deeper teacher or more roots before another try).
+Learning curve (2026-12-10, while the run plays; the prediction stays): the fit on 1/4 (38k roots, 9.4k games), 1/2
+and all of the roots, subsets by game, two disjoint ones each. The held-out numbers are the same within the noise of
+the subsets: lam 0.3 bsw T1 -0.29 / -0.35% (quarters), -0.33 / -0.36% (halves), -0.36% (all), T3 -0.43 .. -0.58%,
+benchmark Texel test -0.04 .. -0.05%; lam 1 the same. Weight noise (RMS difference of the weight changes between
+disjoint subsets): quarters 6.4, halves 3.8 units at lam 0.3 (the move-choice part of the change 15.9, correlation
+between halves 0.98), so about 1.9 units for all roots; noisiest ewKingThreat mid / end (trade off against each
+other). The roots are not the limit for these 80 weights: more roots would not change the candidate; if the fit wins,
+the next steps are a deeper teacher or more freedom (PST, new terms; about 10x more values per root, the curve to be
+repeated then). BarbarossaTuning `mcy` 884ba35 (`mcy_fit.py --mcy-games`, `mcy_lc_compare.py`).
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
