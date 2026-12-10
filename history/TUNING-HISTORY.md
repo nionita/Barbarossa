@@ -1077,7 +1077,7 @@ valleys problem); piece value constants with variant builds (done differently: m
     of it, by 48 about 2-4 Elo at most, not worth an implementation now. It agrees with the headroom of 53 (about
     -0.25% left for additive terms). The trapped piece and the doubled passer are real but rare. The score test is
     now the first screen for any new term: one pass, before any fit. Open: K+P endings need a data run that keeps
-    them. Report `C:\Learn\Tune\evscan\EVSCAN-REPORT.md`; files in `C:\Learn\Tune\r100fit` (`exp-evscan-*`,
+    them. Report `EVSCAN-REPORT.md` in BarbarossaTuning (main); files in `C:\Learn\Tune\r100fit` (`exp-evscan-*`,
     `score-evscan`, `fit-ev-*`; regenerable, export 4 min with 4 workers).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
