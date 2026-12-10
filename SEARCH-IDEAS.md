@@ -42,12 +42,12 @@ experience: negative history and squared bonuses lost Elo each time.
   about 3.5M+ rows (skill `eval-term-test`).
 - Move-choice yardstick (block, 2026-12-10): candidates judged by how their eval of the leaves of all legal moves picks
   the opponents' moves in the `bsw` games; validation against 35 played pairs running on mini (prediction in the block).
-- Running (2026-12-10): MEMO slot 1 `evcomb-10k` (12 features of 69 + the fitted HCE weights against compiled, 10k nodes,
-  with data; prediction +3 +- 5, finding 70 when it ends; above +6: on-policy round + SPRT, 0 .. +6: the on-policy round
-  decides, below -3: closed); MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
+- `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
+  closed.
+- Running (2026-12-10): MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
   deeper", prediction about +1, H0). Last: `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form
   -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
-- Candidates for 1.0.0 (open): eval terms after `evcomb` (block "Eval"); time management changes A, D, B; singular
+- Candidates for 1.0.0 (open): eval terms, screened by the move-choice yardstick if it passes (block "Eval"); time management changes A, D, B; singular
   extensions; Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
@@ -427,6 +427,9 @@ Prediction (2026-12-10, before the run): +3 +- 5. Basis: `r2-both` -0.39% gave +
 (29) says less; the user's case (rare, large errors underrated by the loss) shows as clearly more, above +6.
 Then: above +6, an on-policy round (data with the candidate compiled, refit: do the new weights move on) and an
 SPRT at 10+0.1 with the speed cost; 0 .. +6, the on-policy round decides whether to continue; below -3, closed.
+Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 shards negative; finding 70). Prediction
+wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
+bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
 ### Move-choice yardstick (status: open, validation running)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
@@ -466,7 +469,8 @@ Rule met: 0.3.
 Rule: MCY on T3 becomes the screen of eval candidates before play (the Texel loss stays for fitting and for catching
 damage) if (a) 80%+ of the signs on the clear pairs (|Elo| > error) are right, over all regimes; (b) its Spearman in the
 10k regime is more negative than Texel's on the same games; (c) at least 2 of sctab, bs5, w5 - r4 are right. Only (b):
-a second look next to the Texel loss. Otherwise closed. The `evcomb` change is read before its match ends.
+a second look next to the Texel loss. Otherwise closed. The `evcomb` change was meant to be read before its match
+ended; the match ended first (-6.0, 70), so `evcomb` is one more played pair, not a blind prediction.
 Then, if adopted: the features of 69 screened by MCY; a fit on the move choice (the export is linear in the weights, so
 the gradient of the cross entropy comes from the feature columns; MCY + Texel jointly); a deeper own search as a third
 teacher (T2).

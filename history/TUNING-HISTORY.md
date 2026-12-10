@@ -64,6 +64,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 67 | The blind-spot weights of 59 (x5, `bsw-bs5-w.cfg`) in play: gauntlet of `r100b` compiled and `r100b` with the config against MagicTree, GreKo 2026, Pluto, Cadence at 10+0.1 (MEMO, `bsw-g1`, `bsw-g2`, 9000 games, the same openings for both versions) | against the opponents compiled 32.4% (-128.1 +- 9.4), bs5 30.8% (-140.5 +- 9.6); bs5 - compiled -12.5 +- 12.8 on 4000 paired games; head-to-head bs5 47.6% (-16.7 +- 16.6); bs5 better only against Pluto | the blind loss (-19%) does not turn into Elo, it costs about 12-17; the blind spots against Stockfish are no lever against engines of this level; the blind-spot terms (60, 62) stay closed |
 | 68 | Drop sweep of the 40 HCE weights (user: local optima?), each dropped and the others refitted on the benchmark of 40, PST refits for space and the 13 cheapest | no drop gains on both halves; costs `ewPassPawnLev` +4.6% test, king place pawns, rook and knight mobility, king safety +0.7 .. +0.9%, space +0.18% (with the PST +0.02%), the 13 cheapest together +0.20% | no local optimum in the weights; every term carries something; the on-policy fixed point needs new data to test |
 | 69 | New eval feature candidates by a score test (user's and a GM's ideas, 2026-12-10, `evscan`): unopposed and candidate pawns, passer distance, low mobility, quiet and safe checks, pins and defence, forks, K+P king distance; plus `comb` (49) and `imb` (43) | each new set -0.01 .. -0.07% test beyond the weight refit; best combination with `comb` + `imb` -0.42% +- 0.22 test / -0.19% sel (new sets add -0.10%); K+P: 0 rows in the benchmark | below the bar, not implemented; the score test (`hv_score.py`) predicts the real fits and is the screen for later candidates |
+| 70 | Twelve features of 69 in the engine (`evcomb`: pieces with 0 / 1 safe squares, candidate passers, pawn behind its passer, piece count, knights x pawns, queen against rook, the exchange), all HCE weights refitted with them, PST fixed | test -0.30% +- 0.21 / selection -0.39% against compiled; 10k nodes against compiled (MEMO, 12800 games) **-6.0 +- 5.0**, all 4 shards negative; prediction +3 +- 5 wrong | a loss gain near the noise floor turns into a loss in play again (56, 67); closed by the rule of the register (below -3), no on-policy round |
 | 71 | Off-policy positions with own search labels: 299k chilo positions labelled by `r100c` at depth 7, blended with the result (q 0.5, kq 105), fitted alone (F1) and with the benchmark (F2), PST fixed, judged on the benchmark with game results | F2 +0.014% +- 0.029 against the plain refit F0 (-0.083% against compiled); F1 +0.78% worse than compiled at the same k; no phase gains, late end games neither | the off-policy rows add nothing to the on-policy benchmark; no match; closed |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
@@ -1080,6 +1081,24 @@ valleys problem); piece value constants with variant builds (done differently: m
     now the first screen for any new term: one pass, before any fit. Open: K+P endings need a data run that keeps
     them. Report `EVSCAN-REPORT.md` in BarbarossaTuning (main); files in `C:\Learn\Tune\r100fit` (`exp-evscan-*`,
     `score-evscan`, `fit-ev-*`; regenerable, export 4 min with 4 workers).
+70. Twelve features of 69 in the engine (2026-12-10; the user: features known from other engines or human judgement
+    are judged in play and by an on-policy round, not by the loss alone). Branch `evcomb` (local, 86e883b from rel100
+    5039e61, feature session): pieces with 0 / 1 safe squares (knight 0 and 1, bishop 0, rook 0 and 1), candidate
+    passers on rank 4 and 5+, pawn behind its own passer, piece count, knights x pawns, queen against rook, the
+    exchange, as HCE weights compiled at 0 (engine identical: eval column, perf nodes 9859234). Fit of all HCE weights
+    with the 12 on the benchmark of 40, PST fixed (BarbarossaTuning `evcomb` f38b501): test / selection -0.30% +- 0.21 /
+    -0.39% against the compiled eval. Checks: new columns = Python (0 differences), symmetry, perft; the build is 6.0%
+    slower at equal nodes (not in a fixed-node match).
+    Match: SelfPlay `evcomb` at 10k nodes, `evcomb-cand.cfg` (fitted HCE + the 12) against `evcomb-off.cfg`
+    (compiled), 12800 games, openings 0-6399, 4 shards, MEMO slot 1, 2026-12-10, with data of both players:
+    **-6.0 +- 5.0** (49.1%, W/D/L 4390 / 3798 / 4612; shards -6.6, -3.9, -12.2, -1.4).
+    Prediction (register, before the run): +3 +- 5; wrong, the result lies below its interval.
+    Reading: the candidate's loss gain (-0.30%, the size of the noise floor of 55) turns into a loss in play, as the
+    scale table (56: -0.87%, -15.6) and the blind-spot weights (67: benchmark +0.10%, -12.5) did; together with 34
+    (`r2-both` -0.39%, +6.8) the Texel test loss does not rank candidates of this size, not even by sign. The
+    match does not separate the features from the refit of the 40 weights that came with them. In timed play the
+    6% speed cost would come on top. By the rule of the register (below -3) closed, no on-policy round; `evcomb`
+    stays local. Results `C:\Learn\Data\results\memo\evcomb-10k`.
 71. Off-policy positions with own search labels (2026-12-10; the user's question how off-policy learning of RL applies
     here; design and prerequisites in the register block of the same name). 298,609 chilo positions (`chilo-g4`,
     every 660th row, 24 game-disjoint shards, deduplicated, benchmark positions dropped; tools on BarbarossaTuning
