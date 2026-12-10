@@ -40,6 +40,8 @@ experience: negative history and squared bonuses lost Elo each time.
   known from other engines or human judgement are implemented, fitted and played, then judged after an on-policy round,
   not rejected on the loss alone. Off-policy positions with own search labels: no gain (71, closed). A PST refit needs
   about 3.5M+ rows (skill `eval-term-test`).
+- Move-choice yardstick (block, 2026-12-10): candidates judged by how their eval of the leaves of all legal moves picks
+  the opponents' moves in the `bsw` games; validation against 35 played pairs running on mini (prediction in the block).
 - Running (2026-12-10): MEMO slot 1 `evcomb-10k` (12 features of 69 + the fitted HCE weights against compiled, 10k nodes,
   with data; prediction +3 +- 5, finding 70 when it ends; above +6: on-policy round + SPRT, 0 .. +6: the on-policy round
   decides, below -3: closed); MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
@@ -425,6 +427,49 @@ Prediction (2026-12-10, before the run): +3 +- 5. Basis: `r2-both` -0.39% gave +
 (29) says less; the user's case (rare, large errors underrated by the loss) shows as clearly more, above +6.
 Then: above +6, an on-policy round (data with the candidate compiled, refit: do the new weights move on) and an
 SPRT at 10+0.1 with the speed cost; 0 .. +6, the on-policy round decides whether to continue; below -3, closed.
+
+### Move-choice yardstick (status: open, validation running)
+2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
+while many HCE engines are hundreds of Elo stronger). Why: the Texel test loss gates changes it cannot resolve. Elo per
+1% of loss varies by more than 10 x (`r2-both` -0.39% gave +6.8 at 10k, 34; `sctab` -0.87% gave -15.6, 56; detuned
++0.76% gave -7.4, 48), every feature test of 41 .. 69 landed between -0.01 and -0.5% with a noise floor of about
++-0.15% (55), and the loss rewards absolute prediction (scales: 53, 54, 56) where play needs the order of sibling moves.
+An older attempt at move choice: `Main/MMTO.hs` (2015, disabled in the cabal; reference moves, 1-ply + QS per move, an
+ASA optimizer), outcome not recorded; this time a yardstick first, a fit only if it ranks like play.
+Yardstick (MCY): for a root and a teacher move, the leaves of all legal moves (SelfPlay `--move-leaves`, branch `mcy`
+587c90f, local: per move the root search restricted to it, depth 1, the leaf where the PV's static eval was taken, as
+in the Origin line; search untouched, perf nodes 9859234), each candidate's eval of these leaves (`TuneSGD -X -c`,
+the exact eval, the engine's own rounds to 4 cp), value of a move = its leaf eval from the root mover's side; loss =
+cross entropy of the teacher's move under a softmax of the values / T, T fitted per candidate; also the top-1
+agreement. Teachers in the `bsw` gauntlet (67, the compiled `r100b` side, 4000 games, never in a fit): T3 the
+opponents' moves (MagicTree, GreKo, Pluto, Cadence, about +130 Elo above `r100b`), independent of our eval, the
+primary; T1 `r100b`'s own moves, secondary: it favours evals close to `r100b`, so every candidate built on it (sctab,
+det, bs5, evcomb) tends to look worse on T1. Roots: every 4th search / opponent move, not in check, 2+ legal
+moves, |score| <= 400 (T1 own root score, T3 the opponent's), deduplicated: T1 56.8k, T3 38.7k, about 30 moves each.
+Texel on the same games for the comparison: the joined leaves `uw1`, `uw2` (227k), offset and scale per opponent run,
+fitted on one half of the games and measured on the other, both ways. Paired changes against the base in % of the base
+loss, 95% by a bootstrap over games. Tools BarbarossaTuning branch `mcy` (`mcy_roots.py`, `mcy_leaves.py`,
+`mcy_texel.py`, `mcy_eval.py`); work folder `C:\Learn\Tune\mcy-data` (roots, leaves, exports, `cands.csv`,
+`pairs.csv`).
+Validation set: 33 candidate evals in 35 pairs with Elo measured in play (TUNING-HISTORY 25 .. 67): 1000 nodes with
+the search of `nopr` (7: pst40, pst40-pos, self-pst, self-both, sp-tuned, sp-pst, sp-both), 1000 nodes (5: pstf, clin,
+cpow, det2, det4), 10k nodes (17: pstf, clin, cpow, K20, K40, r4, w5, w15, esimp, det2, det4, sctab and its 4 parts),
+timed (4: pstf, clin, w5, bs5), w5 - r4 (derived) and `evcomb` (running, 70). Every pair on one build (its base
+config checked: identical evals on 3.9k leaves). Left out: `r2-both` (34; the deployed `fold` build matches neither its
+base nor it), `scale-pow` and `scale-cap-lin` (their tables were build defaults of that time).
+Smoke (500 T1 roots, before this entry): agreement 36.7%, T 46 cp; the sctab table +0.97% (+0.07 .. +1.76) on T1, the
+sign of play, but on T1.
+Prediction (2026-12-10, before the full run): agreement T1 35 .. 40%, T3 30 .. 35%; changes of 0.1 .. 1% for the 10k
+pairs, 1 .. 3% for pstf and self-both. 10k regime: Spearman of the T3 change with the Elo about -0.5, Texel on the same
+games about -0.3. Named pairs right on T3 (a worse loss where play lost): sctab 0.6, bs5 0.6, w5 better than r4 0.65.
+Rule met: 0.3.
+Rule: MCY on T3 becomes the screen of eval candidates before play (the Texel loss stays for fitting and for catching
+damage) if (a) 80%+ of the signs on the clear pairs (|Elo| > error) are right, over all regimes; (b) its Spearman in the
+10k regime is more negative than Texel's on the same games; (c) at least 2 of sctab, bs5, w5 - r4 are right. Only (b):
+a second look next to the Texel loss. Otherwise closed. The `evcomb` change is read before its match ends.
+Then, if adopted: the features of 69 screened by MCY; a fit on the move choice (the export is linear in the weights, so
+the gradient of the cross entropy comes from the feature columns; MCY + Texel jointly); a deeper own search as a third
+teacher (T2).
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
