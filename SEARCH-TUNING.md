@@ -311,3 +311,14 @@ Reading: a broad cut of the reductions costs about its nodes and more (+15.6% no
 does not absorb it, and the improving nodes are not where the reductions go wrong. As with the LMR start and level forms
 that reduced less (S33, S34), the reductions in Barbarossa are at their local optimum on broad conditions.
 Results in `C:\Learn\Data\results\memo\improving-lmr1-r100c-tc10`.
+
+**S94.** `improving`, futility form at 10+0.1 (2026-12-10): futility margin 30 wider in improving nodes (`-p epImpFut=30`,
+fewer quiet moves pruned there), perf nodes +4.9% at depth 10. SPRT [0, 5] on MEMO slot 1, hash 16, `improving` fast
+(f69b39d) as `improving-fut30` against `r100c`, openings from 72981.
+Prediction (register, before the run): -1, H0 (75 : 25).
+Result: -4.1 +- 6.5 (5362 games, W/D/L 1416 / 2467 / 1479, pentanomial 169 / 683 / 1034 / 632 / 163), H0 after 11.8 h.
+Prediction right for the decision, a bit high; the value is what the node rule gives (+4.9% nodes, about -4).
+Reading: a wider futility margin where the static score rises buys nothing for its nodes; with S92 (RFP form) and S93
+(LMR form) no lever of the improving flag gains. `improving` is closed; the branch stays (the flag is a tool for a later
+late move pruning try).
+Results in `C:\Learn\Data\results\memo\improving-fut30-r100c-tc10`.

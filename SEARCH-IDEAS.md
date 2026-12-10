@@ -35,8 +35,9 @@ experience: negative history and squared bonuses lost Elo each time.
 - Eval phase (2026-12-03 .. 04, block "Eval"; TUNING-HISTORY 46 .. 67): no gain in play. Tangent steps of passed pawns
   and king attack at their optimum (detune test: the loss is a fair guide), new terms below the bar, scale table
   `sctab` -15.6 (every part loses), blind-spot weights `bsw` -12.5 against stronger engines. Closed for now.
-- Running (2026-12-10): nothing; MEMO free. Last: `lmrkp` -6.6 H0 (S91, king pressure closed for the search too),
-  `improving` RFP form -9.6 H0 (S92; futility and LMR forms open). Boxes m3a, m3b off since 2026-11-21 (lab
+- Running (2026-12-10): MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
+  deeper"); slot 1 free. Last: `lmrkp` -6.6 H0 (S91, king pressure closed for the search too), `improving` closed (RFP
+  form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0). Boxes m3a, m3b off since 2026-11-21 (lab
   `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; `improving`; singular extensions;
   Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
@@ -110,7 +111,7 @@ games, 5+3; then a gauntlet at 4+1. User: many earlier attempts failed badly; th
 GUI (2026-11-21): much better at 60+1, good at 4m+2, maybe not aggressive enough there. Second lever: stop at a stable mate
 score (6% of the time at 4+1). 0.9.0: "Time management at long time controls".
 
-### `improving` (status: open)
+### `improving` (status: closed, all three forms H0: S92, S93, S94; branch kept)
 Not built; `staticScore` two plies back is on `stack`, so cheap. Also the condition for a new try of late move pruning.
 2026-12-09, building (the user): branch `improving` (local, worktree `C:\Learn\Tune\improving`, from rel100 4ce15dc),
 feature session. Flag: static score above the one two plies back (in check: not improving; two back in check: four back;
@@ -153,6 +154,8 @@ If either reaches H1: a fixed match at 60+1. If both H0: `improving` closed (bra
 later late move pruning try).
 Result LMR form (S93, 2026-12-10): -19.4 +- 11.9 in 1648 games, H0 (prediction -3: right for the decision, far too
 high). The futility form still runs (slot 1).
+Result futility form (S94, 2026-12-10): -4.1 +- 6.5 in 5362 games, H0 (prediction -1: right for the decision, a bit high).
+All three forms H0: `improving` closed; the branch `improving` stays (f69b39d, the flag for a later late move pruning try).
 
 ### Singular extensions (status: open)
 Not built; needs good ordering and TT (both done in 0.9.0).
