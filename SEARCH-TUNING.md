@@ -300,3 +300,14 @@ Reading: the narrower RFP in improving nodes costs more than its 7% nodes bring,
 S90 at d1, d2; S85 at d3 .. d6). The improving split does not make narrower margins safe here. The forms in the other
 direction remain: futility wider when improving (`epImpFut`, prunes less) and less LMR when improving (`epImpLmr`).
 Results in `C:\Learn\Data\results\memo\improving-rf20-r100c-tc10`.
+
+**S93.** `improving`, LMR form at 10+0.1 (2026-12-10): one ply less reduction in improving nodes (`-p epImpLmr=1`, 60% of
+the nodes), perf nodes +15.6% at depth 10. SPRT [0, 5] on MEMO slot 2, hash 16, `improving` fast (f69b39d) as
+`improving-lmr1` against `r100c`, openings from 82981.
+Prediction (register, before the run): -3, H0 (80 : 20).
+Result: -19.4 +- 11.9 (1648 games, W/D/L 393 / 770 / 485, pentanomial 68 / 213 / 330 / 169 / 44), H0 after 3.7 h.
+Prediction right for the decision, far too high.
+Reading: a broad cut of the reductions costs about its nodes and more (+15.6% nodes, -19 Elo); the adaptive LMR level
+does not absorb it, and the improving nodes are not where the reductions go wrong. As with the LMR start and level forms
+that reduced less (S33, S34), the reductions in Barbarossa are at their local optimum on broad conditions.
+Results in `C:\Learn\Data\results\memo\improving-lmr1-r100c-tc10`.

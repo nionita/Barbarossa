@@ -151,6 +151,8 @@ start and level forms that reduced less lost (S33, S34; PV 1 -6.7). For: in Stoc
 standard gain, and LMR changes act more with depth (10+0.1 understates).
 If either reaches H1: a fixed match at 60+1. If both H0: `improving` closed (branch kept; the flag stays a tool for a
 later late move pruning try).
+Result LMR form (S93, 2026-12-10): -19.4 +- 11.9 in 1648 games, H0 (prediction -3: right for the decision, far too
+high). The futility form still runs (slot 1).
 
 ### Singular extensions (status: open)
 Not built; needs good ordering and TT (both done in 0.9.0).
