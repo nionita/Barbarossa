@@ -466,6 +466,16 @@ come. (4) The large cp scores are no bug: they are the known wins against a lone
 + material + progress, at most 19650 < evalMax 19744 < mateScore 20000; a mate is printed as `score mate n` only at
 exactly +-20000). In the 20k smoke 1447 labels (7%) reach +-3000: found mates (`mate n`) and 228 lone-king wins;
 `hv_fit` drops |score| > 2000 anyway. Correction of the line above: not beyond the mate range.
+2026-12-10, run (mini): 298,609 chilo positions sampled (every 660th row, 24 game-disjoint shards; dropped 1,274
+duplicates, 49 benchmark positions, 189 without legal moves), labelled by `r100c` at depth 7 with `--keep-hash`, 4
+workers (`c300-r100c-d7`). Fits (the off-policy rows with the blend q 0.5, kq 105, the benchmark rows with q 0; PST
+fixed; judged on the benchmark halves with q 0, game results only; needs `hv_fit` options per-source q and
+validation q, in work on `offpol`): F1 off-policy rows alone, F2 benchmark + off-policy rows, against the plain
+refit F0 (-0.083% test against the compiled eval, finding 40).
+Prediction (2026-12-10, before the fits): F1 worse than the compiled eval on the benchmark test (+0.2 .. +0.5%: other
+positions, a self-referential label); F2 about the plain refit (0 +- 0.1% against F0), below the bar. If F2 gains
+more than -0.2% against F0, a 10k-node match; the late end games (phase 200+, 18.7% in chilo against 12.9%) are where
+a gain would show first (test loss by phase).
 Judging: `hv_fit` uses its `-q` for the validation too; the candidate must be judged on the benchmark test half with
 q = 0 (game results only), as a config through `hv_cand_eval.py` or a second evaluation without the blend.
 
