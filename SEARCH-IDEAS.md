@@ -458,6 +458,14 @@ position took 3k instead of 10k nodes; the labeller resizes the hash twice per p
 position without legal moves (`info string empty pv` only; a GUI would wait); labels repeat only to about 10% of
 the positions (node counts differ 1-10% between fresh processes; mean 2.6 cp, 6 in 2000 by more than 100 cp);
 cp scores beyond the mate range (`cp 18288`, clamped to +-3000).
+2026-12-10, discussed with the user: (1) the hash over `ucinewgame` is no problem for the labels (a reused entry is
+a correct one for the engine; the labels are not repeatable anyway): label with `--keep-hash`. (2) No `bestmove`
+without legal moves: the labeller labels those positions itself before the engine (python-chess), with a safety net
+on `info string empty pv`; the sampler drops them. (3) The labels differ by the random history init: taken as they
+come. (4) The large cp scores are no bug: they are the known wins against a lone king (`Eval/Core.hs`: lkBase 10000
++ material + progress, at most 19650 < evalMax 19744 < mateScore 20000; a mate is printed as `score mate n` only at
+exactly +-20000). In the 20k smoke 1447 labels (7%) reach +-3000: found mates (`mate n`) and 228 lone-king wins;
+`hv_fit` drops |score| > 2000 anyway. Correction of the line above: not beyond the mate range.
 Judging: `hv_fit` uses its `-q` for the validation too; the candidate must be judged on the benchmark test half with
 q = 0 (game results only), as a config through `hv_cand_eval.py` or a second evaluation without the blend.
 
