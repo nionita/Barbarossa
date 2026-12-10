@@ -420,7 +420,7 @@ Prediction (2026-12-10, before the run): +3 +- 5. Basis: `r2-both` -0.39% gave +
 Then: above +6, an on-policy round (data with the candidate compiled, refit: do the new weights move on) and an
 SPRT at 10+0.1 with the speed cost; 0 .. +6, the on-policy round decides whether to continue; below -3, closed.
 
-### Off-policy positions with own search labels (status: open, tools built, ready to label)
+### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
 (deterministic engines: the ratios pi/b are 0 or infinite, no MultiPV); the bootstrap form is: positions from any
 source, labelled by Barbarossa's own search, independent of who reached them. Tried so far: off-policy positions and
@@ -478,6 +478,12 @@ more than -0.2% against F0, a 10k-node match; the late end games (phase 200+, 18
 a gain would show first (test loss by phase).
 Judging: `hv_fit` uses its `-q` for the validation too; the candidate must be judged on the benchmark test half with
 q = 0 (game results only), as a config through `hv_cand_eval.py` or a second evaluation without the blend.
+2026-12-10, result (finding 71 in `history/TUNING-HISTORY.md`): labelling 5518 s (54 positions/s, 21k nodes each).
+Test against the compiled eval, game results only: F0 -0.083%, F2 -0.069% (against F0 +0.014% +- 0.029%), F1 +0.78%
+at the same k. Prediction: F2 right, F1 worse than the +0.2 .. +0.5% predicted. By phase no gain beyond noise, the late
+end games (200+) -0.13% against F0's -0.07% (+-0.35%). No 10k match (bar -0.2% against F0). Closed: off-policy
+positions with own depth-7 labels add nothing to the on-policy benchmark; more rows or deeper labels not worth MEMO
+hours without a hint in the phase split.
 
 ### Root best move deprioritized deeper (status: open, SPRT running)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a

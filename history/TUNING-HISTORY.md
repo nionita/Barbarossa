@@ -64,6 +64,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 67 | The blind-spot weights of 59 (x5, `bsw-bs5-w.cfg`) in play: gauntlet of `r100b` compiled and `r100b` with the config against MagicTree, GreKo 2026, Pluto, Cadence at 10+0.1 (MEMO, `bsw-g1`, `bsw-g2`, 9000 games, the same openings for both versions) | against the opponents compiled 32.4% (-128.1 +- 9.4), bs5 30.8% (-140.5 +- 9.6); bs5 - compiled -12.5 +- 12.8 on 4000 paired games; head-to-head bs5 47.6% (-16.7 +- 16.6); bs5 better only against Pluto | the blind loss (-19%) does not turn into Elo, it costs about 12-17; the blind spots against Stockfish are no lever against engines of this level; the blind-spot terms (60, 62) stay closed |
 | 68 | Drop sweep of the 40 HCE weights (user: local optima?), each dropped and the others refitted on the benchmark of 40, PST refits for space and the 13 cheapest | no drop gains on both halves; costs `ewPassPawnLev` +4.6% test, king place pawns, rook and knight mobility, king safety +0.7 .. +0.9%, space +0.18% (with the PST +0.02%), the 13 cheapest together +0.20% | no local optimum in the weights; every term carries something; the on-policy fixed point needs new data to test |
 | 69 | New eval feature candidates by a score test (user's and a GM's ideas, 2026-12-10, `evscan`): unopposed and candidate pawns, passer distance, low mobility, quiet and safe checks, pins and defence, forks, K+P king distance; plus `comb` (49) and `imb` (43) | each new set -0.01 .. -0.07% test beyond the weight refit; best combination with `comb` + `imb` -0.42% +- 0.22 test / -0.19% sel (new sets add -0.10%); K+P: 0 rows in the benchmark | below the bar, not implemented; the score test (`hv_score.py`) predicts the real fits and is the screen for later candidates |
+| 71 | Off-policy positions with own search labels: 299k chilo positions labelled by `r100c` at depth 7, blended with the result (q 0.5, kq 105), fitted alone (F1) and with the benchmark (F2), PST fixed, judged on the benchmark with game results | F2 +0.014% +- 0.029 against the plain refit F0 (-0.083% against compiled); F1 +0.78% worse than compiled at the same k; no phase gains, late end games neither | the off-policy rows add nothing to the on-policy benchmark; no match; closed |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1079,6 +1080,28 @@ valleys problem); piece value constants with variant builds (done differently: m
     now the first screen for any new term: one pass, before any fit. Open: K+P endings need a data run that keeps
     them. Report `EVSCAN-REPORT.md` in BarbarossaTuning (main); files in `C:\Learn\Tune\r100fit` (`exp-evscan-*`,
     `score-evscan`, `fit-ev-*`; regenerable, export 4 min with 4 workers).
+71. Off-policy positions with own search labels (2026-12-10; the user's question how off-policy learning of RL applies
+    here; design and prerequisites in the register block of the same name). 298,609 chilo positions (`chilo-g4`,
+    every 660th row, 24 game-disjoint shards, deduplicated, benchmark positions dropped; tools on BarbarossaTuning
+    branch `offpol` 71e2175, 2ac92b5, local), labelled by `r100c` at depth 7 (21k nodes per position, 5518 s with 4
+    workers on mini, 54 positions/s), exported with `TuneSGD-rel100 -X` (all rows linear). Fits on the benchmark of
+    40, PST fixed, judged on the benchmark halves with game results only (`--val-q 0`): F0 the plain weight refit;
+    F1 the off-policy rows alone (`-q 0.5 --kq 105`, one offset and k: a validation source must have its own offset
+    from the training); F2 benchmark + off-policy rows (`--q-src '^c300=0.5'`, offset and k per source).
+    Prediction (register, before the fits): F1 +0.2 .. +0.5% worse than compiled, F2 0 +- 0.1% against F0.
+    Result (test, against the compiled eval): F0 -0.083% (as 40); F2 -0.069%, against F0 +0.014% +- 0.029% (95% by
+    game blocks); F1 +0.78% against the compiled eval at the same k (k 135 of the off-policy target; the compiled
+    eval at that k is already +1.6% against its benchmark k 92.5). The off-policy source gets k 135 and offset 9.6
+    in F2 (the benchmark sources 90 .. 165, offsets -2 .. 3). By phase (test, against compiled; F0 / F2; 95% about
+    +-0.2 .. +-0.4%): 0-49 -0.06 / +0.06%, 50-99 -0.21 / -0.19%, 100-149 +0.09 / +0.07%, 150-199 -0.17 / -0.11%,
+    200+ (late end games) -0.07 / -0.13%: no phase gains beyond noise, the end games not either.
+    Reading: F2 as predicted, F1 worse than predicted. Search labels on positions the engine does not reach teach
+    weights that fit those positions (and the search's view of them) and not the engine's own games; added to the
+    benchmark they are absorbed by their own offset and k and change nothing. No 10k match (the bar for it was -0.2%
+    against F0). The coverage argument (K+P endings, late end games) shows no effect at 300k rows; more rows or
+    deeper labels would cost hours of MEMO for a gain the phase split does not hint at. Files in
+    `C:\Learn\Tune\offpol-data` (`c300-r100c-d7`, `exp-c300-train`, `fit-F0`, `fit-F1`, `fit-F2`; the labels are not
+    regenerable exactly: the UCI search is not deterministic).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
