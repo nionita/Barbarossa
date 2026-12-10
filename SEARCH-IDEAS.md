@@ -485,6 +485,15 @@ next candidates: "Texel better and T3 not worse" passes w5, w15, esimp, sp-both 
 bs5, det, cpow and also clin, r4. The capture moves show the trade errors (sctab +2.9%, bs5 +4.1% on T3). Next, if
 pursued: T2 (deep own search on the opponents' positions) as a teacher without either home bias; the MCY gradient in
 the fit. The `mcy` branches (SelfPlay `--move-leaves`, the tools) stay local until the user decides.
+Fit on move choice + Texel (2026-12-10, the user's choice after 72; written before the fit). Objective L = Ltex / Ltex0
++ lam Lmcy / Lmcy0, both relative to the compiled eval: Ltex the plain weight refit of 40 (benchmark, offset and k per
+source, PST fixed), Lmcy the cross entropy of `r100b`'s own move (its search in the benchmark games at 10+0.1 and 20+0.2,
+about depth 10) under softmax(leaf eval / T) on 153k roots of the same games (every 12th search, about 4.6M leaves),
+T free. All 80 HCE weights free, lam path 0 (= F0 of 71), 0.1, 0.3, 1, 3, 10. Judged on games not in the fit: the
+benchmark test half (Texel), the `bsw` games (Texel on their leaves, MCY with T1 and T3). Expectation: lam 0 gives F0
+(test -0.08%); with lam > 0 the training cross entropy falls 1 .. 3%, bsw T1 -0.5 .. -2%, T3 less (-0.2 .. -1%); the
+Texel test costs grow with lam, about +0.1 .. +0.3% at lam 1. Candidate: the largest lam with bsw T1 and T3 better and
+the benchmark Texel test no worse than +0.15% (the joint screen of 72); then a prediction and a match at 10k nodes.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
