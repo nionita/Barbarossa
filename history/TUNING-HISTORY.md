@@ -1083,7 +1083,7 @@ valleys problem); piece value constants with variant builds (done differently: m
 71. Off-policy positions with own search labels (2026-12-10; the user's question how off-policy learning of RL applies
     here; design and prerequisites in the register block of the same name). 298,609 chilo positions (`chilo-g4`,
     every 660th row, 24 game-disjoint shards, deduplicated, benchmark positions dropped; tools on BarbarossaTuning
-    branch `offpol` 71e2175, 2ac92b5, local), labelled by `r100c` at depth 7 (21k nodes per position, 5518 s with 4
+    branch `offpol` 71e2175, 2ac92b5, merged into main), labelled by `r100c` at depth 7 (21k nodes per position, 5518 s with 4
     workers on mini, 54 positions/s), exported with `TuneSGD-rel100 -X` (all rows linear). Fits on the benchmark of
     40, PST fixed, judged on the benchmark halves with game results only (`--val-q 0`): F0 the plain weight refit;
     F1 the off-policy rows alone (`-q 0.5 --kq 105`, one offset and k: a validation source must have its own offset
