@@ -420,6 +420,30 @@ Prediction (2026-12-10, before the run): +3 +- 5. Basis: `r2-both` -0.39% gave +
 Then: above +6, an on-policy round (data with the candidate compiled, refit: do the new weights move on) and an
 SPRT at 10+0.1 with the speed cost; 0 .. +6, the on-policy round decides whether to continue; below -3, closed.
 
+### Off-policy positions with own search labels (status: open, prerequisites missing)
+2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
+(deterministic engines: the ratios pi/b are 0 or infinite, no MultiPV); the bootstrap form is: positions from any
+source, labelled by Barbarossa's own search, independent of who reached them. Tried so far: off-policy positions and
+labels (chilo, 1-26: failed), own positions with Stockfish labels (16-18: no gain), own positions with own scores (q
+mixes, 65 roots): the combination off-policy positions + own search labels is untried. Why it might help: coverage
+(positions the engine never reaches cannot be learned on-policy: K+P endings, 69, have 0 rows in the benchmark; the
+blind set, 58) and less noisy labels than a game result. Risks: function approximation + bootstrapping + off-policy
+data ("deadly triad", instability); the eval fits its own fixed point: blend with the result (q 0.3 .. 0.5, kq about
+105 from 66).
+Test: 300k .. 1M positions sampled from chilo (`chilo-g4`, fen,score,result; result -1/0/1) and later the opponents'
+moves of the engine games (`ug-*` PGNs), deduplicated against the benchmark; labelled by a frozen base (`r100c`) at a
+fixed depth; export (TuneSGD -X, the label in the score column), `hv_fit.py -q <q> --kq 105`, PST fixed, judged on
+the on-policy benchmark test half (result labels), then a 10k-node match; compare with the same fit on the
+benchmark alone.
+Prerequisites (checked 2026-12-10): there: positions, export, the blended fit, the benchmark, the 10k match. Missing:
+(a) the labeller: `rescore_sf.py` drives only Stockfish: no engine arguments (Barbarossa needs `-l 5`), its info
+regex expects `info depth .. score`, Barbarossa writes `info score cp .. depth ..`; (b) Barbarossa ignores `go nodes`
+(UCI: a `go nodes 10000` searched 1.6M nodes until stopped, r100c), so labels by depth, or a node limit in the UCI
+`go` (a fix of its own; also matters for any node-limited fastchess match); (c) a sampler: chilo rows to sampled
+*-filt.csv (result mapped to 0/1/2, every k-th position, dedup), opponent positions from the PGNs. Cost: r100c at
+about 590k nps; at about 20k nodes per position 300k positions take about 45 min with 4 workers on mini, 1M or deeper
+labels go to MEMO (one slot, 4 workers).
+
 ### Root best move deprioritized deeper (status: open, SPRT running)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
 stability bias. Form `epHRoot=3`, a perf diagnostic first, then SPRT [0, 5]. 0.9.0: "Root best move deprioritized deeper".
