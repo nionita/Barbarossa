@@ -403,9 +403,20 @@ score beyond the spread of the eval, and show the top pairs as boards side by si
 test (53) found by a boosted model on the residuals -1.9%, mostly a scale; this looks for single missing features
 in the positions themselves. Sequential, but it may give hints that no feature proposal from reading the code gives.
 
-### Root best move deprioritized deeper (status: open)
+### Root best move deprioritized deeper (status: open, SPRT running)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
 stability bias. Form `epHRoot=3`, a perf diagnostic first, then SPRT [0, 5]. 0.9.0: "Root best move deprioritized deeper".
+2026-12-10, built: branch `hrootw` from rel100 1214aff (feature session), ee18930 identity, 2972d03 `epHRoot` (compiled 0 =
+as before, overflow included; 3 = the two root history updates, a new best move and a fail high in the aspiration window,
+set the entry to `maxBound`, sorted last among the quiet moves, without halving the table; later cuts below the root
+subtract from it, no overflow). Perf nodes (tests.fen, depth 10): off 9859234 (= rel100), 3: 9969268 (+1.1%); perft
+start position d5 4865609. The diagnostic of B's reads below the root was not made (the perf nodes say little, S20).
+Smoke at 10+0.1 against `r100c`: 16 games, all normal terminations.
+Prediction (2026-12-10, before the run): about +1, H0 (65:35). Basis: S29, both fixes of the overflow about -4 against the
+bug (about 1.5 sigma together); form 3 keeps the bug's "worst" half every iteration and drops the "best" half and the
+halving, so if the stability bias is real it gains a little, of the size of that noise. Run: `hrootw-h3-r100c-tc10`, SPRT
+[0, 5] at 10+0.1, hash 16, `hrootw` fast 2972d03 as `hrootw-h3` (`-p epHRoot=3`) against `r100c`, MEMO slot 2.
+If H0: the idea is closed, the overflow stays (S29). If H1: a fixed match at 60+1.
 
 ### LMR: mate escape (status: open)
 Less or no LMR where alpha is a being-mated score. Measure on a mate-escape test set, then SPRT [-3, 2]. 0.9.0: "LMR: mate escape".
