@@ -70,7 +70,10 @@ and only the winners are written in Haskell. The general method of the fits: ski
   gain after a refit, `g' S^-1 g / 2` with the Schur complement `S` (`TUNING-REVIEW.md` 6).
 - Shapes (thresholds, distances, tables) are scanned as a few variants, chosen on the selection loss. Values of
   linear features are not guessed: the fit gives them.
-- Fit weights and new features with the PST fixed (`--models hce,hce-tuned`); the PST overfits on this data (40).
+- Fit weights and new features with the PST fixed (`--models hce,hce-tuned`); the PST overfits on this data (40:
+  1.6M training rows of 22 mixed sources, best ridge at the edge of the grid). The 0.8.0 joint fit did not (28: 3.5M
+  rows of one engine's self-play; 36: 2.0M, no overfit but no gain). A PST refit in the next loop needs about 3.5M+
+  rows, or a stronger ridge than the grid of 40 (user, 2026-12-10).
 
 ## 4. The bar
 
@@ -78,6 +81,12 @@ and only the winners are written in Haskell. The general method of the fits: ski
   0.1-0.2% from noise alone (40). Interval by game blocks: `hv_cand_eval.py`.
 - A gain in play needs about -0.8 .. -1% test loss (yardstick offset, finding 29): the drawishness scale gave -2.0%
   and +4 Elo timed (37), the engine games x5 -2.2 .. -2.8% and +27 (38). Below the bar: record, do not implement.
+- Below the bar is enough to reject an exotic idea with no or a weak signal. An idea that works in other engines or
+  comes from human judgement may still be implemented, fitted and played (user, 2026-12-10): the loss is measured
+  on PV leaves of an engine without the term (rare, large errors average away; the term changes which positions
+  the search reaches), so judge it by a match and by an on-policy round (data with the term compiled, refit: do
+  the new weights move further in the same direction, does the gain grow), before rejecting it (first: `evcomb`,
+  finding 69's features).
 - The bar is necessary, not sufficient: a scale table by material (54, -0.87%) lost -15.6 +- 6.4 at 10k nodes (56).
   A multiplicative scale with steps between material classes misleads the search; judge a scale only by matches,
   part by part (a switch per part). The weight of the engine games: x1 (55); a candidate's noise about +-0.15%.
