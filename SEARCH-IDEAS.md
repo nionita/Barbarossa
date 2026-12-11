@@ -688,8 +688,9 @@ linear model within rounding on 22,695 of 22,775 rows; the rest are sign changes
 depends on which side is ahead).
 Match `chks-s1-10k` (started 2026-12-11 on MEMO slot 1): SelfPlay `chks` (`SelfPlay-chks.exe`) with `chks-s1.cfg`
 against `mcysf-s1.cfg` (safe checks at 0), 4 shards x 1600 pairs = 12800 games at 10k nodes, openings
-16000-22399 (no data game of the fit started there: the user's question about the 10k set). Prediction (2026-12-11, before the run): +4 +- 6. Basis: a held-out
-cross-teacher gain larger than that of `mcysf-s1` (+8.2), no speed cost at 10k nodes. Against it: one data point
+16000-22399 (no data game of the fit started there: the user's question about the 10k set). Prediction (2026-12-11,
+before the run): +4 +- 6. Basis: a held-out cross-teacher gain larger than that of `mcysf-s1` (+8.2), no speed cost at
+10k nodes. Against it: one data point
 for the step from move choice to Elo; new features with large opposite weights (safe checks against check squares,
 mid against end) fit the leaves of a depth-1 search, where a term that rewards checks may change the search more
 than the leaves show; the Texel loss slightly worse. Then: above +3, the features without a clear weight are dropped,
