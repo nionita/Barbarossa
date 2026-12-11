@@ -46,13 +46,14 @@ experience: negative history and squared bonuses lost Elo each time.
   weights on Texel + move choice with the own teacher: -4.8 +- 5.1 at 10k nodes (73; prediction +4 +- 6), closed;
   Stockfish's move as the teacher gives the same shift (correlation 0.96); the shift alone on the compiled weights
   (`mcysf-s1`) **+8.2 +- 5.0** at 10k nodes (75; prediction -2 +- 6), although the Texel loss called it worse: SPRT of
-  the compiled branch `mcysf` against `r100c` next; the quiet shift (`mcyq-s1`, prediction +1 +- 5) queued. Where the
+  the compiled branch `mcysf` against `r100c` running; the quiet shift (`mcyq-s1`) -2.0 +- 5.0 (75 b: the gain is
+  learned on the roots with captures on the PV). Where the
   eval misses what the teachers see (74): the 63 candidates of 69 gain 4 times the weights' move choice, the safe
   checks most; castling rights, king and rook activity as terms add little (74 c). The safe checks as a term (local
-  branch `chks`, fitted alone on `mcysf-s1`): `chks-s1-10k` next at 10k nodes (prediction +4 +- 6).
+  branch `chks`, fitted alone on `mcysf-s1`): `chks-s1-10k` running at 10k nodes (prediction +4 +- 6).
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
-- Running (2026-12-11): MEMO slot 1 `mcyq-s1-10k` (quiet Stockfish move-choice shift at 10k nodes, prediction +1 +- 5),
+- Running (2026-12-11): MEMO slot 1 `chks-s1-10k` (safe checks on `mcysf-s1` at 10k nodes, prediction +4 +- 6),
   slot 2 SPRT `mcysf-r100c-tc10` (the Stockfish shift compiled, prediction +6 +- 6, H1). Last: `hrootw` -0.3 +- 4.3 H0
   (S95, closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp`
   -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
@@ -625,6 +626,14 @@ against it: a fitted candidate's yardstick says little (73), and 0.14% on the Te
 candidates before. Then: above +3, an SPRT at 10+0.1 [0, 5] against `r100c` with the config; -3 .. +3, no gain at
 10k nodes (with `mcysf-s1-10k` read together: which direction, if any, is worth a larger step); below -3, the move
 choice as a fit target is closed in all its variants (own, Stockfish, quiet).
+Result `mcyq-s1-10k` (2026-12-11): **-2.0 +- 5.0** (49.7%, W/D/L 4404 / 3918 / 4478; shards -2.5, +0.8, -3.4, -2.9;
+finding 75 b). Prediction +1 +- 5 right (inside the range, sign wrong). By the rule: no gain at 10k nodes; read with
+`mcysf-s1-10k` (+8.2), the all-roots Stockfish shift is the direction (difference 10 +- 7): its gain is learned on the
+roots with a capture on the PV (ewKingThreat mid -170 -> -24 there, -148 here), not on the quiet ones. The bsw Texel
+loss ranked the two wrong (-0.14% here, -0.03% there), the cross-teacher move choice right (t1 / t3 -0.40 / -0.37
+here, -0.63 / -0.67 there). The quiet form is not pursued; a larger step in the all-roots direction (lam 3 shift, or
+the lam 1 shift x 1.5) is the option after the SPRT, not before (the SPRT decides whether the step at lam 1 holds
+timed).
 Where the eval misses what the teachers see (finding 74, 2026-12-11, the user's questions while `mcysf-s1-10k` plays):
 a bonus per move class next to the eval gains 3 .. 6% of the move-choice loss (all 80 weights 0.7 .. 1.4%): castling
 +40 .. +60 cp (no castling rights term), king moves in the middle game -25 .. -34, rook to open / half-open files +40
@@ -677,9 +686,9 @@ contact checks of the queen +207, safe knight checks +122, the mover's safe chec
 mostly negative on the differences and +131 on the mover's own). Its eval (`TuneSGD -X` of the `chks` build) = the
 linear model within rounding on 22,695 of 22,775 rows; the rest are sign changes of the eval (the scale by material
 depends on which side is ahead).
-Match `chks-s1-10k`: SelfPlay `chks` (`SelfPlay-chks.exe`) with `chks-s1.cfg` against `mcysf-s1.cfg` (safe checks at
-0), 4 shards x 1600 pairs = 12800 games at 10k nodes, openings 16000-22399 (no data game of the fit started there:
-the user's question about the 10k set). Prediction (2026-12-11, before the run): +4 +- 6. Basis: a held-out
+Match `chks-s1-10k` (started 2026-12-11 on MEMO slot 1): SelfPlay `chks` (`SelfPlay-chks.exe`) with `chks-s1.cfg`
+against `mcysf-s1.cfg` (safe checks at 0), 4 shards x 1600 pairs = 12800 games at 10k nodes, openings
+16000-22399 (no data game of the fit started there: the user's question about the 10k set). Prediction (2026-12-11, before the run): +4 +- 6. Basis: a held-out
 cross-teacher gain larger than that of `mcysf-s1` (+8.2), no speed cost at 10k nodes. Against it: one data point
 for the step from move choice to Elo; new features with large opposite weights (safe checks against check squares,
 mid against end) fit the leaves of a depth-1 search, where a term that rewards checks may change the search more
