@@ -173,6 +173,11 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   the plain benchmark refit F0's (also in `evcomb`, 70). The shift from the quiet roots alone: -2.0 +- 5.0 (75 b): the
   gain is learned on the roots with captures on the PV. Next: SPRT of the compiled branch `mcysf` against `r100c`,
   the safe checks as a term fitted with the move choice on top of it (`chks-s1-10k`).
+- 2026-12-11: the safe checks as a term (11 weights, branch `chks`), fitted with the move choice on top of the
+  Stockfish shift: +11.6 +- 5.0 at 10k nodes against `mcysf-s1` (76; prediction +4 +- 6), the first new eval term
+  of 1.0.0 that wins. The held-out move choice of the teachers a candidate was not fitted to has now ranked three
+  candidates in the order of their Elo, the Texel loss none. Next: the features with a clear weight only, a faster
+  term (-5% now), then an SPRT on top of `mcysf`.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

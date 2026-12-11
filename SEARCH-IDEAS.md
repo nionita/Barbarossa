@@ -50,15 +50,17 @@ experience: negative history and squared bonuses lost Elo each time.
   learned on the roots with captures on the PV). Where the
   eval misses what the teachers see (74): the 63 candidates of 69 gain 4 times the weights' move choice, the safe
   checks most; castling rights, king and rook activity as terms add little (74 c). The safe checks as a term (local
-  branch `chks`, fitted alone on `mcysf-s1`): `chks-s1-10k` running at 10k nodes (prediction +4 +- 6).
+  branch `chks`, fitted alone on `mcysf-s1`): **+11.6 +- 5.0** at 10k nodes against `mcysf-s1` (76; prediction +4
+  +- 6); next the clear features only, a faster term (-5% now), SPRT on top of `mcysf`.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
-- Running (2026-12-11): MEMO slot 1 `chks-s1-10k` (safe checks on `mcysf-s1` at 10k nodes, prediction +4 +- 6),
-  slot 2 SPRT `mcysf-r100c-tc10` (the Stockfish shift compiled, prediction +6 +- 6, H1). Last: `hrootw` -0.3 +- 4.3 H0
+- Running (2026-12-11): MEMO slot 2 SPRT `mcysf-r100c-tc10` (the Stockfish shift compiled, prediction +6 +- 6, H1);
+  slot 1 free. Last: `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0
   (S95, closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp`
   -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
-- Candidates for 1.0.0 (open): the move-choice shift alone on the compiled weights (`mcysf`, +8.2 at 10k, SPRT), eval
-  terms with the move choice as a second look (block "Eval"); time management changes A, D, B; singular extensions;
+- Candidates for 1.0.0 (open): the move-choice shift alone on the compiled weights (`mcysf`, +8.2 at 10k, SPRT), the
+  safe checks term on top of it (`chks`, +11.6 at 10k), eval terms with the move choice as a second look (block
+  "Eval"); time management changes A, D, B; singular extensions;
   Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
@@ -442,7 +444,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Move-choice yardstick (status: second look, 72; own-teacher fit lost, 73; Stockfish shift alone +8.2, 75)
+### Move-choice yardstick (status: second look, 72; own-teacher fit lost, 73; Stockfish shift alone +8.2, 75; safe checks +11.6, 76)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
 while many HCE engines are hundreds of Elo stronger). Why: the Texel test loss gates changes it cannot resolve. Elo per
 1% of loss varies by more than 10 x (`r2-both` -0.39% gave +6.8 at 10k, 34; `sctab` -0.87% gave -15.6, 56; detuned
@@ -703,6 +705,14 @@ than the leaves show; the Texel loss slightly worse. Then: above +3, the feature
 the term is made faster and played as a build at 10+0.1 (SPRT [0, 5] against the base `mcysf` becomes, if its SPRT
 passes); -3 .. +3, no gain at 10k nodes, the move choice ranks a new term less well than a shift of the weights;
 below -3, the term is closed in this form.
+Result `chks-s1-10k` (2026-12-11): **+11.6 +- 5.0** (51.7%, W/D/L 4686 / 3857 / 4257; shards +17.4, +5.2, +16.7,
++7.3; finding 76). Prediction +4 +- 6 wrong: better, all shards positive. By the rule (above +3): the features
+without a clear weight are dropped (two fits on halves by game), the term is made faster (-5% now), its values are
+compiled in on top of the `mcysf` weights and played in an SPRT [0, 5] at 10+0.1 against `mcysf` if its SPRT
+passes; if it fails, the term is refitted on the compiled weights and played against `r100c`. The yardstick: the
+cross-teacher move choice (t1, t3) has ranked the three Stockfish-taught candidates in the order of their Elo
+(`chks-s1` +11.6 on top of `mcysf-s1`, `mcysf-s1` +8.2, `mcyq-s1` -2.0), the Texel loss none (here bsw Texel
+-0.05%, test +0.09%). Not in the 10k number: the speed cost and the deeper search of timed play.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable

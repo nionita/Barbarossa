@@ -70,6 +70,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 73 | HCE weights fitted on Texel + move choice (`mcyfit`): teacher `r100b`'s own move in the benchmark games of 40 (153k roots), objective Ltex/Ltex0 + lam Lmcy/Lmcy0, all 80 weights, PST fixed, candidate lam 0.3 by the registered rule | held out: bsw T1 -0.36%, T3 -0.54%, bsw Texel -0.70%, benchmark test -0.05%; learning curve: 1/4 of the roots gives the same; 10k nodes **-4.8 +- 5.1** (prediction +4 +- 6) | closed for the own teacher: a yardstick cannot screen a candidate fitted to it; the refit of the 40 weights came with both losses (70, 73) and was never played alone |
 | 74 | Where the eval misses what the teachers see: 34 move classes (a bonus per class next to the eval, own and Stockfish teacher) and the 63 candidate features of 69 free in the move-choice fit (Stockfish teacher) | class bonuses gain 3 .. 6% of the move-choice loss (all 80 weights 0.7 .. 1.4%): castling +40 .. +60 cp (no term), rook to open files +40 .. +60 mg, end game king toward the pawns +20 .. +49; candidates at lam 0.3: bsw sf -1.58% (weights only -0.35), t1 -1.41 (-0.19), Texel test -0.42 (-0.03); per set the safe checks carry the move choice (sf -0.55), the material terms the Texel loss | most of the teachers' knowledge is missing from the terms; first term to write: safe checks, if `mcysf-s1` / `mcyq-s1` show that held-out move-choice gains turn into Elo (`evcomb` looked better too); castling rights, king activity and rook activity as terms (c): -0.11% together, the class gaps stay: move knowledge beyond the leaf |
 | 75 | Move choice with Stockfish's move as the teacher (Stockfish 18, 100k nodes, 248k roots): yardstick, fit, disagreement and quiet roots; the move-choice shift alone (lam 1 minus lam 0) on the compiled weights at 10k nodes | yardstick not better than T1 (Spearman -0.65); the shift = the own teacher's (0.96); held out sf -0.57, t1 -0.63, t3 -0.67%, Texel test +0.31% worse; 10k nodes **+8.2 +- 5.0** (prediction -2 +- 6 wrong) | the first fitted weight change of 1.0.0 that wins: the move choice ranked it right, the Texel loss wrong; the loss of 73 was most likely the plain refit F0's; SPRT against `r100c` as `mcysf`; (b) the quiet shift -2.0 +- 5.0: the gain is learned on the roots with captures on the PV |
+| 76 | Safe checks as a term (`chks`, 11 weights: check squares and safe check squares per piece type, queen contact checks, types with a safe check, the mover's own safe check squares) fitted alone with Texel + 1 x move choice (Stockfish's move) on top of `mcysf-s1` | held out beyond `mcysf-s1`: sf -0.73, t1 -0.89, t3 -0.68%, bsw Texel -0.05%, Texel test +0.09%; speed -5%; 10k nodes against `mcysf-s1` **+11.6 +- 5.0** (prediction +4 +- 6 wrong) | the first new eval term of 1.0.0 that wins at 10k nodes; the cross-teacher move choice ranked it right again, the Texel loss not; next: the clear features only, a faster term, SPRT on top of `mcysf` |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1351,6 +1352,35 @@ valleys problem); piece value constants with variant builds (done differently: m
     average of the two directions (0.68 capture + 0.32 quiet, residual 1.7 of 25). So the quiet roots neither help nor
     hurt the move choice; they shorten the step and cost less Texel loss. No selection of roots is needed: all roots.
     Results `C:\Learn\Data\results\memo\mcyq-s1-10k` (with both configs).
+76. Safe checks as an eval term, fitted with the move choice on top of `mcysf-s1` (2026-12-11; the plan of 74 b after
+    the gain of 75; design, prediction and rule in the register block "Move-choice yardstick", each before its step).
+    Term: local branch `chks` (a996e6e, from rel100 6c97c2f; a feature session), `safeChecks` in `Eval/Core.hs` with 11
+    weights `ewChkN .. ewSChkMover`: check squares and safe check squares (not attacked by the defender) per piece type
+    N, B, R, Q, safe queen contact checks, the number of types with a safe check, all mover minus other (the features
+    of `hv_feat.py` set `chks`), and the mover's own safe check squares (it can give them now). At weight 0 the engine
+    is rel100 (perf nodes 9859234, perft, `TuneSGD -X` columns = Python on 52,983 rows, colour symmetric); speed -5%
+    (deterministic perf build, 7 pairs). Fit (BarbarossaTuning `mcy` e7bf7d4, `mcy_fit.py --start mcysf-s1.cfg --free
+    <the 11>`: Stockfish teacher, the 80 weights fixed at `mcysf-s1`; `C:\Learn\Tune\mcy-data\chks-sf`): held out
+    beyond `mcysf-s1` at lam 0 / 0.3 / 1 / 3: bsw sf -0.12 / -0.47 / -0.73 / -0.86%, t1 -0.11 / -0.58 / -0.89 / -0.99,
+    t3 -0.10 / -0.47 / -0.68 / -0.73, bsw Texel -0.15 / -0.14 / -0.05 / +0.07, benchmark Texel test -0.11 / -0.07 /
+    +0.09 / +0.30. Candidate `chks-s1.cfg` = `mcysf-s1` + the 22 values at lam 1 (chosen before the fit; mid: safe queen
+    contact checks +207, the mover's safe check squares +162, safe knight checks +122, types +117, safe bishop checks
+    -94; end: the differences mostly negative, the mover's own +131); its eval in the `chks` build = the linear model
+    within rounding on 22,695 of 22,775 rows (the rest: sign changes of the eval, where the scale by material
+    switches). Match: SelfPlay `chks` with `chks-s1.cfg` against `mcysf-s1.cfg` (safe checks at 0), 12800 games at 10k
+    nodes, openings 16000-22399 (none of them used by a data game of the fit), MEMO slot 1, 2026-12-11: **+11.6 +-
+    5.0** (51.7%, W/D/L 4686 / 3857 / 4257; shards +17.4, +5.2, +16.7, +7.3).
+    Prediction (register, before the run): +4 +- 6; wrong (the result lies above its range).
+    Reading: the first new eval term of 1.0.0 that wins at 10k nodes (`evcomb` lost, 70), on top of the first weight
+    change that did (75); the two were not played together against the compiled eval. The Texel loss called the term
+    neutral to worse (bsw Texel -0.05%, benchmark test +0.09%), the move choice of the two teachers it was not fitted
+    to called it better (t1 -0.89%, t3 -0.68%, more than the `mcysf-s1` shift's -0.63 / -0.67). With 75 and 75 b the
+    cross-teacher move choice has ranked three Stockfish-taught candidates in the order of their Elo (`chks-s1` on
+    top, `mcysf-s1`, `mcyq-s1`), the Texel loss none of them. Not in the number: the -5% speed of the term (node-limited
+    games do not count it) and the deeper search of timed play, where a term that rewards checks may act differently.
+    Next (the registered rule, above +3): the features without a clear weight dropped, the term made faster, its
+    values compiled in on top of the `mcysf` weights, SPRT at 10+0.1 [0, 5] against `mcysf` if its SPRT passes.
+    Results `C:\Learn\Data\results\memo\chks-s1-10k` (with both configs).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
