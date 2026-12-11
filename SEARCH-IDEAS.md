@@ -55,7 +55,7 @@ experience: negative history and squared bonuses lost Elo each time.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
 - Running (2026-12-11): MEMO slot 2 SPRT `mcysf-r100c-tc10` (the Stockfish shift compiled, prediction +6 +- 6, H1);
-  slot 1 free. Last: `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0
+  slot 1: `chksm-s1-10k` prepared (the safe checks term as its one carrying feature, prediction +9 +- 6). Last: `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0
   (S95, closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp`
   -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): the move-choice shift alone on the compiled weights (`mcysf`, +8.2 at 10k, SPRT), the
@@ -719,6 +719,17 @@ at most 0.03% of the held-out move choice, the four plain check square counts to
 check squares (`ewSChkMover`) carry the term: alone (mid 205, end 95) 89 / 93 / 90% of the move-choice gain (bsw
 Texel +0.12% against -0.05), without them 44 / 38 / 51%. The fast form is this one feature: one side's check
 squares instead of both, no contact checks, no plain counts.
+Match `chksm-s1-10k` (prepared 2026-12-11, the user's go for the one-feature form): SelfPlay `chks` with
+`chksm-s1.cfg` (`mcysf-s1` + `ewSChkMover` mid 205, end 95, the other ten at 0; its eval = the linear model on 22,714
+of 22,775 rows, the rest sign changes as before; smoke 80 games on mini: normal) against `mcysf-s1.cfg`, 4 shards x
+1600 pairs = 12800 games at 10k nodes, openings 16000-22399 (those of `chks-s1-10k`: the two compare game by game).
+Prediction (2026-12-11, before the run): +9 +- 6. Basis: 89 .. 93% of the held-out move-choice gain of the full term
+(+11.6), and the cross-teacher move choice ranked the last three candidates right. Against it: the bsw Texel loss is
+worse (+0.12% against -0.05), and a one-sided term (the mover's checks only) may change the search more than the
+leaves show. Then: above +5, the fast form (this one feature, computed for the side to move only; local branch
+`chksm` from `mcysf`, built by the feature session meanwhile) plays the SPRT [0, 5] at 10+0.1 against `mcysf` if
+its SPRT passes; +5 or below, the safe check differences come back first (the six `sc` features: 96 .. 99% of the
+gain, both sides computed).
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
