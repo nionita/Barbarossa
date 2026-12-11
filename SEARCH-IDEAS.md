@@ -558,6 +558,8 @@ Held-out numbers of the parts (weights rounded, offsets and k refitted; % agains
 Texel, sf, t1, t3): F0 -0.19 / -0.05, -0.78, -0.10, +0.09, -0.17; own shift 0.3 alone +0.10 / +0.08, +0.04, -0.23,
 -0.36, -0.30; Stockfish shift 1 alone (RMS 25) +0.32 / +0.31, -0.03, -0.57, -0.63, -0.67. The open question is which
 part lost: F0 (the refit shared with `evcomb`) or the move-choice shift; a match of one part alone answers it.
+Tools: BarbarossaTuning `mcy` 74a2f07 (`mcy_sf_teacher.py`, `mcy_judge_sets.py`, index options of `mcy_fit.py` and
+`mcy_eval.py`); Stockfish's moves, the root files and the reports backed up in `C:\Learn\Data\results\fits\mcy`.
 Run `mcysf-s1-10k` (the user's go, 2026-12-11; MEMO slot 1): the compiled weights + the Stockfish shift at lam 1
 (`hvar\cand\mcysf-s1.cfg`: 67 of 80 weights changed, RMS 25; largest ewKingThreat mid -170 -> -24 (the fits at high
 lam go there too: own lam 10 -7; the noisiest weight), ewAdvPawn6 mid -414 -> -318, ewKingThreat end 268 -> 199,
