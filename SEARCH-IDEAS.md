@@ -13,7 +13,7 @@ History: the full register of 0.9.0 (forms, evidence tables, predictions, interp
 branches (before 0.8.0, e.g. `lmrfix`, `hlmr`, `slmr`, `ttlmr`, `hiss`, `mpru`) hold earlier tries, not reviewed. The user's
 experience: negative history and squared bonuses lost Elo each time.
 
-## Now (2026-12-10)
+## Now (2026-12-11)
 
 - 1.0.0 development since 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code). Feature branches fork from
   `rel100` and merge back when adopted; `rel090` stays frozen.
@@ -44,14 +44,17 @@ experience: negative history and squared bonuses lost Elo each time.
   move. Against 35 played pairs it ranks about like the Texel loss (10k Spearman -0.57 / -0.54), better by size, and gets
   sctab and bs5 right where Texel was wrong; rule missed by one pair: a second look next to the Texel loss. Fit of the
   weights on Texel + move choice with the own teacher: -4.8 +- 5.1 at 10k nodes (73; prediction +4 +- 6), closed;
-  Stockfish's move as the teacher gives the same shift (correlation 0.96); the shift alone (`mcysf-s1`) to MEMO at 10k
-  nodes (prediction -2 +- 6); the shift from roots with a quiet PV (`mcyq-s1`) next (prediction +1 +- 5).
+  Stockfish's move as the teacher gives the same shift (correlation 0.96); the shift alone on the compiled weights
+  (`mcysf-s1`) **+8.2 +- 5.0** at 10k nodes (75; prediction -2 +- 6), although the Texel loss called it worse: SPRT of
+  the compiled branch `mcysf` against `r100c` next; the quiet shift (`mcyq-s1`, prediction +1 +- 5) queued. Where the
+  eval misses what the teachers see (74): the 63 candidates of 69 gain 4 times the weights' move choice, the safe
+  checks most; castling rights, king and rook activity as terms add little (74 c).
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
 - Running (2026-12-10): MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
   deeper", prediction about +1, H0). Last: `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form
   -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
-- Candidates for 1.0.0 (open): the move-choice shift alone on the compiled weights (if it, not F0, did not lose), eval
+- Candidates for 1.0.0 (open): the move-choice shift alone on the compiled weights (`mcysf`, +8.2 at 10k, SPRT), eval
   terms with the move choice as a second look (block "Eval"); time management changes A, D, B; singular extensions;
   Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
@@ -436,7 +439,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Move-choice yardstick (status: second look, 72; own-teacher fit lost, 73; Stockfish shift = own shift)
+### Move-choice yardstick (status: second look, 72; own-teacher fit lost, 73; Stockfish shift alone +8.2, 75)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
 while many HCE engines are hundreds of Elo stronger). Why: the Texel test loss gates changes it cannot resolve. Elo per
 1% of loss varies by more than 10 x (`r2-both` -0.39% gave +6.8 at 10k, 34; `sctab` -0.87% gave -15.6, 56; detuned
@@ -639,6 +642,23 @@ The class gaps as terms (74 c, the user's go): castling rights, king activity an
 an open file +56, end game king toward the pawns +27 cp). Not implemented. Idea (not tested): the class bonuses as a
 prior of the search (less reduction for castling, rook moves to open files, end game king moves toward the pawns,
 end game pawn pushes; more for middle game king moves and shelter pushes), judged by the beta-cut rates first.
+Result `mcysf-s1-10k` (2026-12-11): **+8.2 +- 5.0** (51.2%, W/D/L 4637 / 3829 / 4334; shards +13.8, +7.6, +8.9, +2.6;
+finding 75). Prediction -2 +- 6 wrong: better. By the rule (above +3) the shift is the candidate and the loss of 73
+was F0's: the Texel refit of the benchmark loses (also in `evcomb`), the move-choice correction wins, and the move
+choice of the teachers a change was not fitted to judged it right where the Texel loss did not (+0.31%). Next: the
+SPRT below; `mcyq-s1-10k` (MEMO slot 1, queued) reads which direction is better; the safe checks become a term (74 b,
+the plan above). The 10k set shares 5074 of its 6400 openings with the data games of the fit; shard 1 (mostly openings
+never used for data) gave the highest +13.8: no sign of a gain from seen openings.
+SPRT `mcysf-r100c-tc10` (prepared 2026-12-11): `mcysf` fast (local branch, 42d23c6: `r100c`'s engine code, rel100
+325c6f6, + the `mcysf-s1` weights compiled in by `scripts/config_to_weights.py`; all 80 values = the config, `TuneSGD
+-X` of the build = the config's eval on 22,775 rows, perft d5 4865609, `id name Barbarossa 1.0.0 mcysf`) against
+`r100c`, [0, 5] at 10+0.1, hash 16, up to 10000 rounds, openings from 102981; smoke 16 games on mini: normal.
+Prediction (2026-12-11, before the run): +6 +- 6, H1 (about 60%). Basis: +8.2 +- 5.0 at 10k nodes, all shards
+positive; node-limited gains carried over to 10+0.1 before (R: +6.2 at 10k, +6.1 in its SPRT, S82, S87; `w5` +22.7 at
+10k, +27.3 timed); only weights change, the speed is the same. Against it: the best of a series is high by selection,
+and an eval change can count less at the deeper search of 10+0.1. Then: H1, an adoption candidate (eval changes are
+decided at 10+0.1): merge into rel100 on the user's request, new base; H0, the gain does not carry to timed play, the
+move choice stays a research line (read with `mcyq-s1-10k`).
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable

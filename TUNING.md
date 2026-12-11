@@ -167,6 +167,11 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   `mcysf-s1` / `mcyq-s1` show that held-out move-choice gains turn into Elo. Castling rights, king activity and rook
   activity as terms (74 c) gain -0.11% together and close none of the class gaps: what the teachers prefer in these
   moves lies beyond the depth-1 leaf (a search prior, not an eval term).
+- 2026-12-11: the move-choice shift with Stockfish's move as the teacher, alone on the compiled weights: +8.2 +- 5.0 at
+  10k nodes (75; prediction -2 +- 6), the first fitted weight change of 1.0.0 that wins. The Texel test loss called it
+  worse (+0.31%), the move choice of the teachers it was not fitted to called it right. The loss of 73 was most likely
+  the plain benchmark refit F0's (also in `evcomb`, 70). Next: SPRT of the compiled branch `mcysf` against `r100c`,
+  the quiet shift (`mcyq-s1`), the safe checks as a term fitted with the move choice (74).
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
