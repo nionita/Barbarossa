@@ -633,6 +633,12 @@ Stockfish turn into Elo), the safe checks become a term on a feature branch (ski
 the move choice, at 10k nodes with a prediction here; castling rights and end game king activity are screened the
 same way first (new `hv_feat.py` sets). If both lose, the yardstick does not carry over to Elo for any fit target,
 and the term ranking of 74 stays a list of hints.
+The class gaps as terms (74 c, the user's go): castling rights, king activity and rook activity (`hv_feat.py` sets
+`cast`, `kact`, `ract`), one at a time at lam 0.3: bsw sf -0.02, -0.08, -0.04% (expected -0.03 .. -0.10, -0.10 ..
+-0.25, -0.10 .. -0.30), together -0.11, Texel test -0.13; the class gaps stay after the fit (castling +51, rook to
+an open file +56, end game king toward the pawns +27 cp). Not implemented. Idea (not tested): the class bonuses as a
+prior of the search (less reduction for castling, rook moves to open files, end game king moves toward the pawns,
+end game pawn pushes; more for middle game king moves and shelter pushes), judged by the beta-cut rates first.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable

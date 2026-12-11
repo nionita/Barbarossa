@@ -164,7 +164,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   (development, centralization, pawn advance). The 63 candidate features of 69 in the move-choice fit (Stockfish
   teacher): held out -1.6% on the move choice and -0.4% on the Texel test at lam 0.3 (weights only -0.35 / -0.03);
   the safe checks carry the move choice, the material terms the Texel loss. A term is written in Haskell only if
-  `mcysf-s1` / `mcyq-s1` show that held-out move-choice gains turn into Elo.
+  `mcysf-s1` / `mcyq-s1` show that held-out move-choice gains turn into Elo. Castling rights, king activity and rook
+  activity as terms (74 c) gain -0.11% together and close none of the class gaps: what the teachers prefer in these
+  moves lies beyond the depth-1 leaf (a search prior, not an eval term).
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

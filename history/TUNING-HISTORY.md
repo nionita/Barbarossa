@@ -68,7 +68,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 71 | Off-policy positions with own search labels: 299k chilo positions labelled by `r100c` at depth 7, blended with the result (q 0.5, kq 105), fitted alone (F1) and with the benchmark (F2), PST fixed, judged on the benchmark with game results | F2 +0.014% +- 0.029 against the plain refit F0 (-0.083% against compiled); F1 +0.78% worse than compiled at the same k; no phase gains, late end games neither | the off-policy rows add nothing to the on-policy benchmark; no match; closed |
 | 72 | Move-choice yardstick (MCY): the eval of the leaves of all legal moves against the teacher's move (softmax cross entropy), 95.5k roots of the `bsw` games (T3 the opponents' moves, T1 `r100b`'s own), 33 candidate evals in 35 pairs with Elo measured in play, Texel on the same games beside it | 10k nodes (17 pairs) Spearman / Pearson: T3 -0.57 / -0.68, T1 -0.64 / -0.78, Texel -0.54 / -0.20; signs on the 20 clear pairs T3 15, T1 16, Texel 14; sctab (and parts) and bs5 right where Texel was wrong, the new scaling and evcomb wrong | the registered rule (80% signs) is missed by one pair: MCY becomes a second look next to the Texel loss, not the screen; it sees the trade errors (capture moves) that Texel rewards |
 | 73 | HCE weights fitted on Texel + move choice (`mcyfit`): teacher `r100b`'s own move in the benchmark games of 40 (153k roots), objective Ltex/Ltex0 + lam Lmcy/Lmcy0, all 80 weights, PST fixed, candidate lam 0.3 by the registered rule | held out: bsw T1 -0.36%, T3 -0.54%, bsw Texel -0.70%, benchmark test -0.05%; learning curve: 1/4 of the roots gives the same; 10k nodes **-4.8 +- 5.1** (prediction +4 +- 6) | closed for the own teacher: a yardstick cannot screen a candidate fitted to it; the refit of the 40 weights came with both losses (70, 73) and was never played alone |
-| 74 | Where the eval misses what the teachers see: 34 move classes (a bonus per class next to the eval, own and Stockfish teacher) and the 63 candidate features of 69 free in the move-choice fit (Stockfish teacher) | class bonuses gain 3 .. 6% of the move-choice loss (all 80 weights 0.7 .. 1.4%): castling +40 .. +60 cp (no term), rook to open files +40 .. +60 mg, end game king toward the pawns +20 .. +49; candidates at lam 0.3: bsw sf -1.58% (weights only -0.35), t1 -1.41 (-0.19), Texel test -0.42 (-0.03); per set the safe checks carry the move choice (sf -0.55), the material terms the Texel loss | most of the teachers' knowledge is missing from the terms; first term to write: safe checks, if `mcysf-s1` / `mcyq-s1` show that held-out move-choice gains turn into Elo (`evcomb` looked better too) |
+| 74 | Where the eval misses what the teachers see: 34 move classes (a bonus per class next to the eval, own and Stockfish teacher) and the 63 candidate features of 69 free in the move-choice fit (Stockfish teacher) | class bonuses gain 3 .. 6% of the move-choice loss (all 80 weights 0.7 .. 1.4%): castling +40 .. +60 cp (no term), rook to open files +40 .. +60 mg, end game king toward the pawns +20 .. +49; candidates at lam 0.3: bsw sf -1.58% (weights only -0.35), t1 -1.41 (-0.19), Texel test -0.42 (-0.03); per set the safe checks carry the move choice (sf -0.55), the material terms the Texel loss | most of the teachers' knowledge is missing from the terms; first term to write: safe checks, if `mcysf-s1` / `mcyq-s1` show that held-out move-choice gains turn into Elo (`evcomb` looked better too); castling rights, king activity and rook activity as terms (c): -0.11% together, the class gaps stay: move knowledge beyond the leaf |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1274,6 +1274,27 @@ valleys problem); piece value constants with variant builds (done differently: m
     features; 44 and 69 had found no signal in the Texel loss), then castling rights and end game king activity
     from a), screened the same way first. Results `results/mcy/classes.txt` and `evscan-mcy.txt` of BarbarossaTuning
     `mcy` (copy in `C:\Learn\Data\results\fits\mcy`).
+    c) The classes of a) as terms (the user's go, 2026-12-11; expectations written before the export,
+    `C:\Learn\Tune\mcy-data\evs\expect-mcyb.txt`): `hv_feat.py` sets `cast` (castling rights K / Q, castled king
+    without rights, king on files d-f of ranks 1-2 without rights), `kact` (king to the centre, to the nearest pawn,
+    enemy pawn and enemy weak pawn, pawns within 2 squares), `ract` (rook on a file without pawns on top of
+    ewRookHOpen, on the 7th, doubled on a file without own pawns, beyond the own half); unit tests with colour symmetry.
+    Castling rights are in 4.5% of the leaves but 0.7% of the benchmark rows. One set free at a time, lam 0.3, change
+    against the weights-only fit (Texel test, bsw Texel, sf, t1, t3; expected sf in brackets): `cast` -0.01, +0.03,
+    -0.02, -0.01, -0.03 (-0.03 .. -0.10); `kact` -0.10, -0.21, -0.08, 0.00, -0.17 (-0.10 .. -0.25); `ract` -0.03,
+    -0.04, -0.04, -0.03, -0.05 (-0.10 .. -0.30); all three -0.13, -0.11, -0.11, -0.03, -0.16. All at or below the
+    lower edge of the expectations, a fifth of the safe checks. The class gaps of a) stay after every fit (the class
+    fit again from the fitted weights, `mcy_classes.py logit --dw`; Stockfish, all roots, lam 0.3): castling mg
+    +46 compiled, +51 weights only, +51 with the three sets, +53 with the 63 candidates; rook to an open file mg +61,
+    +60, +56, +62; end game king toward the pawns +30, +30, +27, +29; checks eg +67, +65, +64, +58. The new weights
+    hardly move with lam (Texel sets them at lam 0 already: crQ mid -157, castled mid -95, kStuck mid -139) and trade
+    against old ones (kaNear / kaOpp end +64 / +88 against ewKingPawn end 139 -> 83: about the same proximity).
+    Reading: the moves of these classes are few (castling and middle game king moves in 1 .. 2% of the roots), so
+    their gaps weigh little in the move-choice loss, while the Texel loss sets the same weights on all rows; and a
+    static term of the leaf does not express what the teacher sees in these moves (the king march that wins a pawn
+    later, the rook that invades later). The gaps are move knowledge beyond the depth-1 leaf, a prior of the search
+    (ordering, reductions) rather than of the eval; the safe checks stay the only candidate term with a clear
+    move-choice signal, `kact` the only new set the Texel loss supports too. Results `results/mcy/mcyb.txt`.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
