@@ -54,17 +54,17 @@ experience: negative history and squared bonuses lost Elo each time.
   little (74 c). The safe checks as a term (`chks`, 11 features fitted on `mcysf-s1`): **+11.6 +- 5.0** at 10k against
   `mcysf-s1` (76); the mover's own safe check squares carry it (alone about 90% of the move-choice gain): the
   one-feature form `chksm` (one weight, 205 / 95, speed -0.7%) **+6.6 +- 5.0** at 10k against `mcysf-s1` (76 b), in an
-  SPRT against `mcysf`, running. Then
-  (user): one new frozen base, with both if `chksm` passes. Options after that: a larger step in the Stockfish direction
-  (lam 3, or the capture-root shift), the six safe check differences if the one feature falls short, other terms of 74
-  judged by the move choice, a new benchmark export with a rel100 build.
+  SPRT against `mcysf`, running. Then (user): one new frozen base, with both if `chksm` passes. Options after that: a
+  larger step in the Stockfish direction (lam 3: `mcysf3-s1-10k` prepared for MEMO slot 1, prediction +2 +- 6; or the
+  capture-root shift), the six safe check differences if the one feature falls short, other terms of 74 judged by the
+  move choice, a new benchmark export with a rel100 build.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
-- Running (2026-12-12): MEMO slot 1 free; slot 2 SPRT `chksm-mcysf-tc10` (the safe checks term as its one carrying
-  feature, fast build, prediction +5 +- 6, H1 about 55%). Last: `chksm-s1-10k` +6.6 +- 5.0 (76 b, prediction +9 +- 6
-  right), `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0 (S95, closed),
-  `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91).
-  Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
+- Running (2026-12-12): MEMO slot 1 free (`mcysf3-s1-10k` prepared); slot 2 SPRT `chksm-mcysf-tc10` (the safe checks
+  term as its one carrying feature, fast build, prediction +5 +- 6, H1 about 55%). Last: `chksm-s1-10k` +6.6 +- 5.0 (76
+  b, prediction +9 +- 6 right), `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0
+  (S95, closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp`
+  -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): the safe checks in their one-feature form on top of the merged move-choice shift
   (`chksm`, +6.6 at 10k, SPRT running); eval terms judged by the move choice of other teachers (block "Move-choice
   yardstick"); time management changes A, D, B; singular extensions; Syzygy; the trace probe for lost games; LMR mate
@@ -764,6 +764,24 @@ the one-feature form is not measured yet, a term about checks may act differentl
 a series is high by selection. Then: H1, an adoption candidate (merge on the user's request, then the new frozen base
 with both); H0, the step from 10k to timed play fails for this term. If the SPRT starts before `chksm-s1-10k` ends and
 that ends at +5 or below, the SPRT is stopped and recorded as stopped, without a reading.
+Match `mcysf3-s1-10k` (prepared 2026-12-12, the user's go for the larger step of the options in "Now"): SelfPlay `mcy`
+(587c90f) with `mcysf3-s1.cfg` (the compiled HCE weights + the Stockfish move-choice shift at lam 3, lam 3 minus lam 0
+of the fit of 75, rounded as `mcysf-s1`; 72 of 80 weights changed, RMS 46 against 25 at lam 1, the same direction:
+correlation of the two shifts 0.985; ewKingThreat mid -170 -> +68 (lam 1: -24), ewAdvPawn6 mid -414 -> -209 (-318),
+ewRookHOpen mid 82 -> 164 (119), ewRookConn mid 13 -> 87 (52)) against `mcysf-s1.cfg` (= rel100's compiled weights),
+4 shards x 1600 pairs = 12800 games at 10k nodes, openings 16000-22399 (no data game of the fit started there). Its
+eval in the engine (`TuneSGD -X -c`, 22,775 bsw leaves) = the linear model within 1 cp on 22,658 rows; 100 of the rest
+are sign changes of the eval, 17 small evals of drawn end games (up to 28 cp; the scale by material). Held out, each
+shift alone on the compiled weights (Texel sel / test, bsw Texel, sf, t1, t3): lam 1 +0.32 / +0.31, -0.03, -0.57,
+-0.63, -0.67; lam 3 +1.05 / +0.99, +0.02, -0.92, -0.94, -1.09; lam 10 +3.75 / +3.56, +0.74, -1.19, -0.95, -1.39 (the
+move choice flattens, the held-out Texel breaks). Beyond lam 1, lam 3 adds t1 -0.31, t3 -0.42 at a benchmark Texel test
++0.69. Smoke 80 games on mini: normal.
+Prediction (2026-12-12, before the run): +2 +- 6. Basis: the cross-teacher gain beyond lam 1 is about half of
+`mcysf-s1`'s (t1 -0.63, t3 -0.67: +8.2) and about that of the quiet shift (t1 -0.40, t3 -0.37: -2.0); the bsw Texel
+loss stays flat. Against it: a step twice as long moves weights far from the values the search margins were tuned
+with (ewKingThreat mid changes sign), the benchmark Texel loss rises by 0.7% more, and lam 10 shows the move choice
+flattening. Then: above +4, the longer step is the direction (lam 3 compiled in, with the safe checks refitted on top
+if `chksm` is merged, then 10+0.1); -3 .. +4, no gain from the longer step, lam 1 stays; below -3, lam 3 overshoots.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
