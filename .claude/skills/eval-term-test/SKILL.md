@@ -24,7 +24,8 @@ and only the winners are written in Haskell. The general method of the fits: ski
   weight; yardstick on the `eval` column of `TuneSGD -X -c` (its feature columns ignore config eval
   parameters). Finding 69 (score test): pawn structure (unopposed, candidate passers), low mobility,
   checks, pins, forks: each -0.01 .. -0.07%, with `comb` and `imb` -0.42% test; K+P endings are missing in the data.
-  Left from the reviews: forks (the safe checks: 76, below; pawn shelter: 51). King attack constants: eval parameters on the local branch `kspar`, tangents (`--set
+  Left from the reviews: forks (the safe checks: 76, below; pawn shelter: 51).
+  King attack constants: eval parameters on the local branch `kspar`, tangents (`--set
   kstan`, 47): at their optimum. A hidden constant becomes a parameter on a branch first (identity:
   export byte identical, perf nodes), then the tangent fit, then the yardstick on the `eval` column.
   Detune test (48): the loss is a fair guide in play near the optimum (8 .. 15 Elo per 1%). Piece
