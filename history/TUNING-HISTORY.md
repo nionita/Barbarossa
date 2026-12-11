@@ -68,6 +68,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 71 | Off-policy positions with own search labels: 299k chilo positions labelled by `r100c` at depth 7, blended with the result (q 0.5, kq 105), fitted alone (F1) and with the benchmark (F2), PST fixed, judged on the benchmark with game results | F2 +0.014% +- 0.029 against the plain refit F0 (-0.083% against compiled); F1 +0.78% worse than compiled at the same k; no phase gains, late end games neither | the off-policy rows add nothing to the on-policy benchmark; no match; closed |
 | 72 | Move-choice yardstick (MCY): the eval of the leaves of all legal moves against the teacher's move (softmax cross entropy), 95.5k roots of the `bsw` games (T3 the opponents' moves, T1 `r100b`'s own), 33 candidate evals in 35 pairs with Elo measured in play, Texel on the same games beside it | 10k nodes (17 pairs) Spearman / Pearson: T3 -0.57 / -0.68, T1 -0.64 / -0.78, Texel -0.54 / -0.20; signs on the 20 clear pairs T3 15, T1 16, Texel 14; sctab (and parts) and bs5 right where Texel was wrong, the new scaling and evcomb wrong | the registered rule (80% signs) is missed by one pair: MCY becomes a second look next to the Texel loss, not the screen; it sees the trade errors (capture moves) that Texel rewards |
 | 73 | HCE weights fitted on Texel + move choice (`mcyfit`): teacher `r100b`'s own move in the benchmark games of 40 (153k roots), objective Ltex/Ltex0 + lam Lmcy/Lmcy0, all 80 weights, PST fixed, candidate lam 0.3 by the registered rule | held out: bsw T1 -0.36%, T3 -0.54%, bsw Texel -0.70%, benchmark test -0.05%; learning curve: 1/4 of the roots gives the same; 10k nodes **-4.8 +- 5.1** (prediction +4 +- 6) | closed for the own teacher: a yardstick cannot screen a candidate fitted to it; the refit of the 40 weights came with both losses (70, 73) and was never played alone |
+| 74 | Where the eval misses what the teachers see: 34 move classes (a bonus per class next to the eval, own and Stockfish teacher) and the 63 candidate features of 69 free in the move-choice fit (Stockfish teacher) | class bonuses gain 3 .. 6% of the move-choice loss (all 80 weights 0.7 .. 1.4%): castling +40 .. +60 cp (no term), rook to open files +40 .. +60 mg, end game king toward the pawns +20 .. +49; candidates at lam 0.3: bsw sf -1.58% (weights only -0.35), t1 -1.41 (-0.19), Texel test -0.42 (-0.03); per set the safe checks carry the move choice (sf -0.55), the material terms the Texel loss | most of the teachers' knowledge is missing from the terms; first term to write: safe checks, if `mcysf-s1` / `mcyq-s1` show that held-out move-choice gains turn into Elo (`evcomb` looked better too) |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1204,6 +1205,75 @@ valleys problem); piece value constants with variant builds (done differently: m
     the register (below 0) the fit with the own teacher on these roots is closed; more roots would not help. Open
     (register): Stockfish's move as the teacher; a match that separates F0 from the move-choice shift. Results
     `C:\Learn\Data\results\memo\mcyfit-l03-10k` (with both configs).
+
+74. Where the eval misses what the teachers see (2026-12-11; the user's questions while `mcysf-s1-10k` plays: are the
+    roots enough, and can the move choice show which eval classes lack terms and re-test the terms rejected by 69).
+    Roots: 153,325 training roots from 37,733 games (4.1 per game), the quiet ones 37,626 from 18,964 games (2.0 per
+    game); fits on disjoint halves by game: quiet Stockfish shift mid / end RMS 12.3 / 15.6 against a noise of the
+    full fit of about 3.5 (halves correlate 0.84 / 0.90); enough for the 80 weights, also for terms that occur often,
+    not for rare ones (K+P features below: 0.4% of the leaves).
+    a) Move classes (BarbarossaTuning `mcy`, `mcy_classes.py`): every legal move of a training root gets 34 classes
+    from the root (piece, capture, check, castling, forward / backward / sideways, toward or away from the enemy king,
+    centralizing, development, rook to an open or half-open file or the 7th, passed or shelter or storm pawn push,
+    king toward the centre or the pawns in the end game, evasion of a threatened piece, new threat, into attack). A
+    conditional logit fits one bonus per class next to the eval's leaf values (T fixed), per teacher, phase (npm 40)
+    and root set; the bonus is in cp at the leaf, how much the eval undervalues the class. The class bonuses gain
+    3.0 .. 6.3% of the training move-choice loss, the positional classes alone (no captures, checks, threats, evasions)
+    1.5 .. 2.9%; all 80 weights gain 0.7% at lam 1 and 1.4% at lam 10 (where the Texel loss breaks). Bonus in cp, all
+    roots (own mg / own eg / Stockfish mg / Stockfish eg; z mostly 5 .. 40, checks up to 80):
+
+    | class | own mg | own eg | sf mg | sf eg | in the eval |
+    |---|---|---|---|---|---|
+    | rook to an open / half-open file | +42 / +40 | +10 / +24 | +61 / +44 | +13 / +28 | ewRookHOpen only |
+    | castling | +40 | +58 | +46 | +60 | no term (castling rights) |
+    | king move in the middle game (not castling) | -25 | | -34 | | none |
+    | shelter pawn push | -23 | -25 | -22 | -16 | weak |
+    | development (N, B off the back rank) | +23 | | +24 | | PST only |
+    | king toward the centre / the pawns, end game | | +20 / +19 | | +22 / +30 | PST; king near passers |
+    | pawn moves | +21 | +19 | +24 | +27 | PST, ewAdvPawn5/6 |
+    | centralizing / decentralizing | +6 / -7 | +8 / -10 | +8 / -6 | +8 / -7 | PST only |
+    | check | +11 | +58 | +21 | +67 | search (repetition, extensions) |
+    | new threat / evasion | +14 / +32 | +18 / +28 | +23 / +41 | +26 / +28 | partly ewEnp*, partly search |
+
+    The two teachers agree on the direction in nearly every class; Stockfish asks for more (end game king toward the
+    pawns +30, quiet roots +49 against own +28; pawn moves on quiet end game roots +55 against +18). The missing classes
+    are castling rights and king safety in the middle game (no term), king activity in the end game (toward all pawns,
+    not only passers), rook activity (Texel holds ewRookHOpen back), and the PST classes (development, centralization,
+    pawn advance), which every fit since 40 kept fixed.
+    b) The 63 candidate features of 69 (`hv_feat.py --set evscan`) on the 7.5M leaves (`mcy_leaves.py features
+    --feat-set evscan`, 11 min) and the benchmark export of 69, free from 0 in the fit of 73 with Stockfish's move as
+    the teacher (`mcy_fit.py --feat feat-evscan`, `C:\Learn\Tune\mcy-data\evs`). Held out, % of the compiled eval's
+    loss (Texel test of the benchmark, bsw Texel, bsw move choice by teacher):
+
+    | fit | Texel test | bsw Texel | bsw sf | bsw t1 | bsw t3 |
+    |---|---|---|---|---|---|
+    | lam 0, weights only (F0) | -0.08 | -0.78 | -0.10 | +0.09 | -0.17 |
+    | lam 0, + 63 candidates | -0.56 | -1.49 | -0.69 | -0.38 | -0.91 |
+    | lam 0.3, weights only | -0.03 | -0.82 | -0.35 | -0.19 | -0.46 |
+    | lam 0.3, + 63 candidates | -0.42 | -1.57 | -1.58 | -1.41 | -1.89 |
+    | lam 1, weights only | +0.22 | -0.83 | -0.64 | -0.51 | -0.79 |
+    | lam 1, + 63 candidates | +0.17 | -1.38 | -2.51 | -2.38 | -2.83 |
+    | lam 1 quiet roots, weights only | +0.06 | -0.97 | -0.42 | -0.33 | -0.59 |
+    | lam 1 quiet roots, + 63 candidates | +0.12 | -1.57 | -2.12 | -2.00 | -2.37 |
+
+    One set free at a time, lam 0.3, change against the weights-only fit (Texel test, bsw sf, t1, t3): `chks` +0.03,
+    -0.55, -0.65, -0.61; `pstr` -0.01, -0.16, -0.14, -0.18; `pind` -0.01, -0.16, -0.14, -0.18; `fork` -0.02, -0.15,
+    -0.16, -0.18; `zmob` -0.06, -0.11, -0.09, -0.14; `comb` -0.12, -0.04, -0.01, -0.06; `imb` -0.24, -0.01, 0, -0.02;
+    `kpe` 0 (0.4% of the leaves). The sets add up (sum -1.18 on sf, all together -1.23). The two losses see
+    different terms: the Texel loss the material terms (`imb`, `comb`: they hardly differ between the leaves of one
+    root, so the move choice is blind to them), the move choice the safe checks (the mover's safe checks `scM`, the
+    types with a safe check `scT`, the check squares of knight and rook), then pawn structure, pins and pawn push
+    forks, each about a quarter of that. With lam the checks grow (spread of their eval contribution 4.5, 8.0, 14.3 cp
+    at lam 0, 0.3, 1), the material terms shrink (comb 28, 21, 16 cp).
+    Reading: the move choice confirms the user's suspicion: most of what the teachers see is not in the 40 terms;
+    candidate terms gain about 4 times the move-choice loss of the whole weight refit, with the Texel test loss
+    better too. Not yet a strength claim: `evcomb` (70; candidate passers, low mobility, piece count, imbalances, no
+    checks) also looked better on the held-out games (bsw sf -0.23%, bsw Texel -0.99%) and lost -6.0 +- 5.0; whether
+    held-out move-choice gains of a fit to Stockfish's moves turn into Elo shows `mcysf-s1-10k` (bsw t1 -0.64%, sf
+    -0.57%), then `mcyq-s1-10k`. If they do, the first term to write in Haskell is the safe checks (`chks`, 11
+    features; 44 and 69 had found no signal in the Texel loss), then castling rights and end game king activity
+    from a), screened the same way first. Results `results/mcy/classes.txt` and `evscan-mcy.txt` of BarbarossaTuning
+    `mcy` (copy in `C:\Learn\Data\results\fits\mcy`).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

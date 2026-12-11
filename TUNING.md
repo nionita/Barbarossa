@@ -158,6 +158,13 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   held-out games, but -4.8 +- 5.1 at 10k nodes (prediction +4 +- 6), closed. A yardstick cannot screen a candidate
   fitted to it. The refit of the 40 weights on the benchmark came with both recent losses (70, 73) and was never
   played alone. Stockfish's move as the teacher is in work (register).
+- 2026-12-11: where the eval misses what the teachers see (74): a bonus per move class next to the eval gains 3 .. 6%
+  of the move-choice loss, 2 .. 4 times what all 80 weights gain; the classes the eval lacks are castling rights and
+  king safety in the middle game, king activity toward all pawns in the end game, rook activity, and the PST classes
+  (development, centralization, pawn advance). The 63 candidate features of 69 in the move-choice fit (Stockfish
+  teacher): held out -1.6% on the move choice and -0.4% on the Texel test at lam 0.3 (weights only -0.35 / -0.03);
+  the safe checks carry the move choice, the material terms the Texel loss. A term is written in Haskell only if
+  `mcysf-s1` / `mcyq-s1` show that held-out move-choice gains turn into Elo.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

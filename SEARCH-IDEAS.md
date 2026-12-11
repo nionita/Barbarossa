@@ -620,6 +620,19 @@ against it: a fitted candidate's yardstick says little (73), and 0.14% on the Te
 candidates before. Then: above +3, an SPRT at 10+0.1 [0, 5] against `r100c` with the config; -3 .. +3, no gain at
 10k nodes (with `mcysf-s1-10k` read together: which direction, if any, is worth a larger step); below -3, the move
 choice as a fit target is closed in all its variants (own, Stockfish, quiet).
+Where the eval misses what the teachers see (finding 74, 2026-12-11, the user's questions while `mcysf-s1-10k` plays):
+a bonus per move class next to the eval gains 3 .. 6% of the move-choice loss (all 80 weights 0.7 .. 1.4%): castling
++40 .. +60 cp (no castling rights term), king moves in the middle game -25 .. -34, rook to open / half-open files +40
+.. +60 in the middle game, end game king toward the pawns +19 .. +49, pawn moves +19 .. +55, both teachers in the same
+direction. The 63 candidate features of 69 free in the fit with Stockfish's move (`C:\Learn\Tune\mcy-data\evs`): at
+lam 0.3 held out bsw sf -1.58%, t1 -1.41, t3 -1.89, Texel test -0.42 (weights only -0.35, -0.19, -0.46, -0.03); one
+set at a time: the safe checks (`chks`) -0.55 / -0.65 / -0.61 at Texel test +0.03, pawn structure, pins, forks about
+-0.15 each, the material sets only on the Texel loss. No match from this alone: `evcomb` looked better on the held-out
+games too and lost (70). Plan: if `mcysf-s1-10k` or `mcyq-s1-10k` gains (held-out move-choice gains of a fit to
+Stockfish turn into Elo), the safe checks become a term on a feature branch (skill `eval-term-test` 5), fitted with
+the move choice, at 10k nodes with a prediction here; castling rights and end game king activity are screened the
+same way first (new `hv_feat.py` sets). If both lose, the yardstick does not carry over to Elo for any fit target,
+and the term ranking of 74 stays a list of hints.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
