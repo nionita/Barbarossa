@@ -1343,6 +1343,13 @@ valleys problem); piece value constants with variant builds (done differently: m
     gain of `mcysf-s1` is in the tactical roots, not in the quiet ones the user's idea isolated. The Texel loss on the
     held-out games (-0.14% here, -0.03% there) ranked the two wrong again; the cross-teacher move choice (t1, t3)
     ranked them right. Two candidates are two points, not a calibration.
+    Then (the user's question: do we need a mix of quiet and non-quiet roots?) the shift fitted on the 104k roots with
+    a capture on the PV alone (BarbarossaTuning `results/mcy/capture.txt`; the reading fixed before the numbers):
+    correlation with the all-roots shift +0.986 (two halves by game +0.961 with each other), RMS 32 against 25; held
+    out alone on the compiled weights sf -0.60, t1 -0.64, t3 -0.69% against -0.57, -0.63, -0.67 for all roots, inside
+    the spread of the halves (0.02 / 0.03); Texel test +0.42 against +0.31. The all-roots shift is the root-weighted
+    average of the two directions (0.68 capture + 0.32 quiet, residual 1.7 of 25). So the quiet roots neither help nor
+    hurt the move choice; they shorten the step and cost less Texel loss. No selection of roots is needed: all roots.
     Results `C:\Learn\Data\results\memo\mcyq-s1-10k` (with both configs).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".

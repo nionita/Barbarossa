@@ -634,6 +634,12 @@ loss ranked the two wrong (-0.14% here, -0.03% there), the cross-teacher move ch
 here, -0.63 / -0.67 there). The quiet form is not pursued; a larger step in the all-roots direction (lam 3 shift, or
 the lam 1 shift x 1.5) is the option after the SPRT, not before (the SPRT decides whether the step at lam 1 holds
 timed).
+Capture roots alone (2026-12-11, the user's question whether a mix of quiet and non-quiet roots is needed; finding
+75 b): the shift from the 104k roots with a capture on the PV correlates +0.986 with the all-roots shift (halves
++0.961), RMS 32 against 25; held out alone sf -0.60, t1 -0.64, t3 -0.69 against -0.57, -0.63, -0.67 (inside the
+halves' spread), Texel test +0.42 against +0.31; the all-roots shift = 0.68 capture + 0.32 quiet. The quiet roots
+neither help nor hurt the move choice: no selection, all roots. For the larger step after the SPRT, the capture
+shift is one form of it (same direction, 30% longer, no more move choice held out).
 Where the eval misses what the teachers see (finding 74, 2026-12-11, the user's questions while `mcysf-s1-10k` plays):
 a bonus per move class next to the eval gains 3 .. 6% of the move-choice loss (all 80 weights 0.7 .. 1.4%): castling
 +40 .. +60 cp (no castling rights term), king moves in the middle game -25 .. -34, rook to open / half-open files +40
