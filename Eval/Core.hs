@@ -270,6 +270,7 @@ evalTermSum p !sti = foldr ($) (MidEnd 0 0) [
                        , backDiff p ew
                        , advPawns p ew
                        , passPawns gph ep p ew
+                       , safeChecks p ew
                        , pstTerm p (esPst sti)
                     ]
     where ep   = esEParams  sti
@@ -550,6 +551,28 @@ attCoef = listArray (0, 283) $ take zeros (repeat 0) ++ [ f x | x <- [0..63] ] +
 kingSquare :: BBoard -> BBoard -> Square
 kingSquare kingsb colorp = firstOne $ kingsb .&. colorp
 {-# INLINE kingSquare #-}
+
+------ Safe checks ------
+
+-- The safe check squares of the side to move (branch chksm: the one feature which carries the safe checks term
+-- of branch chks, TUNING-HISTORY finding 76; reference: scM of chks_features in hv_feat.py, BarbarossaTuning):
+-- per piece type X (N, B, R, Q) the empty squares from which a piece of type X of the side to move which
+-- reaches the square now would give check to the other king and which the other side does not attack (any
+-- piece, king and pawns included), summed over the types (a square counts once per type which reaches it)
+-- Side to move only, not a difference: it can give these checks now
+-- The attack maps are those of the position (Moves.Core.posLazy: pseudo attacks with the full occupancy, as
+-- attacks_mask of python-chess: pinned pieces count, no x-rays)
+safeChecks :: MyPos -> EvalWeights -> MidEnd -> MidEnd
+safeChecks p !ew = mad (ewSChkMover ew) sc
+    where !ksq  = kingSquare (kings p) (yo p)
+          !occ  = occup p
+          !safe = complement (occ .|. yoAttacs p)
+          !cb   = bAttacs occ ksq
+          !cr   = rAttacs occ ksq
+          !sc   = popCount (myNAttacs p .&. nAttacs ksq .&. safe)
+                + popCount (myBAttacs p .&. cb .&. safe)
+                + popCount (myRAttacs p .&. cr .&. safe)
+                + popCount (myQAttacs p .&. (cb .|. cr) .&. safe)
 
 ------ Material ------
 
