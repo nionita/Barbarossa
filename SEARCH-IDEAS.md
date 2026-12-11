@@ -58,9 +58,10 @@ experience: negative history and squared bonuses lost Elo each time.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
 - Running (2026-12-11): MEMO slot 1 `chksm-s1-10k` (the safe checks term as its one carrying feature, prediction +9 +-
-  6). Slot 2 free. Last: `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0 (S95,
-  closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp` -6.6 H0
-  (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
+  6); slot 2 SPRT `chksm-mcysf-tc10` (its fast build, prediction +5 +- 6, H1 about 55%). Last: `mcysf-r100c-tc10` H1 (75
+  c), `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0 (S95, closed), `improving` closed (RFP form -9.6 S92, LMR
+  form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab
+  `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): the safe checks term on top of the merged move-choice shift (`chks`, +11.6 at 10k), eval
   terms with the move choice as a second look (block "Eval"); time management changes A, D, B; singular extensions;
   Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
@@ -741,18 +742,18 @@ leaves show. Then: above +5, the fast form (this one feature, computed for the s
 `chksm` from `mcysf`, built by the feature session meanwhile) plays the SPRT [0, 5] at 10+0.1 against `mcysf` if
 its SPRT passes; +5 or below, the safe check differences come back first (the six `sc` features: 96 .. 99% of the
 gain, both sides computed).
-SPRT `chksm-mcysf-tc10` (prepared 2026-12-11; `chksm-fast` unpacked on MEMO): `chksm` fast (local branch, 77cafca =
-`mcysf` + `ewSChkMover` (205, 95), the mover's safe check squares only; at weight 0 the perf nodes of `mcysf`
-(9248557), with it 9147717; perft right; its export = the `chks` build with `chksm-s1.cfg` on 52,983 rows, colour
-symmetric; speed -0.7% against `mcysf`, 7 pairs, unthrottled; the -5% of `chks` was measured while mini throttled)
-against `mcysf` (= rel100's engine since the merge), [0, 5] at 10+0.1, hash 16, up to 10000 rounds, openings from
-112981; smoke 16 games on mini: normal. Prediction (2026-12-11, before the run and before `chksm-s1-10k` ends): +5 +-
-6, H1 (about 55%). Basis: the full term +11.6 at 10k nodes, this form keeps about 90% of its held-out move-choice
-gain, the speed cost is small, and both eval changes of the series carried from 10k to 10+0.1 (`mcysf` H1). Against
-it: the one-feature form is not measured yet, a term about checks may act differently in deeper search, and the best
-form of a series is high by selection. Then: H1, an adoption candidate (merge on the user's request, then the new
-frozen base with both); H0, the step from 10k to timed play fails for this term. If the SPRT starts before
-`chksm-s1-10k` ends and that ends at +5 or below, the SPRT is stopped and recorded as stopped, without a reading.
+SPRT `chksm-mcysf-tc10` (prepared 2026-12-11, started the same day on MEMO slot 2, openings 112981-122980): `chksm` fast
+(local branch, 77cafca = `mcysf` + `ewSChkMover` (205, 95), the mover's safe check squares only; at weight 0 the perf
+nodes of `mcysf` (9248557), with it 9147717; perft right; its export = the `chks` build with `chksm-s1.cfg` on 52,983
+rows, colour symmetric; speed -0.7% against `mcysf`, 7 pairs, unthrottled; the -5% of `chks` was measured while mini
+throttled) against `mcysf` (= rel100's engine since the merge), [0, 5] at 10+0.1, hash 16, up to 10000 rounds, openings
+from 112981; smoke 16 games on mini: normal. Prediction (2026-12-11, before the run and before `chksm-s1-10k` ends): +5
++- 6, H1 (about 55%). Basis: the full term +11.6 at 10k nodes, this form keeps about 90% of its held-out move-choice
+gain, the speed cost is small, and both eval changes of the series carried from 10k to 10+0.1 (`mcysf` H1). Against it:
+the one-feature form is not measured yet, a term about checks may act differently in deeper search, and the best form of
+a series is high by selection. Then: H1, an adoption candidate (merge on the user's request, then the new frozen base
+with both); H0, the step from 10k to timed play fails for this term. If the SPRT starts before `chksm-s1-10k` ends and
+that ends at +5 or below, the SPRT is stopped and recorded as stopped, without a reading.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
