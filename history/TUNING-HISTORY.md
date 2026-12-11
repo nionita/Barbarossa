@@ -1381,6 +1381,15 @@ valleys problem); piece value constants with variant builds (done differently: m
     Next (the registered rule, above +3): the features without a clear weight dropped, the term made faster, its
     values compiled in on top of the `mcysf` weights, SPRT at 10+0.1 [0, 5] against `mcysf` if its SPRT passes.
     Results `C:\Learn\Data\results\memo\chks-s1-10k` (with both configs).
+    Which features carry it (2026-12-11, the rule's step "the features without a clear weight are dropped";
+    BarbarossaTuning `results/mcy/chks-reduce.txt`, fits as above at lam 1): two halves by game agree (every feature
+    has a stable value in at least one phase), so by the rule's wording none is dropped. But the features are
+    redundant: without any one of the ten differences the held-out move choice loses at most 0.03%, without the four
+    plain check square counts 0.025. The mover's own safe check squares (`ewSChkMover`) carry the term: without them
+    the gain beyond `mcysf-s1` falls to sf -0.32, t1 -0.34, t3 -0.35%; alone (mid 205, end 95) they keep 89 / 93 / 90%
+    of it (sf -0.65, t1 -0.83, t3 -0.61), at a worse bsw Texel (+0.12% against -0.05). They need only the side to
+    move's check squares and the defender's attack map, so a fast form of the term computes one side instead of two
+    and drops the contact checks and the plain counts.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

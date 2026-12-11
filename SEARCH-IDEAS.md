@@ -713,6 +713,12 @@ passes; if it fails, the term is refitted on the compiled weights and played aga
 cross-teacher move choice (t1, t3) has ranked the three Stockfish-taught candidates in the order of their Elo
 (`chks-s1` +11.6 on top of `mcysf-s1`, `mcysf-s1` +8.2, `mcyq-s1` -2.0), the Texel loss none (here bsw Texel
 -0.05%, test +0.09%). Not in the 10k number: the speed cost and the deeper search of timed play.
+Which features carry it (2026-12-11, finding 76, BarbarossaTuning `results/mcy/chks-reduce.txt`): the halves agree
+on every feature, so none lacks a clear weight; but they are redundant: dropping any one of the ten differences costs
+at most 0.03% of the held-out move choice, the four plain check square counts together 0.025. The mover's own safe
+check squares (`ewSChkMover`) carry the term: alone (mid 205, end 95) 89 / 93 / 90% of the move-choice gain (bsw
+Texel +0.12% against -0.05), without them 44 / 38 / 51%. The fast form is this one feature: one side's check
+squares instead of both, no contact checks, no plain counts.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
