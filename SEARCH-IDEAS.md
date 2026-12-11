@@ -17,11 +17,13 @@ experience: negative history and squared bonuses lost Elo each time.
 
 - 1.0.0 development since 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code). Feature branches fork from
   `rel100` and merge back when adopted; `rel090` stays frozen.
-- Engine on `rel100` = the 0.9.0 search (LMR cap 15, floor 4, TT replacement fix, PV node type after a fail low, mate bound
-  fixes, depth cap 40, pondering, hash 64 MB) + the merged UCI and time fixes `tmov`, `tlow`, `currm`, `bmrace` + RFP R
-  (`rfptab`, merged 2026-12-08: margins 35, 75 at d1, d2; S89); eval unchanged since 0.9.0. Perf reference 9859234 nodes
-  (tests.fen, depth 10, deterministic perf build; 10251160 before R). Strength: about 2730 CCRL Blitz (S77) before R.
-  Frozen match base: `r100c` (= `r100b` + R); `r100b` stays for runs started against it (`lmrkp`).
+- Engine on `rel100` = the 0.9.0 search (LMR cap 15, floor 4, TT replacement fix, PV node type after a fail low, mate
+  bound fixes, depth cap 40, pondering, hash 64 MB) + the merged UCI and time fixes `tmov`, `tlow`, `currm`, `bmrace` +
+  RFP R (`rfptab`, merged 2026-12-08: margins 35, 75 at d1, d2; S89); eval: the HCE weights with the Stockfish
+  move-choice shift (`mcysf`, merged 2026-12-11, finding 75 c). Perf reference 9248557 nodes (tests.fen, depth 10,
+  deterministic perf build; 9859234 before `mcysf`, 10251160 before R). Strength: about 2730 CCRL Blitz (S77) before R.
+  Frozen match base: `r100c` (= `r100b` + R; no base with `mcysf` yet: the user waits for the safe checks' results, then
+  one base with both); `r100b` stays for runs started against it (`lmrkp`).
 - Pruning margins (2026-12-03 .. 09, S78 .. S90, closed; block "RFP margins from a model of the eval error by depth"):
   - Passed: R, RFP margins 35, 75 at d1, d2 (`epRFut1`, `epRFut2`; rel100 wider), the rest as rel100. 10k +6.2 (S82),
     SPRT at 10+0.1 +6.1 +- 4.9 H1 (S87), 60+1 pooled +12.3 +- 9.4, LOS 99.5% (S89, 2026-12-08), nodes -3.8%. Merged into
@@ -46,8 +48,8 @@ experience: negative history and squared bonuses lost Elo each time.
   weights on Texel + move choice with the own teacher: -4.8 +- 5.1 at 10k nodes (73; prediction +4 +- 6), closed;
   Stockfish's move as the teacher gives the same shift (correlation 0.96); the shift alone on the compiled weights
   (`mcysf-s1`) **+8.2 +- 5.0** at 10k nodes (75; prediction -2 +- 6), although the Texel loss called it worse; the
-  compiled branch `mcysf` passed its SPRT against `r100c` at 10+0.1 (**H1** after 2318 games, 75 c): adoption
-  candidate, merge on the user's request; the quiet shift (`mcyq-s1`) -2.0 +- 5.0 (75 b: the gain is
+  compiled branch `mcysf` passed its SPRT against `r100c` at 10+0.1 (**H1** after 2318 games, 75 c): merged
+  into rel100 2026-12-11; the quiet shift (`mcyq-s1`) -2.0 +- 5.0 (75 b: the gain is
   learned on the roots with captures on the PV). Where the
   eval misses what the teachers see (74): the 63 candidates of 69 gain 4 times the weights' move choice, the safe
   checks most; castling rights, king and rook activity as terms add little (74 c). The safe checks as a term (local
@@ -59,10 +61,9 @@ experience: negative history and squared bonuses lost Elo each time.
   6). Slot 2 free. Last: `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0 (S95,
   closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp` -6.6 H0
   (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
-- Candidates for 1.0.0 (open): the move-choice shift alone on the compiled weights (`mcysf`, +8.2 at 10k, SPRT H1: merge
-  pending), the safe checks term on top of it (`chks`, +11.6 at 10k), eval terms with the move choice as a second look
-  (block "Eval"); time management changes A, D, B; singular extensions; Syzygy; the trace probe for lost games; LMR mate
-  escape; speed (mutable search state; before the release).
+- Candidates for 1.0.0 (open): the safe checks term on top of the merged move-choice shift (`chks`, +11.6 at 10k), eval
+  terms with the move choice as a second look (block "Eval"); time management changes A, D, B; singular extensions;
+  Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
 ## Methods
@@ -445,7 +446,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Move-choice yardstick (status: second look, 72; own teacher lost, 73; SF shift +8.2, 75; safe checks +11.6, 76)
+### Move-choice yardstick (status: second look, 72; SF shift merged, 75 c; safe checks +11.6, 76)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
 while many HCE engines are hundreds of Elo stronger). Why: the Texel test loss gates changes it cannot resolve. Elo per
 1% of loss varies by more than 10 x (`r2-both` -0.39% gave +6.8 at 10k, 34; `sctab` -0.87% gave -15.6, 56; detuned
@@ -685,6 +686,10 @@ Result (2026-12-11): **H1 after 2318 games** (5.2 h), +19.1 +- 10.4 (52.7%, W/D/
 38000 / games = 18.9, the mirror of the H0 rule in Methods), so +8.2 at 10k nodes stays the estimate of the size.
 By the rule an adoption candidate: merge into rel100 on the user's request, then a new frozen base; the safe checks
 (`chksm`) are played against it.
+Merged into rel100 on 2026-12-11 (the user's go; merge 956b8b5, identity b098421; engine code = `mcysf`, perf
+nodes 9248557). No new frozen base yet (the user): one base after the safe checks' results, with both if `chksm`
+passes; until then the SPRT of `chksm` plays against `mcysf` itself (the same engine). Neutral configs for SelfPlay
+matches on rel100 builds are now `mcysf-s1.cfg`, not `mcyfit-off.cfg`.
 Safe checks as a term (2026-12-11, the plan of 74 b after the `mcysf-s1` gain): local branch `chks` (a996e6e, from
 rel100 6c97c2f; a feature session): 11 weights `ewChkN .. ewSChkMover` in `Eval/Core.hs` (`safeChecks`; the features
 of `hv_feat.py` set `chks`: check squares and safe check squares per piece type, queen contact checks, types with a

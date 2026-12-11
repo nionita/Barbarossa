@@ -1361,6 +1361,8 @@ valleys problem); piece value constants with variant builds (done differently: m
     result (+8.2 +- 5.0) is the better estimate of the size. Reading: the move-choice shift holds in timed play; the
     first eval change of 1.0.0 that passes, an adoption candidate (eval changes are decided at 10+0.1; merge into
     rel100 on the user's request, then a new frozen base). Results `C:\Learn\Data\results\memo\mcysf-r100c-tc10`.
+    Merged into rel100 on 2026-12-11 (the user's go; merge 956b8b5, identity b098421; perf nodes 9248557); the new
+    frozen base waits for the safe checks' results (the user).
 76. Safe checks as an eval term, fitted with the move choice on top of `mcysf-s1` (2026-12-11; the plan of 74 b after
     the gain of 75; design, prediction and rule in the register block "Move-choice yardstick", each before its step).
     Term: local branch `chks` (a996e6e, from rel100 6c97c2f; a feature session), `safeChecks` in `Eval/Core.hs` with 11

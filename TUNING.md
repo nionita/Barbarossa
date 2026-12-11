@@ -180,7 +180,10 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   term (-5% now), then an SPRT on top of `mcysf`.
 - 2026-12-11: the Stockfish shift compiled (`mcysf`) passed its SPRT against `r100c` at 10+0.1: H1 after 2318
   games (75 c; +19.1 +- 10.4 is the size the early stop sets, +8.2 at 10k nodes the better estimate). The
-  first eval change of 1.0.0 that passes: an adoption candidate, merged on the user's request.
+  first eval change of 1.0.0 that passes; merged into rel100 the same day (956b8b5, b098421). The compiled eval is
+  now `mcysf-s1`: a neutral config for SelfPlay matches on rel100 builds is `mcysf-s1.cfg`, and the benchmark export
+  of 40 (`r100fit`) still holds the `r100c` weights (a fit on it starts from `mcysf-s1.cfg`, `mcy_fit.py --start`,
+  or the export is made again with a rel100 build).
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
