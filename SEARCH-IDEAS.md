@@ -53,19 +53,20 @@ experience: negative history and squared bonuses lost Elo each time.
   eval misses what the teachers see (74): the safe checks most; castling rights, king and rook activity as terms add
   little (74 c). The safe checks as a term (`chks`, 11 features fitted on `mcysf-s1`): **+11.6 +- 5.0** at 10k against
   `mcysf-s1` (76); the mover's own safe check squares carry it (alone about 90% of the move-choice gain): the
-  one-feature form `chksm` (one weight, 205 / 95, speed -0.7%) at 10k and in an SPRT against `mcysf`, both running. Then
+  one-feature form `chksm` (one weight, 205 / 95, speed -0.7%) **+6.6 +- 5.0** at 10k against `mcysf-s1` (76 b), in an
+  SPRT against `mcysf`, running. Then
   (user): one new frozen base, with both if `chksm` passes. Options after that: a larger step in the Stockfish direction
   (lam 3, or the capture-root shift), the six safe check differences if the one feature falls short, other terms of 74
   judged by the move choice, a new benchmark export with a rel100 build.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
-- Running (2026-12-11): MEMO slot 1 `chksm-s1-10k` (the safe checks term as its one carrying feature, prediction +9 +-
-  6); slot 2 SPRT `chksm-mcysf-tc10` (its fast build, prediction +5 +- 6, H1 about 55%). Last: `mcysf-r100c-tc10` H1 (75
-  c), `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0 (S95, closed), `improving` closed (RFP form -9.6 S92, LMR
-  form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab
-  `AVAILABILITY.md`, `RUNS.md`).
+- Running (2026-12-12): MEMO slot 1 free; slot 2 SPRT `chksm-mcysf-tc10` (the safe checks term as its one carrying
+  feature, fast build, prediction +5 +- 6, H1 about 55%). Last: `chksm-s1-10k` +6.6 +- 5.0 (76 b, prediction +9 +- 6
+  right), `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0 (S95, closed),
+  `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91).
+  Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): the safe checks in their one-feature form on top of the merged move-choice shift
-  (`chksm`, 10k check and SPRT running); eval terms judged by the move choice of other teachers (block "Move-choice
+  (`chksm`, +6.6 at 10k, SPRT running); eval terms judged by the move choice of other teachers (block "Move-choice
   yardstick"); time management changes A, D, B; singular extensions; Syzygy; the trace probe for lost games; LMR mate
   escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
@@ -450,7 +451,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Move-choice yardstick (status: running; second look, 72; SF shift merged, 75 c; safe checks +11.6, 76; `chksm`)
+### Move-choice yardstick (status: running; second look, 72; SF shift merged, 75 c; safe checks +11.6, 76; `chksm` +6.6)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
 while many HCE engines are hundreds of Elo stronger). Why: the Texel test loss gates changes it cannot resolve. Elo per
 1% of loss varies by more than 10 x (`r2-both` -0.39% gave +6.8 at 10k, 34; `sctab` -0.87% gave -15.6, 56; detuned
@@ -745,6 +746,12 @@ leaves show. Then: above +5, the fast form (this one feature, computed for the s
 `chksm` from `mcysf`, built by the feature session meanwhile) plays the SPRT [0, 5] at 10+0.1 against `mcysf` if
 its SPRT passes; +5 or below, the safe check differences come back first (the six `sc` features: 96 .. 99% of the
 gain, both sides computed).
+Result `chksm-s1-10k` (2026-12-12): **+6.6 +- 5.0** (51.0%, W/D/L 4556 / 3932 / 4312; shards +8.8, +4.6, +7.2, +6.0;
+finding 76 b). Prediction +9 +- 6 right (inside its range), all shards positive. On the same openings the full term
+had +11.6: the one feature keeps about 57% of its gain at 10k nodes, against 89 .. 93% of its held-out move-choice
+gain; the difference, 5.0 +- 7.1 with the two errors taken as independent (the shared openings make it smaller), is
+not significant. By the rule (above +5) the SPRT `chksm-mcysf-tc10` goes on; the six `sc` differences stay the
+fallback if it fails. Not in the 10k number: the speed (`chksm` -0.7%), which the SPRT counts.
 SPRT `chksm-mcysf-tc10` (prepared 2026-12-11, started the same day on MEMO slot 2, openings 112981-122980): `chksm` fast
 (local branch, 77cafca = `mcysf` + `ewSChkMover` (205, 95), the mover's safe check squares only; at weight 0 the perf
 nodes of `mcysf` (9248557), with it 9147717; perft right; its export = the `chks` build with `chksm-s1.cfg` on 52,983
