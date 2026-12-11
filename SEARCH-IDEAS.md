@@ -589,6 +589,25 @@ explainable from the depth-1 leaves (T 81 against 43), so its pull is less than 
 own choices where Stockfish disagrees. Fit on the disagreement roots with Stockfish's move, lam 1: benchmark Texel
 test +0.07%, bsw Texel -0.93% (F0 -0.78%), sf -0.48, t1 -0.27, t3 -0.63%: a possible later candidate (Stockfish's
 direction without the shared part), depending on `mcysf-s1-10k`.
+Roots with a quiet PV (the user's idea, 2026-12-11, while `mcysf-s1-10k` plays: leave out the roots where the
+teacher's choice rests on tactics, which no eval of a depth-1 leaf follows). Barbarossa's search lines keep the PV
+leaf (after quiescence): the same piece count as the root = no capture on the PV (`mcy_quiet.py`). 37.6k of 141.9k
+training roots (26.5%; 11.4k without a leaf left out) are quiet, most of them with little material (35% of the roots
+with npm < 40, 13% with more). On them the teachers agree less (33% against 52% with a capture on the PV: tactics
+force the same move) and the eval explains Stockfish even worse (agreement 20% against 30%, T 65 against 55). Fits at
+lam 1 (`C:\Learn\Tune\mcy-data\quiet`): own RMS 24, Stockfish 14; halves 0.89 / 0.88, ceiling 0.94; own against
+Stockfish 0.86 (corrected 0.91: 83% shared, more than on the disagreement roots); against the all-roots shifts 0.71
+(own) and 0.68 (Stockfish): the quiet roots teach a different direction. The large changes of the all-roots fits
+come from the roots with captures on the PV: ewKingThreat mid +22 quiet against +146 on all roots (Stockfish), ewAdvPawn6
+mid +38 against +96. Held out, each shift alone on the compiled weights (Texel sel / test, bsw Texel, sf, t1, t3):
+Stockfish quiet +0.05 / +0.06, -0.14, -0.31, -0.40, -0.37 (RMS 14); own quiet +0.63 / +0.39, +0.67, -0.26, -0.66,
+-0.24; Stockfish on the disagreement roots +0.06 / +0.08, -0.17, -0.40, -0.41, -0.49 (RMS 12); Stockfish all roots
++0.32 / +0.31, -0.03, -0.57, -0.63, -0.67. So the Stockfish shifts without Barbarossa's own choices (quiet or
+disagreement) also improve the Texel loss on the held-out bsw games and nearly keep the benchmark's, while the own
+teacher's quiet shift works against the game results (+0.67% on bsw): the move choice and the results agree only
+with the better teacher. Candidate for the next run (prepared after `mcysf-s1-10k`): the compiled weights + the quiet
+Stockfish shift at lam 1 (`mcyq-s1`), whatever `mcysf-s1-10k` gives (a different direction, 0.68, without the large
+ewKingThreat change); its prediction before its run.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
