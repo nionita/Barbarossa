@@ -1,5 +1,9 @@
 # Eval review, part 2: the two most important terms that are missing
 
+State (2026-12-11): the safe checks (section 1) were built and measured: TUNING-HISTORY finding 76 (+11.6 +- 5.0
+at 10k nodes; the mover's own safe check squares carry the term, form `chksm`), register "Move-choice yardstick".
+Pawn shelter and storm: finding 51 (no gain on the Texel loss).
+
 Scope and limits as in part 1 (`EVAL-REVIEW-EXISTING.md`): read from `Eval/Core.hs` on branch `lmrm`,
 nothing built or measured. The code below is a sketch in the style of the module, not compiled.
 

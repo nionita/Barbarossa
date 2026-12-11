@@ -23,8 +23,8 @@ and only the winners are written in Haskell. The general method of the fits: ski
   d(column)/d(constant), `hv_fit.py --free 't_.*[.]end'` fits only those, step = weight / compiled
   weight; yardstick on the `eval` column of `TuneSGD -X -c` (its feature columns ignore config eval
   parameters). Finding 69 (score test): pawn structure (unopposed, candidate passers), low mobility,
-  checks, pins, forks: each -0.01 .. -0.07%, with `comb` and `imb` -0.42% test; K+P endings are missing in the data. Left from the reviews: safe checks and pawn shelter as eval terms (44 shows no bias for
-  them), forks. King attack constants: eval parameters on the local branch `kspar`, tangents (`--set
+  checks, pins, forks: each -0.01 .. -0.07%, with `comb` and `imb` -0.42% test; K+P endings are missing in the data.
+  Left from the reviews: forks (the safe checks: 76, below; pawn shelter: 51). King attack constants: eval parameters on the local branch `kspar`, tangents (`--set
   kstan`, 47): at their optimum. A hidden constant becomes a parameter on a branch first (identity:
   export byte identical, perf nodes), then the tangent fit, then the yardstick on the `eval` column.
   Detune test (48): the loss is a fair guide in play near the optimum (8 .. 15 Elo per 1%). Piece
@@ -33,6 +33,9 @@ and only the winners are written in Haskell. The general method of the fits: ski
   both sides (`--set threat`, 52): no gain; threats belong to the search (pruning), not the eval.
   Headroom (`hv_headroom.py`, 53): additive terms have about -0.25% left on this data, below the bar;
   the -1.8% scale (drawishness by material) is the lever. Run it again on new data before new terms.
+  Move choice (72 .. 76): the HCE weights fitted to Stockfish's move won (75, merged), the safe checks as a
+  term fitted the same way won at 10k nodes (76; one of its 11 features, the mover's own safe check squares,
+  carries it: drop-one fits). Castling rights, king and rook activity as terms: -0.11% together (74 c).
 - Bias tables: run `hv_bias.py` per group of sources (self-play, stronger, even, ahead; hard links of the
   export files per group), otherwise the k of the opponents poses as a bias; below about 100k validation rows
   a group's gains of +-1% are noise. Its descriptors cover material and pawn structure; `--king` adds king
@@ -87,9 +90,16 @@ and only the winners are written in Haskell. The general method of the fits: ski
   the search reaches), so judge it by a match and by an on-policy round (data with the term compiled, refit: do
   the new weights move further in the same direction, does the gain grow), before rejecting it (first: `evcomb`,
   finding 69's features).
-- The bar is necessary, not sufficient: a scale table by material (54, -0.87%) lost -15.6 +- 6.4 at 10k nodes (56).
-  A multiplicative scale with steps between material classes misleads the search; judge a scale only by matches,
-  part by part (a switch per part). The weight of the engine games: x1 (55); a candidate's noise about +-0.15%.
+- Move choice of other teachers (2026-12-11, findings 75, 76; register "Move-choice yardstick"): candidates
+  fitted on Texel + the move choice of Stockfish's move (BarbarossaTuning branch `mcy`, `mcy_fit.py`, `--start
+  <compiled cfg> --free <term>`) won at 10k nodes and timed although the Texel test loss called them worse
+  (+0.31% and +0.09%). For them the bar is not the Texel loss but the held-out move choice of the teachers they
+  were not fitted to (bsw t1, t3), which ranked all three such candidates right; screen a term there, then drop
+  features by drop-one fits before writing it in Haskell.
+- The Texel bar is necessary, not sufficient, for Texel fits: a scale table by material (54, -0.87%) lost -15.6 +-
+  6.4 at 10k nodes (56). A multiplicative scale with steps between material classes misleads the search; judge a
+  scale only by matches, part by part (a switch per part). The weight of the engine games: x1 (55); a candidate's
+  noise about +-0.15%.
 
 ## 5. Implement the winner
 
