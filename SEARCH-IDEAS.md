@@ -52,9 +52,10 @@ experience: negative history and squared bonuses lost Elo each time.
   branch `chks`, fitted alone on `mcysf-s1`): `chks-s1-10k` next at 10k nodes (prediction +4 +- 6).
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
-- Running (2026-12-10): MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
-  deeper", prediction about +1, H0). Last: `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form
-  -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
+- Running (2026-12-11): MEMO slot 1 `mcyq-s1-10k` (quiet Stockfish move-choice shift at 10k nodes, prediction +1 +- 5),
+  slot 2 SPRT `mcysf-r100c-tc10` (the Stockfish shift compiled, prediction +6 +- 6, H1). Last: `hrootw` -0.3 +- 4.3 H0
+  (S95, closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp`
+  -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): the move-choice shift alone on the compiled weights (`mcysf`, +8.2 at 10k, SPRT), eval
   terms with the move choice as a second look (block "Eval"); time management changes A, D, B; singular extensions;
   Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
@@ -650,7 +651,7 @@ choice of the teachers a change was not fitted to judged it right where the Texe
 SPRT below; `mcyq-s1-10k` (MEMO slot 1, queued) reads which direction is better; the safe checks become a term (74 b,
 the plan above). The 10k set shares 5074 of its 6400 openings with the data games of the fit; shard 1 (mostly openings
 never used for data) gave the highest +13.8: no sign of a gain from seen openings.
-SPRT `mcysf-r100c-tc10` (prepared 2026-12-11): `mcysf` fast (local branch, 42d23c6: `r100c`'s engine code, rel100
+SPRT `mcysf-r100c-tc10` (prepared 2026-12-11, started the same day on MEMO slot 2): `mcysf` fast (local branch, 42d23c6: `r100c`'s engine code, rel100
 325c6f6, + the `mcysf-s1` weights compiled in by `scripts/config_to_weights.py`; all 80 values = the config, `TuneSGD
 -X` of the build = the config's eval on 22,775 rows, perft d5 4865609, `id name Barbarossa 1.0.0 mcysf`) against
 `r100c`, [0, 5] at 10+0.1, hash 16, up to 10000 rounds, openings from 102981; smoke 16 games on mini: normal.
@@ -751,7 +752,7 @@ end games (200+) -0.13% against F0's -0.07% (+-0.35%). No 10k match (bar -0.2% a
 positions with own depth-7 labels add nothing to the on-policy benchmark; more rows or deeper labels not worth MEMO
 hours without a hint in the phase split.
 
-### Root best move deprioritized deeper (status: open, SPRT running)
+### Root best move deprioritized deeper (status: closed, H0: S95)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
 stability bias. Form `epHRoot=3`, a perf diagnostic first, then SPRT [0, 5]. 0.9.0: "Root best move deprioritized deeper".
 2026-12-10, built: branch `hrootw` from rel100 1214aff (feature session), ee18930 identity, 2972d03 `epHRoot` (compiled 0 =
@@ -765,6 +766,8 @@ bug (about 1.5 sigma together); form 3 keeps the bug's "worst" half every iterat
 halving, so if the stability bias is real it gains a little, of the size of that noise. Run: `hrootw-h3-r100c-tc10`, SPRT
 [0, 5] at 10+0.1, hash 16, `hrootw` fast 2972d03 as `hrootw-h3` (`-p epHRoot=3`) against `r100c`, MEMO slot 2.
 If H0: the idea is closed, the overflow stays (S29). If H1: a fixed match at 60+1.
+Result (2026-12-11): -0.3 +- 4.3 (12582 games), H0 after 27.6 h (S95). Prediction right. Closed: the root overflow
+stays (S29); a stability bias at the root, if real, is below what an SPRT at 10+0.1 sees.
 
 ### LMR: mate escape (status: open)
 Less or no LMR where alpha is a being-mated score. Measure on a mate-escape test set, then SPRT [-3, 2]. 0.9.0: "LMR: mate escape".
@@ -1202,3 +1205,4 @@ User's ideas, 2026-12-03, not yet designed:
 | `pawnEndGame` distance bug | adopted | fixed in `pegk` | S57 |
 | KPK bitbase | adopted | in `pegk` | S57 |
 | Lone king endings above the eval clamp | adopted | in `pegk` | S57 |
+| Root best move deprioritized deeper (`hrootw`, form 3) | rejected in this form | -0.3 +- 4.3 at 10+0.1, H0; the root overflow stays | S29, S95 |

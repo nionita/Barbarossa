@@ -322,3 +322,16 @@ Reading: a wider futility margin where the static score rises buys nothing for i
 (LMR form) no lever of the improving flag gains. `improving` is closed; the branch stays (the flag is a tool for a later
 late move pruning try).
 Results in `C:\Learn\Data\results\memo\improving-fut30-r100c-tc10`.
+
+**S95.** Root best move deprioritized deeper, `hrootw` at 10+0.1 (2026-12-10/11): the root history overflow replaced by
+form 3 (`-p epHRoot=3`: a new best move and a fail high at the root set its entry to `maxBound`, sorted last among the
+quiet moves, without halving the table), perf nodes +1.1% at depth 10. SPRT [0, 5] on MEMO slot 2, hash 16, `hrootw`
+fast (2972d03) as `hrootw-h3` against `r100c` (10c84a8), openings from 92981.
+Prediction (register, before the run): about +1, H0 (65 : 35).
+Result: -0.3 +- 4.3 (12582 games, W/D/L 3305 / 5960 / 3317, pentanomial 387 / 1557 / 2433 / 1509 / 405), H0 after
+27.6 h. Prediction right. 2 time losses of `r100c`, none of `hrootw-h3`, no crash (games not read: since the bestmove
+fix about 4 time losses in 47,000 games of `r100b` / `r100c`, the rare overrun near a low clock of the register, not
+growing).
+Reading: a stability bias at the root, if any, is below 3 Elo at 10+0.1; the root overflow of the history stays as it
+is (S29). Closed.
+Results in `C:\Learn\Data\results\memo\hrootw-h3-r100c-tc10`.
