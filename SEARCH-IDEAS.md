@@ -45,7 +45,7 @@ experience: negative history and squared bonuses lost Elo each time.
   sctab and bs5 right where Texel was wrong; rule missed by one pair: a second look next to the Texel loss. Fit of the
   weights on Texel + move choice with the own teacher: -4.8 +- 5.1 at 10k nodes (73; prediction +4 +- 6), closed;
   Stockfish's move as the teacher gives the same shift (correlation 0.96); the shift alone (`mcysf-s1`) to MEMO at 10k
-  nodes (prediction -2 +- 6).
+  nodes (prediction -2 +- 6); the shift from roots with a quiet PV (`mcyq-s1`) next (prediction +1 +- 5).
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
 - Running (2026-12-10): MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
@@ -608,6 +608,18 @@ teacher's quiet shift works against the game results (+0.67% on bsw): the move c
 with the better teacher. Candidate for the next run (prepared after `mcysf-s1-10k`): the compiled weights + the quiet
 Stockfish shift at lam 1 (`mcyq-s1`), whatever `mcysf-s1-10k` gives (a different direction, 0.68, without the large
 ewKingThreat change); its prediction before its run.
+Run `mcyq-s1-10k` (the user's go, 2026-12-11; first free MEMO slot): `hvar\cand\mcyq-s1.cfg` = the compiled weights +
+the quiet Stockfish shift at lam 1 (65 of 80 weights changed, RMS 14; largest ewKingThreat end 268 -> 200,
+ewRookKingRank end 154 -> 105, ewAdvPawn6 mid -414 -> -376, ewRookKingRank mid -91 -> -55, ewBishopPair mid 227 -> 258,
+ewKingThreat mid -170 -> -148), against `mcyfit-off.cfg` (compiled), SelfPlay `mcy` 587c90f, 12800 games at 10k
+nodes, openings 0-6399, with data. Engine check: bsw sf -0.306, t1 -0.397, t3 -0.376%, bsw Texel -0.141% (as the
+fit). Smoke 80 games on mini: normal.
+Prediction (2026-12-11, before the run): +1 +- 5. Basis: a smaller step than `mcysf-s1` (RMS 14 against 25), the
+first move-choice direction that the game results on held-out games support (bsw Texel -0.14%, benchmark +0.06%);
+against it: a fitted candidate's yardstick says little (73), and 0.14% on the Texel loss is below what ranked
+candidates before. Then: above +3, an SPRT at 10+0.1 [0, 5] against `r100c` with the config; -3 .. +3, no gain at
+10k nodes (with `mcysf-s1-10k` read together: which direction, if any, is worth a larger step); below -3, the move
+choice as a fit target is closed in all its variants (own, Stockfish, quiet).
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
