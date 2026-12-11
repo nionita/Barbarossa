@@ -44,7 +44,8 @@ experience: negative history and squared bonuses lost Elo each time.
   move. Against 35 played pairs it ranks about like the Texel loss (10k Spearman -0.57 / -0.54), better by size, and gets
   sctab and bs5 right where Texel was wrong; rule missed by one pair: a second look next to the Texel loss. Fit of the
   weights on Texel + move choice with the own teacher: -4.8 +- 5.1 at 10k nodes (73; prediction +4 +- 6), closed;
-  Stockfish's move as the teacher gives the same shift (correlation 0.96); open: which part lost, F0 or the shift.
+  Stockfish's move as the teacher gives the same shift (correlation 0.96); the shift alone (`mcysf-s1`) to MEMO at 10k
+  nodes (prediction -2 +- 6).
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
 - Running (2026-12-10): MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
@@ -557,6 +558,20 @@ Held-out numbers of the parts (weights rounded, offsets and k refitted; % agains
 Texel, sf, t1, t3): F0 -0.19 / -0.05, -0.78, -0.10, +0.09, -0.17; own shift 0.3 alone +0.10 / +0.08, +0.04, -0.23,
 -0.36, -0.30; Stockfish shift 1 alone (RMS 25) +0.32 / +0.31, -0.03, -0.57, -0.63, -0.67. The open question is which
 part lost: F0 (the refit shared with `evcomb`) or the move-choice shift; a match of one part alone answers it.
+Run `mcysf-s1-10k` (the user's go, 2026-12-11; MEMO slot 1): the compiled weights + the Stockfish shift at lam 1
+(`hvar\cand\mcysf-s1.cfg`: 67 of 80 weights changed, RMS 25; largest ewKingThreat mid -170 -> -24 (the fits at high
+lam go there too: own lam 10 -7; the noisiest weight), ewAdvPawn6 mid -414 -> -318, ewKingThreat end 268 -> 199,
+ewRookConn mid 13 -> 52, ewRookHOpen mid 82 -> 119, ewRookKingRank end 154 -> 117, ewAdvPawn5 mid -177 -> -140),
+against `mcyfit-off.cfg` (compiled), SelfPlay `mcy` 587c90f, 12800 games at 10k nodes, openings 0-6399 (as `evcomb`
+and `mcyfit`), with data. Engine check: the config through `TuneSGD -X` gives the numbers above (bsw sf -0.570, t1
+-0.636, t3 -0.669%, Texel -0.027%). Smoke 80 games on mini: normal.
+Prediction (2026-12-11, before the run): -2 +- 6. Basis: the shift is real (the same from both teachers, 0.96, and
+from disjoint halves of the roots, 0.98) and the move choice ranks unfitted candidates about like Texel (72); but
+a fitted candidate's yardstick says little (73), the step is large (RMS 25, a king safety weight nearly removed),
+and fitted weight changes of this size lost in 56, 67, 70 and 73. Then: above +3, the shift is the candidate (an
+SPRT at 10+0.1 [0, 5] against `r100c` with the config; the loss of 73 was F0's); -3 .. +3, F0 alone at 10k nodes
+(does the benchmark refit lose, for every later fit); below -3, the move-choice direction is closed as a fit target
+for any teacher, the move choice stays a second look (72).
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
