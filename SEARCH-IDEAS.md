@@ -48,7 +48,8 @@ experience: negative history and squared bonuses lost Elo each time.
   (`mcysf-s1`) **+8.2 +- 5.0** at 10k nodes (75; prediction -2 +- 6), although the Texel loss called it worse: SPRT of
   the compiled branch `mcysf` against `r100c` next; the quiet shift (`mcyq-s1`, prediction +1 +- 5) queued. Where the
   eval misses what the teachers see (74): the 63 candidates of 69 gain 4 times the weights' move choice, the safe
-  checks most; castling rights, king and rook activity as terms add little (74 c).
+  checks most; castling rights, king and rook activity as terms add little (74 c). The safe checks as a term (local
+  branch `chks`, fitted alone on `mcysf-s1`): `chks-s1-10k` next at 10k nodes (prediction +4 +- 6).
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
 - Running (2026-12-10): MEMO slot 2 `hrootw-h3-r100c-tc10` (root history bias, block "Root best move deprioritized
@@ -659,6 +660,31 @@ positive; node-limited gains carried over to 10+0.1 before (R: +6.2 at 10k, +6.1
 and an eval change can count less at the deeper search of 10+0.1. Then: H1, an adoption candidate (eval changes are
 decided at 10+0.1): merge into rel100 on the user's request, new base; H0, the gain does not carry to timed play, the
 move choice stays a research line (read with `mcyq-s1-10k`).
+Safe checks as a term (2026-12-11, the plan of 74 b after the `mcysf-s1` gain): local branch `chks` (a996e6e, from
+rel100 6c97c2f; a feature session): 11 weights `ewChkN .. ewSChkMover` in `Eval/Core.hs` (`safeChecks`; the features
+of `hv_feat.py` set `chks`: check squares and safe check squares per piece type, queen contact checks, types with a
+safe check, mover minus other; the mover's own safe check squares), at 0 the engine is rel100 (perf 9859234, perft,
+`TuneSGD -X` columns = Python on 52,983 rows, colour symmetric); speed -5% (perf build, 7 pairs), to cut before a
+timed run. Fit (`mcy_fit.py --start mcysf-s1.cfg --free <the 11>`, Stockfish teacher, the 80 weights fixed at
+`mcysf-s1`): held out beyond `mcysf-s1` at lam 0 / 0.3 / 1 / 3: bsw sf -0.12 / -0.47 / -0.73 / -0.86%, t1 -0.11 /
+-0.58 / -0.89 / -0.99, t3 -0.10 / -0.47 / -0.68 / -0.73, bsw Texel -0.15 / -0.14 / -0.05 / +0.07, benchmark Texel
+test -0.11 / -0.07 / +0.09 / +0.30 (against the start row with the compiled offsets). The cross-teacher gain of the
+term alone at lam 1 (t1 -0.89, t3 -0.68) is larger than that of the `mcysf-s1` shift (-0.63, -0.67, +8.2 at 10k).
+Candidate `chks-s1.cfg` = `mcysf-s1` + the 22 values at lam 1 (chosen before the fit, as `mcysf-s1`; mid: safe
+contact checks of the queen +207, safe knight checks +122, the mover's safe check squares +162, types +117; end
+mostly negative on the differences and +131 on the mover's own). Its eval (`TuneSGD -X` of the `chks` build) = the
+linear model within rounding on 22,695 of 22,775 rows; the rest are sign changes of the eval (the scale by material
+depends on which side is ahead).
+Match `chks-s1-10k`: SelfPlay `chks` (`SelfPlay-chks.exe`) with `chks-s1.cfg` against `mcysf-s1.cfg` (safe checks at
+0), 4 shards x 1600 pairs = 12800 games at 10k nodes, openings 16000-22399 (no data game of the fit started there:
+the user's question about the 10k set). Prediction (2026-12-11, before the run): +4 +- 6. Basis: a held-out
+cross-teacher gain larger than that of `mcysf-s1` (+8.2), no speed cost at 10k nodes. Against it: one data point
+for the step from move choice to Elo; new features with large opposite weights (safe checks against check squares,
+mid against end) fit the leaves of a depth-1 search, where a term that rewards checks may change the search more
+than the leaves show; the Texel loss slightly worse. Then: above +3, the features without a clear weight are dropped,
+the term is made faster and played as a build at 10+0.1 (SPRT [0, 5] against the base `mcysf` becomes, if its SPRT
+passes); -3 .. +3, no gain at 10k nodes, the move choice ranks a new term less well than a shift of the weights;
+below -3, the term is closed in this form.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
