@@ -651,7 +651,8 @@ choice of the teachers a change was not fitted to judged it right where the Texe
 SPRT below; `mcyq-s1-10k` (MEMO slot 1, queued) reads which direction is better; the safe checks become a term (74 b,
 the plan above). The 10k set shares 5074 of its 6400 openings with the data games of the fit; shard 1 (mostly openings
 never used for data) gave the highest +13.8: no sign of a gain from seen openings.
-SPRT `mcysf-r100c-tc10` (prepared 2026-12-11, started the same day on MEMO slot 2): `mcysf` fast (local branch, 42d23c6: `r100c`'s engine code, rel100
+SPRT `mcysf-r100c-tc10` (prepared 2026-12-11, started the same day on MEMO slot 2): `mcysf` fast (local branch,
+42d23c6: `r100c`'s engine code, rel100
 325c6f6, + the `mcysf-s1` weights compiled in by `scripts/config_to_weights.py`; all 80 values = the config, `TuneSGD
 -X` of the build = the config's eval on 22,775 rows, perft d5 4865609, `id name Barbarossa 1.0.0 mcysf`) against
 `r100c`, [0, 5] at 10+0.1, hash 16, up to 10000 rounds, openings from 102981; smoke 16 games on mini: normal.
