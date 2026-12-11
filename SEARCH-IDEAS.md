@@ -574,6 +574,21 @@ and fitted weight changes of this size lost in 56, 67, 70 and 73. Then: above +3
 SPRT at 10+0.1 [0, 5] against `r100c` with the config; the loss of 73 was F0's); -3 .. +3, F0 alone at 10k nodes
 (does the benchmark refit lose, for every later fit); below -3, the move-choice direction is closed as a fit target
 for any teacher, the move choice stays a second look (72).
+Why the two teachers give the same shift (2026-12-11, while `mcysf-s1-10k` plays; the user's question whether the
+leaves and the 80 weights are too coarse to see what Stockfish knows). Test on the 81k training roots (52.8%) where
+Stockfish's move differs from Barbarossa's, fit as above at lam 1 with either teacher, plus a uniformly random legal
+move as a control (`mcy_disagree.py`, BarbarossaTuning `mcy`; `C:\Learn\Tune\mcy-data\dis`). Shifts (lam 1 minus
+lam 0): own RMS 28.9 (T 43), Stockfish 12.3 (T 81), random 0 (T runs away: a random teacher pulls nothing, so the
+common direction is no artifact of the teacher-free part of the gradient). Disjoint halves: own 0.97, Stockfish 0.85,
+so the ceiling for own against Stockfish is 0.95; observed 0.72 (corrected 0.76, 57% shared). So the coarseness
+explanation is half right: the weights do see a different direction where the teachers disagree (Stockfish against
+Barbarossa: ewRookKingFile mid +20 / -35 and end -16 / +35, ewPawnBlockP mid -16 / +31, ewWepTotal mid -13 / +17,
+ewEnpEnPrise mid -18 / +2, ewBishopPair mid +27 / +8, ewKingPawn end -1 / +37), but Stockfish's choices are much less
+explainable from the depth-1 leaves (T 81 against 43), so its pull is less than half as strong, and on all roots the
+47% shared choices dominate (overall 0.96). On these roots the own teacher partly pulls the eval toward its search's
+own choices where Stockfish disagrees. Fit on the disagreement roots with Stockfish's move, lam 1: benchmark Texel
+test +0.07%, bsw Texel -0.93% (F0 -0.78%), sf -0.48, t1 -0.27, t3 -0.63%: a possible later candidate (Stockfish's
+direction without the shared part), depending on `mcysf-s1-10k`.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
