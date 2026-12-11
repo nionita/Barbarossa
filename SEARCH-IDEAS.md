@@ -129,7 +129,7 @@ games, 5+3; then a gauntlet at 4+1. User: many earlier attempts failed badly; th
 GUI (2026-11-21): much better at 60+1, good at 4m+2, maybe not aggressive enough there. Second lever: stop at a stable mate
 score (6% of the time at 4+1). 0.9.0: "Time management at long time controls".
 
-### `improving` (status: closed, all three forms H0: S92, S93, S94; branch kept)
+### `improving` (status: closed, all three forms H0: S92, S93, S94; branch kept, worktree removed 2026-12-11)
 Not built; `staticScore` two plies back is on `stack`, so cheap. Also the condition for a new try of late move pruning.
 2026-12-09, building (the user): branch `improving` (local, worktree `C:\Learn\Tune\improving`, from rel100 4ce15dc),
 feature session. Flag: static score above the one two plies back (in check: not improving; two back in check: four back;
@@ -753,7 +753,7 @@ end games (200+) -0.13% against F0's -0.07% (+-0.35%). No 10k match (bar -0.2% a
 positions with own depth-7 labels add nothing to the on-policy benchmark; more rows or deeper labels not worth MEMO
 hours without a hint in the phase split.
 
-### Root best move deprioritized deeper (status: closed, H0: S95)
+### Root best move deprioritized deeper (status: closed, H0: S95; branch `hrootw` kept, worktree removed 2026-12-11)
 The root overflow of the history (see the table) flips the root best move's entry between worst and best; hypothesis: a
 stability bias. Form `epHRoot=3`, a perf diagnostic first, then SPRT [0, 5]. 0.9.0: "Root best move deprioritized deeper".
 2026-12-10, built: branch `hrootw` from rel100 1214aff (feature session), ee18930 identity, 2972d03 `epHRoot` (compiled 0 =
