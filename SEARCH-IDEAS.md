@@ -57,7 +57,8 @@ experience: negative history and squared bonuses lost Elo each time.
 - Running (2026-12-11): MEMO slot 2 SPRT `mcysf-r100c-tc10` (the Stockfish shift compiled, prediction +6 +- 6, H1);
   slot 1: `chksm-s1-10k` prepared (the safe checks term as its one carrying feature, prediction +9 +- 6).
   Last: `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0 (S95, closed), `improving` closed (RFP form
-  -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
+  -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91).
+  Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): the move-choice shift alone on the compiled weights (`mcysf`, +8.2 at 10k, SPRT), the
   safe checks term on top of it (`chks`, +11.6 at 10k), eval terms with the move choice as a second look (block
   "Eval"); time management changes A, D, B; singular extensions;
