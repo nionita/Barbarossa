@@ -45,8 +45,9 @@ experience: negative history and squared bonuses lost Elo each time.
   sctab and bs5 right where Texel was wrong; rule missed by one pair: a second look next to the Texel loss. Fit of the
   weights on Texel + move choice with the own teacher: -4.8 +- 5.1 at 10k nodes (73; prediction +4 +- 6), closed;
   Stockfish's move as the teacher gives the same shift (correlation 0.96); the shift alone on the compiled weights
-  (`mcysf-s1`) **+8.2 +- 5.0** at 10k nodes (75; prediction -2 +- 6), although the Texel loss called it worse: SPRT of
-  the compiled branch `mcysf` against `r100c` running; the quiet shift (`mcyq-s1`) -2.0 +- 5.0 (75 b: the gain is
+  (`mcysf-s1`) **+8.2 +- 5.0** at 10k nodes (75; prediction -2 +- 6), although the Texel loss called it worse; the
+  compiled branch `mcysf` passed its SPRT against `r100c` at 10+0.1 (**H1** after 2318 games, 75 c): adoption
+  candidate, merge on the user's request; the quiet shift (`mcyq-s1`) -2.0 +- 5.0 (75 b: the gain is
   learned on the roots with captures on the PV). Where the
   eval misses what the teachers see (74): the 63 candidates of 69 gain 4 times the weights' move choice, the safe
   checks most; castling rights, king and rook activity as terms add little (74 c). The safe checks as a term (local
@@ -54,15 +55,14 @@ experience: negative history and squared bonuses lost Elo each time.
   +- 6); next the clear features only, a faster term (-5% now), SPRT on top of `mcysf`.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
-- Running (2026-12-11): MEMO slot 2 SPRT `mcysf-r100c-tc10` (the Stockfish shift compiled, prediction +6 +- 6, H1);
-  slot 1 `chksm-s1-10k` (the safe checks term as its one carrying feature, prediction +9 +- 6).
-  Last: `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0 (S95, closed), `improving` closed (RFP form
-  -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91).
-  Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
-- Candidates for 1.0.0 (open): the move-choice shift alone on the compiled weights (`mcysf`, +8.2 at 10k, SPRT), the
-  safe checks term on top of it (`chks`, +11.6 at 10k), eval terms with the move choice as a second look (block
-  "Eval"); time management changes A, D, B; singular extensions;
-  Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
+- Running (2026-12-11): MEMO slot 1 `chksm-s1-10k` (the safe checks term as its one carrying feature, prediction +9 +-
+  6). Slot 2 free. Last: `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0 (S95,
+  closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp` -6.6 H0
+  (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
+- Candidates for 1.0.0 (open): the move-choice shift alone on the compiled weights (`mcysf`, +8.2 at 10k, SPRT H1: merge
+  pending), the safe checks term on top of it (`chks`, +11.6 at 10k), eval terms with the move choice as a second look
+  (block "Eval"); time management changes A, D, B; singular extensions; Syzygy; the trace probe for lost games; LMR mate
+  escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
 ## Methods
@@ -680,6 +680,11 @@ positive; node-limited gains carried over to 10+0.1 before (R: +6.2 at 10k, +6.1
 and an eval change can count less at the deeper search of 10+0.1. Then: H1, an adoption candidate (eval changes are
 decided at 10+0.1): merge into rel100 on the user's request, new base; H0, the gain does not carry to timed play, the
 move choice stays a research line (read with `mcyq-s1-10k`).
+Result (2026-12-11): **H1 after 2318 games** (5.2 h), +19.1 +- 10.4 (52.7%, W/D/L 698 / 1049 / 571, pentanomial 72,
+246, 422, 321, 98; finding 75 c). Prediction H1 right; the size of an early H1 stop is set by the stop (about 2.5 +
+38000 / games = 18.9, the mirror of the H0 rule in Methods), so +8.2 at 10k nodes stays the estimate of the size.
+By the rule an adoption candidate: merge into rel100 on the user's request, then a new frozen base; the safe checks
+(`chksm`) are played against it.
 Safe checks as a term (2026-12-11, the plan of 74 b after the `mcysf-s1` gain): local branch `chks` (a996e6e, from
 rel100 6c97c2f; a feature session): 11 weights `ewChkN .. ewSChkMover` in `Eval/Core.hs` (`safeChecks`; the features
 of `hv_feat.py` set `chks`: check squares and safe check squares per piece type, queen contact checks, types with a

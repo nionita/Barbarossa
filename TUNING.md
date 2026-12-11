@@ -178,6 +178,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   of 1.0.0 that wins. The held-out move choice of the teachers a candidate was not fitted to has now ranked three
   candidates in the order of their Elo, the Texel loss none. Next: the features with a clear weight only, a faster
   term (-5% now), then an SPRT on top of `mcysf`.
+- 2026-12-11: the Stockfish shift compiled (`mcysf`) passed its SPRT against `r100c` at 10+0.1: H1 after 2318
+  games (75 c; +19.1 +- 10.4 is the size the early stop sets, +8.2 at 10k nodes the better estimate). The
+  first eval change of 1.0.0 that passes: an adoption candidate, merged on the user's request.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
