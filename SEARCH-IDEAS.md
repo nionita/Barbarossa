@@ -57,21 +57,20 @@ experience: negative history and squared bonuses lost Elo each time.
   small, judged by the move choice (77): five sets jointly (`j5`: pawn structure, pins and defence, low mobility without
   the queen, threats, forks; 36 features) t1 -0.86, t3 -1.32 beyond `chksm-s1`; written in Haskell on the local branch
   `mcj5` (from `chksm`, a feature session: identity at weight 0, columns = Python, colour symmetric; speed -18%), the
-  10k match `j5-s1-10k` against `chksm-s1` prepared (prediction +7 +- 7). `ewKingThreat` (not king safety: the enemy
+  10k match `j5-s1-10k` against `chksm-s1` **+50.8 +- 5.1** (77 c; prediction +7 +- 7, far too low). `ewKingThreat` (not king safety: the enemy
   pieces next to the own king that no enemy pawn defends) split by case and piece type: no gain (77 b), it stays. Open:
   the capture-root shift, the six safe check differences if the one feature falls short, a new benchmark export with a
   rel100 build.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
-- Running (2026-12-12): MEMO slot 1 `j5-s1-10k` prepared, for the user to start (lab `RUNS.md`; prediction +7 +- 7);
-  slot 2 SPRT `chksm-mcysf-tc10` (the safe checks term as its one carrying feature, fast build, prediction +5 +- 6, H1
-  about 55%). Last: `mcysf3-s1-10k` -2.5 +- 5.0 (75 d, prediction +2 +- 6 right), `chksm-s1-10k` +6.6 +- 5.0 (76 b,
+- Running (2026-12-12): MEMO slot 1 free; slot 2 SPRT `chksm-mcysf-tc10` (the safe checks term as its one carrying feature, fast build, prediction +5 +- 6, H1
+  about 55%). Last: `j5-s1-10k` +50.8 +- 5.1 (77 c, prediction +7 +- 7 wrong), `mcysf3-s1-10k` -2.5 +- 5.0 (75 d, prediction +2 +- 6 right), `chksm-s1-10k` +6.6 +- 5.0 (76 b,
   prediction +9 +- 6 right), `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0
   (S95, closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp`
   -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): the safe checks in their one-feature form on top of the merged move-choice shift
-  (`chksm`, +6.6 at 10k, SPRT running); the `j5` terms of 77 (branch `mcj5`, 10k match prepared; if they win, made
-  faster and reduced, then an SPRT); time management changes A, D, B; singular extensions; Syzygy; the trace probe for
+  (`chksm`, +6.6 at 10k, SPRT running); the `j5` terms of 77 (branch `mcj5`, +50.8 at 10k nodes; next made faster
+  (-18% now) and reduced, then an SPRT at 10+0.1); time management changes A, D, B; singular extensions; Syzygy; the trace probe for
   lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
@@ -814,6 +813,11 @@ far, in the range that won three times (+6.6 .. +11.6), bsw Texel better too. Ag
 minors without a safe square -271 .. -348 mid), a quarter of the terms' gain is fitted interplay, and node-limited play
 hides the -18% speed. Then: above +5, the terms made faster and reduced, then an SPRT at 10+0.1; 0 .. +5, not worth
 their speed as they are; below 0, the move-choice gain does not carry here.
+Result `j5-s1-10k` (2026-12-12, MEMO): **+50.8 +- 5.1** (57.3%, W/D/L 5481 / 3695 / 3624; shards +44 .. +57).
+Prediction +7 +- 7: wrong, far too low. The base checked after the result (eval in the engine = the linear model with
+the `chksm-s1` values within 1 cp on 22,664 of 22,775 leaves; the configs differ only in the 72 `j5` values). By the
+rule (above +5): the terms made faster (-18%: about -15 .. -20 Elo at 10+0.1) and reduced, then an SPRT at 10+0.1 on
+top of `chksm` (finding 77 c). The held-out cross-teacher gain ranked it first but does not scale linearly to Elo.
 Idea: split or replace `ewKingThreat` (the user, 2026-12-12; tested, no gain: 77 b). The name misleads: in `kingPlace`
 it counts the enemy non-pawn pieces next to the own king that no enemy pawn defends, mover minus other; it is not king
 safety (`kingSafe`: the non-linear attack table, weight 1 / 0). Two cases share one weight: a piece without any defender

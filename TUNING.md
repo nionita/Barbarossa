@@ -192,6 +192,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   queen, threats, forks; 36 features) t1 -0.86, t3 -1.32, as much as the safe checks term; written in Haskell on the
   local branch `mcj5` (speed -18%), 10k match prepared (register). `ewKingThreat` (the enemy pieces next to the own king
   that no enemy pawn defends, not king safety) split by case and piece type: no gain (77 b), the term stays.
+- 2026-12-12: `j5` at 10k nodes against `chksm-s1`: **+50.8 +- 5.1** (77 c; prediction +7 +- 7, far too low; the
+  base checked = `chksm-s1`), the largest eval gain of 1.0.0 at fixed nodes, from terms the Texel loss called too
+  small one by one. Next: the terms faster (-18% now) and reduced, then an SPRT at 10+0.1.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

@@ -1486,6 +1486,18 @@ valleys problem); piece value constants with variant builds (done differently: m
     at all, its removal included. The Elo lost when it was removed once is not explained here: the term may act in the
     search (interior nodes, pruning margins) rather than at the leaves, or that loss was noise; a rename (the king next
     to undefended enemy pieces) is a separate engine change.
+    c) `j5` at 10k nodes (2026-12-12, MEMO, `j5-s1-10k`): SelfPlay `mcj5` (ec099af, the 36 `j5` terms on `chksm`) with
+    `j5-s1.cfg` (`chksm-s1` + the 72 values at lam 1) against `chksm-s1-mcj5.cfg` (`chksm-s1` in mcj5 names), 12800
+    games, openings 16000-22399: **+50.8 +- 5.1** (57.3%, W/D/L 5481 / 3695 / 3624; shards +44 .. +57, all four alike).
+    Prediction +7 +- 7: wrong, six times its error too low. The base checked after the result: its eval in the engine =
+    the linear model with the `chksm-s1` values within 1 cp on 22,664 of 22,775 bsw leaves (111 off, 101 of them sign
+    changes; the candidate 22,611 before the run), the two configs differ only in the 72 `j5` values: the base is
+    `chksm-s1`. Reading: by far the largest eval gain of 1.0.0 at fixed nodes (the move-choice shift +8.2, the safe
+    checks +11.6), from terms the Texel loss had called too small one by one (69). The held-out cross-teacher gain
+    ranked it first (-0.86 / -1.32) but does not scale linearly to Elo: three candidates between -0.6 and -0.9 gave +6.6
+    .. +11.6, this one +51. Which sets carry it is open (the drop-one fits say all five carry a part of the move choice);
+    the speed (-18%) is hidden at fixed nodes, about -15 .. -20 Elo at 10+0.1 if it stays. Next (the rule, above +5):
+    the terms faster and reduced, then an SPRT at 10+0.1 on top of `chksm`.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
