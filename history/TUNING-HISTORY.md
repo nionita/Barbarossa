@@ -1503,8 +1503,8 @@ valleys problem); piece value constants with variant builds (done differently: m
     `chksm` fast (77cafca): **H1 after 1986 games**, +22.1 +- 11.2 (W/D/L 643 / 826 / 517, LOS 99.99%). Prediction
     +20 +- 12, H1 about 90%: right. The gain of 77 c carries to timed games despite the speed (-18%): an eval term set
     the Texel loss had rejected piece by piece, found by the held-out move choice, is the largest eval gain of 1.0.0.
-    `mcj5c` played the user's online tournament the same day. Open: the merge (on request; it contains `chksm`, whose
-    SPRT against `mcysf` was interrupted at about 8200 games, +4.1 +- 5.4), then speed work and the reduction.
+    `mcj5c` played the user's online tournament the same day. Merged into rel100 the same day (the user; with `chksm`,
+    whose SPRT against `mcysf` was interrupted at about 8200 games, +4.1 +- 5.4); next speed work and the reduction.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

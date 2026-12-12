@@ -270,6 +270,11 @@ evalTermSum p !sti = foldr ($) (MidEnd 0 0) [
                        , backDiff p ew
                        , advPawns p ew
                        , passPawns gph ep p ew
+                       , safeChecks p ew
+                       , pawnStruct p ew
+                       , pieceTerms p ew
+                       , threats p ew
+                       , forks p ew
                        , pstTerm p (esPst sti)
                     ]
     where ep   = esEParams  sti
@@ -550,6 +555,362 @@ attCoef = listArray (0, 283) $ take zeros (repeat 0) ++ [ f x | x <- [0..63] ] +
 kingSquare :: BBoard -> BBoard -> Square
 kingSquare kingsb colorp = firstOne $ kingsb .&. colorp
 {-# INLINE kingSquare #-}
+
+------ Safe checks ------
+
+-- The safe check squares of the side to move (branch chksm: the one feature which carries the safe checks term
+-- of branch chks, TUNING-HISTORY finding 76; reference: scM of chks_features in hv_feat.py, BarbarossaTuning):
+-- per piece type X (N, B, R, Q) the empty squares from which a piece of type X of the side to move which
+-- reaches the square now would give check to the other king and which the other side does not attack (any
+-- piece, king and pawns included), summed over the types (a square counts once per type which reaches it)
+-- Side to move only, not a difference: it can give these checks now
+-- The attack maps are those of the position (Moves.Core.posLazy: pseudo attacks with the full occupancy, as
+-- attacks_mask of python-chess: pinned pieces count, no x-rays)
+safeChecks :: MyPos -> EvalWeights -> MidEnd -> MidEnd
+safeChecks p !ew = mad (ewSChkMover ew) sc
+    where !ksq  = kingSquare (kings p) (yo p)
+          !occ  = occup p
+          !safe = complement (occ .|. yoAttacs p)
+          !cb   = bAttacs occ ksq
+          !cr   = rAttacs occ ksq
+          !sc   = popCount (myNAttacs p .&. nAttacs ksq .&. safe)
+                + popCount (myBAttacs p .&. cb .&. safe)
+                + popCount (myRAttacs p .&. cr .&. safe)
+                + popCount (myQAttacs p .&. (cb .|. cr) .&. safe)
+
+------ Move-choice terms: pawn structure, pins and defence, low mobility, threats, forks ------
+
+-- The five feature sets of the move-choice screen which pass together (branch mcj5, set j5 of TUNING-HISTORY
+-- finding 77). The reference is hv_feat.py of BarbarossaTuning (branch mcy): pstr_side, pind_side, zmob_side
+-- (without the queen), threat_features and fork_side; the columns of TuneSGD -X equal its values
+-- The attack maps are those of the position (Moves.Core.posLazy: pseudo attacks with the full occupancy, as
+-- attacks_mask of python-chess: pinned pieces attack and defend, no x-rays, a king attacks all its neighbours)
+
+-- Pawn structure (pstr_side), side to move minus other:
+-- ewUnopp3/4/5: pawns, not passed, with no enemy pawn ahead on their file (unopposed), by relative rank (<= 3,
+--   4, >= 5)
+-- ewUnoppConn: unopposed pawns with an unopposed own pawn on an adjacent file, rank +- 1
+-- ewCandPass3/4/5: unopposed pawns with at least as many own pawns on the adjacent files level or behind as
+--   enemy pawns on the adjacent files ahead (candidate passers), by relative rank
+-- ewPassBehind: passed pawns with an own pawn directly behind
+-- ewPassDist: file distance of the outermost own passed pawns (0 with less than two)
+pawnStruct :: MyPos -> EvalWeights -> MidEnd -> MidEnd
+pawnStruct p !ew = mad (ewUnopp3     ew) (mu3 - yu3) .
+                   mad (ewUnopp4     ew) (mu4 - yu4) .
+                   mad (ewUnopp5     ew) (mu5 - yu5) .
+                   mad (ewUnoppConn  ew) (muc - yuc) .
+                   mad (ewCandPass3  ew) (mc3 - yc3) .
+                   mad (ewCandPass4  ew) (mc4 - yc4) .
+                   mad (ewCandPass5  ew) (mc5 - yc5) .
+                   mad (ewPassBehind ew) (mpb - ypb) .
+                   mad (ewPassDist   ew) (mpd - ypd)
+    where !mps = pawns p .&. me p
+          !yps = pawns p .&. yo p
+          !(PStr mu3 mu4 mu5 muc mc3 mc4 mc5 mpb mpd) = pawnStrSide (moving p) mps yps (passed p)
+          !(PStr yu3 yu4 yu5 yuc yc3 yc4 yc5 ypb ypd) = pawnStrSide (other (moving p)) yps mps (passed p)
+
+data PStr = PStr !Int !Int !Int !Int !Int !Int !Int !Int !Int
+
+data C3 = C3 !Int !Int !Int
+
+-- The pawn structure of one side: its colour, own pawns, enemy pawns, all passed pawns
+pawnStrSide :: Color -> BBoard -> BBoard -> BBoard -> PStr
+pawnStrSide c !own !opp !pass = PStr u3 u4 u5 uc c3 c4 c5 pb pd
+    where !mp = own .&. pass
+          !uo = (own `less` pass) `less` back opp	-- no enemy pawn ahead on the file
+          !u3 = popCount (uo .&. r3)
+          !u4 = popCount (uo .&. r4)
+          !u5 = popCount uo - u3 - u4
+          !un = uo .|. (uo `unsafeShiftL` 8) .|. (uo `unsafeShiftR` 8)
+          !uc = popCount (uo .&. sides un)
+          !(C3 c3 c4 c5) = cands uo (C3 0 0 0)
+          cands !b acc
+              | b == 0    = acc
+              | otherwise = cands (b .&. (b - 1)) (cand (b .&. negate b) acc)
+          cand !bb acc@(C3 a3 a4 a5)
+              | sup < sen      = acc
+              | bb .&. r3 /= 0 = C3 (a3 + 1) a4 a5
+              | bb .&. r4 /= 0 = C3 a3 (a4 + 1) a5
+              | otherwise      = C3 a3 a4 (a5 + 1)
+              where !sen = popCount (sides (ahead bb) .&. opp)	-- enemy pawns on the adjacent files ahead
+                    !sup = popCount (sides (back bb .|. bb) .&. own)	-- own pawns there level or behind
+          !pb = popCount (mp .&. ahead1 own)
+          !pd | mp .&. (mp - 1) == 0 = 0
+              | otherwise            = 63 - countLeadingZeros fs - countTrailingZeros fs
+          fs = let !x1 = mp .|. (mp `unsafeShiftR` 32)
+                   !x2 = x1 .|. (x1 `unsafeShiftR` 16)
+               in (x2 .|. (x2 `unsafeShiftR` 8)) .&. 0xFF	-- the files of the passed pawns
+          sides x = bbLeft x .|. bbRight x
+          ahead x | c == White = shadowUp x
+                  | otherwise  = shadowDown x
+          back x  | c == White = shadowDown x
+                  | otherwise  = shadowUp x
+          ahead1 x | c == White = x `unsafeShiftL` 8
+                   | otherwise  = x `unsafeShiftR` 8
+          r3 | c == White = row1 .|. row2 .|. row3
+             | otherwise  = row6 .|. row7 .|. row8
+          r4 | c == White = row4
+             | otherwise  = row5
+
+-- Pins and defence (pind_side) and low mobility (zmob_side without the queen), side to move minus other:
+-- ewPinKing: own knights, bishops, rooks, queens pinned to the own king by an enemy bishop, rook or queen
+-- ewPinQueen: own knights, bishops, rooks pinned to an own queen by an enemy bishop or rook (pairs of queen
+--   and pinner)
+-- ewDblAttack: squares of the enemy half (relative ranks 5 - 8) attacked by two or more own knights, bishops,
+--   rooks, queens
+-- ewDefended: own knights, bishops, rooks, queens defended by any own piece; ewDefByPawn: by an own pawn
+-- ewMob0X / ewMob1X (X = knight, bishop, rook): pieces of type X which attack no / exactly one square of the
+--   mobility area (that of mobDiff)
+-- ewOpenDirB / R: the open directions of the bishops (rooks), summed: a direction is open when its ray (up to
+--   and with the first blocker) has a square of the mobility area; ewLowDirB / R: bishops (rooks) with at most
+--   one open direction
+pieceTerms :: MyPos -> EvalWeights -> MidEnd -> MidEnd
+pieceTerms p !ew = mad (ewPinKing    ew) (mpk - ypk) .
+                   mad (ewPinQueen   ew) (mpq - ypq) .
+                   mad (ewDblAttack  ew) (mdb - ydb) .
+                   mad (ewDefended   ew) (mdf - ydf) .
+                   mad (ewDefByPawn  ew) (mdp - ydp) .
+                   mad (ewMob0Knight ew) (mn0 - yn0) .
+                   mad (ewMob1Knight ew) (mn1 - yn1) .
+                   mad (ewMob0Bishop ew) (mb0 - yb0) .
+                   mad (ewMob1Bishop ew) (mb1 - yb1) .
+                   mad (ewMob0Rook   ew) (mr0 - yr0) .
+                   mad (ewMob1Rook   ew) (mr1 - yr1) .
+                   mad (ewOpenDirB   ew) (mbd - ybd) .
+                   mad (ewOpenDirR   ew) (mrd - yrd) .
+                   mad (ewLowDirB    ew) (mbl - ybl) .
+                   mad (ewLowDirR    ew) (mrl - yrl)
+    where !(PcS mpk mpq mdb mdf mdp mn0 mn1 mb0 mb1 mr0 mr1 mbd mrd mbl mrl) = pieceSide True  p
+          !(PcS ypk ypq ydb ydf ydp yn0 yn1 yb0 yb1 yr0 yr1 ybd yrd ybl yrl) = pieceSide False p
+
+data PcS = PcS !Int !Int !Int !Int !Int !Int !Int !Int !Int !Int !Int !Int !Int !Int !Int
+
+-- The attacks of the pieces folded so far: squares attacked once or more, twice or more; then the pieces
+-- with no / one square of the mobility area, the open directions and the pieces with at most one
+data PcA = PcA !BBoard !BBoard !Int !Int !Int !Int
+
+-- Pins, defence and low mobility of one side (the side to move or the other)
+-- The attacks of a piece are the attacks of its type when it is the only one of the type; for the bishops
+-- also when no two of them stand on squares of the same colour (a bishop attacks only that colour)
+pieceSide :: Bool -> MyPos -> PcS
+pieceSide mv p = PcS pk pq dbl dfd dfp n0 n1 b0 b1 r0 r1 bd rd bl rl
+    where (!c, !own, !opp, !oatt, !opatt, !epatt, !onatt, !obatt, !oratt, !oqatt)
+              | mv        = (moving p, me p, yo p, myAttacs p, myPAttacs p, yoPAttacs p,
+                             myNAttacs p, myBAttacs p, myRAttacs p, myQAttacs p)
+              | otherwise = (other (moving p), yo p, me p, yoAttacs p, yoPAttacs p, myPAttacs p,
+                             yoNAttacs p, yoBAttacs p, yoRAttacs p, yoQAttacs p)
+          !occ  = occup p
+          !ops  = pawns p .&. own
+          !ons  = knights p .&. own
+          !obs  = bishops p .&. own
+          !ors  = rooks p .&. own
+          !oqs  = queens p .&. own
+          !nbr  = ons .|. obs .|. ors
+          !pcs  = nbr .|. oqs
+          !ksq  = kingSquare (kings p) own
+          (!lowr, !blk, !half)
+              | c == White = (row2 .|. row3, occ `unsafeShiftR` 8, row5 .|. row6 .|. row7 .|. row8)
+              | otherwise  = (row6 .|. row7, occ `unsafeShiftL` 8, row1 .|. row2 .|. row3 .|. row4)
+          !area = complement $ (ops .&. (lowr .|. blk)) .|. (kings p .&. own) .|. epatt
+          !pk = pinsR occ ksq pcs ((rooks p .|. queens p) .&. opp)
+              + pinsB occ ksq pcs ((bishops p .|. queens p) .&. opp)
+          !pq | oqs == 0  = 0
+              | otherwise = queenPins occ oqs nbr (rooks p .&. opp) (bishops p .&. opp)
+          -- Mobility per piece and the squares attacked twice
+          !bcol = popCount (obs .&. lightSquares) <= 1 && popCount (obs .&. darkSquares) <= 1
+          !(PcA o1 t1 n0 n1 _  _ ) = pcFold False False nAttacs       (const 0) onatt ons (PcA 0  0  0 0 0 0)
+          !(PcA o2 t2 b0 b1 bd bl) = pcFold True  bcol  (bAttacs occ) splitB    obatt obs (PcA o1 t1 0 0 0 0)
+          !(PcA o3 t3 r0 r1 rd rl) = pcFold True  False (rAttacs occ) splitR    oratt ors (PcA o2 t2 0 0 0 0)
+          !t4 | oqs .&. (oqs - 1) == 0 = t3 .|. (o3 .&. oqatt)
+              | otherwise              = twice (qAttacs occ) oqs o3 t3
+          !dbl = popCount (t4 .&. half)
+          !dfd = popCount (pcs .&. oatt)
+          !dfp = popCount (pcs .&. opatt)
+          -- Bishops: the files right of the bishop split NE from NW and SE from SW
+          splitB sq = ((0xFE `unsafeShiftL` (sq .&. 7)) .&. 0xFF) * fileA
+          -- Rooks: the rank of the rook splits E from N and W from S
+          splitR sq = 0xFF `unsafeShiftL` (sq .&. 56)
+          pcFold sld csp f sp un bb acc0 = go bb acc0
+              where !single = bb .&. (bb - 1) == 0
+                    go !b acc
+                        | b == 0    = acc
+                        | otherwise = go (b .&. (b - 1)) (step (firstOne b) acc)
+                    step !sq (PcA o t z0 z1 d l) = PcA (o .|. a) (t .|. (o .&. a)) z0' z1' (d + od) l'
+                        where !a | single           = un
+                                 | csp              = un .&. sqColour sq
+                                 | otherwise        = f sq
+                              !aa  = a .&. area
+                              !m   = popCount aa
+                              !z0' | m == 0    = z0 + 1
+                                   | otherwise = z0
+                              !z1' | m == 1    = z1 + 1
+                                   | otherwise = z1
+                              !od | sld       = openDirs aa sq (sp sq)
+                                  | otherwise = 0
+                              !l' | sld && od <= 1 = l + 1
+                                  | otherwise      = l
+          twice f bb o0 t0 = go bb o0 t0
+              where go !b !o !t
+                        | b == 0    = t
+                        | otherwise = let !a = f (firstOne b) in go (b .&. (b - 1)) (o .|. a) (t .|. (o .&. a))
+
+-- Open directions of a slider on a square, given its attacks in the mobility area and the split of the rays
+-- with a higher square index (and the lower ones) in two directions
+openDirs :: BBoard -> Square -> BBoard -> Int
+openDirs !aa !sq !s = nz (hi .&. s) + nz (hi `less` s) + nz (lo .&. s) + nz (lo `less` s)
+    where !b  = uBit sq
+          !lo = aa .&. (b - 1)
+          !hi = aa `less` (b .|. (b - 1))
+          nz x | x /= 0    = 1
+               | otherwise = 0
+
+-- The squares of the colour of a square
+{-# INLINE sqColour #-}
+sqColour :: Square -> BBoard
+sqColour sq
+    | lightSquares `uTestBit` sq = lightSquares
+    | otherwise                  = darkSquares
+
+-- The lines of a square on the empty board, of the rook and of the bishop
+rLinesArr, bLinesArr :: UArray Int BBoard
+rLinesArr = listArray (0, 63) [ rAttacs 0 sq | sq <- [0 .. 63] ]
+bLinesArr = listArray (0, 63) [ bAttacs 0 sq | sq <- [0 .. 63] ]
+
+-- Pins on the rook (bishop) rays of a square: the first piece on the ray is one which can be pinned (pn), the
+-- next one an enemy slider of the ray's kind (sl); counted by pinner (each pins one piece)
+pinsR, pinsB :: BBoard -> Square -> BBoard -> BBoard -> Int
+pinsR !occ !sq !pn !sl
+    | rLinesArr `unsafeAt` sq .&. sl == 0 = 0
+    | otherwise = let !a = rAttacs occ sq
+                      !x = rAttacs (occ `less` (a .&. pn)) sq
+                  in popCount ((x `less` a) .&. sl)
+pinsB !occ !sq !pn !sl
+    | bLinesArr `unsafeAt` sq .&. sl == 0 = 0
+    | otherwise = let !a = bAttacs occ sq
+                      !x = bAttacs (occ `less` (a .&. pn)) sq
+                  in popCount ((x `less` a) .&. sl)
+
+-- Pins to the queens: occupancy, own queens, own pieces which can be pinned, enemy rooks, enemy bishops
+queenPins :: BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Int
+queenPins !occ !qs !pn !er !eb = go qs 0
+    where go !b !s
+              | b == 0    = s
+              | otherwise = let !q = firstOne b
+                            in go (b .&. (b - 1)) (s + pinsR occ q pn er + pinsB occ q pn eb)
+
+-- Threatened pieces (threat_features), the side to move (ewThrMover*) and the other side (ewThrOther*) apart,
+-- not differences: a pawn, knight, bishop, rook or queen is threatened when it is attacked and not defended, or
+-- attacked by a less valuable piece (values 1, 3, 3, 5, 9; a king is never the cheaper attacker)
+-- ewThrX1, ewThrX2: the value of the most valuable / second most valuable threatened piece of the side (0: none)
+-- ewThrXTwo: 1 when the side has two or more threatened pieces
+threats :: MyPos -> EvalWeights -> MidEnd -> MidEnd
+threats p !ew = mad (ewThrMover1   ew) m1 .
+                mad (ewThrMover2   ew) m2 .
+                mad (ewThrMoverTwo ew) mn .
+                mad (ewThrOther1   ew) o1 .
+                mad (ewThrOther2   ew) o2 .
+                mad (ewThrOtherTwo ew) on
+    where !(Thr m1 m2 mn) = threatSide p (me p) (myAttacs p) (yoAttacs p)
+                                       (yoPAttacs p) (yoNAttacs p) (yoBAttacs p) (yoRAttacs p)
+          !(Thr o1 o2 on) = threatSide p (yo p) (yoAttacs p) (myAttacs p)
+                                       (myPAttacs p) (myNAttacs p) (myBAttacs p) (myRAttacs p)
+
+data Thr = Thr !Int !Int !Int
+
+data T2 = T2 !Int !Int
+
+-- The threatened pieces of one side: the position, own pieces, own attacks, enemy attacks (all, pawns,
+-- knights, bishops, rooks)
+threatSide :: MyPos -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Thr
+threatSide p !own !oatt !eatt !epa !ena !eba !era = Thr v1 v2 n2
+    where !hang = eatt `less` oatt
+          !a1   = epa .|. ena .|. eba
+          !np   = popCount (own .&. pawns p .&. hang)
+          !nm   = popCount (own .&. (knights p .|. bishops p) .&. (hang .|. epa))
+          !nr   = popCount (own .&. rooks p .&. (hang .|. a1))
+          !nq   = popCount (own .&. queens p .&. (hang .|. a1 .|. era))
+          !(T2 v1 v2) = top2 1 np $ top2 3 nm $ top2 5 nr $ top2 9 nq (T2 0 0)
+          !n2 | np + nm + nr + nq >= 2 = 1
+              | otherwise              = 0
+
+-- The two highest values, given n pieces of value v (called in descending order of the values)
+top2 :: Int -> Int -> T2 -> T2
+top2 !v !n t@(T2 a b)
+    | n == 0    = t
+    | a == 0    = if n >= 2 then T2 v v else T2 v 0
+    | b == 0    = T2 a v
+    | otherwise = t
+
+-- Forks one move away (fork_side), the side to move (Mover) and the other side (Other) apart, not differences:
+-- ewForkPX: 1 when a safe pawn push (single or double) attacks two enemy pieces (not pawns, the king counts)
+-- ewPushThrX: the enemy pieces (not pawns) attacked from the squares of the safe pawn pushes
+-- ewForkNX: 1 when a knight can go to a safe square from which it attacks two valuable targets (king, queen,
+--   rook, a knight or bishop not defended)
+-- Safe: not attacked by an enemy pawn, and not attacked by the enemy or defended (for the knight: by the
+-- side's other pieces)
+forks :: MyPos -> EvalWeights -> MidEnd -> MidEnd
+forks p !ew = mad (ewForkPMover   ew) fm .
+              mad (ewForkPOther   ew) fo .
+              mad (ewPushThrMover ew) pm .
+              mad (ewPushThrOther ew) po .
+              mad (ewForkNMover   ew) nm .
+              mad (ewForkNOther   ew) no
+    where !nonm = myPAttacs p .|. myBAttacs p .|. myRAttacs p .|. myQAttacs p .|. myKAttacs p
+          !nony = yoPAttacs p .|. yoBAttacs p .|. yoRAttacs p .|. yoQAttacs p .|. yoKAttacs p
+          !(Frk fm pm nm) = forkSide (moving p) p (me p) (yo p) (myAttacs p) (yoAttacs p) (yoPAttacs p) nonm
+          !(Frk fo po no) = forkSide (other (moving p)) p (yo p) (me p) (yoAttacs p) (myAttacs p) (myPAttacs p) nony
+
+data Frk = Frk !Int !Int !Int
+
+-- The forks of one side: its colour, the position, own and enemy pieces, own and enemy attacks, enemy pawn
+-- attacks, own attacks without the knights
+forkSide :: Color -> MyPos -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Frk
+forkSide c p !own !opp !oatt !eatt !epa !nonn = Frk fp pt nf
+    where !occ  = occup p
+          !ops  = pawns p .&. own
+          !tgt  = opp `less` pawns p
+          !safe = complement epa .&. (complement eatt .|. oatt)
+          (!push, !both, !hits)
+              | c == White = let !s  = (ops `unsafeShiftL` 8) `less` occ
+                                 !d  = ((s .&. row3) `unsafeShiftL` 8) `less` occ
+                                 !ps = (s .|. d) .&. safe
+                             in (ps, ((tgt `less` fileA) `unsafeShiftR` 9) .&. ((tgt `less` fileH) `unsafeShiftR` 7),
+                                 ((ps `less` fileA) `unsafeShiftL` 7) .|. ((ps `less` fileH) `unsafeShiftL` 9))
+              | otherwise  = let !s  = (ops `unsafeShiftR` 8) `less` occ
+                                 !d  = ((s .&. row6) `unsafeShiftR` 8) `less` occ
+                                 !ps = (s .|. d) .&. safe
+                             in (ps, ((tgt `less` fileA) `unsafeShiftL` 7) .&. ((tgt `less` fileH) `unsafeShiftL` 9),
+                                 ((ps `less` fileA) `unsafeShiftR` 9) .|. ((ps `less` fileH) `unsafeShiftR` 7))
+          !fp | push .&. both /= 0 = 1
+              | otherwise          = 0
+          !pt = popCount (hits .&. tgt)
+          !ons = knights p .&. own
+          !val = opp .&. (kings p .|. queens p .|. rooks p .|. ((knights p .|. bishops p) `less` eatt))
+          -- The squares from which a knight attacks two or more valuable targets
+          fsq = knightTwice val 0 0
+          !nf | ons == 0 || val .&. (val - 1) == 0 || fsq == 0 = 0
+              | otherwise = knightForks ons (own .|. epa) (complement eatt) nonn fsq
+
+-- The squares attacked twice or more by knights on the squares of a bitboard
+knightTwice :: BBoard -> BBoard -> BBoard -> BBoard
+knightTwice !b !o !t
+    | b == 0    = t
+    | otherwise = let !a = nAttacs (firstOne b) in knightTwice (b .&. (b - 1)) (o .|. a) (t .|. (o .&. a))
+
+-- 1 when one of the knights (ns) can go to a fork square (fsq): not to a square of bad, and to a square not
+-- attacked by the enemy (free) or defended by the side's other pieces (the attacks without the knights, nonn,
+-- and those of the other knights)
+knightForks :: BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Int
+knightForks !ns !bad !free !nonn !fsq = go ns
+    where go !b
+              | b == 0            = 0
+              | fork (firstOne b) = 1
+              | otherwise         = go (b .&. (b - 1))
+          fork !n = let !others = nonn .|. knightAtts (ns `less` uBit n) 0
+                    in (nAttacs n `less` bad) .&. (free .|. others) .&. fsq /= 0
+          knightAtts !b !a
+              | b == 0    = a
+              | otherwise = knightAtts (b .&. (b - 1)) (a .|. nAttacs (firstOne b))
 
 ------ Material ------
 

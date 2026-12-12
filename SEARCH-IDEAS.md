@@ -20,10 +20,12 @@ experience: negative history and squared bonuses lost Elo each time.
 - Engine on `rel100` = the 0.9.0 search (LMR cap 15, floor 4, TT replacement fix, PV node type after a fail low, mate
   bound fixes, depth cap 40, pondering, hash 64 MB) + the merged UCI and time fixes `tmov`, `tlow`, `currm`, `bmrace` +
   RFP R (`rfptab`, merged 2026-12-08: margins 35, 75 at d1, d2; S89); eval: the HCE weights with the Stockfish
-  move-choice shift (`mcysf`, merged 2026-12-11, finding 75 c). Perf reference 9248557 nodes (tests.fen, depth 10,
-  deterministic perf build; 9859234 before `mcysf`, 10251160 before R). Strength: about 2730 CCRL Blitz (S77) before R.
-  Frozen match base: `r100c` (= `r100b` + R; no base with `mcysf` yet: the user waits for the safe checks' results, then
-  one base with both); `r100b` stays for runs started against it (`lmrkp`).
+  move-choice shift (`mcysf`, merged 2026-12-11, finding 75 c) + the safe checks term in its one-feature form (`chksm`)
+  and the 36 move-choice terms `j5` (`mcj5c`, merged 2026-12-12, finding 77 d; eval about 18% slower). Perf reference
+  8945795 nodes (tests.fen, depth 10, deterministic perf build; 9248557 before `mcj5c`, 9859234 before `mcysf`,
+  10251160 before R). Strength: about 2730 CCRL Blitz (S77) before R.
+  Frozen match base: `r100c` (= `r100b` + R; no base with `mcysf`, `chksm`, `j5` yet: the next base, on the user's
+  request); `r100b` stays for runs started against it (`lmrkp`).
 - Pruning margins (2026-12-03 .. 09, S78 .. S90, closed; block "RFP margins from a model of the eval error by depth"):
   - Passed: R, RFP margins 35, 75 at d1, d2 (`epRFut1`, `epRFut2`; rel100 wider), the rest as rel100. 10k +6.2 (S82),
     SPRT at 10+0.1 +6.1 +- 4.9 H1 (S87), 60+1 pooled +12.3 +- 9.4, LOS 99.5% (S89, 2026-12-08), nodes -3.8%. Merged into
@@ -72,7 +74,7 @@ experience: negative history and squared bonuses lost Elo each time.
   -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): the safe checks in their one-feature form on top of the merged move-choice shift
   (`chksm`, +6.6 at 10k, SPRT running); the `j5` terms of 77 (`mcj5c`: +50.8 at 10k nodes, SPRT H1 at 10+0.1, +22.1;
-  merge on request; then faster (-18% now) and reduced); time management changes A, D, B; singular extensions; Syzygy; the trace probe for
+  merged 2026-12-12; next faster (-18% now) and reduced); time management changes A, D, B; singular extensions; Syzygy; the trace probe for
   lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
@@ -831,7 +833,7 @@ candidate (a faster, reduced form can only add); H0, the speed work and the redu
 Result `mcj5c-chksm-tc10` (2026-12-12, MEMO slot 1): **H1 after 1986 games**, +22.1 +- 11.2 (53.2%, W/D/L 643 / 826 /
 517, pentanomial 60 / 205 / 367 / 271 / 90, LOS 99.99%). Prediction +20 +- 12, H1 about 90%: right (the size an early
 stop sets is too large, the direction is firm). With the 18% slower eval, the 36 `j5` terms win at 10+0.1 on top of
-`chksm` (finding 77 d). Adoption candidate: merge on the user's request, depending on `chksm-mcysf-tc10` (interrupted
+`chksm` (finding 77 d). Merged into rel100 2026-12-12 (the user; with `chksm`, perf 8945795), next to `chksm-mcysf-tc10` (interrupted
 at about 8200 games, +4.1 +- 5.4, LLR 1.07; `mcj5c` contains `chksm`). The user's tournament engine of 2026-12-12.
 Next: speed work and the reduced form on `mcj5`, each against `mcj5c`.
 Idea: split or replace `ewKingThreat` (the user, 2026-12-12; tested, no gain: 77 b). The name misleads: in `kingPlace`
