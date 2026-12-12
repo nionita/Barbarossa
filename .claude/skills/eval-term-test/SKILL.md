@@ -37,6 +37,9 @@ and only the winners are written in Haskell. The general method of the fits: ski
   Move choice (72 .. 76): the HCE weights fitted to Stockfish's move won (75, merged), the safe checks as a
   term fitted the same way won at 10k nodes (76; one of its 11 features, the mover's own safe check squares,
   carries it: drop-one fits). Castling rights, king and rook activity as terms: -0.11% together (74 c).
+  The sets Texel called too small, judged by the move choice (77): pins, low mobility, pawn structure, threats,
+  forks pass jointly (`j5`, as large as the safe checks), passed pawns too but spread over 44 features; king
+  attack and the tangents of the hidden constants fail.
 - Bias tables: run `hv_bias.py` per group of sources (self-play, stronger, even, ahead; hard links of the
   export files per group), otherwise the k of the opponents poses as a bias; below about 100k validation rows
   a group's gains of +-1% are noise. Its descriptors cover material and pawn structure; `--king` adds king
