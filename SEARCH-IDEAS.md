@@ -63,7 +63,8 @@ experience: negative history and squared bonuses lost Elo each time.
   rel100 build.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
-- Running (2026-12-12): MEMO slot 1 free; slot 2 SPRT `chksm-mcysf-tc10` (the safe checks term as its one carrying feature, fast build, prediction +5 +- 6, H1
+- Running (2026-12-12): MEMO slot 1 SPRT `mcj5c-chksm-tc10` prepared (the `j5` terms compiled, prediction +20 +- 12, H1
+  about 90%); slot 2 SPRT `chksm-mcysf-tc10` (the safe checks term as its one carrying feature, fast build, prediction +5 +- 6, H1
   about 55%). Last: `j5-s1-10k` +50.8 +- 5.1 (77 c, prediction +7 +- 7 wrong), `mcysf3-s1-10k` -2.5 +- 5.0 (75 d, prediction +2 +- 6 right), `chksm-s1-10k` +6.6 +- 5.0 (76 b,
   prediction +9 +- 6 right), `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0
   (S95, closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp`
@@ -818,6 +819,14 @@ Prediction +7 +- 7: wrong, far too low. The base checked after the result (eval 
 the `chksm-s1` values within 1 cp on 22,664 of 22,775 leaves; the configs differ only in the 72 `j5` values). By the
 rule (above +5): the terms made faster (-18%: about -15 .. -20 Elo at 10+0.1) and reduced, then an SPRT at 10+0.1 on
 top of `chksm` (finding 77 c). The held-out cross-teacher gain ranked it first but does not scale linearly to Elo.
+SPRT `mcj5c-chksm-tc10` (prepared 2026-12-12, the user: the SPRT of the unreduced form first, the speed work after;
+MEMO, openings 122981-132980): `mcj5c` fast (3cefb10: `mcj5` with the `j5-s1` values compiled in; `TuneSGD -X` of the
+compiled build = `mcj5` with `j5-s1.cfg` on all 22,775 c1 rows, every column; perft right) against `chksm` fast
+(77cafca, compiled `chksm-s1`), 10+0.1, hash 16, SPRT [0, 5], up to 10000 rounds. Prediction (2026-12-12, before the
+run): +20 +- 12, H1 about 90%. Basis: +50.8 at 10k nodes; the speed -18% costs about -20 at 10+0.1 (about 70 .. 80
+Elo per doubling); eval gains measured at 10k usually shrink at the deeper searches of 10+0.1. Against: the 10k gain
+was predicted six error widths too low, so the transfer to time is unknown in both directions. Then: H1, an adoption
+candidate (a faster, reduced form can only add); H0, the speed work and the reduction first, then again.
 Idea: split or replace `ewKingThreat` (the user, 2026-12-12; tested, no gain: 77 b). The name misleads: in `kingPlace`
 it counts the enemy non-pawn pieces next to the own king that no enemy pawn defends, mover minus other; it is not king
 safety (`kingSafe`: the non-linear attack table, weight 1 / 0). Two cases share one weight: a piece without any defender
