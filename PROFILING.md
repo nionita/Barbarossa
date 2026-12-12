@@ -229,6 +229,20 @@ Measured with `scripts/speed_bench.ps1` (perf builds, alternating, the first of 
   and a tail thunk (about 5 words, 40 bytes, against about 250 bytes before), then it is copied into the sort vector.
   Generating into the vector would save these and the copy, but the remaining gain is now smaller than estimated there.
 
+## The new eval terms without the boxed piece result (j5spd)
+
+After the merge of `mcj5c` (2026-12-12: the safe checks term and the 36 `j5` terms, the eval about 18% slower) a code
+review (a feature session, no timing) found two exact changes, local branch `j5spd` on rel100 75214bb: `pieceSide`
+adds its 15 counts to the running sum with the side's sign instead of returning them in a boxed record, its attack maps
+strict (38421ce; the compiled worker allocates nothing); the pins by a table of the squares between two squares, one
+lookup instead of two magic lookups per slider on a line through the king or queen (bfe2afd). The `TuneSGD -X` export is
+byte-identical on 107,235 rows, perft right. Forks, threats, pawn structure and the safe checks already compile to
+allocation-free code: their cost is work, no low-hanging fruit there (no pawn hash in the engine).
+
+Perf builds, `tests.fen` depth 10 (mini, 2026-12-13): the same 8945795 nodes; allocation 57.10 GB -> 54.04 GB, 6383 ->
+6041 bytes per node (-5.4%). Expectation for MEMO (`speed_bench.ps1`, 7 pairs, before the run): +3% +- 2% nodes/s
+(`spdg`: -6.2% allocation gave +4.5% on MEMO; here part of the saved bytes are short-lived).
+
 ## Candidates, not tested
 
 By expected gain. Except 5 and 6 without changing the search (same node counts), so no games are needed. 2, 3 and 4: done
