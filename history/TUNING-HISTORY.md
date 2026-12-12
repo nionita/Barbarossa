@@ -1498,6 +1498,13 @@ valleys problem); piece value constants with variant builds (done differently: m
     .. +11.6, this one +51. Which sets carry it is open (the drop-one fits say all five carry a part of the move choice);
     the speed (-18%) is hidden at fixed nodes, about -15 .. -20 Elo at 10+0.1 if it stays. Next (the rule, above +5):
     the terms faster and reduced, then an SPRT at 10+0.1 on top of `chksm`.
+    d) `j5` at 10+0.1 (2026-12-12, MEMO, SPRT `mcj5c-chksm-tc10`, [0, 5], hash 16, openings 122981 on): `mcj5c` fast
+    (3cefb10: the `j5-s1` values compiled into `mcj5`; its export = `mcj5` with `j5-s1.cfg`, every column) against
+    `chksm` fast (77cafca): **H1 after 1986 games**, +22.1 +- 11.2 (W/D/L 643 / 826 / 517, LOS 99.99%). Prediction
+    +20 +- 12, H1 about 90%: right. The gain of 77 c carries to timed games despite the speed (-18%): an eval term set
+    the Texel loss had rejected piece by piece, found by the held-out move choice, is the largest eval gain of 1.0.0.
+    `mcj5c` played the user's online tournament the same day. Open: the merge (on request; it contains `chksm`, whose
+    SPRT against `mcysf` was interrupted at about 8200 games, +4.1 +- 5.4), then speed work and the reduction.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

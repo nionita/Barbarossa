@@ -63,15 +63,16 @@ experience: negative history and squared bonuses lost Elo each time.
   rel100 build.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
-- Running (2026-12-12): MEMO slot 1 SPRT `mcj5c-chksm-tc10` prepared (the `j5` terms compiled, prediction +20 +- 12, H1
-  about 90%); slot 2 SPRT `chksm-mcysf-tc10` (the safe checks term as its one carrying feature, fast build, prediction +5 +- 6, H1
-  about 55%). Last: `j5-s1-10k` +50.8 +- 5.1 (77 c, prediction +7 +- 7 wrong), `mcysf3-s1-10k` -2.5 +- 5.0 (75 d, prediction +2 +- 6 right), `chksm-s1-10k` +6.6 +- 5.0 (76 b,
+- Running (2026-12-12): MEMO slot 1 free; slot 2 SPRT `chksm-mcysf-tc10` interrupted at about 8200 games (+4.1 +- 5.4,
+  LLR 1.07), to resume. Before: slot 1 SPRT `mcj5c-chksm-tc10` H1 after 1986 games, +22.1 +- 11.2 (77 d, prediction +20 +- 12,
+  H1 about 90%: right); `chksm-mcysf-tc10`: the safe checks term as its one carrying feature, fast build, prediction
+  +5 +- 6, H1 about 55%. Last: `j5-s1-10k` +50.8 +- 5.1 (77 c, prediction +7 +- 7 wrong), `mcysf3-s1-10k` -2.5 +- 5.0 (75 d, prediction +2 +- 6 right), `chksm-s1-10k` +6.6 +- 5.0 (76 b,
   prediction +9 +- 6 right), `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0
   (S95, closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp`
   -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): the safe checks in their one-feature form on top of the merged move-choice shift
-  (`chksm`, +6.6 at 10k, SPRT running); the `j5` terms of 77 (branch `mcj5`, +50.8 at 10k nodes; next made faster
-  (-18% now) and reduced, then an SPRT at 10+0.1); time management changes A, D, B; singular extensions; Syzygy; the trace probe for
+  (`chksm`, +6.6 at 10k, SPRT running); the `j5` terms of 77 (`mcj5c`: +50.8 at 10k nodes, SPRT H1 at 10+0.1, +22.1;
+  merge on request; then faster (-18% now) and reduced); time management changes A, D, B; singular extensions; Syzygy; the trace probe for
   lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
@@ -827,6 +828,12 @@ run): +20 +- 12, H1 about 90%. Basis: +50.8 at 10k nodes; the speed -18% costs a
 Elo per doubling); eval gains measured at 10k usually shrink at the deeper searches of 10+0.1. Against: the 10k gain
 was predicted six error widths too low, so the transfer to time is unknown in both directions. Then: H1, an adoption
 candidate (a faster, reduced form can only add); H0, the speed work and the reduction first, then again.
+Result `mcj5c-chksm-tc10` (2026-12-12, MEMO slot 1): **H1 after 1986 games**, +22.1 +- 11.2 (53.2%, W/D/L 643 / 826 /
+517, pentanomial 60 / 205 / 367 / 271 / 90, LOS 99.99%). Prediction +20 +- 12, H1 about 90%: right (the size an early
+stop sets is too large, the direction is firm). With the 18% slower eval, the 36 `j5` terms win at 10+0.1 on top of
+`chksm` (finding 77 d). Adoption candidate: merge on the user's request, depending on `chksm-mcysf-tc10` (interrupted
+at about 8200 games, +4.1 +- 5.4, LLR 1.07; `mcj5c` contains `chksm`). The user's tournament engine of 2026-12-12.
+Next: speed work and the reduced form on `mcj5`, each against `mcj5c`.
 Idea: split or replace `ewKingThreat` (the user, 2026-12-12; tested, no gain: 77 b). The name misleads: in `kingPlace`
 it counts the enemy non-pawn pieces next to the own king that no enemy pawn defends, mover minus other; it is not king
 safety (`kingSafe`: the non-linear attack table, weight 1 / 0). Two cases share one weight: a piece without any defender

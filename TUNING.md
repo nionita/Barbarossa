@@ -194,7 +194,8 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   that no enemy pawn defends, not king safety) split by case and piece type: no gain (77 b), the term stays.
 - 2026-12-12: `j5` at 10k nodes against `chksm-s1`: **+50.8 +- 5.1** (77 c; prediction +7 +- 7, far too low; the
   base checked = `chksm-s1`), the largest eval gain of 1.0.0 at fixed nodes, from terms the Texel loss called too
-  small one by one. Next: the terms faster (-18% now) and reduced, then an SPRT at 10+0.1.
+  small one by one. At 10+0.1 (compiled, `mcj5c`, -18% speed) against `chksm`: H1 after 1986 games, +22.1 +- 11.2
+  (77 d; prediction +20 +- 12 right). Merge on request (after or with `chksm`); then speed work and the reduction.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
