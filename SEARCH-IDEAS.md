@@ -801,21 +801,25 @@ Texel test +0.06, bsw Texel -0.81: as much as the safe checks term beyond `mcysf
 Next: `j5` in Haskell on a branch from `chksm` (identity at weight 0, `TuneSGD -X` columns = Python, speed), its values
 at lam 1 on top of `chksm-s1` (`C:\Learn\Tune\mcy-data\scr\j5-lam1.cfg`), a prediction, 10k nodes against `chksm-s1`. If
 the `chksm` SPRT fails, `j5` is refitted on `mcysf-s1` first.
-Idea: split or replace `ewKingThreat` (the user, 2026-12-12). The name misleads: in `kingPlace` it counts the enemy
-non-pawn pieces next to the own king that no enemy pawn defends, mover minus other; it is not king safety (`kingSafe`:
-the non-linear attack table, weight 1 / 0). Two cases share one weight: a piece without any defender (the king can take
-it; for the mover's own pieces next to the enemy king the en-prise term's hanging counts them too, its attack maps
-include the king) and a piece defended by another piece (the king cannot take it; in the middle game an attacker sitting
-next to the king). In the end game few pieces are left and the first case dominates; in the middle game the second.
-Removing the term lost Elo once (the user), its Texel drop cost only +0.02% (the en-prise and hanging terms take it
-over), and the move choice moved it more than any other weight (mid -170 -> -24 at lam 1, +68 at lam 3, learned on the
-roots with a capture on the PV, 75 b). On 60k benchmark leaves (phase >= 160 / 64 .. 159 / < 64, per 1000 rows): enemy
-pieces next to the mover's king, undefended 0.2 / 2.1 / 5.8, defended by a piece 3.0 / 18.0 / 14.3; the mover's pieces
-next to the other king, undefended 1.9 / 19.5 / 36.0, defended by a piece 5.7 / 24.2 / 17.3; never a queen (it would
-give check, the leaves are not in check), rooks only diagonally. Test in Python before Haskell: a set `kthr` per king
-(mover's, other's) and case (undefended, defended by a piece, defended by a pawn: the pawn-supported piece next to the
-king, which the term leaves out, is the classic attacker), optionally per piece type; fitted with the move choice on top
-of `chksm-s1` twice, next to `ewKingThreat` and in its place, judged by t1 / t3 as in 77.
+Idea: split or replace `ewKingThreat` (the user, 2026-12-12; tested, no gain: 77 b). The name misleads: in `kingPlace`
+it counts the enemy non-pawn pieces next to the own king that no enemy pawn defends, mover minus other; it is not king
+safety (`kingSafe`: the non-linear attack table, weight 1 / 0). Two cases share one weight: a piece without any defender
+(the king can take it; for the mover's own pieces next to the enemy king the en-prise term's hanging counts them too,
+its attack maps include the king) and a piece defended by another piece (the king cannot take it; in the middle game an
+attacker sitting next to the king). In the end game few pieces are left and the first case dominates; in the middle game
+the second. Removing the term lost Elo once (the user), its Texel drop cost only +0.02% (the en-prise and hanging terms
+take it over), and the move choice moved it more than any other weight (mid -170 -> -24 at lam 1, +68 at lam 3, learned
+on the roots with a capture on the PV, 75 b). On 60k benchmark leaves (phase >= 160 / 64 .. 159 / < 64, per 1000 rows):
+enemy pieces next to the mover's king, undefended 0.2 / 2.1 / 5.8, defended by a piece 3.0 / 18.0 / 14.3; the mover's
+pieces next to the other king, undefended 1.9 / 19.5 / 36.0, defended by a piece 5.7 / 24.2 / 17.3; never a queen (it
+would give check, the leaves are not in check), rooks only diagonally. Test in Python before Haskell: a set `kthr` per
+king (mover's, other's) and case (undefended, defended by a piece, defended by a pawn: the pawn-supported piece next to
+the king, which the term leaves out, is the classic attacker), optionally per piece type; fitted with the move choice on
+top of `chksm-s1` twice, next to `ewKingThreat` and in its place, judged by t1 / t3 as in 77. Result (2026-12-12,
+finding 77 b; expectations before the fits): no variant gains, at lam 1 t1 / t3 between -0.003 and +0.014 (the four
+cases, the six, the 18 by piece type, the term alone refitted); the term only set to 0 moves them by +0.004 / +0.022:
+too rare at the leaves for these losses to see it. By the rule `ewKingThreat` stays; the split's shape (defended
+attackers next to the king in the middle game, targets in the end game) is in 77 b.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
