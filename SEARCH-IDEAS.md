@@ -55,18 +55,18 @@ experience: negative history and squared bonuses lost Elo each time.
   `mcysf-s1` (76); the mover's own safe check squares carry it (alone about 90% of the move-choice gain): the
   one-feature form `chksm` (one weight, 205 / 95, speed -0.7%) **+6.6 +- 5.0** at 10k against `mcysf-s1` (76 b), in an
   SPRT against `mcysf`, running. Then (user): one new frozen base, with both if `chksm` passes. Options after that: a
-  larger step in the Stockfish direction (lam 3: `mcysf3-s1-10k` running on MEMO slot 1, prediction +2 +- 6; or the
-  capture-root shift), the six safe check differences if the one feature falls short, the terms the Texel loss called
-  too small judged by the move choice (77: five sets jointly t1 -0.86, t3 -1.32 beyond `chksm-s1`, `j5` to Haskell
-  next), a new benchmark export with a rel100 build.
+  larger step in the Stockfish direction (lam 3: -2.5 +- 5.0 against lam 1 at 10k, 75 d, no gain; the capture-root shift
+  open), the six safe check differences if the one feature falls short, the terms the Texel loss called too small judged
+  by the move choice (77: five sets jointly t1 -0.86, t3 -1.32 beyond `chksm-s1`, `j5` to Haskell next), a new benchmark
+  export with a rel100 build.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
-- Running (2026-12-12): MEMO slot 1 `mcysf3-s1-10k` (the Stockfish shift at lam 3 against lam 1, prediction +2 +- 6);
-  slot 2 SPRT `chksm-mcysf-tc10` (the safe checks term as its one carrying feature, fast build, prediction +5 +- 6, H1
-  about 55%). Last: `chksm-s1-10k` +6.6 +- 5.0 (76 b, prediction +9 +- 6 right), `mcysf-r100c-tc10` H1 (75 c),
-  `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0 (S95, closed), `improving` closed (RFP form -9.6 S92, LMR
-  form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab
-  `AVAILABILITY.md`, `RUNS.md`).
+- Running (2026-12-12): MEMO slot 1 free; slot 2 SPRT `chksm-mcysf-tc10` (the safe checks term as its one carrying
+  feature, fast build, prediction +5 +- 6, H1 about 55%). Last: `mcysf3-s1-10k` -2.5 +- 5.0 (75 d, prediction +2 +- 6
+  right), `chksm-s1-10k` +6.6 +- 5.0 (76 b, prediction +9 +- 6 right), `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6
+  +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0 (S95, closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93,
+  futility form -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
+  `RUNS.md`).
 - Candidates for 1.0.0 (open): the safe checks in their one-feature form on top of the merged move-choice shift
   (`chksm`, +6.6 at 10k, SPRT running); eval terms judged by the move choice of other teachers (block "Move-choice
   yardstick"; `j5` of 77: pins, low mobility, pawn structure, threats, forks); time management changes A, D, B; singular
@@ -784,6 +784,11 @@ loss stays flat. Against it: a step twice as long moves weights far from the val
 with (ewKingThreat mid changes sign), the benchmark Texel loss rises by 0.7% more, and lam 10 shows the move choice
 flattening. Then: above +4, the longer step is the direction (lam 3 compiled in, with the safe checks refitted on top
 if `chksm` is merged, then 10+0.1); -3 .. +4, no gain from the longer step, lam 1 stays; below -3, lam 3 overshoots.
+Result `mcysf3-s1-10k` (2026-12-12): **-2.5 +- 5.0** (49.6%, W/D/L 4398 / 3912 / 4490; shards -6.9, +4.9, +3.5, -11.4).
+Prediction +2 +- 6: right. By the rule (-3 .. +4) the longer step gains nothing, lam 1 stays (finding 75 d). Second
+candidate after the quiet shift (-2.0) whose cross-teacher gain of about -0.3 .. -0.4% showed no Elo, while the three of
+-0.6% and more won; the benchmark Texel loss rose by +0.7% here on top. For `j5` (-0.86 / -1.32 beyond `chksm-s1`) the
+range that won so far.
 Screen of the Texel-only sets (2026-12-11/12, the user's go; finding 77; expectations and rule written before the fits:
 BarbarossaTuning `results/mcy/scr.txt`): nine feature sets of `hv_feat.py`, each fitted alone (Texel + 1 x move choice,
 Stockfish teacher, only its columns free) on top of `chksm-s1`; held out beyond it at lam 1 (t1 / t3): `pind` -0.18 /
