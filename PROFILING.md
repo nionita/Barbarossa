@@ -247,6 +247,11 @@ Result on MEMO (2026-12-13, 7 pairs, same 8945795 nodes): **-2.7% nodes/s** (med
 sign. Less allocation (-5.4%) and still slower: the cost is elsewhere. Suspects, to be separated by a bench of 38421ce
 alone: the 32 KB table of bfe2afd (as large as the L1 data cache, its lookups can miss and evict the attack tables), or
 the larger code of `pieceSide` (the review saw its loops copied 8 times). `j5spd` not adopted as it is.
+Separation (prepared 2026-12-13): `j5spd-a` (dd1dbfe = 38421ce alone + identity) as a third perf build, the same 8945795
+nodes and the same allocation as `j5spd` (54.04 GB; the table allocates nothing). Two benches on MEMO, 7 pairs each:
+`rel100` against `j5spd-a`, `j5spd-a` against `j5spd`. Expectation (before the run): the table carries the loss,
+`j5spd-a` / `rel100` 1.00 .. 1.02, `j5spd` / `j5spd-a` 0.96 .. 0.98; if instead `j5spd-a` is the slower one, the larger
+code of `pieceSide` costs more than the saved allocation.
 
 ## Candidates, not tested
 
