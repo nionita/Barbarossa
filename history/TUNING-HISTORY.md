@@ -1367,18 +1367,20 @@ valleys problem); piece value constants with variant builds (done differently: m
     d) The longer step (2026-12-12; the user's go for the larger step in the Stockfish direction): `mcysf3-s1.cfg` = the
     compiled weights + the Stockfish shift at lam 3 (lam 3 minus lam 0 of the fit above, rounded as `mcysf-s1`; 72 of 80
     weights changed, RMS 46 against 25 at lam 1, the two shifts correlate 0.985; ewKingThreat mid -170 -> +68, lam 1:
-    -24). Held out, each shift alone on the compiled weights (Texel test, bsw Texel, sf, t1, t3): lam 1 +0.31, -0.03,
-    -0.57, -0.63, -0.67; lam 3 +0.99, +0.02, -0.92, -0.94, -1.09; lam 10 +3.56, +0.74, -1.19, -0.95, -1.39; beyond lam
-    1, lam 3 adds t1 -0.31, t3 -0.42 at a benchmark Texel test +0.69 (BarbarossaTuning `results/mcy/shift3.txt`). Its
-    eval in the engine = the linear model within 1 cp on 22,658 of 22,775 bsw leaves (100 sign changes, 17 small evals
-    of drawn end games up to 28 cp). Match: SelfPlay `mcy` with `mcysf3-s1.cfg` against `mcysf-s1.cfg` (= rel100's
-    compiled weights), 12800 games at 10k nodes, openings 16000-22399, MEMO slot 1, 2026-12-12: **-2.5 +- 5.0** (49.6%,
-    W/D/L 4398 / 3912 / 4490; shards -6.9, +4.9, +3.5, -11.4). Prediction (register, before the run): +2 +- 6; right
-    (within the range, below its centre). Reading: by the rule (-3 .. +4) the longer step gains nothing, lam 1 stays.
-    With the quiet shift (b: t1 -0.40, t3 -0.37, -2.0) it is the second candidate whose cross-teacher gain of about -0.3
-    .. -0.4% gave no Elo at 10k nodes, while the three of -0.6% and more won (`mcysf-s1` +8.2, `chks-s1` +11.6,
-    `chksm-s1` +6.6); here the benchmark Texel loss rose by +0.7% on top. The move choice ranks large gains, not
-    differences of a few tenths. Results `C:\Learn\Data\results\memo\mcysf3-s1-10k` (with both configs).
+    -24; the term counts enemy pieces next to the own king that no pawn defends, `kingPlace`, not king safety: see the
+    note under 59). Held out, each shift alone on the compiled weights (Texel test, bsw Texel, sf, t1, t3): lam 1 +0.31,
+    -0.03, -0.57, -0.63, -0.67; lam 3 +0.99, +0.02, -0.92, -0.94, -1.09; lam 10 +3.56, +0.74, -1.19, -0.95, -1.39;
+    beyond lam 1, lam 3 adds t1 -0.31, t3 -0.42 at a benchmark Texel test +0.69 (BarbarossaTuning
+    `results/mcy/shift3.txt`). Its eval in the engine = the linear model within 1 cp on 22,658 of 22,775 bsw leaves (100
+    sign changes, 17 small evals of drawn end games up to 28 cp). Match: SelfPlay `mcy` with `mcysf3-s1.cfg` against
+    `mcysf-s1.cfg` (= rel100's compiled weights), 12800 games at 10k nodes, openings 16000-22399, MEMO slot 1,
+    2026-12-12: **-2.5 +- 5.0** (49.6%, W/D/L 4398 / 3912 / 4490; shards -6.9, +4.9, +3.5, -11.4). Prediction (register,
+    before the run): +2 +- 6; right (within the range, below its centre). Reading: by the rule (-3 .. +4) the longer
+    step gains nothing, lam 1 stays. With the quiet shift (b: t1 -0.40, t3 -0.37, -2.0) it is the second candidate whose
+    cross-teacher gain of about -0.3 .. -0.4% gave no Elo at 10k nodes, while the three of -0.6% and more won
+    (`mcysf-s1` +8.2, `chks-s1` +11.6, `chksm-s1` +6.6); here the benchmark Texel loss rose by +0.7% on top. The move
+    choice ranks large gains, not differences of a few tenths. Results `C:\Learn\Data\results\memo\mcysf3-s1-10k` (with
+    both configs).
 76. Safe checks as an eval term, fitted with the move choice on top of `mcysf-s1` (2026-12-11; the plan of 74 b after
     the gain of 75; design, prediction and rule in the register block "Move-choice yardstick", each before its step).
     Term: local branch `chks` (a996e6e, from rel100 6c97c2f; a feature session), `safeChecks` in `Eval/Core.hs` with 11
