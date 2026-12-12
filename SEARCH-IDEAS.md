@@ -13,7 +13,7 @@ History: the full register of 0.9.0 (forms, evidence tables, predictions, interp
 branches (before 0.8.0, e.g. `lmrfix`, `hlmr`, `slmr`, `ttlmr`, `hiss`, `mpru`) hold earlier tries, not reviewed. The user's
 experience: negative history and squared bonuses lost Elo each time.
 
-## Now (2026-12-11)
+## Now (2026-12-12)
 
 - 1.0.0 development since 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code). Feature branches fork from
   `rel100` and merge back when adopted; `rel090` stays frozen.
@@ -43,34 +43,36 @@ experience: negative history and squared bonuses lost Elo each time.
   human judgement are implemented, fitted and played, then judged after an on-policy round, not rejected on the loss
   alone. A PST refit needs about 3.5M+ rows (skill `eval-term-test`). Since 75 the move choice of teachers a candidate
   was not fitted to judges fits better than the Texel loss (next item).
-- Move-choice yardstick (block, findings 72 .. 77): how a candidate's eval of the leaves of all legal moves picks the
+- Move-choice yardstick (block, findings 72 .. 77 b): how a candidate's eval of the leaves of all legal moves picks the
   teacher's move (72: a second look next to the Texel loss). Fits of the HCE weights on Texel + move choice: the own
   teacher -4.8 +- 5.1 at 10k nodes (73, closed); Stockfish's move (100k nodes) as the teacher, the shift alone on the
   compiled weights (`mcysf-s1`) **+8.2 +- 5.0** at 10k (75), compiled as `mcysf`: SPRT against `r100c` at 10+0.1 **H1**
   after 2318 games (75 c), **merged into rel100 2026-12-11**; the shift of the quiet roots alone -2.0 +- 5.0 (75 b: the
-  gain is learned on the roots with a capture on the PV; all roots are used). The Texel loss called both winners worse;
-  the held-out move choice of the other teachers (t1, t3) ranked all three Stockfish-taught candidates right. Where the
-  eval misses what the teachers see (74): the safe checks most; castling rights, king and rook activity as terms add
-  little (74 c). The safe checks as a term (`chks`, 11 features fitted on `mcysf-s1`): **+11.6 +- 5.0** at 10k against
-  `mcysf-s1` (76); the mover's own safe check squares carry it (alone about 90% of the move-choice gain): the
-  one-feature form `chksm` (one weight, 205 / 95, speed -0.7%) **+6.6 +- 5.0** at 10k against `mcysf-s1` (76 b), in an
-  SPRT against `mcysf`, running. Then (user): one new frozen base, with both if `chksm` passes. Options after that: a
-  larger step in the Stockfish direction (lam 3: -2.5 +- 5.0 against lam 1 at 10k, 75 d, no gain; the capture-root shift
-  open), the six safe check differences if the one feature falls short, the terms the Texel loss called too small judged
-  by the move choice (77: five sets jointly t1 -0.86, t3 -1.32 beyond `chksm-s1`, `j5` to Haskell next), a new benchmark
-  export with a rel100 build.
+  gain is learned on the roots with a capture on the PV; all roots are used); a longer step (lam 3) -2.5 +- 5.0 against
+  lam 1 (75 d): lam 1 stays. The Texel loss called the winners worse; the held-out move choice of the other teachers
+  (t1, t3) ranks the candidates: a gain of -0.6% and more won three times, -0.3 .. -0.4% twice nothing. The safe checks
+  as a term (`chks`, 11 features fitted on `mcysf-s1`): **+11.6 +- 5.0** at 10k against `mcysf-s1` (76); the one-feature
+  form `chksm` (the mover's own safe check squares, 205 / 95, speed -0.7%) **+6.6 +- 5.0** (76 b), in an SPRT against
+  `mcysf`, running. Then (user): one new frozen base, with both if `chksm` passes. The terms the Texel loss called too
+  small, judged by the move choice (77): five sets jointly (`j5`: pawn structure, pins and defence, low mobility without
+  the queen, threats, forks; 36 features) t1 -0.86, t3 -1.32 beyond `chksm-s1`; written in Haskell on the local branch
+  `mcj5` (from `chksm`, a feature session: identity at weight 0, columns = Python, colour symmetric; speed -18%), the
+  10k match `j5-s1-10k` against `chksm-s1` prepared (prediction +7 +- 7). `ewKingThreat` (not king safety: the enemy
+  pieces next to the own king that no enemy pawn defends) split by case and piece type: no gain (77 b), it stays. Open:
+  the capture-root shift, the six safe check differences if the one feature falls short, a new benchmark export with a
+  rel100 build.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
-- Running (2026-12-12): MEMO slot 1 free (`j5-s1-10k` prepared, prediction +7 +- 7); slot 2 SPRT `chksm-mcysf-tc10` (the safe checks term as its one carrying
-  feature, fast build, prediction +5 +- 6, H1 about 55%). Last: `mcysf3-s1-10k` -2.5 +- 5.0 (75 d, prediction +2 +- 6
-  right), `chksm-s1-10k` +6.6 +- 5.0 (76 b, prediction +9 +- 6 right), `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6
-  +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0 (S95, closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93,
-  futility form -4.1 S94, all H0), `lmrkp` -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
-  `RUNS.md`).
+- Running (2026-12-12): MEMO slot 1 `j5-s1-10k` prepared, for the user to start (lab `RUNS.md`; prediction +7 +- 7);
+  slot 2 SPRT `chksm-mcysf-tc10` (the safe checks term as its one carrying feature, fast build, prediction +5 +- 6, H1
+  about 55%). Last: `mcysf3-s1-10k` -2.5 +- 5.0 (75 d, prediction +2 +- 6 right), `chksm-s1-10k` +6.6 +- 5.0 (76 b,
+  prediction +9 +- 6 right), `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0
+  (S95, closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp`
+  -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): the safe checks in their one-feature form on top of the merged move-choice shift
-  (`chksm`, +6.6 at 10k, SPRT running); eval terms judged by the move choice of other teachers (block "Move-choice
-  yardstick"; `j5` of 77: pins, low mobility, pawn structure, threats, forks); time management changes A, D, B; singular
-  extensions; Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
+  (`chksm`, +6.6 at 10k, SPRT running); the `j5` terms of 77 (branch `mcj5`, 10k match prepared; if they win, made
+  faster and reduced, then an SPRT); time management changes A, D, B; singular extensions; Syzygy; the trace probe for
+  lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
 ## Methods
@@ -453,7 +455,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Move-choice yardstick (status: running; 72; SF shift merged, 75 c; safe checks +11.6, 76; `chksm` +6.6; screen 77)
+### Move-choice yardstick (status: running; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` SPRT; `j5` 77, 10k next)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
 while many HCE engines are hundreds of Elo stronger). Why: the Texel test loss gates changes it cannot resolve. Elo per
 1% of loss varies by more than 10 x (`r2-both` -0.39% gave +6.8 at 10k, 34; `sctab` -0.87% gave -15.6, 56; detuned

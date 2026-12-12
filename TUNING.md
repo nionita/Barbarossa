@@ -184,6 +184,14 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   now `mcysf-s1`: a neutral config for SelfPlay matches on rel100 builds is `mcysf-s1.cfg`, and the benchmark export
   of 40 (`r100fit`) still holds the `r100c` weights (a fit on it starts from `mcysf-s1.cfg`, `mcy_fit.py --start`,
   or the export is made again with a rel100 build).
+- 2026-12-12: the one-feature safe checks term (`chksm`, the mover's own safe check squares) +6.6 +- 5.0 at 10k nodes
+  against `mcysf-s1` (76 b), SPRT against `mcysf` running; a longer step in the Stockfish direction (lam 3) -2.5 +- 5.0
+  against lam 1 (75 d): no gain, lam 1 stays. A held-out cross-teacher gain of -0.6% and more won three times, -0.3 ..
+  -0.4% twice nothing. The feature sets the Texel loss called too small, screened by the move choice on top of
+  `chksm-s1` (77): six of nine pass, five jointly (`j5`: pawn structure, pins and defence, low mobility without the
+  queen, threats, forks; 36 features) t1 -0.86, t3 -1.32, as much as the safe checks term; written in Haskell on the
+  local branch `mcj5` (speed -18%), 10k match prepared (register). `ewKingThreat` (the enemy pieces next to the own king
+  that no enemy pawn defends, not king safety) split by case and piece type: no gain (77 b), the term stays.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
