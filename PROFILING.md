@@ -242,6 +242,11 @@ allocation-free code: their cost is work, no low-hanging fruit there (no pawn ha
 Perf builds, `tests.fen` depth 10 (mini, 2026-12-13): the same 8945795 nodes; allocation 57.10 GB -> 54.04 GB, 6383 ->
 6041 bytes per node (-5.4%). Expectation for MEMO (`speed_bench.ps1`, 7 pairs, before the run): +3% +- 2% nodes/s
 (`spdg`: -6.2% allocation gave +4.5% on MEMO; here part of the saved bytes are short-lived).
+Result on MEMO (2026-12-13, 7 pairs, same 8945795 nodes): **-2.7% nodes/s** (median ratio 0.9732, min 0.9693, max
+0.9828; all seven pairs slower; `rel100` 510k .. 518k, `j5spd` 501k .. 504k). Expectation +3% +- 2%: wrong, the other
+sign. Less allocation (-5.4%) and still slower: the cost is elsewhere. Suspects, to be separated by a bench of 38421ce
+alone: the 32 KB table of bfe2afd (as large as the L1 data cache, its lookups can miss and evict the attack tables), or
+the larger code of `pieceSide` (the review saw its loops copied 8 times). `j5spd` not adopted as it is.
 
 ## Candidates, not tested
 
