@@ -43,7 +43,7 @@ experience: negative history and squared bonuses lost Elo each time.
   human judgement are implemented, fitted and played, then judged after an on-policy round, not rejected on the loss
   alone. A PST refit needs about 3.5M+ rows (skill `eval-term-test`). Since 75 the move choice of teachers a candidate
   was not fitted to judges fits better than the Texel loss (next item).
-- Move-choice yardstick (block, findings 72 .. 76): how a candidate's eval of the leaves of all legal moves picks the
+- Move-choice yardstick (block, findings 72 .. 77): how a candidate's eval of the leaves of all legal moves picks the
   teacher's move (72: a second look next to the Texel loss). Fits of the HCE weights on Texel + move choice: the own
   teacher -4.8 +- 5.1 at 10k nodes (73, closed); Stockfish's move (100k nodes) as the teacher, the shift alone on the
   compiled weights (`mcysf-s1`) **+8.2 +- 5.0** at 10k (75), compiled as `mcysf`: SPRT against `r100c` at 10+0.1 **H1**
@@ -56,8 +56,9 @@ experience: negative history and squared bonuses lost Elo each time.
   one-feature form `chksm` (one weight, 205 / 95, speed -0.7%) **+6.6 +- 5.0** at 10k against `mcysf-s1` (76 b), in an
   SPRT against `mcysf`, running. Then (user): one new frozen base, with both if `chksm` passes. Options after that: a
   larger step in the Stockfish direction (lam 3: `mcysf3-s1-10k` running on MEMO slot 1, prediction +2 +- 6; or the
-  capture-root shift), the six safe check differences if the one feature falls short, other terms of 74 judged by the
-  move choice, a new benchmark export with a rel100 build.
+  capture-root shift), the six safe check differences if the one feature falls short, the terms the Texel loss called
+  too small judged by the move choice (77: five sets jointly t1 -0.86, t3 -1.32 beyond `chksm-s1`, `j5` to Haskell
+  next), a new benchmark export with a rel100 build.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
 - Running (2026-12-12): MEMO slot 1 `mcysf3-s1-10k` (the Stockfish shift at lam 3 against lam 1, prediction +2 +- 6);
@@ -68,8 +69,8 @@ experience: negative history and squared bonuses lost Elo each time.
   `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): the safe checks in their one-feature form on top of the merged move-choice shift
   (`chksm`, +6.6 at 10k, SPRT running); eval terms judged by the move choice of other teachers (block "Move-choice
-  yardstick"); time management changes A, D, B; singular extensions; Syzygy; the trace probe for lost games; LMR mate
-  escape; speed (mutable search state; before the release).
+  yardstick"; `j5` of 77: pins, low mobility, pawn structure, threats, forks); time management changes A, D, B; singular
+  extensions; Syzygy; the trace probe for lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
 ## Methods
@@ -452,7 +453,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Move-choice yardstick (status: running; second look, 72; SF shift merged, 75 c; safe checks +11.6, 76; `chksm` +6.6)
+### Move-choice yardstick (status: running; 72; SF shift merged, 75 c; safe checks +11.6, 76; `chksm` +6.6; screen 77)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
 while many HCE engines are hundreds of Elo stronger). Why: the Texel test loss gates changes it cannot resolve. Elo per
 1% of loss varies by more than 10 x (`r2-both` -0.39% gave +6.8 at 10k, 34; `sctab` -0.87% gave -15.6, 56; detuned
@@ -783,6 +784,18 @@ loss stays flat. Against it: a step twice as long moves weights far from the val
 with (ewKingThreat mid changes sign), the benchmark Texel loss rises by 0.7% more, and lam 10 shows the move choice
 flattening. Then: above +4, the longer step is the direction (lam 3 compiled in, with the safe checks refitted on top
 if `chksm` is merged, then 10+0.1); -3 .. +4, no gain from the longer step, lam 1 stays; below -3, lam 3 overshoots.
+Screen of the Texel-only sets (2026-12-11/12, the user's go; finding 77; expectations and rule written before the fits:
+BarbarossaTuning `results/mcy/scr.txt`): nine feature sets of `hv_feat.py`, each fitted alone (Texel + 1 x move choice,
+Stockfish teacher, only its columns free) on top of `chksm-s1`; held out beyond it at lam 1 (t1 / t3): `pind` -0.18 /
+-0.31, `zmob` -0.19 / -0.32, `pstr` -0.17 / -0.26, `fork` -0.14 / -0.11, `pass` -0.12 / -0.17, `threat` -0.12 / -0.20
+pass the rule; `katt`, `ptan`, `kstan` fail. The six jointly: -1.10 / -1.65 (expected -0.4 .. -0.8), Texel test +0.03;
+by the rule (each -0.40 or better) drop-one fits, then a 10k candidate. Reduced: the queen's low mobility features go
+without loss; every set carries a part (drop-one +0.17 .. +0.29 t1); without `pass` (44 features, a third of its weights
+unclear) `j5` = `pstr` + `pind` + `zmob` (no queen) + `threat` + `fork`, 36 features, keeps -0.86 / -1.32 (sf -1.06),
+Texel test +0.06, bsw Texel -0.81: as much as the safe checks term beyond `mcysf-s1` (-0.89 / -0.68, +11.6 at 10k).
+Next: `j5` in Haskell on a branch from `chksm` (identity at weight 0, `TuneSGD -X` columns = Python, speed), its values
+at lam 1 on top of `chksm-s1` (`C:\Learn\Tune\mcy-data\scr\j5-lam1.cfg`), a prediction, 10k nodes against `chksm-s1`. If
+the `chksm` SPRT fails, `j5` is refitted on `mcysf-s1` first.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable

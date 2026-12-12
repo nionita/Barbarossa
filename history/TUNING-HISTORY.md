@@ -71,6 +71,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 74 | Where the eval misses what the teachers see: 34 move classes (a bonus per class next to the eval, own and Stockfish teacher) and the 63 candidate features of 69 free in the move-choice fit (Stockfish teacher) | class bonuses gain 3 .. 6% of the move-choice loss (all 80 weights 0.7 .. 1.4%): castling +40 .. +60 cp (no term), rook to open files +40 .. +60 mg, end game king toward the pawns +20 .. +49; candidates at lam 0.3: bsw sf -1.58% (weights only -0.35), t1 -1.41 (-0.19), Texel test -0.42 (-0.03); per set the safe checks carry the move choice (sf -0.55), the material terms the Texel loss | most of the teachers' knowledge is missing from the terms; first term to write: safe checks, if `mcysf-s1` / `mcyq-s1` show that held-out move-choice gains turn into Elo (`evcomb` looked better too); castling rights, king activity and rook activity as terms (c): -0.11% together, the class gaps stay: move knowledge beyond the leaf |
 | 75 | Move choice with Stockfish's move as the teacher (Stockfish 18, 100k nodes, 248k roots): yardstick, fit, disagreement and quiet roots; the move-choice shift alone (lam 1 minus lam 0) on the compiled weights at 10k nodes | yardstick not better than T1 (Spearman -0.65); the shift = the own teacher's (0.96); held out sf -0.57, t1 -0.63, t3 -0.67%, Texel test +0.31% worse; 10k nodes **+8.2 +- 5.0** (prediction -2 +- 6 wrong) | the first fitted weight change of 1.0.0 that wins: the move choice ranked it right, the Texel loss wrong; the loss of 73 was most likely the plain refit F0's; SPRT against `r100c` as `mcysf`; (b) the quiet shift -2.0 +- 5.0: the gain is learned on the roots with captures on the PV; (c) compiled (`mcysf`), SPRT against `r100c` at 10+0.1: H1 after 2318 games (+19.1 +- 10.4, the size set by the stop) |
 | 76 | Safe checks as a term (`chks`, 11 weights: check squares and safe check squares per piece type, queen contact checks, types with a safe check, the mover's own safe check squares) fitted alone with Texel + 1 x move choice (Stockfish's move) on top of `mcysf-s1` | held out beyond `mcysf-s1`: sf -0.73, t1 -0.89, t3 -0.68%, bsw Texel -0.05%, Texel test +0.09%; speed -5%; 10k nodes against `mcysf-s1` **+11.6 +- 5.0** (prediction +4 +- 6 wrong); the feature that carries it alone (`chksm`, the mover's safe check squares) +6.6 +- 5.0 (b) | the first new eval term of 1.0.0 that wins at 10k nodes; the cross-teacher move choice ranked it right again, the Texel loss not; `chksm` in an SPRT against `mcysf` |
+| 77 | Move-choice screen of the feature sets the Texel loss called too small (69, 74 c): nine sets of `hv_feat.py`, each fitted alone with Texel + 1 x move choice (Stockfish's move) on top of `chksm-s1`, then the passing six jointly, drop-one and nested fits | held out beyond `chksm-s1`, t1 / t3: `pind` -0.18 / -0.31, `zmob` -0.19 / -0.32, `pstr` -0.17 / -0.26, `fork` -0.14 / -0.11, `pass` -0.12 / -0.17, `threat` -0.12 / -0.20; `katt`, `ptan`, `kstan` fail; the six jointly -1.10 / -1.65 (Texel test +0.03); `j5` (five sets without `pass`, 36 features) -0.86 / -1.32 | the move choice finds signal where the Texel loss found none; `j5` the candidate for the engine (Haskell, then 10k nodes) |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1410,6 +1411,47 @@ valleys problem); piece value constants with variant builds (done differently: m
     By the rule (above +5) its fast build plays the SPRT against `mcysf` (`chksm-mcysf-tc10`, running); the six safe
     check differences (96 .. 99% of the move-choice gain) are the fallback. Results
     `C:\Learn\Data\results\memo\chksm-s1-10k` (with both configs).
+77. Move-choice screen of the feature sets the Texel loss called too small (2026-12-11/12; the user's question which
+    terms the move choice has not judged yet, the Texel loss having rejected almost all as too small or too noisy, 69
+    and 74 c; expectations and rule written before the fits; BarbarossaTuning `mcy` 1212122, `results/mcy/scr.txt`, fits
+    in `C:\Learn\Tune\mcy-data\scr`). Fits: `mcy_fit.py` with the Stockfish teacher, Texel + lam x move choice at lam 0
+    / 0.3 / 1, start `chksm-s1` (`mcysf-s1` + `ewSChkMover`), only the set's columns free from 0 (the 80 HCE weights and
+    the safe check weight fixed); the leaf features of the `hv_feat.py` sets (new: set `scr`, the leaves of `katt`,
+    `pass`, `ptan`, `kstan`, `threat` in one pass). Held out at lam 1 beyond the start (bsw sf / t1 / t3; benchmark
+    Texel test beyond the start with refitted offsets): pins and defence `pind` (own pieces pinned to the king, to the
+    queen; squares of the enemy half attacked twice; defended pieces; pieces defended by a pawn; 5 features, mover minus
+    other) -0.25 / -0.18 / -0.31, Texel -0.05; low mobility `zmob` (pieces per type with 0 or 1 safe square, the open
+    directions of the sliders, sliders with at most one; 14) -0.23 / -0.19 / -0.32, -0.05; pawn structure `pstr`
+    (unopposed pawns by rank, unopposed neighbours, candidate passers by rank, pawns behind an own passer, the distance
+    of the outer passers; 9) -0.22 / -0.17 / -0.26, +0.06; forks `fork` (safe pawn pushes that fork, pieces a safe pawn
+    push attacks, knight fork squares, each side; 6) -0.16 / -0.14 / -0.11, +0.05; passed pawns `pass` (the features of
+    41; 44) -0.15 / -0.12 / -0.17, -0.12; threats `threat` (the largest and the second largest threatened piece of each
+    side, two threats; 6) -0.11 / -0.12 / -0.20, +0.02. They fail the rule (t1 and t3 each -0.05 or better): king attack
+    `katt` (45) -0.11 / +0.03 / -0.09, the passed pawn constants `ptan` (46) -0.03 / -0.04 / 0.00, the king safety
+    constants `kstan` (47) -0.02 / -0.01 / -0.04. All within or at the edge of the expected ranges (`zmob` a little
+    larger). `katt` at lam 0 is the opposite of the safe checks: Texel better (test -0.14, bsw Texel -0.46), the move
+    choice worse (t1 +0.42). The six jointly (`j6`, 168 weights) at lam 0 / 0.3 / 1: sf -0.40 / -0.83 / -1.31, t1 -0.21
+    / -0.66 / -1.10, t3 -0.49 / -1.05 / -1.65, Texel test -0.35 / -0.28 / +0.03, bsw Texel -0.83 / -0.94 / -1.01; more
+    than the expected -0.4 .. -0.8 and more than the sum of the single gains (t1 -0.92, t3 -1.37): the sets complement
+    each other. By the rule (t1 and t3 each -0.40 or better) drop-one fits, then a candidate for 10k nodes. Reduction
+    (lam 1): the queen's low mobility features (`z0Q`, `z1Q`, `dirQ`, `dlQ`; wild weights, `z0Q` -3013 / +8580) go
+    without loss (t1 -1.07, t3 -1.62); two halves by game give the same gain, the weights correlate 0.95 between them,
+    `pass` has 29 of its 87 weights unclear (the other sets 1 .. 6). Without one set (t1 / t3 lost): `pstr` +0.29 /
+    +0.40, `pind` +0.23 / +0.42, `zmob` +0.23 / +0.38, `pass` +0.21 / +0.29, `threat` +0.17 / +0.29, `fork` +0.18 /
+    +0.19. Nested without `pass`: `pstr` + `pind` + `zmob` (24 features) -0.54 / -0.88; + `threat` (30) -0.68 / -1.14; +
+    `fork` (`j5`, 36 features, 72 weights) -0.86 / -1.32 (sf -1.06), Texel test +0.06, bsw Texel -0.81; the passed pawn
+    base values, weak and connected passers of `pass` add to `j5` only -0.06 / -0.10, its gain is spread over its 44
+    features. The largest values of `j5` (mid / end): pinned to the queen -288 / +25, to the king -132 / -324, minors
+    and rooks without a safe square -271 .. -348 mid (knight -324 end), own knight fork squares +143 / +226, own pawn
+    push forks +159 / -45, the other's -150 / -27, pawns behind an own passer +42 / -176, unopposed pawns on rank 5+
+    +130 / +67. Reading: the move choice finds signal in sets the Texel loss called too small (69: each -0.01 ..
+    -0.07%): five of them together move the cross-teacher move choice beyond `chksm-s1` at least as much as the safe
+    checks term did beyond `mcysf-s1` (t1 -0.89, t3 -0.68; +11.6 at 10k, 76), at a Texel test about unchanged. Part of
+    it the Texel loss sees too when the sets are fitted together (lam 0: Texel test -0.35, bsw Texel -0.83 for the six).
+    Not in the numbers: the speed of five new terms (pins, double attacks, threatened pieces, fork squares, low mobility
+    per piece) and that all of it was fitted on `chksm-s1`, whose SPRT runs. Next (the rule): `j5` in Haskell on a
+    branch from `chksm` (`TuneSGD -X` columns = Python, weight 0 = `chksm`), its values at lam 1 on top of `chksm-s1`, a
+    prediction, then 10k nodes against `chksm-s1`; `pass` stays a later refinement of the passed pawn term.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
