@@ -61,7 +61,7 @@ experience: negative history and squared bonuses lost Elo each time.
   export with a rel100 build.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
-- Running (2026-12-12): MEMO slot 1 free; slot 2 SPRT `chksm-mcysf-tc10` (the safe checks term as its one carrying
+- Running (2026-12-12): MEMO slot 1 free (`j5-s1-10k` prepared, prediction +7 +- 7); slot 2 SPRT `chksm-mcysf-tc10` (the safe checks term as its one carrying
   feature, fast build, prediction +5 +- 6, H1 about 55%). Last: `mcysf3-s1-10k` -2.5 +- 5.0 (75 d, prediction +2 +- 6
   right), `chksm-s1-10k` +6.6 +- 5.0 (76 b, prediction +9 +- 6 right), `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6
   +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0 (S95, closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93,
@@ -801,6 +801,17 @@ Texel test +0.06, bsw Texel -0.81: as much as the safe checks term beyond `mcysf
 Next: `j5` in Haskell on a branch from `chksm` (identity at weight 0, `TuneSGD -X` columns = Python, speed), its values
 at lam 1 on top of `chksm-s1` (`C:\Learn\Tune\mcy-data\scr\j5-lam1.cfg`), a prediction, 10k nodes against `chksm-s1`. If
 the `chksm` SPRT fails, `j5` is refitted on `mcysf-s1` first.
+Match `j5-s1-10k` (prepared 2026-12-12, the rule of 77): SelfPlay `mcj5` (ec099af: the 36 `j5` terms on `chksm`, a
+feature session; perf nodes at weight 0 = `chksm`, perft, columns = Python on 655,166 rows, colour symmetric; speed
+-18%, cost by group: piece terms 7%, forks 5%, threats 3.5%, pawn structure 3%) with `j5-s1.cfg` (`chksm-s1` + the 72
+values at lam 1) against `chksm-s1-mcj5.cfg` (`chksm-s1` in mcj5 names), 4 x 1600 pairs = 12800 games at 10k nodes,
+openings 16000-22399; eval in the engine = the linear model within 1 cp on 22,611 of 22,775 bsw leaves (155 sign
+changes, max 18 cp otherwise); smoke 80 games: normal. Held out beyond `chksm-s1`: sf -1.06, t1 -0.86, t3 -1.32, Texel
+test +0.06, bsw Texel -0.81. Prediction (2026-12-12, before the run): +7 +- 7. Basis: the largest cross-teacher gain so
+far, in the range that won three times (+6.6 .. +11.6), bsw Texel better too. Against: 72 new weights (some large:
+minors without a safe square -271 .. -348 mid), a quarter of the terms' gain is fitted interplay, and node-limited play
+hides the -18% speed. Then: above +5, the terms made faster and reduced, then an SPRT at 10+0.1; 0 .. +5, not worth
+their speed as they are; below 0, the move-choice gain does not carry here.
 Idea: split or replace `ewKingThreat` (the user, 2026-12-12; tested, no gain: 77 b). The name misleads: in `kingPlace`
 it counts the enemy non-pawn pieces next to the own king that no enemy pawn defends, mover minus other; it is not king
 safety (`kingSafe`: the non-linear attack table, weight 1 / 0). Two cases share one weight: a piece without any defender
