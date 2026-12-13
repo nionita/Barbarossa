@@ -305,6 +305,12 @@ Expectation (before the runs): 1. +0.3% (-0.3 .. +1%); 2. +0.2% (-0.3 .. +0.5%);
 (-0.2 .. -1.5%). Rule for the pawn hash (before the runs): ceiling (3 and 4 together) below 2%: not worth the plumbing
 (the lookup in `doMove`, `doQSMove`, `doNullMove`, the result passed into the pure eval, a table per eval state);
 4% and more: a feature session builds it; between: the user decides.
+First run on MEMO (2026-12-13, 7 pairs each, same nodes): medians 1. 1.0044, 2. 0.9936, 3. 0.9622, 4. 0.9406, but the
+pairs spread 5 .. 10% (1. 0.975 .. 1.048, 2. 0.947 .. 1.013, 3. 0.934 .. 1.027; earlier benches about 1%), in two
+groups (pairs near 1.00 and pairs near 0.95): MEMO was disturbed, benches 1-3 are not readable, to be repeated. Bench 4
+alone is one-sided (all seven pairs 0.914 .. 0.968): the pawn + king copy costs, more than expected (-0.7%); in part
+allocation:  allocates 2.4% more (mini, +RTS -s: the second  builds lists), the others the
+same bytes. No reading until the repeat.
 
 ## Candidates, not tested
 
