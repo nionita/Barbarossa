@@ -280,7 +280,8 @@ Result on MEMO (2026-12-13, 7 pairs, both match slots free, same 8945795 nodes):
 1.0104, min 1.0069, max 1.0121; all seven pairs faster). Expectation +1% (-1 .. +3%): right. Smaller code, the same
 work, 4 more calls: faster, the other side of `j5spd-a` (larger code, less allocation: -2.0%). For the eval the
 size of the hot functions' machine code counts more than their allocation. `pcfold` a candidate for rel100 (exact:
-same nodes, same export); next the same for `perPassedPawn`, then `evalRookPlc`.
+same nodes, same export); next the same for `perPassedPawn`, then `evalRookPlc`. Merged into rel100 2026-12-13 (the
+user; 0cd1463).
 
 ## Candidates, not tested
 
