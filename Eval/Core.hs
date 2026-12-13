@@ -1038,14 +1038,22 @@ promoB s = fileOf s
 
 -- We give bonus also for pawn promotion squares, if the pawn is near enough to promote
 -- Give as parameter bitboards for all pawns, white pawns and black pawns for performance
+-- The squares in front of the passers and their promotion squares, one per passer (a square can
+-- count more than once), as bitboard loops without lists
 kingPawnsBonus :: Square -> BBoard -> BBoard -> Int
-kingPawnsBonus !ksq !wpass !bpass = bonus
-    where wns = bbToSquares (wpass `unsafeShiftL` 8)
-          bns = bbToSquares (bpass `unsafeShiftR` 8)
-          !bpsqs = sum $ map (pawnBonus . squareDistance ksq) $ wns ++ bns
-          !bqsqs = sum $ map (pawnBonus . squareDistance ksq)
-                       $ map promoW (bbToSquares wpass) ++ map promoB (bbToSquares bpass)
-          !bonus = bpsqs + bqsqs
+kingPawnsBonus !ksq !wpass !bpass
+    = kpbSum ksq 63 0 (wpass `unsafeShiftL` 8) + kpbSum ksq 63 0 (bpass `unsafeShiftR` 8)
+    + kpbSum ksq 7 56 wpass + kpbSum ksq 7 0 bpass
+
+-- Sum of the pawn bonus for the distances from the king square to the squares of the bitboard,
+-- every square first mapped by: and with sm, or with so (63 0: itself, 7 56 / 7 0: the white /
+-- black promotion square)
+kpbSum :: Square -> Int -> Int -> BBoard -> Int
+kpbSum !ksq !sm !so = go 0
+    where go !acc !b
+              | b == 0    = acc
+              | otherwise = go (acc + pawnBonus (sqDistNoBranch ksq sq)) (b .&. (b - 1))
+              where sq = (firstOne b .&. sm) .|. so
 
 -- This is a bonus for the king beeing near one corner
 -- It's bigger when the enemy has more material (only pieces)
