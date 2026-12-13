@@ -1,10 +1,12 @@
 {-# LANGUAGE BangPatterns #-}
+{-# LANGUAGE MagicHash #-}
+{-# LANGUAGE UnboxedTuples #-}
 {-# LANGUAGE PatternGuards #-}
 {-# LANGUAGE ExistentialQuantification #-}
 {-# LANGUAGE TypeFamilies #-}
 
 module Eval.Core (
-    initEvalState,
+    initEvalState, addPawnTab,
     posEval, evalMax,
     posExactEval,
     gamePhase,
@@ -23,7 +25,9 @@ import Data.List (elemIndex, stripPrefix)
 import Data.Maybe (mapMaybe)
 import Data.Array.Unboxed
 import Data.Int
-import Data.Word (byteSwap64)
+import Data.Word (Word64, byteSwap64)
+import GHC.Exts (runRW#)
+import GHC.IO (unIO)
 
 import Struct.Struct
 import Struct.Status
@@ -31,6 +35,7 @@ import Struct.Config
 import Struct.MidEnd
 import Moves.Core
 import Eval.KPK (kpkProbe)
+import Hash.PawnTab
 
 ------------------------------------------------------------------
 -- Parameters of this module ------------
@@ -47,9 +52,17 @@ initEvalState sds = EvalState {
         esEWeights = npSetParm (colParams sds :: CollectFor EvalWeights),
         esPst      = pstTable sds,
         esPstOn    = all (\(n, v) -> n /= "pst.off" || v == 0) sds,
-        esM50      = m50Table (epSc50Pow ep) (epSc50Knee ep) (epSc50KneeH ep)
+        esM50      = m50Table (epSc50Pow ep) (epSc50Knee ep) (epSc50KneeH ep),
+        esPawnTab  = Nothing
     }
     where ep = npSetParm (colParams sds :: CollectFor EvalParams)
+
+-- An eval state with its own pawn hash (for the searches of one engine: the cached values depend
+-- on the weights); pure users (tuning) keep the state without
+addPawnTab :: EvalState -> IO EvalState
+addPawnTab est = do
+    t <- newPawnTab
+    return est { esPawnTab = Just t }
 
 -- The 50 moves scale of the new scaling in 1/1024, for m50 = 0 .. 100: with a knee kn > 0 two linear
 -- segments (0, 1024) -> (kn, kh) -> (100, 0); else (1 - m50 / 100) ^ (pw / 100), pw < 0: the old linear
@@ -267,12 +280,9 @@ evalTermSum p !sti = foldr ($) (MidEnd 0 0) [
                        , evalRookPlc p ew
                        , enPrise p ew
                        , pawnBl p ew
-                       , isolDiff p ew
-                       , backDiff p ew
-                       , advPawns p ew
+                       , pawnGroup (esPawnTab sti) p ew	-- isolDiff, backDiff, advPawns, pawnStruct
                        , passPawns gph ep p ew
                        , safeChecks p ew
-                       , pawnStruct p ew
                        , pieceTerms p ew
                        , threats p ew
                        , forks p ew
@@ -281,6 +291,44 @@ evalTermSum p !sti = foldr ($) (MidEnd 0 0) [
     where ep   = esEParams  sti
           ew   = esEWeights sti
           !gph = gamePhase p
+
+-- The pawn only terms (they depend only on the pawns and the side to move), from the pawn hash
+-- when the eval state has one. NOINLINE: one call in the eval entry points instead of the terms
+-- in each. The lookup is in the pure eval (the eval is lazy in the search, so nodes which are
+-- never evaluated do not pay for it): the table only remembers a pure function and has the full
+-- key, so a hit and a miss give the same value. The terms are mine minus yours, so the value with
+-- Black to move is the negative of that with White to move: the table holds White's value.
+{-# NOINLINE pawnGroup #-}
+pawnGroup :: Maybe PawnTab -> MyPos -> EvalWeights -> MidEnd -> MidEnd
+pawnGroup Nothing  p !ew m = pawnTerms p ew m
+pawnGroup (Just t) p !ew (MidEnd m e)
+    | moving p == White = MidEnd (m + vm) (e + ve)
+    | otherwise         = MidEnd (m - vm) (e - ve)
+    where !wp = pawns p .&. (if moving p == White then me p else yo p)
+          !bp = pawns p `xor` wp
+          -- as unsafeDupablePerformIO, but without its lazy, which boxed the value at every eval
+          !v  = case runRW# (unIO probe) of (# _, r #) -> r
+          probe = do
+                    r <- readPawnTab t wp bp
+                    if r /= pawnTabMiss
+                       then return r
+                       else do
+                           let !(MidEnd dm de) = pawnTerms p ew (MidEnd 0 0)
+                               !x | moving p == White = packMidEnd dm de
+                                  | otherwise         = packMidEnd (negate dm) (negate de)
+                           writePawnTab t wp bp x
+                           return x
+          !vm = fromIntegral (fromIntegral v `unsafeShiftR` 32 :: Int)
+          !ve = fromIntegral (fromIntegral v :: Int32)
+
+-- Mid in the high, end in the low 32 bits (the values are far below 2^31, so a stored value is
+-- never pawnTabMiss)
+packMidEnd :: Int -> Int -> Word64
+packMidEnd !m !e = (fromIntegral m `unsafeShiftL` 32) .|. (fromIntegral e .&. 0xFFFFFFFF)
+
+{-# NOINLINE pawnTerms #-}
+pawnTerms :: MyPos -> EvalWeights -> MidEnd -> MidEnd
+pawnTerms p !ew = isolDiff p ew . backDiff p ew . advPawns p ew . pawnStruct p ew
 
 -- The term sum plus the compiled PST (if on): this is the sum the normal evaluation scales
 {-# INLINE evalFullSum #-}

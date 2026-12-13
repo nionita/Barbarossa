@@ -60,7 +60,7 @@ import Moves.Notation
 import Moves.History
 import Search.CStateMonad (CState, runCState, execCState)
 import Eval.FileParams (makeEvalState)
-import Eval.Core (initEvalState)
+import Eval.Core (initEvalState, addPawnTab)
 -- import Eval.Eval     -- not yet needed
 import Uci.UciGlue
 
@@ -862,7 +862,9 @@ matchFile opts dir = do
             (id2, eval1, eval2) <- liftIO $ do
                 (_, eval1) <- makeEvalState (Just id1) [] "progver" "progsuf"
                 if optBaseCurrent runOpts
-                   then return ("<compiled>", eval1, initEvalState [])
+                   then do
+                       eval2 <- addPawnTab $ initEvalState []
+                       return ("<compiled>", eval1, eval2)
                    else case optPlayer2 runOpts of
                             Just cf -> do
                                 (_, eval2) <- makeEvalState (Just cf) [] "progver" "progsuf"
