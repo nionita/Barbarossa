@@ -276,6 +276,11 @@ Perf build, `tests.fen` depth 10 (mini): the same 8945795 nodes, 56.27 GB, 6290 
 Expectation for MEMO (`speed_bench.ps1`, `rel100` against `pcfold`, 7 pairs, before the run): +1% nodes/s, range -1% ..
 +3% (the `j5spd-a` result says code size costs about as much as it was thought to save there; the extra calls may eat the
 gain). Next in line if it gains: the same for `perPassedPawn` (endgames), `evalRookPlc` by set operations.
+Result on MEMO (2026-12-13, 7 pairs, both match slots free, same 8945795 nodes): **+1.0% nodes/s** (median ratio
+1.0104, min 1.0069, max 1.0121; all seven pairs faster). Expectation +1% (-1 .. +3%): right. Smaller code, the same
+work, 4 more calls: faster, the other side of `j5spd-a` (larger code, less allocation: -2.0%). For the eval the
+size of the hot functions' machine code counts more than their allocation. `pcfold` a candidate for rel100 (exact:
+same nodes, same export); next the same for `perPassedPawn`, then `evalRookPlc`.
 
 ## Candidates, not tested
 
