@@ -185,7 +185,7 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   of 40 (`r100fit`) still holds the `r100c` weights (a fit on it starts from `mcysf-s1.cfg`, `mcy_fit.py --start`,
   or the export is made again with a rel100 build).
 - 2026-12-12: the one-feature safe checks term (`chksm`, the mover's own safe check squares) +6.6 +- 5.0 at 10k nodes
-  against `mcysf-s1` (76 b), SPRT against `mcysf` running; a longer step in the Stockfish direction (lam 3) -2.5 +- 5.0
+  against `mcysf-s1` (76 b); at 10+0.1 against `mcysf` +2.0 +- 4.9 after 10000 games, stopped undecided (76 c, it stays in rel100); a longer step in the Stockfish direction (lam 3) -2.5 +- 5.0
   against lam 1 (75 d): no gain, lam 1 stays. A held-out cross-teacher gain of -0.6% and more won three times, -0.3 ..
   -0.4% twice nothing. The feature sets the Texel loss called too small, screened by the move choice on top of
   `chksm-s1` (77): six of nine pass, five jointly (`j5`: pawn structure, pins and defence, low mobility without the

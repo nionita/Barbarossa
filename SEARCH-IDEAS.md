@@ -54,8 +54,8 @@ experience: negative history and squared bonuses lost Elo each time.
   lam 1 (75 d): lam 1 stays. The Texel loss called the winners worse; the held-out move choice of the other teachers
   (t1, t3) ranks the candidates: a gain of -0.6% and more won three times, -0.3 .. -0.4% twice nothing. The safe checks
   as a term (`chks`, 11 features fitted on `mcysf-s1`): **+11.6 +- 5.0** at 10k against `mcysf-s1` (76); the one-feature
-  form `chksm` (the mover's own safe check squares, 205 / 95, speed -0.7%) **+6.6 +- 5.0** (76 b), in an SPRT against
-  `mcysf`, running. Then (user): one new frozen base, with both if `chksm` passes. The terms the Texel loss called too
+  form `chksm` (the mover's own safe check squares, 205 / 95, speed -0.7%) **+6.6 +- 5.0** (76 b); at 10+0.1
+  against `mcysf` +2.0 +- 4.9 after 10000 games, stopped undecided (76 c). Then (user): one new frozen base, with both if `chksm` passes. The terms the Texel loss called too
   small, judged by the move choice (77): five sets jointly (`j5`: pawn structure, pins and defence, low mobility without
   the queen, threats, forks; 36 features) t1 -0.86, t3 -1.32 beyond `chksm-s1`; written in Haskell on the local branch
   `mcj5` (from `chksm`, a feature session: identity at weight 0, columns = Python, colour symmetric; speed -18%), the
@@ -65,15 +65,15 @@ experience: negative history and squared bonuses lost Elo each time.
   rel100 build.
 - `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
   closed.
-- Running (2026-12-12): MEMO slot 1 free; slot 2 SPRT `chksm-mcysf-tc10` interrupted at about 8200 games (+4.1 +- 5.4,
-  LLR 1.07), to resume. Before: slot 1 SPRT `mcj5c-chksm-tc10` H1 after 1986 games, +22.1 +- 11.2 (77 d, prediction +20 +- 12,
-  H1 about 90%: right); `chksm-mcysf-tc10`: the safe checks term as its one carrying feature, fast build, prediction
-  +5 +- 6, H1 about 55%. Last: `j5-s1-10k` +50.8 +- 5.1 (77 c, prediction +7 +- 7 wrong), `mcysf3-s1-10k` -2.5 +- 5.0 (75 d, prediction +2 +- 6 right), `chksm-s1-10k` +6.6 +- 5.0 (76 b,
+- Running (2026-12-13): MEMO slots free; the speed bench `pcfold-bench` prepared (`PROFILING.md`). Before: SPRT
+  `chksm-mcysf-tc10` stopped by hand at 10000 games, undecided, +2.0 +- 4.9, LLR -0.45 (76 c; prediction +5 +- 6, H1
+  about 55%: the size right); slot 1 SPRT `mcj5c-chksm-tc10` H1 after 1986 games, +22.1 +- 11.2 (77 d, prediction +20 +- 12,
+  H1 about 90%: right). Last: `j5-s1-10k` +50.8 +- 5.1 (77 c, prediction +7 +- 7 wrong), `mcysf3-s1-10k` -2.5 +- 5.0 (75 d, prediction +2 +- 6 right), `chksm-s1-10k` +6.6 +- 5.0 (76 b,
   prediction +9 +- 6 right), `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0
   (S95, closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp`
   -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): the safe checks in their one-feature form on top of the merged move-choice shift
-  (`chksm`, +6.6 at 10k, SPRT running); the `j5` terms of 77 (`mcj5c`: +50.8 at 10k nodes, SPRT H1 at 10+0.1, +22.1;
+  (`chksm`, +6.6 at 10k, +2.0 at 10+0.1, in rel100 with `mcj5c`, 76 c); the `j5` terms of 77 (`mcj5c`: +50.8 at 10k nodes, SPRT H1 at 10+0.1, +22.1;
   merged 2026-12-12; next faster (-18% now) and reduced); time management changes A, D, B; singular extensions; Syzygy; the trace probe for
   lost games; LMR mate escape; speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
@@ -458,7 +458,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Move-choice yardstick (status: running; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` SPRT; `j5` 77, 10k next)
+### Move-choice yardstick (status: running; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
 while many HCE engines are hundreds of Elo stronger). Why: the Texel test loss gates changes it cannot resolve. Elo per
 1% of loss varies by more than 10 x (`r2-both` -0.39% gave +6.8 at 10k, 34; `sctab` -0.87% gave -15.6, 56; detuned
@@ -771,6 +771,11 @@ the one-feature form is not measured yet, a term about checks may act differentl
 a series is high by selection. Then: H1, an adoption candidate (merge on the user's request, then the new frozen base
 with both); H0, the step from 10k to timed play fails for this term. If the SPRT starts before `chksm-s1-10k` ends and
 that ends at +5 or below, the SPRT is stopped and recorded as stopped, without a reading.
+Result `chksm-mcysf-tc10` (2026-12-13, MEMO slot 2; interrupted at about 8200 games for a reboot, resumed): stopped by
+hand at 10000 games, undecided, **+2.0 +- 4.9** (50.3%, W/D/L 2728 / 4600 / 2672, pentanomial 319 / 1236 / 1853 / 1254 /
+338, LOS 78%, LLR -0.45; finding 76 c). Prediction +5 +- 6: the size right, no decision. Stopped because the answer
+changed no decision: `chksm` is in rel100 with `mcj5c` (its SPRT played on top of `chksm`, H1). The +6.6 at 10k nodes
+shrinks to about +2 at 10+0.1 (upper bound +6.8); not worse than without (LOS 78%), it stays.
 Match `mcysf3-s1-10k` (prepared and started 2026-12-12 on MEMO slot 1, the user's go for the larger step of the options
 in "Now"): SelfPlay `mcy` (587c90f) with `mcysf3-s1.cfg` (the compiled HCE weights + the Stockfish move-choice shift at
 lam 3, lam 3 minus lam 0 of the fit of 75, rounded as `mcysf-s1`; 72 of 80 weights changed, RMS 46 against 25 at lam 1,
@@ -833,8 +838,8 @@ candidate (a faster, reduced form can only add); H0, the speed work and the redu
 Result `mcj5c-chksm-tc10` (2026-12-12, MEMO slot 1): **H1 after 1986 games**, +22.1 +- 11.2 (53.2%, W/D/L 643 / 826 /
 517, pentanomial 60 / 205 / 367 / 271 / 90, LOS 99.99%). Prediction +20 +- 12, H1 about 90%: right (the size an early
 stop sets is too large, the direction is firm). With the 18% slower eval, the 36 `j5` terms win at 10+0.1 on top of
-`chksm` (finding 77 d). Merged into rel100 2026-12-12 (the user; with `chksm`, perf 8945795), next to `chksm-mcysf-tc10` (interrupted
-at about 8200 games, +4.1 +- 5.4, LLR 1.07; `mcj5c` contains `chksm`). The user's tournament engine of 2026-12-12.
+`chksm` (finding 77 d). Merged into rel100 2026-12-12 (the user; with `chksm`, perf 8945795), next to `chksm-mcysf-tc10` (stopped
+undecided at 10000 games, +2.0 +- 4.9, 76 c; `mcj5c` contains `chksm`). The user's tournament engine of 2026-12-12.
 Next: speed work and the reduced form on `mcj5`, each against `mcj5c`.
 Idea: split or replace `ewKingThreat` (the user, 2026-12-12; tested, no gain: 77 b). The name misleads: in `kingPlace`
 it counts the enemy non-pawn pieces next to the own king that no enemy pawn defends, mover minus other; it is not king
