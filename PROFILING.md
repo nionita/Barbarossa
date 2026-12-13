@@ -252,6 +252,13 @@ nodes and the same allocation as `j5spd` (54.04 GB; the table allocates nothing)
 `rel100` against `j5spd-a`, `j5spd-a` against `j5spd`. Expectation (before the run): the table carries the loss,
 `j5spd-a` / `rel100` 1.00 .. 1.02, `j5spd` / `j5spd-a` 0.96 .. 0.98; if instead `j5spd-a` is the slower one, the larger
 code of `pieceSide` costs more than the saved allocation.
+Result of the separation (MEMO, 2026-12-13, 7 pairs each, same nodes): `j5spd-a` / `rel100` **0.980** (0.976 .. 0.987),
+`j5spd` / `j5spd-a` **0.992** (0.988 .. 0.994); product 0.972, as the first bench (0.973). Expectation (the table
+carries the loss) wrong: both commits cost speed, the unboxed `pieceSide` most (-2.0% at -5.4% allocation), the 32 KB
+pin table -0.8%. Reading: for these eval terms less allocation did not mean more speed; GHC's boxed result was cheap
+(short-lived, in the nursery) and the rewrite made the compiled code larger. Both rejected; `rel100` keeps its form.
+Branches `j5spd`, `j5spd-a` stay local (cited here). Lesson for speed work on the eval: a change is judged by the
+paired bench on MEMO, not by bytes per node.
 
 ## Candidates, not tested
 
