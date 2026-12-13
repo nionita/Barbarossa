@@ -718,41 +718,72 @@ pieceSide mv p = PcS pk pq dbl dfd dfp n0 n1 b0 b1 r0 r1 bd rd bl rl
               | otherwise = queenPins occ oqs nbr (rooks p .&. opp) (bishops p .&. opp)
           -- Mobility per piece and the squares attacked twice
           !bcol = popCount (obs .&. lightSquares) <= 1 && popCount (obs .&. darkSquares) <= 1
-          !(PcA o1 t1 n0 n1 _  _ ) = pcFold False False nAttacs       (const 0) onatt ons (PcA 0  0  0 0 0 0)
-          !(PcA o2 t2 b0 b1 bd bl) = pcFold True  bcol  (bAttacs occ) splitB    obatt obs (PcA o1 t1 0 0 0 0)
-          !(PcA o3 t3 r0 r1 rd rl) = pcFold True  False (rAttacs occ) splitR    oratt ors (PcA o2 t2 0 0 0 0)
+          !(PcA o1 t1 n0 n1 _  _ ) = pcFoldN area ons onatt
+          !(PcA o2 t2 b0 b1 bd bl) = pcFoldS False bcol  occ area obs obatt o1 t1
+          !(PcA o3 t3 r0 r1 rd rl) = pcFoldS True  False occ area ors oratt o2 t2
           !t4 | oqs .&. (oqs - 1) == 0 = t3 .|. (o3 .&. oqatt)
-              | otherwise              = twice (qAttacs occ) oqs o3 t3
+              | otherwise              = queensTwice occ oqs o3 t3
           !dbl = popCount (t4 .&. half)
           !dfd = popCount (pcs .&. oatt)
           !dfp = popCount (pcs .&. opatt)
-          -- Bishops: the files right of the bishop split NE from NW and SE from SW
-          splitB sq = ((0xFE `unsafeShiftL` (sq .&. 7)) .&. 0xFF) * fileA
-          -- Rooks: the rank of the rook splits E from N and W from S
-          splitR sq = 0xFF `unsafeShiftL` (sq .&. 56)
-          pcFold sld csp f sp un bb acc0 = go bb acc0
-              where !single = bb .&. (bb - 1) == 0
-                    go !b acc
-                        | b == 0    = acc
-                        | otherwise = go (b .&. (b - 1)) (step (firstOne b) acc)
-                    step !sq (PcA o t z0 z1 d l) = PcA (o .|. a) (t .|. (o .&. a)) z0' z1' (d + od) l'
-                        where !a | single           = un
-                                 | csp              = un .&. sqColour sq
-                                 | otherwise        = f sq
-                              !aa  = a .&. area
-                              !m   = popCount aa
-                              !z0' | m == 0    = z0 + 1
-                                   | otherwise = z0
-                              !z1' | m == 1    = z1 + 1
-                                   | otherwise = z1
-                              !od | sld       = openDirs aa sq (sp sq)
-                                  | otherwise = 0
-                              !l' | sld && od <= 1 = l + 1
-                                  | otherwise      = l
-          twice f bb o0 t0 = go bb o0 t0
-              where go !b !o !t
-                        | b == 0    = t
-                        | otherwise = let !a = f (firstOne b) in go (b .&. (b - 1)) (o .|. a) (t .|. (o .&. a))
+
+-- The per piece folds of pieceSide are functions of their own, called once per type: inlined into pieceSide,
+-- the compiler copied their loops into every branch before them (17 copies of the rook loop)
+
+-- Knights: mobility area, knights, attacks of the knights; the squares attacked once or more, twice or more,
+-- the knights with no / one square of the mobility area (open directions 0)
+pcFoldN :: BBoard -> BBoard -> BBoard -> PcA
+pcFoldN !area !bb !un = go bb 0 0 0 0
+    where !single = bb .&. (bb - 1) == 0
+          -- The result is built at the end (no accumulator returned as it is): so it is returned unboxed; the
+          -- bindings of a step are lazy: they are used in the recursive call only (firstOne 0 is no square)
+          go !b !o !t !z0 !z1
+              | b == 0    = PcA o t z0 z1 0 0
+              | otherwise = go (b .&. (b - 1)) (o .|. a) (t .|. (o .&. a)) z0' z1'
+              where sq  = firstOne b
+                    a | single    = un
+                      | otherwise = nAttacs sq
+                    m   = popCount (a .&. area)
+                    z0' | m == 0    = z0 + 1
+                        | otherwise = z0
+                    z1' | m == 1    = z1 + 1
+                        | otherwise = z1
+
+-- Bishops (rk False) or rooks (rk True): whether the attacks of a bishop are those of its colour (csp),
+-- occupancy, mobility area, the pieces, their attacks, the squares attacked once or more, twice or more by
+-- the pieces folded before
+pcFoldS :: Bool -> Bool -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> PcA
+pcFoldS !rk !csp !occ !area !bb !un !o0 !t0 = go bb o0 t0 0 0 0 0
+    where !single = bb .&. (bb - 1) == 0
+          go !b !o !t !z0 !z1 !d !l
+              | b == 0    = PcA o t z0 z1 d l
+              | otherwise = go (b .&. (b - 1)) (o .|. a) (t .|. (o .&. a)) z0' z1' (d + od) l'
+              where sq  = firstOne b
+                    a | single    = un
+                      | csp       = un .&. sqColour sq
+                      | rk        = rAttacs occ sq
+                      | otherwise = bAttacs occ sq
+                    aa  = a .&. area
+                    m   = popCount aa
+                    z0' | m == 0    = z0 + 1
+                        | otherwise = z0
+                    z1' | m == 1    = z1 + 1
+                        | otherwise = z1
+                    -- Rooks: the rank of the rook splits E from N and W from S
+                    -- Bishops: the files right of the bishop split NE from NW and SE from SW
+                    sp | rk        = 0xFF `unsafeShiftL` (sq .&. 56)
+                       | otherwise = ((0xFE `unsafeShiftL` (sq .&. 7)) .&. 0xFF) * fileA
+                    od  = openDirs aa sq sp
+                    l' | od <= 1   = l + 1
+                       | otherwise = l
+
+-- Two or more queens: the squares attacked twice or more, given occupancy, queens and the squares attacked
+-- once or more, twice or more by the other pieces
+queensTwice :: BBoard -> BBoard -> BBoard -> BBoard -> BBoard
+queensTwice !occ !bb !o0 !t0 = go bb o0 t0
+    where go !b !o !t
+              | b == 0    = t
+              | otherwise = let !a = qAttacs occ (firstOne b) in go (b .&. (b - 1)) (o .|. a) (t .|. (o .&. a))
 
 -- Open directions of a slider on a square, given its attacks in the mobility area and the split of the rays
 -- with a higher square index (and the lower ones) in two directions
