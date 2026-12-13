@@ -260,6 +260,23 @@ pin table -0.8%. Reading: for these eval terms less allocation did not mean more
 Branches `j5spd`, `j5spd-a` stay local (cited here). Lesson for speed work on the eval: a change is judged by the
 paired bench on MEMO, not by bytes per node.
 
+## The code size of pieceSide (pcfold)
+
+A second review (feature session, reading the code and the GHC Core, no timing, 2026-12-13) of how the eval groups its
+terms: the attack maps per side and piece type are computed once per position (`posLazy`), the term functions take
+their inputs unboxed; repeated work left in the eval is small (per-piece attacks of types with 2+ pieces looked up again
+in `pieceSide`, king rays in `safeChecks` and the pin x-ray, a few masks, 3 rook walks per side in `evalRookPlc`). No
+regrouping removes real work. The larger finding is code size: `$wpieceSide` compiles to about 13,100 machine
+instructions (about 50 KB, more than the 32 KB L1 instruction cache), a quarter of `Eval.Core`, because GHC copies its
+rook loop 17 times and its bishop loop about 16 times; `$wperPassedPawn` about 6,000 (body copied 36 times).
+Local branch `pcfold` (2058a3b, identity f947f77, on rel100 75214bb): the per-piece folds of `pieceSide` as functions of
+their own, the same lookups in the same order; `$wpieceSide` 13,100 -> 2,524 instructions, the module 49,641 -> 41,442,
+4 more calls per eval. Export byte-identical (107,235 rows), perft right, no warnings.
+Perf build, `tests.fen` depth 10 (mini): the same 8945795 nodes, 56.27 GB, 6290 bytes per node (-1.5%).
+Expectation for MEMO (`speed_bench.ps1`, `rel100` against `pcfold`, 7 pairs, before the run): +1% nodes/s, range -1% ..
++3% (the `j5spd-a` result says code size costs about as much as it was thought to save there; the extra calls may eat the
+gain). Next in line if it gains: the same for `perPassedPawn` (endgames), `evalRookPlc` by set operations.
+
 ## Candidates, not tested
 
 By expected gain. Except 5 and 6 without changing the search (same node counts), so no games are needed. 2, 3 and 4: done
