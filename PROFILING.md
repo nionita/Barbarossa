@@ -331,6 +331,22 @@ could still save. Method: with outlier runs on MEMO, judge a bench by the top qu
 median of the pair ratios.
 72847a5 merged into rel100 2026-12-13 (the user; ca6bfb1, perf 8945795 unchanged, perft right); 560af27 not.
 
+## kingPawnsBonus and the pawn shelter without lists (kpfold)
+
+The cheap step before a pawn hash (feature session, 2026-12-13), local branch `kpfold` from rel100 2f4aa31 (= ca6bfb1
+in code), each commit exact (export byte-identical, perf 8945795 nodes, perft right, no warnings):
+6b2e6ff `kingPawnsBonus` by 4 bitboard loops with the branchless distance of `ppfold` instead of lists, thunks and
+closures (about 570 -> 375 instructions): 6290 -> 6139 bytes per node, exactly what the second copy of `pwcost` had
+added (6290 -> 6441); 27431e8 the shelter (`kingMaterBonus`) computes only the king's own 4 corner distances (Black
+mirrored onto White) instead of 8 through a closure, NOINLINE so that `kingPlace` keeps its size (301 -> 265
+instructions; bytes unchanged: the shelter runs only against a queen). `Eval.Core` 35,791 -> 35,561.
+Benches on MEMO (`kpbench.ps1`, 10 pairs each, read per exe by the top quarter of its runs): 1. `rel100` (2f4aa31,
+`SelfPlay-rel100cp`) against 6b2e6ff (`kpfoldap`); 2. 6b2e6ff against 27431e8 (`kpfoldp`).
+Expectation (before the runs): 1. +2% (+0.5 .. +4%: the pawn + king copy cost 6.3% and carried this allocation);
+2. +0.2% (-0.3 .. +0.8%). After it: what a pawn hash can still save (the session's note: pawn-only terms up to 3.4%
+minus a lookup of perhaps 0.3 .. 0.8%; pawn + king parts 1.5 .. 3% left, with a lower hit rate for a key with the king
+squares).
+
 ## Candidates, not tested
 
 By expected gain. Except 5 and 6 without changing the search (same node counts), so no games are needed. 2, 3 and 4: done
