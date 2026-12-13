@@ -8,11 +8,17 @@ import System.Directory
 
 import Struct.Status(EvalState)
 import Struct.Config
-import Eval.Core (initEvalState)
+import Eval.Core (initEvalState, addPawnTab)
 
--- Opens a parameter file for eval, read it and create an eval state
+-- Opens a parameter file for eval, read it and create an eval state (with its own pawn hash)
 makeEvalState :: Maybe FilePath -> [(String, Double)] -> String -> String -> IO (FilePath, EvalState)
 makeEvalState argfile assigns pver psuff = do
+    (f, est) <- makeEvalState' argfile assigns pver psuff
+    est' <- addPawnTab est
+    return (f, est')
+
+makeEvalState' :: Maybe FilePath -> [(String, Double)] -> String -> String -> IO (FilePath, EvalState)
+makeEvalState' argfile assigns pver psuff = do
     -- putStrLn $ "makeEvalState: " ++ show argfile
     case argfile of
         Just afn -> do	-- config file as argument
