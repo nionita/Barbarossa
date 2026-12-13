@@ -329,6 +329,7 @@ rule above (4% and more) a pawn hash is worth building. Before it, the cheap exa
 shelter without lists (their cost is in part allocation, which a hash would only hide); then measure again what a hash
 could still save. Method: with outlier runs on MEMO, judge a bench by the top quarter of each exe's runs, not by the
 median of the pair ratios.
+72847a5 merged into rel100 2026-12-13 (the user; ca6bfb1, perf 8945795 unchanged, perft right); 560af27 not.
 
 ## Candidates, not tested
 
