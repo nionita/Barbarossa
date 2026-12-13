@@ -24,7 +24,8 @@ experience: negative history and squared bonuses lost Elo each time.
   and the 36 move-choice terms `j5` (`mcj5c`, merged 2026-12-12, finding 77 d; eval about 18% slower; `pcfold`, merged 2026-12-13:
   the folds of `pieceSide` as own functions, exact, +1.0% nodes/s; `ppfold` 72847a5, merged
   2026-12-13: `perPassedPawn` branchless, exact, +0.7%; `kpfold`, merged 2026-12-13:
-  `kingPawnsBonus` without lists, the pawn shelter with 4 distances, exact, +4.4%; `PROFILING.md`). Perf reference 8945795 nodes (tests.fen, depth 10, deterministic perf build; 9248557 before `mcj5c`, 9859234 before `mcysf`,
+  `kingPawnsBonus` without lists, the pawn shelter with 4 distances, exact, +4.4%; `pawnh`,
+  merged 2026-12-13: a pawn hash for the pawn-only terms, exact, +1.0 .. +1.2%; `PROFILING.md`). Perf reference 8945795 nodes (tests.fen, depth 10, deterministic perf build; 9248557 before `mcj5c`, 9859234 before `mcysf`,
   10251160 before R). Strength: about 2730 CCRL Blitz (S77) before R.
   Frozen match base: `r100c` (= `r100b` + R; no base with `mcysf`, `chksm`, `j5` yet: the next base, on the user's
   request); `r100b` stays for runs started against it (`lmrkp`).

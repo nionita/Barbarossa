@@ -387,6 +387,7 @@ median 1.0085); per exe top quarter **+1.2%** (1.0118), medians **+1.0%** (1.009
 Expectation +0.5% (-1 .. +1.5%): right. The gain is real and about +1%; by the rule as written (both estimators +1% or
 more) it misses by 0.02 points: the decision on the complexity is the user's. The first run's spread came from the
 disturbed runs, not from the hash.
+Merged into rel100 2026-12-13 (the user; adbdf2e, perf 8945795 unchanged, perft right).
 
 ## Candidates, not tested
 
