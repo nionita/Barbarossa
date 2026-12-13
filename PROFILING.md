@@ -311,6 +311,24 @@ groups (pairs near 1.00 and pairs near 0.95): MEMO was disturbed, benches 1-3 ar
 alone is one-sided (all seven pairs 0.914 .. 0.968): the pawn + king copy costs, more than expected (-0.7%); in part
 allocation: `pwcostp` allocates 2.4% more (mini, +RTS -s: the second `kingPawnsBonus` builds lists), the others the
 same bytes. No reading until the repeat.
+Repeat (2026-12-13, nothing else running on MEMO): pair medians 1. 0.9883, 2. 0.9961, 3. 0.9680, 4. 0.9364, again
+with single outliers. The run lines of both runs show the cause: single runs of either exe about 4-5% below that exe's
+own top speed, scattered (no time window, no exe, not the first runs): MEMO now and then runs a whole 16 s run slower
+(core placement or clock; the earlier benches had none). Pair ratios break on such a run; read per exe instead: the
+mean of the top quarter of its runs over both runs (max gives the same within 0.1%):
+1. `ppfold` 72847a5 (`perPassedPawn` 6,035 -> 384 instructions) against `rel100`: **+0.7%** (1.0071). Expectation
+   +0.3% (-0.3 .. +1%): right.
+2. 560af27 (`evalRookPlc` by set operations) against 72847a5: **-0.4%** (0.9963). Expectation +0.2% (-0.3 .. +0.5%):
+   wrong, just outside, the other sign. It made the function small but inlined it into the 4 eval entry points
+   (`normalEval` 3,015 -> 3,281 instructions): rejected.
+3. The pawn-only terms a second time: **-3.4%** (0.9664). Expectation -1.5% (-0.5 .. -3%): wrong, more.
+4. The pawn + king parts a second time on top: **-6.3%** (0.9366). Expectation -0.7% (-0.2 .. -1.5%): wrong, far more
+   (2.4% more allocation: `kingPawnsBonus` builds lists, `++` and two maps per king and side).
+Together 0.905: the pawn terms cost about 9.5% of the time (a little less: each copy adds a call and code). By the
+rule above (4% and more) a pawn hash is worth building. Before it, the cheap exact step: `kingPawnsBonus` and the
+shelter without lists (their cost is in part allocation, which a hash would only hide); then measure again what a hash
+could still save. Method: with outlier runs on MEMO, judge a bench by the top quarter of each exe's runs, not by the
+median of the pair ratios.
 
 ## Candidates, not tested
 
