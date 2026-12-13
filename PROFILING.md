@@ -355,6 +355,26 @@ benches): 1. 6b2e6ff **+1.3%** (548,710 -> 556,050 nodes/s; pair median 1.0086).
 but 9 of 10 pairs agree. Together `kpfold` +4.4% against rel100 2f4aa31, exact: a candidate for rel100.
 Merged into rel100 2026-12-13 (the user; 5c2aa99, perf 8945795 unchanged, perft right).
 
+## A pawn hash for the pawn-only terms (pawnh)
+
+The user's request after `kpfold` (feature session, 2026-12-13), local branch `pawnh` 97730b4 (identity c9fe1b0) from
+rel100 ee04859. Cached: `pawnStruct`, `isolDiff`, `backDiff`, `advPawns` as one mid/end pair from White's view (negated
+for Black to move). Table `Hash/PawnTab.hs`: direct mapped, 2^13 entries of 32 bytes (256 KB), the entry holds both
+pawn bitboards (full key: a hit is always exact), a fixed size apart from the UCI hash. One table per eval state
+(`makeEvalState`: Barbarossa, SelfPlay and each of its two match players); `initEvalState` none (TuneSGD and the other
+pure users compute as before). The probe is inside the lazy eval (NOINLINE `pawnGroup`, a memo of a pure function via
+`runRW#`; `unsafeDupablePerformIO` boxed the result, +16 bytes per node): nodes never evaluated pay nothing. No locks:
+one search thread per table (true for Barbarossa and SelfPlay; MMTO, not built, would share one across threads and
+needs one per thread or none if it is revived). `passed` stays in `updatePos` (16 register operations, needed at
+almost every node). Instructions: `Eval.Core` 35,561 -> 35,376, the 4 entry points about 270 smaller each (one call
+instead of the inlined terms), `pawnGroup` 198 + 93, `pawnTerms` 1,157. Hit rate on `tests.fen` depth 10: 94.1% (2^11:
+91.5%, 2^15: 95.4%), 0 wrong hits (temporary counter build). Checks: perf 8945795 nodes, 6139 bytes per node (= rel100),
+export byte-identical, perft right, no warnings; a SelfPlay match with a different pawn weight per side played the
+same games as rel100.
+Bench on MEMO (`run_benches.ps1`, 10 pairs, read per exe by the top quarter): `rel100` ee04859 (`SelfPlay-rel100dp`)
+against 97730b4 (`SelfPlay-pawnhp`). Expectation (before the run): +2% (+0.5 .. +3.5%): the pawn-only terms cost 3.4%
+(pwcost, before kpfold), 94% of them saved, minus the probe (a call, the key mix, 2-3 loads in 256 KB).
+
 ## Candidates, not tested
 
 By expected gain. Except 5 and 6 without changing the search (same node counts), so no games are needed. 2, 3 and 4: done
