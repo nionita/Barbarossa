@@ -382,6 +382,11 @@ growth in it; what the hash saves at 94% hits, the probe (a NOINLINE call, the k
 as much. For the complexity (a new module, a mutable table per eval state, one thread per table) not worth it as it is.
 Repeat with 20 pairs (the user, 2026-12-13; the same exes). Rule before the run: the top quarter and the exe medians
 both +1% or more: a candidate for rel100; otherwise rejected (the branch stays local). Expectation: +0.5% (-1 .. +1.5%).
+Result (2026-12-13, 20 pairs, a quiet run: no slow runs, each exe within 1%): all 20 pairs faster (1.0036 .. 1.0185,
+median 1.0085); per exe top quarter **+1.2%** (1.0118), medians **+1.0%** (1.0098, just below the rule's +1%), max +1.3%.
+Expectation +0.5% (-1 .. +1.5%): right. The gain is real and about +1%; by the rule as written (both estimators +1% or
+more) it misses by 0.02 points: the decision on the complexity is the user's. The first run's spread came from the
+disturbed runs, not from the hash.
 
 ## Candidates, not tested
 
