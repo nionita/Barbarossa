@@ -1493,45 +1493,63 @@ passPawns !gph ep p !ew = mad (ewPassPawnLev ew) dpp
 -- - does it has a rook behind?
 perPassedPawn :: Int -> EvalParams -> MyPos -> Color -> Square -> Int
 perPassedPawn !gph ep p c sq
-    | attacked && not defended
-        && c /= moving p = epPassMin ep	-- but if we have more than one like that?
-    | otherwise          = perPassedPawnOk gph ep p c sq sqbb moi toi moia toia
+    | c /= moving p	-- attacked and not defended (but if we have more than one like that?)
+        && toia .&. sqbb .&. complement moia /= 0 = epPassMin ep
+    | otherwise = perPassedPawnOk gph ep p c sq sqbb moi toi moia toia
     where !sqbb = 1 `unsafeShiftL` sq
           (!moi, !toi, !moia, !toia)
                | moving p == c = (me p, yo p, myAttacs p, yoAttacs p)
                | otherwise     = (yo p, me p, yoAttacs p, myAttacs p)
-          !defended = moia .&. sqbb /= 0
-          !attacked = toia .&. sqbb /= 0
 
 perPassedPawnOk :: Int -> EvalParams -> MyPos -> Color -> Square -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Int
 perPassedPawnOk !gph ep p c sq sqbb moi toi moia toia = val
-    where (!way, !behind, !asq)
-              | c == White = (shadowUp sqbb, shadowDown sqbb, sq+8)
-              | otherwise  = (shadowDown sqbb, shadowUp sqbb, sq-8)
+    where !cm | c == White = 0	-- colour as mask: a branch here doubled the code below
+              | otherwise  = complement 0
+          !sup = shadowUp sqbb
+          !sdn = shadowDown sqbb
+          !way    = sup `xor` ((sup `xor` sdn) .&. cm)
+          !behind = sdn `xor` ((sup `xor` sdn) .&. cm)
+          !asq    = sq + 8 - (16 .&. fromIntegral cm)
           !mblo = popCount $ moi .&. way
           !yblo = popCount $ toi .&. way
           !rookBehind = behind .&. (rooks p .|. queens p)
-          !mebehind = rookBehind .&. moi /= 0
-                   && rookBehind .&. toi == 0
-          !yobehind = rookBehind .&. moi == 0
-                   && rookBehind .&. toi /= 0
-          !bbmyctrl | mebehind  = way
-                    | otherwise = moia .&. way
-          !bbyoctrl | yobehind  = way `less` bbmyctrl
-                    | otherwise = toia .&. (way `less` bbmyctrl)
+          -- the rook behind selects as masks: branches here made GHC copy the arithmetic below
+          !mrbm = notEmptyMask $ rookBehind .&. moi
+          !trbm = notEmptyMask $ rookBehind .&. toi
+          !mebehind = mrbm .&. complement trbm	-- all ones when only my rook (queen) is behind
+          !yobehind = trbm .&. complement mrbm
+          !bbmyctrl = way .&. (moia .|. mebehind)
+          !bbyoctrl = (way `less` bbmyctrl) .&. (toia .|. yobehind)
           !myctrl = popCount bbmyctrl
           !yoctrl = popCount bbyoctrl
           !x = 8 - popCount way
           !pmax = (epPassA ep * x + epPassB ep) * x + epPassC ep
           !myking = kingSquare (kings p) moi
           !yoking = kingSquare (kings p) toi
-          !mdis = squareDistance myking asq
-          !ydis = squareDistance yoking asq
+          !mdis = sqDistNoBranch myking asq
+          !ydis = sqDistNoBranch yoking asq
           !kingprx = (kdDist (mdis - ydis) * epPassKingProx ep * (256 - gph)) `unsafeShiftR` 8
           !val1 = (pmax * (128 - kingprx) * (128 - epPassBlockO ep * mblo)) `unsafeShiftR` 14
           !val2 = (val1 * (128 - epPassBlockA ep * yblo)) `unsafeShiftR` 7
           !val  = (val2 * (128 + epPassMyCtrl ep * myctrl) * (128 - epPassYoCtrl ep * yoctrl))
                     `unsafeShiftR` 14
+
+-- Square distance (as squareDistance, for squares 0 to 64) without branches: the branches of
+-- max and abs in the inlined squareDistance, with the colour and rook behind selects, made GHC
+-- copy the passed pawn arithmetic 36 times
+sqDistNoBranch :: Square -> Square -> Int
+sqDistNoBranch !sq1 !sq2 = ar - (d .&. (d `unsafeShiftR` 63))
+    where !ar = absNoBranch $ (sq1 `unsafeShiftR` 3) - (sq2 `unsafeShiftR` 3)
+          !af = absNoBranch $ (sq1 .&. 7) - (sq2 .&. 7)
+          !d  = ar - af
+
+-- All ones for a not empty bitboard, else 0
+notEmptyMask :: BBoard -> BBoard
+notEmptyMask !b = fromIntegral (fromIntegral (b .|. negate b) `unsafeShiftR` 63 :: Int)
+
+absNoBranch :: Int -> Int
+absNoBranch !x = (x `xor` s) - s
+    where !s = x `unsafeShiftR` 63
 
 kdDistArr :: UArray Int Int  --  -7 -6 -5 -4 -3 -2 -1  0  1  2  3  4  5  6  7
 kdDistArr = listArray (0, 14) $ [-4,-3,-3,-3,-2,-2,-1, 0, 1, 2, 2, 3, 3, 3, 4]
