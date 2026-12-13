@@ -353,6 +353,7 @@ benches): 1. 6b2e6ff **+1.3%** (548,710 -> 556,050 nodes/s; pair median 1.0086).
 `tests.fen`; its 8 corner distances through a heap closure with branches cost more than the allocation counter showed
 (the closure was short-lived). Part of the gain may be code layout (GHC binaries move by 1-2% with unrelated changes),
 but 9 of 10 pairs agree. Together `kpfold` +4.4% against rel100 2f4aa31, exact: a candidate for rel100.
+Merged into rel100 2026-12-13 (the user; 5c2aa99, perf 8945795 unchanged, perft right).
 
 ## Candidates, not tested
 
