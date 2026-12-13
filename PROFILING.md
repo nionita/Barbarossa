@@ -346,6 +346,13 @@ Expectation (before the runs): 1. +2% (+0.5 .. +4%: the pawn + king copy cost 6.
 2. +0.2% (-0.3 .. +0.8%). After it: what a pawn hash can still save (the session's note: pawn-only terms up to 3.4%
 minus a lookup of perhaps 0.3 .. 0.8%; pawn + king parts 1.5 .. 3% left, with a lower hit rate for a key with the king
 squares).
+Result on MEMO (2026-12-13, 10 pairs each, read per exe by the top quarter of its runs; the slow runs again in both
+benches): 1. 6b2e6ff **+1.3%** (548,710 -> 556,050 nodes/s; pair median 1.0086). Expectation +2% (+0.5 .. +4%): right.
+2. 27431e8 **+3.0%** (556,050 -> 572,717; pair median 1.0560, 9 of 10 pairs faster). Expectation +0.2% (-0.3 ..
++0.8%): wrong, far more. The shelter runs whenever the enemy has a queen, which is most of the middlegame roots of
+`tests.fen`; its 8 corner distances through a heap closure with branches cost more than the allocation counter showed
+(the closure was short-lived). Part of the gain may be code layout (GHC binaries move by 1-2% with unrelated changes),
+but 9 of 10 pairs agree. Together `kpfold` +4.4% against rel100 2f4aa31, exact: a candidate for rel100.
 
 ## Candidates, not tested
 
