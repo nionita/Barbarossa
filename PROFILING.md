@@ -283,6 +283,29 @@ size of the hot functions' machine code counts more than their allocation. `pcfo
 same nodes, same export); next the same for `perPassedPawn`, then `evalRookPlc`. Merged into rel100 2026-12-13 (the
 user; 0cd1463).
 
+## perPassedPawn and evalRookPlc (ppfold), the cost of the pawn terms (pwcost)
+
+Two further steps of the same review (feature session, 2026-12-13, from rel100 14cb845 = `pcfold` merged), each
+exact: export byte-identical on 107,235 rows, perf 8945795 nodes, perft right, no warnings. Local branches.
+`ppfold`: 72847a5 `perPassedPawn` without branches before its arithmetic (squareDistance, the colour selects, the rook
+behind tests and the first guard by masks): `$wperPassedPawn` 6,035 -> 384 instructions (GHC had copied its body 36
+times), `Eval.Core` 41,442 -> 35,791; 560af27 `evalRookPlc` by set operations instead of 6 rook loops: 887 -> 261
+instructions (now inlined). Only 3 of the 50 `tests.fen` roots have passed pawns: the bench underweights
+`perPassedPawn` against games (endgames).
+`pwcost` (measurement only, never merged): the eval unchanged, but terms computed a second time by a NOINLINE copy
+whose result enters a never-taken branch (seen in the Core and the asm): 1e4da60 the pawn-only terms (`pawnStruct`
+with its candidate-passer loop, `isolDiff`, `backDiff`, `advPawns`; 687 instructions); 18bb6bf on top the pawn + king
+parts of `kingPlace` (`kingPawnsBonus`, the shelter of `kingMaterBonus`, the 4 open-line counts; 493 instructions).
+The slowdown is the cost of those terms (slightly too large: one call and the larger code), the most a pawn hash
+(pawn-only, resp. pawn + king key) could save before its table lookup.
+Benches on MEMO (`speed_bench.ps1`, 7 pairs each, perf builds; reference `rel100` = 14cb845, `SelfPlay-rel100bp`):
+1. `rel100` against 72847a5 (`ppfoldap`); 2. 72847a5 against 560af27 (`ppfoldp`); 3. `rel100` against 1e4da60
+(`pwcostap`); 4. 1e4da60 against 18bb6bf (`pwcostp`).
+Expectation (before the runs): 1. +0.3% (-0.3 .. +1%); 2. +0.2% (-0.3 .. +0.5%); 3. -1.5% (-0.5 .. -3%); 4. -0.7%
+(-0.2 .. -1.5%). Rule for the pawn hash (before the runs): ceiling (3 and 4 together) below 2%: not worth the plumbing
+(the lookup in `doMove`, `doQSMove`, `doNullMove`, the result passed into the pure eval, a table per eval state);
+4% and more: a feature session builds it; between: the user decides.
+
 ## Candidates, not tested
 
 By expected gain. Except 5 and 6 without changing the search (same node counts), so no games are needed. 2, 3 and 4: done
