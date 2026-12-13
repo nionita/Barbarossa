@@ -374,6 +374,12 @@ same games as rel100.
 Bench on MEMO (`run_benches.ps1`, 10 pairs, read per exe by the top quarter): `rel100` ee04859 (`SelfPlay-rel100dp`)
 against 97730b4 (`SelfPlay-pawnhp`). Expectation (before the run): +2% (+0.5 .. +3.5%): the pawn-only terms cost 3.4%
 (pwcost, before kpfold), 94% of them saved, minus the probe (a call, the key mix, 2-3 loads in 256 KB).
+Result on MEMO (2026-12-13, 10 pairs, log via the transfer share): the top speeds are equal (max 575,070 against
+575,811 nodes/s); top quarter **-0.7%** (0.9932), exe medians +1.3%, pair median +2.5%; the estimators disagree within
++-1.5%, the runs of one exe spread by 8% (no order effect within the pairs). No gain measurable: expectation +2% (+0.5 ..
++3.5%) wrong, below its range by the top quarter. Reading: the 3.4% of `pwcost` was a ceiling with a call and code
+growth in it; what the hash saves at 94% hits, the probe (a NOINLINE call, the key mix, the table loads) costs about
+as much. For the complexity (a new module, a mutable table per eval state, one thread per table) not worth it as it is.
 
 ## Candidates, not tested
 
