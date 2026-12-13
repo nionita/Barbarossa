@@ -389,6 +389,21 @@ more) it misses by 0.02 points: the decision on the complexity is the user's. Th
 disturbed runs, not from the hash.
 Merged into rel100 2026-12-13 (the user; adbdf2e, perf 8945795 unchanged, perft right).
 
+## The eval forced only where needed (evalfrc)
+
+A review of the search (2026-12-13, branch `evalfrc`): where is the lazy static eval forced, and could a cheaper
+decision end the node first? Counted on the perf build (tests.fen, depth 10): the eval was forced at 97.4% of the node
+entries; nodes ending without it are the TT cuts (PV, zero window, QS), the draws, illegal moves and QS mated in check.
+The order before the first use (QS stand pat, reverse futility) was already right, with one exception: zero-window nodes
+in check forced the eval for the futility flag, which in check is only asked for a prunable evasion; 280k of 391k such
+nodes never have one. Commit ee48560 keeps the flag lazy in check and asks it last: 280k evals fewer (3.1% of the
+nodes, forced now at 94.3%), the search the same (perf 8945795, perft right), allocation +0.2% (13 bytes per node, the
+lazy flag). Not done: the futility flag of PV nodes (at most 0.4% of the evals) and a static eval in the TT (about
+6.5% of the evals, the 16-byte entry has no free bits).
+Bench on MEMO, 20 pairs against `pawnhp` (the code of rel100 at adbdf2e). Rule before the run: the top quarter and the
+exe medians both +0.5% or more: a candidate for rel100 (exact, small change); otherwise rejected. Expectation: +0.7%
+(+0.3 .. +1%).
+
 ## Candidates, not tested
 
 By expected gain. Except 5 and 6 without changing the search (same node counts), so no games are needed. 2, 3 and 4: done
