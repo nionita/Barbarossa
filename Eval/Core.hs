@@ -23,6 +23,7 @@ import Data.List (elemIndex, stripPrefix)
 import Data.Maybe (mapMaybe)
 import Data.Array.Unboxed
 import Data.Int
+import Data.Word (byteSwap64)
 
 import Struct.Struct
 import Struct.Status
@@ -1058,42 +1059,32 @@ kpbSum !ksq !sm !so = go 0
 -- This is a bonus for the king beeing near one corner
 -- It's bigger when the enemy has more material (only pieces)
 -- and when that corner has a pawn shelter
+-- NOINLINE: inlined, it would be copied to the 4 calls in kingPlace
+{-# NOINLINE kingMaterBonus #-}
 kingMaterBonus :: Int -> Color -> BBoard -> Int -> Square -> Int
 kingMaterBonus !qs c !myp !mat !ksq
     | qs == 0   = 0
     | otherwise = kMatBonus c myp mat ksq
 
+-- Black is mirrored to White (pawns byte swapped, king square xor 56; kings are always on the
+-- board), so only the 4 distances to the own corners are computed, and without branches
 kMatBonus :: Color -> BBoard -> Int -> Square -> Int
-kMatBonus c !myp !mat !ksq
-    | c == White = matFactor mat * prxw
-    | otherwise  = matFactor mat * prxb
-    where !prxw = prxWA + prxWH
-          !prxb = prxBA + prxBH
-          !prxWA = (unsafeShiftL (opawns shWA2) 1 + opawns shWA3) * (prxBoQ wa + prxBo wb)
-          !prxWH = (unsafeShiftL (opawns shWH2) 1 + opawns shWH3) * (prxBoQ wh + prxBo wg)
-          !prxBA = (unsafeShiftL (opawns shBA7) 1 + opawns shBA6) * (prxBoQ ba + prxBo bb)
-          !prxBH = (unsafeShiftL (opawns shBH7) 1 + opawns shBH6) * (prxBoQ bh + prxBo bg)
-          opawns = popCount . (.&. myp)
-          prxBo  = proxyBonus . squareDistance ksq
+kMatBonus c !myp !mat !ksq = matFactor mat * (prxA + prxH)
+    where !cm | c == White = 0
+              | otherwise  = complement 0
+          !mp = myp `xor` ((myp `xor` byteSwap64 myp) .&. cm)	-- own pawns, as for White
+          !ks = ksq `xor` (56 .&. fromIntegral cm)		-- king square, as for White
+          !prxA = (unsafeShiftL (opawns shA2) 1 + opawns shA3) * (prxBoQ 0 + prxBo 1)
+          !prxH = (unsafeShiftL (opawns shH2) 1 + opawns shH3) * (prxBoQ 7 + prxBo 6)
+          opawns = popCount . (.&. mp)
+          prxBo  = proxyBonus . sqDistNoBranch ks
           prxBoQ = flip unsafeShiftR 2 . prxBo
           matFactor = unsafeAt matKCArr
-          -- The interesting squares and bitboards about king placement
-          wa = 0
-          wb = 1
-          wg = 6
-          wh = 7
-          ba = 56
-          bb = 57
-          bg = 62
-          bh = 63
-          shWA2 = row2 .&. (fileA .|. fileB .|. fileC)
-          shWA3 = row3 .&. (fileA .|. fileB .|. fileC)
-          shWH2 = row2 .&. (fileF .|. fileG .|. fileH)
-          shWH3 = row3 .&. (fileF .|. fileG .|. fileH)
-          shBA6 = row6 .&. (fileA .|. fileB .|. fileC)
-          shBA7 = row7 .&. (fileA .|. fileB .|. fileC)
-          shBH6 = row6 .&. (fileF .|. fileG .|. fileH)
-          shBH7 = row7 .&. (fileF .|. fileG .|. fileH)
+          -- The shelter bitboards (for White)
+          shA2 = row2 .&. (fileA .|. fileB .|. fileC)
+          shA3 = row3 .&. (fileA .|. fileB .|. fileC)
+          shH2 = row2 .&. (fileF .|. fileG .|. fileH)
+          shH3 = row3 .&. (fileF .|. fileG .|. fileH)
 
 -- Make it longer, for artificially increased distances
 proxyBonusArr :: UArray Int Int    -- 0   1  2  3  4  5  6  7
