@@ -380,6 +380,8 @@ Result on MEMO (2026-12-13, 10 pairs, log via the transfer share): the top speed
 +3.5%) wrong, below its range by the top quarter. Reading: the 3.4% of `pwcost` was a ceiling with a call and code
 growth in it; what the hash saves at 94% hits, the probe (a NOINLINE call, the key mix, the table loads) costs about
 as much. For the complexity (a new module, a mutable table per eval state, one thread per table) not worth it as it is.
+Repeat with 20 pairs (the user, 2026-12-13; the same exes). Rule before the run: the top quarter and the exe medians
+both +1% or more: a candidate for rel100; otherwise rejected (the branch stays local). Expectation: +0.5% (-1 .. +1.5%).
 
 ## Candidates, not tested
 
