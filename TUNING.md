@@ -196,6 +196,9 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   base checked = `chksm-s1`), the largest eval gain of 1.0.0 at fixed nodes, from terms the Texel loss called too
   small one by one. At 10+0.1 (compiled, `mcj5c`, -18% speed) against `chksm`: H1 after 1986 games, +22.1 +- 11.2
   (77 d; prediction +20 +- 12 right). Merged into rel100 2026-12-12 (with `chksm`); next speed work and the reduction.
+- 2026-12-14: the PST fitted with the move choice (78; 604k roots, Stockfish teacher, HCE fixed): no held-out gain at
+  any lam (t1 / t3 +0.05 / +0.03 at lam 1, expected -0.5 .. -1.5), converged, halves agree; even almost pure move
+  choice gains little. The PST-like class gaps of 74 a are move knowledge beyond the leaf, not square values. Closed.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

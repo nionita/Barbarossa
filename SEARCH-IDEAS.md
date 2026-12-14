@@ -881,6 +881,11 @@ shift 0.7 or more, weighted by how often the squares occur), the rare squares st
 10k-node match against the compiled eval: t1 and t3 each -0.40 or better, the Texel test not worse than +0.3%, the
 halves agree as above; a prediction before the match. Otherwise closed for the PST, the 600k roots stay for the next
 move-choice fits.
+Result (2026-12-14, finding 78; feature session, BarbarossaTuning `pstmc` fe5f903): fails the rule. All 604k roots,
+lam 1, the best prior: t1 / t3 +0.05 / +0.03%, sf 0.00, Texel test -0.18%; a weaker prior is worse at every lam (the
+held-out optimum is the compiled PST); converged; even at lam 100 the PST gains only -0.58% of the training move
+choice. Halves agree (0.96), the old 151k roots give the same. Expectation: wrong (no gain), the Texel test better
+than expected, the halves right. PST line closed, no match; the 604k roots stay in `mcy-data\pst`.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable

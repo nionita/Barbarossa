@@ -1514,6 +1514,28 @@ valleys problem); piece value constants with variant builds (done differently: m
     the Texel loss had rejected piece by piece, found by the held-out move choice, is the largest eval gain of 1.0.0.
     `mcj5c` played the user's online tournament the same day. Merged into rel100 the same day (the user; with `chksm`,
     whose SPRT against `mcysf` was interrupted at about 8200 games, +4.1 +- 5.4); next speed work and the reduction.
+78. The PST fitted with the move choice (`pstmc`, 2026-12-14; the user's go after the question which ideas the move
+    choice has not judged; plan, expectation and rule in the register, block "Move-choice yardstick", before the fits;
+    BarbarossaTuning branch `pstmc` 386d9cb, fe5f903: `mcy_pst.py`, `results/mcy/pst.txt`; data
+    `C:\Learn\Tune\mcy-data\pst`). Roots: every 3rd search of the benchmark games of 73, 603,790 (151k of the old
+    153k among them), Stockfish 18 at 100k nodes as in 75, 17.4M leaves by `--move-leaves` of a build of the current
+    eval (`pstmc`: rel100 + `mcy`'s leaf mode); the piece-square columns of the leaves reproduce the compiled PST part of
+    the export exactly. Fit: Texel + lam x move choice, the PST free (corrections, ridge tau toward the compiled PST,
+    chosen on the bsw Stockfish moves), the HCE weights fixed at the compiled values. Held out beyond the compiled eval
+    (Texel test, bsw sf / t1 / t3, %): lam 0 (Texel only) -0.08, +0.84 / +0.98 / +1.13 (the PST overfit of 40 seen by
+    the move choice); lam 0.3 -0.16, +0.40 / +0.48 / +0.55; lam 1 on the old roots -0.13, 0.00 / +0.05 / +0.04, on all
+    604k -0.18, 0.00 / +0.05 / +0.03; a weaker prior is worse at every lam (the held-out optimum is the compiled PST).
+    Converged (a run with a higher cap stops itself, the gradient checked by finite differences); capacity: even at
+    lam 100 the PST gains only -0.58% of the training move choice (the 80 weights -0.90% at lam 1, the class bonuses of
+    74 a 3 .. 6%). Halves by game agree (0.96), four times the roots change nothing. The shifts are small (RMS 5 cp, at
+    most 23: end game king b1, knights f5 / d6), partly material moving into the PST (end game pawns -5.4 cp mean).
+    Expectation (t1 / t3 -0.5 .. -1.5% at lam 1): wrong; the rule (each -0.40 or better) fails, no match.
+    Reading: the class gaps of 74 a that look piece-square (development, centralization, pawn advance, the end game
+    king) are not static values of the leaf squares: a PST cannot express them, as 74 c found for castling, king and
+    rook activity. Together with 74 c they are move knowledge beyond the depth-1 leaf (a search prior), not eval. The
+    PST stays as compiled; the move choice is useful for terms with new information (safe checks, `j5`), not for
+    re-weighting the squares. The 604k roots with Stockfish moves and leaves of the current eval stay for the next
+    move-choice fits. Engine branch `pstmc` (56c9a30, identity only + the leaf mode) local.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
