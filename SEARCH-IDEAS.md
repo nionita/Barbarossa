@@ -905,6 +905,21 @@ than the compiled eval in every fit. Lam 1, old 151k roots (Texel test, bsw sf /
 0.00; `kshw` +0.04, -0.02 / +0.10 / -0.04. The training move choice moves by -0.06 .. +0.03 only, while the bsw Texel
 leaves (the Stockfish games) gain -0.13 .. -0.52 as in 51, 60 .. 63. Expectations: the sizes wrong (no gain at all),
 no candidate right. No refit on 604k, no match; the king-side sets stay closed.
+Drop sweep with the move choice (`dropmc`; the user's go 2026-12-14). Finding 68 dropped each HCE term with the Texel
+loss: none held the weights in a worse optimum, every term carried something. The move choice may judge differently
+(it moved `ewKingThreat` most, 75; it is blind to material-like terms). Two stages on the leaves of the current eval
+(`mcy-data\pst`, old 151k roots, Stockfish teacher): (1) no refit: each term of the current eval (the HCE terms, mid
+and end together; the `j5` sets and the safe checks as groups) set to 0, the held-out losses of the changed eval, as
+a ranking; (2) refit: the reference R = all HCE weights free at lam 1 (PST, `j5` and safe checks fixed), and for the
+terms that stage 1 shows cheapest (about 10, plus `ewSpace`, `ewKingPlaceCent`, `ewAdvPawn5/6`, `ewKingThreat`) R with
+that term fixed at 0; a drop's cost = its held-out losses minus R's. Expectation (before the fits): stage 1 ranks the
+material-like terms cheapest for the move choice and the king, check and pawn terms dearest; after the refit no drop
+improves t1 and t3 by 0.05 or more (no term works against the move choice), 2 .. 5 terms cost less than +0.02 on
+each (removable without loss: speed candidates), most cost +0.05 .. +0.5; the Texel test of R about +0.2% (as the
+Stockfish shift at lam 1, 75). Rule: a term whose drop is better than R by 0.05 or more on t1 and t3 works against the
+move choice (a candidate: drop and refit, 10k match against R's config); a term whose drop costs less than +0.02 on
+both and less than +0.05% on the Texel test is a simplification candidate (speed; a match before any removal, as 68
+said). R itself is no candidate (the refit of the weights lost twice at 10k, 70, 73).
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
