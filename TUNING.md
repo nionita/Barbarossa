@@ -199,6 +199,8 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
 - 2026-12-14: the PST fitted with the move choice (78; 604k roots, Stockfish teacher, HCE fixed): no held-out gain at
   any lam (t1 / t3 +0.05 / +0.03 at lam 1, expected -0.5 .. -1.5), converged, halves agree; even almost pure move
   choice gains little. The PST-like class gaps of 74 a are move knowledge beyond the leaf, not square values. Closed.
+- 2026-12-14: the king-side sets of 51, 60 .. 63 (`storm`, `shelq`, `kcq`, `wmob`, together `kshw`) with the move choice
+  (79): no set gains held out (t1 +0.04 .. +0.10 at lam 1), only the Texel loss on the Stockfish games again. Closed.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 

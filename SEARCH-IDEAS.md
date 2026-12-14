@@ -899,6 +899,12 @@ is confirmed on all 604k roots. Expectation (before the fits), held out bsw t1 /
 better on each (alone or together with other passing sets), the Texel test not worse than +0.3%, then a prediction
 before the match. Expected: no candidate (the king attack sets `katt`, `kstan` failed in 77; the safe checks carry
 what the move choice sees at the king).
+Result (2026-12-14, finding 79; BarbarossaTuning `pstmc` c24e1d0, `results/mcy/ksmc.txt`): no set passes, t1 worse
+than the compiled eval in every fit. Lam 1, old 151k roots (Texel test, bsw sf / t1 / t3, %): `storm` +0.12, -0.07 /
++0.07 / -0.09; `shelq` +0.04, +0.01 / +0.10 / -0.03; `kcq` -0.05, +0.01 / +0.06 / +0.01; `wmob` -0.01, -0.02 / +0.04 /
+0.00; `kshw` +0.04, -0.02 / +0.10 / -0.04. The training move choice moves by -0.06 .. +0.03 only, while the bsw Texel
+leaves (the Stockfish games) gain -0.13 .. -0.52 as in 51, 60 .. 63. Expectations: the sizes wrong (no gain at all),
+no candidate right. No refit on 604k, no match; the king-side sets stay closed.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable

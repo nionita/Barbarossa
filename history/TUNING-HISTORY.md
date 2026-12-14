@@ -1536,6 +1536,21 @@ valleys problem); piece value constants with variant builds (done differently: m
     PST stays as compiled; the move choice is useful for terms with new information (safe checks, `j5`), not for
     re-weighting the squares. The 604k roots with Stockfish moves and leaves of the current eval stay for the next
     move-choice fits. Engine branch `pstmc` (56c9a30, identity only + the leaf mode) local.
+79. The king-side sets of 51, 60 .. 63 with the move choice (`ksmc`, 2026-12-14; the user's go after 78, the fast form
+    first; plan, expectation and rule in the register before the fits; BarbarossaTuning `pstmc` c24e1d0, `hv_feat.py`
+    set `ksmc` = `storm`, `shelq`, `kcq`, `wmob` in one pass, `results/mcy/ksmc.txt`; fits in
+    `C:\Learn\Tune\mcy-data\pst\ksmc`). Screen as in 77 on the leaves of the current eval (78), one set free from 0,
+    HCE and PST fixed, Stockfish teacher, the old 151k roots, lam 0.3 and 1. Held out at lam 1 (Texel test, bsw Texel,
+    sf / t1 / t3, %): `storm` +0.12, -0.50, -0.07 / +0.07 / -0.09; `shelq` +0.04, -0.43, +0.01 / +0.10 / -0.03; `kcq`
+    -0.05, -0.13, +0.01 / +0.06 / +0.01; `wmob` -0.01, -0.19, -0.02 / +0.04 / 0.00; `kshw` (shelq + wmob) +0.04,
+    -0.52, -0.02 / +0.10 / -0.04; lam 0.3 no better. The training move choice moves by -0.06 .. +0.03%. The larger
+    weights flip sign between middle and end game (storm on rank 3 without / with the queen -497 / +561 mid, shelter
+    open file with a queen -78 / +216): a phase shift more than a king safety value. Expectation (shelq, wmob -0.03 ..
+    -0.15 each, kshw -0.10 .. -0.25): wrong, no gain at all; no candidate: right. Reading: the Texel side gains on the
+    Stockfish games again (bsw Texel -0.13 .. -0.52, as 51, 60 .. 63 found on the blind set), the move choice of every
+    teacher sees nothing: what these sets fit is the outcome of the Stockfish games, not a better choice among the
+    moves. Together with 77 (`katt`, `kstan`) only the safe checks carry what the move choice sees at the king. The
+    king-side sets stay closed; no refit on the 604k roots, no match.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
