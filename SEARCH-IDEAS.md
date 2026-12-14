@@ -886,6 +886,19 @@ lam 1, the best prior: t1 / t3 +0.05 / +0.03%, sf 0.00, Texel test -0.18%; a wea
 held-out optimum is the compiled PST); converged; even at lam 100 the PST gains only -0.58% of the training move
 choice. Halves agree (0.96), the old 151k roots give the same. Expectation: wrong (no gain), the Texel test better
 than expected, the halves right. PST line closed, no match; the 604k roots stay in `mcy-data\pst`.
+King-side sets with the move choice (`ksmc`; the user's go 2026-12-14, fast form first). The four sets of 51, 60 .. 63
+that the Texel loss closed (signal only on the Stockfish games, the blind set): `storm` (pawn storm and shelter on
+the king's files), `shelq` (shelter while the other side has a queen), `kcq` (shape of the castle term), `wmob`
+(mobility in the enemy king's wing), and `kshw` (`shelq` + `wmob`). Screen as in 77, on the leaves of the current eval
+(`mcy-data\pst`): one set free from 0 at a time, the HCE weights and the PST fixed at the compiled values, Texel +
+lam x move choice (Stockfish teacher), lam 1 (lam 0.3 as a control), first on the old 151k roots; a set that passes
+is confirmed on all 604k roots. Expectation (before the fits), held out bsw t1 / t3 beyond the compiled eval at lam 1:
+`shelq` and `wmob` each -0.03 .. -0.15%, sf a little more (the teacher is Stockfish, whose games showed the signal);
+`storm` and `kcq` -0.05 .. 0 (61 found the shapes indistinguishable); `kshw` -0.10 .. -0.25; the Texel test within
++-0.05%. Rule as in 77: a set alone passes with t1 and t3 each -0.05 or better; a 10k-node candidate needs -0.40 or
+better on each (alone or together with other passing sets), the Texel test not worse than +0.3%, then a prediction
+before the match. Expected: no candidate (the king attack sets `katt`, `kstan` failed in 77; the safe checks carry
+what the move choice sees at the king).
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
