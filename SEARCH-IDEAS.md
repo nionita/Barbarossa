@@ -135,6 +135,7 @@ Names `r<version><letters>`: `r100a`, `r100b`, ... for 1.0.0; the newest base is
 | `r100a` | `rel100` 297dd83 | 50fcf56 | `r90e` + `tmov` (UCI parser for negative clocks, clock <= 0, `Move Overhead` 100, plan below 2 s); same search | 10251160 |
 | `r100b` | `rel100` 9cf06a0 | d776e97 | `r100a` + `tlow` (low-clock regime 2 s .. 16 increments), `currm` (currmove after 1 s), `bmrace` (no lost bestmove on forced moves); same search and eval | 10251160 |
 | `r100c` | `rel100` 325c6f6 | 10c84a8 | `r100b` + RFP R (`epRFut1` 35, `epRFut2` 75; = player `rfptab-lowdR` of S87, S89) | 9859234 |
+| `r100d` | `rel100` cf63ee3 | 2ac9172 | `r100c` + the Stockfish move-choice shift (`mcysf`, 75), the safe checks and the 36 j5 terms (`mcj5c`, 77), the speed folds `pcfold`, `ppfold`, `kpfold`, the pawn hash `pawnh`, `evalfrc` (all exact); base of the `simp9` SPRT | 8945795 |
 
 Earlier bases `r080`, `r90a` ... `r90d` and the player comparisons of 0.9.0: 0.9.0: "Match builds and players".
 
@@ -954,6 +955,8 @@ rel100 with the nine at 0, export and perft), b51cfa3 compiles the lam 1 weights
 (MEMO 2026-12-14, 20 pairs, nodes/s against rel100's code): top quarter +3.2%, medians +3.3%, all 20 pairs faster:
 the rule passed. Expectations: the fit right (t1 +0.05; t3 and the Texel test better than the range), speed right (+3.2%
 in +2 .. +4). Next: frozen base `r100d` and the SPRT [-3, 2] at 10+0.1 on MEMO.
+Prediction (before the SPRT `simp9-r100d-tc10`, [-3, 2], 10+0.1, hash 16, MEMO): +1 Elo (quality about -2 at fixed
+nodes, speed +3.2% about +3); H1 with about 60%, a long run likely (the true value near the middle of the bounds).
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
