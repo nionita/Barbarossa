@@ -341,6 +341,10 @@ weights cost little, but this is the final score); the search has fewer ties at 
 re-searches: perf nodes +3 .. +10% at depth 10, about -2 .. -5 Elo of speed against +0 .. +5 of precision; net 0 +- 5.
 Rule: SPRT [0, 5] at 10+0.1 on MEMO against `r100d`: H1 adopted (later at 60+1 by the protocol for search changes),
 H0 rejected (the grain stays 4; a grain 2 only if the run ends near 0 with a positive trend).
+Build (branch `grain1`, cc9e77c on rel100 cf63ee3): the null move window must stay one grain wide (fail hard: its
+result reaches `nmb` only when `nmb - nma` is the window), so `nulMargin` stays 1 grain; trigger -60 and improved margin 8
+in cp. Perf nodes 9439687 (+5.5% against 8945795: in the expected +3 .. +10%), perft right, no warnings, smoke clean.
+Prediction (before the SPRT `grain1-r100d-tc10`, [0, 5], 10+0.1, hash 16, MEMO): +1 Elo, H0 with about 65%.
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
