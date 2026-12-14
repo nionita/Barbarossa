@@ -947,6 +947,13 @@ non-pawn terms `ewKingThreat`, `ewWeakSq`, `ewEnpAttacked`, `ewBishopPawns`, `ew
 the pawn terms are in the pawn hash), about +2 .. +4 Elo at 10+0.1; net 0 +- 4. Rule: the speed bench must show +1.5%
 or more (top quarter and medians), otherwise stop (the quality loss without the speed); then a non-regression SPRT
 [-3, 2] at 10+0.1: H1 adopted (simpler and not weaker), H0 rejected.
+Fits (604k roots, against the compiled eval; Texel test, bsw Texel, sf, t1, t3): the nine at 0 without a refit +0.38,
+-0.13, -0.03, +0.04, -0.16; refitted at lam 1 (chosen) +0.09, -0.71, -0.02, +0.05, -0.18; at lam 0.3 -0.15, -0.73, +0.21,
++0.34, +0.15. Branch `simp9`: 34b22e7 removes the nine and the code only they need (77 weights to 68; exact against
+rel100 with the nine at 0, export and perft), b51cfa3 compiles the lam 1 weights; perf 8925040 nodes. Speed bench
+(MEMO 2026-12-14, 20 pairs, nodes/s against rel100's code): top quarter +3.2%, medians +3.3%, all 20 pairs faster:
+the rule passed. Expectations: the fit right (t1 +0.05; t3 and the Texel test better than the range), speed right (+3.2%
+in +2 .. +4). Next: frozen base `r100d` and the SPRT [-3, 2] at 10+0.1 on MEMO.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
