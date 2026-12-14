@@ -920,6 +920,19 @@ Stockfish shift at lam 1, 75). Rule: a term whose drop is better than R by 0.05 
 move choice (a candidate: drop and refit, 10k match against R's config); a term whose drop costs less than +0.02 on
 both and less than +0.05% on the Texel test is a simplification candidate (speed; a match before any removal, as 68
 said). R itself is no candidate (the refit of the weights lost twice at 10k, 70, 73).
+Result (2026-12-14, finding 80; BarbarossaTuning `pstmc` eab8c2c, `results/mcy/dropmc.txt`). Stage 1 (47 groups at 0,
+no refit; t1 / t3): dearest `ewPassPawnLev` +3.5 / +3.3, `j5` +1.2 / +1.7, safe checks +1.1 / +0.9, knight and rook
+mobility, `ewKingPlaceCent`, `ewCenterBAtts` +0.5 .. +0.9; cheapest (within +-0.02) `ewRookKingRank`, `ewAdvPawn6`,
+`ewKingThreat`, `ewBackPOpen`, `ewEnpAttacked`, `ewPawnBlockP`, and `ewAdvPawn5` (t3 -0.15, Texel test +0.38). R (80
+weights free, lam 1): Texel test -0.05, sf -0.04, t1 +0.12, t3 -0.09. Drops refitted, minus R (Texel test, sf, t1,
+t3): `ewAdvPawn5` +0.18, -0.10, -0.06, -0.18 (works against the move choice by the rule, at the edge: on the halves t1
+-0.035 / -0.038, below the bar; the Texel test +0.18); removable without loss (8): `ewAdvPawn6`, `ewEnpAttacked`,
+`ewRookKingRank`, `ewPawnBlockP`, `ewKingThreat`, `ewBackPOpen`, `ewBishopPawns`, `ewWeakSq` (each within +0.02 on t1,
+t3 and +0.04 on the Texel test; all eight together cost bsw Texel +0.21, sf +0.05: the small costs add up, as in 68);
+`ewSpace` +0.22 on t1, `ewKingPlaceCent` +0.31 / +0.27 cost. Expectations: mostly wrong (more removable terms than
+expected, the material terms not cheapest, `ewAdvPawn5` at the edge, R's Texel test -0.05 not +0.2). Decision open
+(the user): a match for `ewAdvPawn5` (a weak signal, the Texel side against it) and any simplification (little speed:
+the pawn terms are in the pawn hash).
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable

@@ -1551,6 +1551,27 @@ valleys problem); piece value constants with variant builds (done differently: m
     teacher sees nothing: what these sets fit is the outcome of the Stockfish games, not a better choice among the
     moves. Together with 77 (`katt`, `kstan`) only the safe checks carry what the move choice sees at the king. The
     king-side sets stay closed; no refit on the 604k roots, no match.
+80. The drop sweep of 68 with the move choice (`dropmc`, 2026-12-14; the user's go after 79; plan, expectation and rule
+    in the register before the fits; BarbarossaTuning `pstmc` eab8c2c, `mcy_fit.py --zero`, `--zero-scan`,
+    `results/mcy/dropmc.txt`; fits in `C:\Learn\Tune\mcy-data\pst\dropmc`). On the leaves of the current eval (78),
+    old 151k roots, Stockfish teacher. Stage 1, each of 47 groups at 0 without a refit (t1 / t3 beyond the compiled
+    eval, %): dearest `ewPassPawnLev` +3.5 / +3.3, `j5` (72 weights) +1.2 / +1.7, the safe checks +1.1 / +0.9, knight
+    and rook mobility +0.95 / +0.51, +0.72 / +0.86, `ewKingPlaceCent` +0.69 / +0.58, `ewCenterBAtts` +0.68 / +0.67,
+    `ewBishopPair` +0.24 / +0.29; within +-0.02: `ewRookKingRank`, `ewAdvPawn6`, `ewKingThreat`, `ewBackPOpen`,
+    `ewEnpAttacked`, `ewPawnBlockP`; `ewAdvPawn5` t1 0.00, t3 -0.15, Texel test +0.38. Stage 2: R = the 80 HCE weights
+    refitted at lam 1 (PST, `j5`, safe checks fixed): Texel test -0.05, bsw Texel -0.70, sf -0.04, t1 +0.12, t3 -0.09;
+    R with one of 14 terms at 0, minus R (Texel test, sf, t1, t3): `ewAdvPawn5` +0.18, -0.10, -0.06, -0.18 (better than
+    R by the rule; halves by game t1 -0.035 / -0.038, t3 -0.12 / -0.17: t1 below the bar); within +0.02 on t1 and t3
+    and +0.04 on the Texel test: `ewAdvPawn6`, `ewEnpAttacked`, `ewRookKingRank`, `ewPawnBlockP`, `ewKingThreat`,
+    `ewBackPOpen`, `ewBishopPawns`, `ewWeakSq`; all eight at 0 together cost bsw Texel +0.21, sf +0.05; costs:
+    `ewWepTotal` (Texel test +0.13), `ewPawnBlockO`, `ewRookKingFile`, `ewSpace` (t1 +0.22), `ewKingPlaceCent` (+0.31 /
+    +0.27). Expectation: no term against the move choice (wrong, `ewAdvPawn5` at the edge), 2 .. 5 removable (wrong, 8),
+    material terms cheapest (wrong: the passed pawn level, `j5`, the safe checks and mobility are the dearest, the
+    small pawn and king-place corrections the cheapest), R's Texel test +0.2 (wrong, -0.05). Reading: the move choice
+    agrees with 68 that most terms carry something; `ewAdvPawn5` (the bonus of a non-passed pawn on the 5th rank) is
+    the one term the move choice and the Texel loss pull apart (the teacher wants the pawn advance that the results
+    penalize, as the Stockfish shift of 75 did); its signal is small (about a tenth of what won at 10k). The eight
+    cheap terms can be dropped one at a time, not together; little speed to gain (the pawn terms are in the pawn hash).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
