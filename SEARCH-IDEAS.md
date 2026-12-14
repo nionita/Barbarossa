@@ -933,6 +933,20 @@ t3 and +0.04 on the Texel test; all eight together cost bsw Texel +0.21, sf +0.0
 expected, the material terms not cheapest, `ewAdvPawn5` at the edge, R's Texel test -0.05 not +0.2). Decision open
 (the user): a match for `ewAdvPawn5` (a weak signal, the Texel side against it) and any simplification (little speed:
 the pawn terms are in the pawn hash).
+Simplification (`simp9`; the user's decision 2026-12-14 after 80: the small terms are at best negligible but cost speed
+for sure). Remove `ewAdvPawn5`, `ewAdvPawn6`, `ewEnpAttacked`, `ewRookKingRank`, `ewPawnBlockP`, `ewKingThreat`,
+`ewBackPOpen`, `ewBishopPawns`, `ewWeakSq` and the code only they need; refit the rest. Steps: (1) fits on the 604k
+roots (Stockfish teacher), against the compiled eval: the nine at 0 without a refit, and with the other HCE weights
+refitted at lam 1 and 0.3 (PST, `j5`, safe checks fixed); the version for the engine is the one nearest the compiled
+eval on t1 / t3 and the Texel test (R alone was worse than compiled on t1, +0.12); (2) a branch from rel100 without the
+nine terms: first exact against rel100 with the nine weights at 0 (export, perft), then the chosen weights compiled;
+(3) a paired speed bench on MEMO; (4) a frozen base of the current rel100 and an SPRT at 10+0.1 against it.
+Expectation (before the fits and the build): the nine at 0 with the best refit cost t1 / t3 0 .. +0.15% and the Texel
+test +0.1 .. +0.3% against the compiled eval (about -1 .. -4 Elo at fixed nodes); speed +2 .. +4% nodes/s (the
+non-pawn terms `ewKingThreat`, `ewWeakSq`, `ewEnpAttacked`, `ewBishopPawns`, `ewRookKingRank` and the maps they need;
+the pawn terms are in the pawn hash), about +2 .. +4 Elo at 10+0.1; net 0 +- 4. Rule: the speed bench must show +1.5%
+or more (top quarter and medians), otherwise stop (the quality loss without the speed); then a non-regression SPRT
+[-3, 2] at 10+0.1: H1 adopted (simpler and not weaker), H0 rejected.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
