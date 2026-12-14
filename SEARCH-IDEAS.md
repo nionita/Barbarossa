@@ -864,6 +864,23 @@ finding 77 b; expectations before the fits): no variant gains, at lam 1 t1 / t3 
 cases, the six, the 18 by piece type, the term alone refitted); the term only set to 0 moves them by +0.004 / +0.022:
 too rare at the leaves for these losses to see it. By the rule `ewKingThreat` stays; the split's shape (defended
 attackers next to the king in the middle game, targets in the end game) is in 77 b.
+PST with the move choice (`pstmc`; the user's go 2026-12-14). Every fit since 40 kept the PST fixed, while the class
+fit of 74 a found gaps that are pure piece-square knowledge: development +23 cp, centralization +6 .. +8, pawn advance
++19 .. +27, the end game king toward the centre +20 .. +30. The move choice compares the leaves of one root, so a quiet
+move shows the PST difference of its two squares directly; the Texel part anchors the piece values (the move choice
+sees them only through captures). A PST change costs no speed. Plan: (1) roots: every 3rd search of the benchmark
+games of 73 instead of every 12th (about 600k), Stockfish 18 at 100k nodes as in 75, leaves by `--move-leaves` of a
+build of the current eval (`mcy` 587c90f on rel100); (2) the piece-square columns of the leaves in `mcy_fit.py`, the
+PST free next to fixed HCE weights (the compiled eval of rel100 = `mcj5c`), a ridge prior toward the compiled PST
+chosen on held-out data, lam 0.3 and 1; (3) learning curve on the existing 153k roots and on all, disjoint halves by
+game; (4) a candidate config (`pst.mid.Ne4 = ...`, the engine reads it) checked through the engine's export.
+Expectation (before the fits): held out at lam 1 beyond the compiled eval, bsw t1 / t3 -0.5 .. -1.5%, sf about the same;
+the benchmark Texel test 0 .. +0.3% (worse: the PST overfit the Texel loss in 40); the shift largest on the knights,
+bishops and pawns of the first ranks and the end game king; halves agree on the frequent squares (correlation of the
+shift 0.7 or more, weighted by how often the squares occur), the rare squares stay near the compiled values. Rule for a
+10k-node match against the compiled eval: t1 and t3 each -0.40 or better, the Texel test not worse than +0.3%, the
+halves agree as above; a prediction before the match. Otherwise closed for the PST, the 600k roots stay for the next
+move-choice fits.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
