@@ -329,6 +329,19 @@ see whether the search ignored its hard limit or stalled; reproduce only if it g
 2026-12-02 MEMO `sp-odds-b` (`r100b` against `r100b-t2`, 5000 games at 10+0.1 / 20+0.2): no time loss at all
 (`sp-odds-a` with `r100a`: 51), also no overrun in a normal position.
 
+### Score grain 1 cp (`grain1`; status: running)
+2026-12-15 (the user: no rounding of the eval score, a second match next to `simp9`). Now the static eval is rounded to
+4 cp (`granCoarse` in `Eval/Core.hs`) and the search moves by the same grain (`scoreGrain` in `Search/Core.hs`): the
+zero windows (a, a + 4) and (b - 4, b), the QS window test, and the null move margins, counted in grain units (trigger
+-15, margin 1, improved margin 2, i.e. -60, 4 and 8 cp). Form: eval and search grain 1; the null move margins keep
+their values in cp (-60, 4, 8 as plain cp constants), so only the grain changes; everything else is already in cp
+(futility, RFP, delta margins, `nearmate` above `evalMax` 19744, which needs no multiple of the grain). Base: frozen
+`r100d` (the same rel100 code). Expectation (before the build): the eval loses no information (finding 50: the coarse
+weights cost little, but this is the final score); the search has fewer ties at a bound, fewer TT bound hits, more
+re-searches: perf nodes +3 .. +10% at depth 10, about -2 .. -5 Elo of speed against +0 .. +5 of precision; net 0 +- 5.
+Rule: SPRT [0, 5] at 10+0.1 on MEMO against `r100d`: H1 adopted (later at 60+1 by the protocol for search changes),
+H0 rejected (the grain stays 4; a grain 2 only if the run ends near 0 with a positive trend).
+
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
 A match needs the tables on every match machine.
