@@ -647,11 +647,14 @@ pvZeroW !nst !b !d = do
                    -- Use the TT move as best move
                    let mttmv = if hdeep > 0 then Just e else Nothing
                        !nst' = nst { cpos = pos }
-                   -- futility pruning:
+                   -- futility pruning: in check the flag stays lazy, as genMovesC generates all evasions
+                   -- (no filter) and pvInnerLoop asks it only for a prunable evasion: without one the
+                   -- static eval is not needed (72% of these nodes)
                    fm <- gets (futmar . ronly)
-                   let !prune | useFutility = isPruneFutil fm False d bGrain (staticScore pos)
-                              | otherwise   = False
-                   edges <- genAndPick prune nst' mttmv bGrain b d
+                   let prune | useFutility = isPruneFutil fm False d bGrain (staticScore pos)
+                             | otherwise   = False
+                       !flt = not (tacticalPos pos) && prune
+                   edges <- genAndPick flt nst' mttmv bGrain b d
                    case unalt edges of
                       []   -> return $! failHardNoValidMove bGrain b pos
                       ev:_ -> do
@@ -753,7 +756,7 @@ pvInnerLoop :: Int 	-- current beta
             -> Move	-- move to search
             -> Search NodeState
 pvInnerLoop b d zw prune nst e = timeToAbort nst $
-    if prune && (zw || movno nst > 1) && canPruneMove (cpos nst) e
+    if (zw || movno nst > 1) && pruneMove
        then return $! nst { movno = movno nst + 1, prnno = prnno nst + 1 }
        else do
            !exd <- lift $ doMove e	-- do the move
@@ -778,7 +781,10 @@ pvInnerLoop b d zw prune nst e = timeToAbort nst $
                   let s' = addToPath e s
                   checkFunc b d e s' nst1
               else return nst
-    where extenFunc | zw        = pvInnerLoopExtenZ
+    where -- in check prune can be lazy (see pvZeroW): ask it last
+          pruneMove | tacticalPos (cpos nst) = canPruneMove (cpos nst) e && prune
+                    | otherwise              = prune && canPruneMove (cpos nst) e
+          extenFunc | zw        = pvInnerLoopExtenZ
                     | otherwise = pvInnerLoopExten
           checkFunc | zw        = checkFailOrPVLoopZ
                     | otherwise = checkFailOrPVLoop
