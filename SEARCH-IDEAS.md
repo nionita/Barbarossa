@@ -25,7 +25,8 @@ experience: negative history and squared bonuses lost Elo each time.
   the folds of `pieceSide` as own functions, exact, +1.0% nodes/s; `ppfold` 72847a5, merged
   2026-12-13: `perPassedPawn` branchless, exact, +0.7%; `kpfold`, merged 2026-12-13:
   `kingPawnsBonus` without lists, the pawn shelter with 4 distances, exact, +4.4%; `pawnh`,
-  merged 2026-12-13: a pawn hash for the pawn-only terms, exact, +1.0 .. +1.2%; `PROFILING.md`). Perf reference 8945795 nodes (tests.fen, depth 10, deterministic perf build; 9248557 before `mcj5c`, 9859234 before `mcysf`,
+  merged 2026-12-13: a pawn hash for the pawn-only terms, exact, +1.0 .. +1.2%; search `evalfrc`, merged 2026-12-14:
+  the futility flag lazy in check (zero window), 3.1% of the evals fewer, exact, +0.5 .. +0.6%; `PROFILING.md`). Perf reference 8945795 nodes (tests.fen, depth 10, deterministic perf build; 9248557 before `mcj5c`, 9859234 before `mcysf`,
   10251160 before R). Strength: about 2730 CCRL Blitz (S77) before R.
   Frozen match base: `r100c` (= `r100b` + R; no base with `mcysf`, `chksm`, `j5` yet: the next base, on the user's
   request); `r100b` stays for runs started against it (`lmrkp`).
