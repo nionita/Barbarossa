@@ -403,6 +403,10 @@ lazy flag). Not done: the futility flag of PV nodes (at most 0.4% of the evals) 
 Bench on MEMO, 20 pairs against `pawnhp` (the code of rel100 at adbdf2e). Rule before the run: the top quarter and the
 exe medians both +0.5% or more: a candidate for rel100 (exact, small change); otherwise rejected. Expectation: +0.7%
 (+0.3 .. +1%).
+Result (2026-12-14, 20 pairs, a quiet run after the end of a GPU training on MEMO): 18 of 20 pairs faster (pair
+median 1.0044, 0.9861 .. 1.0323); per exe top quarter **+0.6%** (1.0062), medians **+0.5%** (1.0049), max +0.6%.
+Expectation +0.7% (+0.3 .. +1%): right, at its lower half. By the rule as written the medians miss by 0.01 points; the
+gain is real and about +0.5%, the change small (one file, a few lines): the decision is the user's.
 
 ## Candidates, not tested
 
