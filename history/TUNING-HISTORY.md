@@ -1594,6 +1594,32 @@ valleys problem); piece value constants with variant builds (done differently: m
     the nine terms together are worth it, although each alone was within the noise of the fit and the drop sweep (80).
     Simplification closed; any later removal only one term at a time, each with its own match.
 
+82. Family A of `Eval/KING-THREAT-DESIGN.md`, king defence (`kdef`, 2026-12-16 .. 17; the user's go after the design;
+    plan, expectation and rule in the register before the fits; BarbarossaTuning `pstmc` 82db56a, `hv_feat.py --set
+    kdef`, the kingSafe column recomputed on 132,000 rows with 0 differences; `results/mcy/kdef.txt`, fits in
+    `C:\Learn\Tune\mcy-data\pst\kdef`). Screen as 79: one form free from 0, HCE and PST fixed, Texel + lam x move
+    choice (Stockfish's move), the old 151k roots, lam 1 (0.3 control). Forms: A1 attacked zone squares defended by
+    pieces / by nothing (with and without the attacker's queen); A2 the kingSafe value split by the defending pieces 0,
+    1, 2, 3+ (`ewKingSafe` at 0); A3 the same by defenders + pieces in reach, and the reach count; A4 own minors on the
+    own king zone (`ewKingProtB/N` at 0; A4add beside them); A5 the kingSafe table for an attacker without a queen. The
+    forms on the kingSafe scale (compiled weight 1) first stayed at the compiled value: the fit judged held out with
+    weights rounded to whole units; `mcy_fit.py --fine` rounds them to 1/16 (an engine form `(w * kingSafe) / 16`), and
+    A0, `ewKingSafe` alone at that scale, is the baseline of A2 / A3. Held out at lam 1 (Texel test, t1 / t3, %): A1
+    -0.04, +0.00 / -0.06; A2 +0.00, -0.07 / -0.08; A3 +0.00, -0.02 / -0.05; A4 +0.29, +0.40 / +0.30 (the distance sum
+    is better than the zone defence); A4add 0.00, 0.00 / -0.02; A5 -0.01, -0.01 / -0.02; A0 +0.01, -0.05 / -0.05. On all
+    604k roots: A2 +0.00, -0.06 / -0.07, A0 +0.01, -0.02 / -0.02. A2's weights (mid / end, 604k): 0 defenders 1.34 /
+    -0.22, 1: 1.36 / -0.34, 2: 1.17 / -0.30, 3+: 0.99 / -0.25 (151k the same within 0.04): the attack counts about a
+    quarter less with 2 or 3+ defenders, and kingSafe gets a negative end game weight (A0 alone 1.04 / -0.15, compiled
+    1 / 0). Y3 (new, `mcy_y3.py`: mean |Barbarossa's leaf gap - Stockfish's static leaf gap| on the far-down roots of
+    the Stockfish split): compiled 376.7 cp on the 301 roots of the same material, every form within -0.9% (A3 -0.9, A2
+    -0.8, A0 -0.4), the 1,438 within -0.3%, the control within +-0.4%. Expectation: A2 -0.03 .. -0.12 right (-0.07 /
+    -0.08), its buckets falling with the defenders right in direction, 3+ at most 0.6 of 0 wrong (0.74); A1 and A5 in
+    range, A4 wrong (worse); Y3 5 .. 15% for A2, A3 wrong (under 1%). By the rule A2 passes Y2 (t1, t3 each -0.05 or
+    better, on 151k and on 604k roots), all forms fail Y3. Reading: A2 is a real but small signal, about half of it
+    the split by defenders (A2 against A0: -0.04 / -0.05), the smallest pass of the move-choice screens (77's sets
+    -0.11 .. -0.32, `chks` -0.89 for +11.6 Elo at 10k); the 377 cp the static eval misses on the same-material roots is
+    not king defence. Family A stays open (A2 the candidate; Y4 and the judgement forms not done).
+
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
 computed from all pieces at every eval: slow), `SelfPlay --data`.

@@ -383,7 +383,8 @@ features in the HCE (S14). NNUE: not on the list (user).
 2026-12-16, design before implementation (user): king defence, attacks with x-rays, multiple threats, and the same
 signals in pruning, from the move-choice review against Stockfish's static eval of the leaves:
 `Eval/KING-THREAT-DESIGN.md` (families A .. D with several forms each, yardsticks Y1 .. Y6, a family closed only when
-all its forms failed on all yardsticks including a match). Status: family A screening.
+all its forms failed on all yardsticks including a match). Status: family A screened (TUNING-HISTORY 82): A2 passes
+Y2, small; family A open.
 Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
 the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
 the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the
@@ -401,6 +402,11 @@ under 5%. A form passing Y2 at all: about 25% (45 and 79 found nothing at the ki
 form passes Y2 with t1 and t3 each -0.05 or better (Texel test not worse than +0.3%), Y3 with the 301 error 10% or more
 smaller and the control not worse than +2%; a pass on either goes on (604k roots, then Haskell with a switch, 10k
 match); no pass leaves family A open for Y4 (the pruning census) and the judgement forms, not closed.
+Result (2026-12-17, TUNING-HISTORY 82): A2 passes Y2 on 151k and 604k roots (t1 / t3 -0.06 / -0.07, Texel test
+0.00; the split alone against `ewKingSafe` refitted at the same 1/16 scale -0.04 / -0.05), buckets 1.34, 1.36, 1.17,
+0.99 mid, end -0.22 .. -0.34; A1, A3, A4, A5 fail Y2 (A4 worse, +0.3); every form fails Y3 (under 1% on the 301).
+Expectation for A2 right, Y3 wrong. Next by the rule: A2 in Haskell with a switch and a 10k match; small for one
+(the weakest set of 77 was twice as large), decision with the user.
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the
