@@ -1587,6 +1587,12 @@ valleys problem); piece value constants with variant builds (done differently: m
     refit (a fixed-node match of 34b22e7 with the old weights would split them). Lessons: a drop is judged by a match,
     not by the fit's yardsticks; small held-out differences of a refit over many weights do not bound the Elo. Rejected;
     branch `simp9` kept (cited here).
+    Split (2026-12-16, SelfPlay of the `r100d` code at 10k nodes on mini, 4800 games each, openings 0-2399, against the
+    compiled weights): R0 the nine at 0 with the old weights (= 34b22e7) **-10.9 +- 8.2**, R1 the refit (= b51cfa3)
+    **-14.1 +- 8.3** (as the SPRT with its speed: the speed bought little). Prediction R0 -8 +- 6, R1 -17 +- 6: both
+    right. Reading: the removal itself costs about 11 Elo, the refit adds at most a few (R1 - R0 -3, within the noise):
+    the nine terms together are worth it, although each alone was within the noise of the fit and the drop sweep (80).
+    Simplification closed; any later removal only one term at a time, each with its own match.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

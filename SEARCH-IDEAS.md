@@ -983,6 +983,8 @@ and R1 = the refit with the nine at 0 (`simp9-with-zeros.cfg`, equal to b51cfa3)
 pairs, openings 0-2399, the same for both). Expected from the SPRT: R1 about -17. Prediction: R0 -8 +- 6, R1 -17 +- 6
 (the removal and the refit share the loss). Reading: R0 within -4 and R1 clearly below: the refit lost (a removal
 without a refit could be tried for speed); R0 near R1: the terms themselves are worth it, simplification closed.
+Result (mini, 2026-12-16): R0 -10.9 +- 8.2, R1 -14.1 +- 8.3: prediction right; R0 near R1: the terms carry about 11 Elo
+together, simplification closed (finding 81).
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
