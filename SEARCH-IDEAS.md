@@ -384,7 +384,7 @@ features in the HCE (S14). NNUE: not on the list (user).
 signals in pruning, from the move-choice review against Stockfish's static eval of the leaves:
 `Eval/KING-THREAT-DESIGN.md` (families A .. D with several forms each, yardsticks Y1 .. Y6, a family closed only when
 all its forms failed on all yardsticks including a match). Status: family A screened (TUNING-HISTORY 82): A2 passes
-Y2, small; family A open.
+Y2, small, in the engine (`kdefa2`); family B screening.
 Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
 the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
 the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the
@@ -406,7 +406,21 @@ Result (2026-12-17, TUNING-HISTORY 82): A2 passes Y2 on 151k and 604k roots (t1 
 0.00; the split alone against `ewKingSafe` refitted at the same 1/16 scale -0.04 / -0.05), buckets 1.34, 1.36, 1.17,
 0.99 mid, end -0.22 .. -0.34; A1, A3, A4, A5 fail Y2 (A4 worse, +0.3); every form fails Y3 (under 1% on the 301).
 Expectation for A2 right, Y3 wrong. Next by the rule: A2 in Haskell with a switch and a 10k match; small for one
-(the weakest set of 77 was twice as large), decision with the user.
+(the weakest set of 77 was twice as large), decision with the user: implement A2 now (user, 2026-12-17; branch
+`kdefa2`, feature session), 10k match when it is checked.
+Family B, attacks and x-rays (`katk`, the user's go 2026-12-17; `hv_feat.py --set katk`, 52 columns, checked by hand
+on constructed positions). Columns per attacking side, mover's attacks and the other's apart (B4): B1p (attacker,
+target) pairs by target type; B1v the attacked values by attacker type; B1s B1v as mover minus other (B4's control);
+B2 enemy king zone squares attacked by 1, 2, 3+ own pieces; B3 x-rays of bishops, rooks, queens through one blocker,
+own (discovered) or enemy (pin, skewer), pawns only own pawns that can push on a diagonal or rank, to the king zone,
+the king, and pieces worth more than the slider; B3a the same through any blocker. Screen as family A (82): one form
+free from 0, the rest fixed, lam 1 (0.3 control), old 151k roots, Y2 and Y3; Ball = B1p + B1v + B2 + B3 together.
+Expectation (held out t1 / t3, %, before the fits): B1p -0.02 .. -0.10, B1v -0.03 .. -0.12, B1s 0.02 or more
+weaker than B1v, B2 0 .. -0.06 (`katt` failed in 77), B3 -0.02 .. -0.10, B3a not better than B3, Ball -0.05 ..
+-0.20; Texel test within +-0.1; overlap with j5 (threats, pins, forks) keeps them small. Y3 under 3% for every form.
+A single form passing Y2: about 45%; Y3: about 10%. Rule as family A: Y2 pass t1 and t3 each -0.05 or better (Texel
+test not worse than +0.3%), Y3 the 301 error 10%+ smaller (control within +2%); a pass goes to the 604k roots, then
+decision with the user; no pass leaves B open for Y4.
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the
