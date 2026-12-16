@@ -1572,6 +1572,21 @@ valleys problem); piece value constants with variant builds (done differently: m
     the one term the move choice and the Texel loss pull apart (the teacher wants the pawn advance that the results
     penalize, as the Stockfish shift of 75 did); its signal is small (about a tenth of what won at 10k). The eight
     cheap terms can be dropped one at a time, not together; little speed to gain (the pawn terms are in the pawn hash).
+81. Simplification `simp9` (2026-12-14 .. 16; the user's decision after 80: remove the nine small terms for speed;
+    plan, expectation and rule in the register before the fits). `ewAdvPawn5`, `ewAdvPawn6`, `ewEnpAttacked`,
+    `ewRookKingRank`, `ewPawnBlockP`, `ewKingThreat`, `ewBackPOpen`, `ewBishopPawns`, `ewWeakSq` and the code only they
+    need removed (branch `simp9` 34b22e7, 77 weights to 68, exact against rel100 with the nine at 0), the other HCE
+    weights refitted at lam 1 on the 604k roots (b51cfa3; against the compiled eval Texel test +0.09, bsw Texel -0.71,
+    sf -0.02, t1 +0.05, t3 -0.18; the nine at 0 without a refit +0.38, -0.13, -0.03, +0.04, -0.16). Speed on MEMO +3.2%
+    nodes/s (top quarter; medians +3.3%, 20 of 20 pairs). SPRT [-3, 2] at 10+0.1 against the frozen base `r100d` (same
+    rel100 code with the nine terms): H0 after 2894 games, -14.1 +- 9.4 Elo (nElo -19.0), LOS 0.2%. Expectation: fit
+    and speed right, net 0 +- 4 wrong by about 15 Elo, prediction +1 wrong. Reading: with +3 Elo of speed the eval lost
+    about 17 Elo at 10+0.1, while every yardstick of the fit (t1, t3, sf, both Texel losses) said within 0.2%: the
+    held-out losses do not see what the nine terms (or the refit's large shift of the other weights, bsw Texel -0.71)
+    do in play; one at a time each was within the noise (80), together they are not. Not separated: removal against
+    refit (a fixed-node match of 34b22e7 with the old weights would split them). Lessons: a drop is judged by a match,
+    not by the fit's yardsticks; small held-out differences of a refit over many weights do not bound the Elo. Rejected;
+    branch `simp9` kept (cited here).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

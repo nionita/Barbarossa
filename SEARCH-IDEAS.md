@@ -974,6 +974,8 @@ the rule passed. Expectations: the fit right (t1 +0.05; t3 and the Texel test be
 in +2 .. +4). Next: frozen base `r100d` and the SPRT [-3, 2] at 10+0.1 on MEMO.
 Prediction (before the SPRT `simp9-r100d-tc10`, [-3, 2], 10+0.1, hash 16, MEMO): +1 Elo (quality about -2 at fixed
 nodes, speed +3.2% about +3); H1 with about 60%, a long run likely (the true value near the middle of the bounds).
+Result (MEMO 2026-12-16): H0 after 2894 games, -14.1 +- 9.4 Elo, LOS 0.2%: prediction wrong by 15 Elo. Rejected (finding
+81); the removal and the refit not separated (a fixed-node match of 34b22e7 with the old weights would).
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable

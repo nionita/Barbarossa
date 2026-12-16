@@ -203,6 +203,8 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
   (79): no set gains held out (t1 +0.04 .. +0.10 at lam 1), only the Texel loss on the Stockfish games again. Closed.
 - 2026-12-14: the drop sweep with the move choice (80): `ewAdvPawn5` the only term the move choice would drop (t3 -0.18,
   t1 -0.06 at the edge, Texel test +0.18); eight small terms removable one at a time, not together. No match yet.
+- 2026-12-16: `simp9` (81), the nine small terms removed and the rest refitted: +3.2% nodes/s, yardsticks within
+  0.2%, but -14.1 +- 9.4 Elo at 10+0.1 (H0, [-3, 2]): the fit's held-out losses do not bound the Elo of a drop. Rejected.
 - Search: the futility margins (`epFutil1 .. 6`, 24 << (d-1)) are a local optimum, all 5 tested directions
   lose (35).
 
