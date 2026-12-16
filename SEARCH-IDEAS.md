@@ -383,7 +383,24 @@ features in the HCE (S14). NNUE: not on the list (user).
 2026-12-16, design before implementation (user): king defence, attacks with x-rays, multiple threats, and the same
 signals in pruning, from the move-choice review against Stockfish's static eval of the leaves:
 `Eval/KING-THREAT-DESIGN.md` (families A .. D with several forms each, yardsticks Y1 .. Y6, a family closed only when
-all its forms failed on all yardsticks including a match). Status: designed, nothing tested.
+all its forms failed on all yardsticks including a match). Status: family A screening.
+Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
+the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
+the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the
+number of defending pieces 0 .. 3+ (`ewKingSafe` at 0); A3 the same by defenders + pieces that reach the zone in one
+move, and their count; A4 own minors touching the own king zone (`ewKingProtB/N` at 0); A5 the kingSafe table for an
+attacker without queen. Screen as `ksmc` (79): one form free from 0 at a time, the rest of the eval fixed, Texel + lam
+x move choice (Stockfish teacher), lam 1 (0.3 control), old 151k roots; Y3 new: on the far-down roots of
+`mcy_sfleaf.py`, the mean |Barbarossa's leaf gap - Stockfish's static leaf gap| (clipped at 600) with the fitted form
+against the compiled eval, on the 1,438 roots where Stockfish's static eval prefers the teacher's leaf, its 301 of the
+same material, and the 2,996 control roots. Expectation (before the fits; held out bsw t1 / t3 against the compiled
+eval, %): A1 -0.02 .. -0.08; A2 -0.03 .. -0.12, the bucket weights falling with the defenders (3+ at most 0.6 of 0);
+A3 as A2 or a little better, the reach count against the attack; A4 -0.01 .. -0.05, weights positive; A5 0 .. -0.05;
+the Texel test within +-0.1. Y3: A2, A3 shrink the error on the 301 by 5 .. 15%, the control within +-2%, the others
+under 5%. A form passing Y2 at all: about 25% (45 and 79 found nothing at the king); Y3 for A2 or A3 about 40%. Rule: a
+form passes Y2 with t1 and t3 each -0.05 or better (Texel test not worse than +0.3%), Y3 with the 301 error 10% or more
+smaller and the control not worse than +2%; a pass on either goes on (604k roots, then Haskell with a switch, 10k
+match); no pass leaves family A open for Y4 (the pruning census) and the judgement forms, not closed.
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the
