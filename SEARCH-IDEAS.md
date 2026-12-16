@@ -380,6 +380,10 @@ work before a release.
 Reviews from reading the code (2026-11-14): `Eval/EVAL-REVIEW-EXISTING.md` (king attack, passed pawns),
 `Eval/EVAL-REVIEW-MISSING.md` (safe checks, pawn shelter and storm), `Eval/FORK-TERMS.md`, `Eval/TUNING-REVIEW.md`. Threat
 features in the HCE (S14). NNUE: not on the list (user).
+2026-12-16, design before implementation (user): king defence, attacks with x-rays, multiple threats, and the same
+signals in pruning, from the move-choice review against Stockfish's static eval of the leaves:
+`Eval/KING-THREAT-DESIGN.md` (families A .. D with several forms each, yardsticks Y1 .. Y6, a family closed only when
+all its forms failed on all yardsticks including a match). Status: designed, nothing tested.
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the
