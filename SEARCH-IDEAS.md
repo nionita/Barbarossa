@@ -347,6 +347,22 @@ in cp. Perf nodes 9439687 (+5.5% against 8945795: in the expected +3 .. +10%), p
 Prediction (before the SPRT `grain1-r100d-tc10`, [0, 5], 10+0.1, hash 16, MEMO): +1 Elo, H0 with about 65%.
 Result: H0 after 4852 games, -5.1 +- 7.0 (S96): the grain stays 4.
 
+### QS delta cut at a possible promotion (`qsdpromo`; status: running, SPRT)
+2026-12-16, from the move-choice review (QS leaves with an unpromoted free pawn on the 7th): the delta cut of the QS
+(`qsDelta`) cut before move generation when the mover is more than a bishop behind alpha and no enemy queen is
+attacked, also when the mover can promote (the TODO there). Form P1 (branch `qsdpromo`, a326907 on rel100 c86d6be,
+`epQsdPro` = 1 by default, 0 = the old rule): no cut in the middle branch (deficit bishop .. queen) when the mover has
+a pawn on its 7th with the square ahead free or a pawn capture onto the 8th; deficits over a queen still cut.
+Checks: perft right; perf nodes 8978611 (+0.37% against 8945795; with `epQsdPro = 0` 8945795); census at depth 10:
+1809 of 357067 old cuts blocked (0.51%); speed per node about +0.1% (noise).
+Prediction (before the 10k match): +1 +- 8.5, not measurable; rule: below -10 rejected in this form, otherwise a
+non-regression SPRT [-5, 0] at 10+0.1 against the parent. Result at 10k nodes (mini, normal flavour, vs `epQsdPro = 0`,
+2 x 2000 games, openings 0-1999): +0.7 +- 12.7 and +0.0 +- 12.6, together +0.3 +- 9: as predicted.
+Prediction (before the SPRT `qsdpromo-r100d-tc10`, [-5, 0], 10+0.1, hash 16, MEMO; `r100d` is the same engine with
+the old rule): +0.5 Elo, H1 with about 85%. Rule: H1 adopted (merge into rel100, compiled default 1; a bug fix, no 60+1
+run); H0 look at the cost (extra QS nodes in promotion endings) before another form.
+Review when: the delta margins change, or the QS gets quiet checks or pushes to the 7th.
+
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
 A match needs the tables on every match machine.
