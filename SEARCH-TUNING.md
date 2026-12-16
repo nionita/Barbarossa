@@ -335,3 +335,12 @@ growing).
 Reading: a stability bias at the root, if any, is below 3 Elo at 10+0.1; the root overflow of the history stays as it
 is (S29). Closed.
 Results in `C:\Learn\Data\results\memo\hrootw-h3-r100c-tc10`.
+
+**S96.** Score grain 1 cp, `grain1` at 10+0.1 (2026-12-15/16): no rounding of the static eval (was 4 cp), zero windows
+of 1, the null move trigger (-60) and improved margin (8) kept in cp, its window one grain (fail hard: the result reaches
+`nmb` only so). Branch `grain1` cc9e77c on rel100 cf63ee3; perf nodes 9439687 (+5.5%, expected +3 .. +10%). SPRT [0, 5]
+against the frozen base `r100d` on MEMO, hash 16, openings 142981-152980: H0 after 4852 games, **-5.1 +- 7.0** (nElo
+-7.1), LOS 7.7%, 10.8 h. Prediction +1, H0 about 65%: H0 right, the value a little low. No timeouts, no crash.
+Reading: the finer score does not pay for the 5.5% larger tree (fewer ties at a bound, more re-searches); the grain of
+4 stays. A grain 2 was the follow-up only for a run near 0 with a positive trend: not given. Closed.
+Results in `C:\Learn\Data\results\memo\grain1-r100d-tc10`.

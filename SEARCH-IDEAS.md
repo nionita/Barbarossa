@@ -329,7 +329,7 @@ see whether the search ignored its hard limit or stalled; reproduce only if it g
 2026-12-02 MEMO `sp-odds-b` (`r100b` against `r100b-t2`, 5000 games at 10+0.1 / 20+0.2): no time loss at all
 (`sp-odds-a` with `r100a`: 51), also no overrun in a normal position.
 
-### Score grain 1 cp (`grain1`; status: running)
+### Score grain 1 cp (`grain1`; status: closed, H0: S96; branch kept)
 2026-12-15 (the user: no rounding of the eval score, a second match next to `simp9`). Now the static eval is rounded to
 4 cp (`granCoarse` in `Eval/Core.hs`) and the search moves by the same grain (`scoreGrain` in `Search/Core.hs`): the
 zero windows (a, a + 4) and (b - 4, b), the QS window test, and the null move margins, counted in grain units (trigger
@@ -345,6 +345,7 @@ Build (branch `grain1`, cc9e77c on rel100 cf63ee3): the null move window must st
 result reaches `nmb` only when `nmb - nma` is the window), so `nulMargin` stays 1 grain; trigger -60 and improved margin 8
 in cp. Perf nodes 9439687 (+5.5% against 8945795: in the expected +3 .. +10%), perft right, no warnings, smoke clean.
 Prediction (before the SPRT `grain1-r100d-tc10`, [0, 5], 10+0.1, hash 16, MEMO): +1 Elo, H0 with about 65%.
+Result: H0 after 4852 games, -5.1 +- 7.0 (S96): the grain stays 4.
 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
