@@ -977,6 +977,12 @@ Prediction (before the SPRT `simp9-r100d-tc10`, [-3, 2], 10+0.1, hash 16, MEMO):
 nodes, speed +3.2% about +3); H1 with about 60%, a long run likely (the true value near the middle of the bounds).
 Result (MEMO 2026-12-16): H0 after 2894 games, -14.1 +- 9.4 Elo, LOS 0.2%: prediction wrong by 15 Elo. Rejected (finding
 81); the removal and the refit not separated (a fixed-node match of 34b22e7 with the old weights would).
+Split (2026-12-16, the user's go): which part lost? SelfPlay of the `r100d` code at 10k nodes on mini (speed out),
+against the compiled weights: R0 = the nine at 0 (`zero9.cfg`, equal to 34b22e7 with the old weights by the export)
+and R1 = the refit with the nine at 0 (`simp9-with-zeros.cfg`, equal to b51cfa3); 4800 games each (2 shards x 1200
+pairs, openings 0-2399, the same for both). Expected from the SPRT: R1 about -17. Prediction: R0 -8 +- 6, R1 -17 +- 6
+(the removal and the refit share the loss). Reading: R0 within -4 and R1 clearly below: the refit lost (a removal
+without a refit could be tried for speed); R0 near R1: the terms themselves are worth it, simplification closed.
 
 ### Off-policy positions with own search labels (status: closed 2026-12-10, finding 71: no gain)
 2026-12-10 (user: off-policy learning in RL terms, how does it apply here). Importance sampling is not usable
