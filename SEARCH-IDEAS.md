@@ -443,6 +443,16 @@ thinned set is refitted and must stay within +0.05 of Ball on t1 and t3, else th
 Result (2026-12-17, TUNING-HISTORY 83): bxE, baPQ, baVK cost nothing and go; the thinned set (30 columns) -0.66 /
 -0.80 (Ball -0.67 / -0.83), passes. B1v and B2 cost more than expected (+0.05 .. +0.16), bxH more than bxK. Next:
 the thinned set in Haskell, 10k match, decision with the user.
+In the engine (2026-12-17): local branch `katkb` (identity 54df1b3, term 76c799f, faster exact form 9614968), 30 terms
+`ewBa*`, `ewBz*`, `ewBx*` with the Bthin values. Checks: export equals the Python columns on 47,492 rows (0
+differences, linear), colour flip identical, perft right; perf nodes with the new weights 0 8,945,795 (= rel100),
+compiled 9,092,886. Speed -15 .. -17% nodes/s (x-rays about 5 points, target counts 3.5, the rest attack loops and
+zone counts); not optimised (exploring). Match: SelfPlay `katkb` with `katkb-s1.cfg` (compiled) against
+`katkb-off.cfg` (the 30 weights 0 = rel100's eval), 12,800 games at 10k nodes, openings 16000-22399, MEMO.
+**Prediction** +25 +- 12 (j5's -0.86 / -1.32 gave +50.8; Bthin has about 60% of it, with a larger share of the
+mover's next-move signal). Rule: above +15 the term is worth its speed: optimise (target under -8%), then an SPRT at
+10+0.1 [0, 5]; +5 .. +15 the speed decides against it until a cheaper form (drop the x-rays or counts); under +5
+family B as an eval term fails the match (it stays open for Y4, pruning); decision with the user.
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the
