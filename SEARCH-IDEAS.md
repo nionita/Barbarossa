@@ -79,7 +79,7 @@ experience: negative history and squared bonuses lost Elo each time.
 - Candidates for 1.0.0 (open): the safe checks in their one-feature form on top of the merged move-choice shift
   (`chksm`, +6.6 at 10k, +2.0 at 10+0.1, in rel100 with `mcj5c`, 76 c); the `j5` terms of 77 (`mcj5c`: +50.8 at 10k nodes, SPRT H1 at 10+0.1, +22.1;
   merged 2026-12-12; next faster (-18% now) and reduced); time management changes A, D, B; singular extensions; Syzygy; the trace probe for
-  lost games; LMR mate escape; speed (mutable search state; before the release).
+  lost games; LMR mate escape and slow-down at mates and draws (2026-12-17); speed (mutable search state; before the release).
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
 ## Methods
@@ -1164,6 +1164,20 @@ stays (S29); a stability bias at the root, if real, is below what an SPRT at 10+
 
 ### LMR: mate escape (status: open)
 Less or no LMR where alpha is a being-mated score. Measure on a mate-escape test set, then SPRT [-3, 2]. 0.9.0: "LMR: mate escape".
+
+### LMR: slow down at mates and draws that change the score (status: open, after the eval work)
+The user (2026-12-17): the adaptive LMR lowers its level only on wrong reductions (a reduced move failing high); a mate,
+a stalemate or a draw by repetition that changes the score is a second kind of surprise, often coming through
+unreduced moves or as a fail low, which the counter never sees: it also says the search should be more careful.
+Noise is the risk: terminals are common deep in the tree (repetitions in every shuffle line), so only those that matter
+count: the terminal value raises alpha or makes the cut where it is found, and differs clearly from the expectation
+(a draw where the eval is far from 0, any mate), weighted by depth like the re-search penalty (base^d). Forms, coarse to
+fine: (1) at the root, between drafts: the root score becomes or changes through a mate or a draw, the next draft
+starts at a lower level (overlaps "Score swings" below); (2) into the global counter like a wrong reduction (the
+proposal as stated; acts on the whole rest of the draft after one local event); (3) locally, less LMR in the subtree
+where alpha or beta is a mate or draw score (generalises "mate escape" above). Compare 2 against 1 and 3, not alone.
+Measure: the rate of each signal per 1000 nodes (must be rare), the mate-escape test set (time to solution), late-cut
+rates paired against the base; then SPRT at 10+0.1, decided at 60+1 on MEMO. Prediction before the first match.
 
 ### Score swings: more time and a broader next draft (status: open, for later)
 The user (2026-12-07): when the root score drops, the time management gives the next drafts more time in the hope of
