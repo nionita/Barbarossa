@@ -393,7 +393,7 @@ signals in pruning, from the move-choice review against Stockfish's static eval 
 `Eval/KING-THREAT-DESIGN.md` (families A .. D with several forms each, yardsticks Y1 .. Y6, a family closed only when
 all its forms failed on all yardsticks including a match). Status: family A screened (TUNING-HISTORY 82): A2 passes
 Y2, small, in the engine (`kdefa2`), 10k match +1.1 +- 5.0; family B screened (83):
-Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match +20.6 +- 5.1, speed -12.8% (MEMO, ee3976b), SPRT against `r100e` running (MEMO slot 1); family C (`cthr`) fits running.
+Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match +20.6 +- 5.1, speed -12.8% (MEMO, ee3976b), SPRT against `r100e` running (MEMO slot 1); family C (`cthr`) Call -0.21 / -0.24, passes Y2 (84).
 Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
 the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
 the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the
@@ -498,6 +498,9 @@ it): C1, C2, C3, Call, and Call with the six `ewThr*` weights at 0 (C replacing 
 -0.83), passing Y2 at about 60%; C1 the largest part, C2 and C3 small (under -0.05); Call without `ewThr*` within
 +0.05 of Call (C covers j5's threats). Then: Call passes, drop-one fits and the engine; fails, C closed on Y2 (Y3,
 Y4 still open).
+Result (2026-12-17, TUNING-HISTORY 84): Call **-0.21 / -0.24** (Texel test +0.03), C1 -0.09 / -0.12, C2 -0.06 /
+-0.07, C3 -0.10 / -0.10, Call without j5's threat weights -0.21 / -0.23. Expectation right in size, wrong in the
+parts (C3 as large as C1). All pass Y2. Next: drop-one thinning and a form without SEE, decision with the user.
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the

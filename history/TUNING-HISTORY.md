@@ -1665,6 +1665,27 @@ valleys problem); piece value constants with variant builds (done differently: m
     About 40% of j5's +50.8 for 60 .. 77% of its held-out gain: the yardstick orders them right, not in proportion. Next: a faster
     form (the speed cost would eat much of the gain at a time control), then an SPRT at 10+0.1.
 
+84. Family C of `Eval/KING-THREAT-DESIGN.md`, multiple threats (`cthr`, 2026-12-17; the user's go; plan and
+    expectation in the register before the fits; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`, 18 columns;
+    `results/mcy/cthr.txt`, fits in `C:\Learn\Tune\mcy-data\pst\cthr`). Columns per threatened side, the side to
+    move's pieces (M) and the other's (O), as j5's `ewThrMover*` / `ewThrOther*`: C1 the largest and second largest
+    exchange loss (SEE with x-rays behind the capturers, pins ignored) and the sum beyond the largest; C2 exactly 2 / 3+
+    pieces losing by SEE and exactly 2 / 3+ threatened by the engine's definition; C3 a piece losing by SEE while the
+    enemy has a safe check square, as a flag and as the loss. Checked: SEE on 8 constructed positions, the engine-rule
+    counts equal `ewThrMoverTwo` / `ewThrOtherTwo` on 3,000 benchmark rows. Fits as 83's final ones (one form free from
+    0, the rest of the eval fixed with j5's threat terms in it, Texel + 1 x move choice of Stockfish's move, all 604k
+    roots). Held out (Texel test, t1 / t3, %): C1 +0.03, -0.09 / -0.12; C2 +0.01, -0.06 / -0.07; C3 +0.01, -0.10 /
+    -0.10; Call (18 columns) +0.03, -0.21 / -0.24; Call with j5's six threat weights at 0 +0.02, -0.21 / -0.23 (C
+    replaces j5's threats at no loss). Largest weights (Call, mid / end cp): the side to move with a piece losing by
+    SEE while the enemy has a safe check -150 / -102, the other side in that state +148 / -60 (the check gains the
+    tempo); 3+ pieces losing for the side to move -102 / -197; C2's two counts work against each other (`cN2M` -96 /
+    -92, `cE2M` +94 / +112: nearly the same feature). Expectation: Call -0.10 .. -0.25 right (-0.21 / -0.24, a third of
+    B's Bthin), Y2 pass right, C1 the largest part wrong (C3 as large on t1, C1 on t3), C2 and C3 under -0.05 wrong
+    (-0.06 .. -0.10), Call without j5's threats within +0.05 right. By the rule every form passes Y2 (C2 barely).
+    Reading: the sizes add almost linearly (sum of the parts -0.25 / -0.29); the tempo of a safe check is a new
+    signal, SEE refines j5's values a little. Next (decision with the user): drop-one fits to thin Call, and a form
+    without SEE (the engine's threat definition only: cheaper in the engine).
+
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
 computed from all pieces at every eval: slow), `SelfPlay --data`.
