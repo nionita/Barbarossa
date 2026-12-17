@@ -434,6 +434,12 @@ Result (2026-12-17, TUNING-HISTORY 83): Ball -0.67 / -0.83 on t1 / t3 (604k root
 -0.39, B3 -0.21 / -0.26, B1v, B1s, B3a pass smaller, B2 fails; Y3 fails for all. Sizes far above the expectation
 (Ball predicted -0.05 .. -0.20); the discovered checks and attacks of the side to move carry B3. Next: thin Ball
 (drop-one, nested), then Haskell and a 10k match, decision with the user.
+Thinning (the user's go 2026-12-17): drop-one fits of Ball on the 604k roots, lam 1, each a refit without one group:
+the parts B1p, B1v, B2, B3, and inside them bxZ, bxK, bxH (x-ray targets), bxE (enemy blockers: pins, skewers),
+baPQ (attacks on queens, the suspected overlap with j5), baVK (king attacks by value). Expectation (loss of t1 / t3
+against Ball, %): B3 +0.15 .. +0.30, B1p +0.05 .. +0.15, B1v and B2 under +0.03 each (B1v overlaps B1p), bxK the
+largest inside B3, bxE and baPQ under +0.03. Rule: a group whose drop costs under +0.03 on both t1 and t3 goes; the
+thinned set is refitted and must stay within +0.05 of Ball on t1 and t3, else the cheapest drops come back one by one.
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the
