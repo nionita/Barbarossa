@@ -393,7 +393,7 @@ signals in pruning, from the move-choice review against Stockfish's static eval 
 `Eval/KING-THREAT-DESIGN.md` (families A .. D with several forms each, yardsticks Y1 .. Y6, a family closed only when
 all its forms failed on all yardsticks including a match). Status: family A screened (TUNING-HISTORY 82): A2 passes
 Y2, small, in the engine (`kdefa2`), 10k match +1.1 +- 5.0; family B screened (83):
-Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match +20.6 +- 5.1, speed -12.8% (MEMO, ee3976b), SPRT against `r100e` running (MEMO slot 1); family C (`cthr`) Call -0.21 / -0.24, passes Y2 (84).
+Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match +20.6 +- 5.1, speed -12.8% (MEMO, ee3976b), SPRT against `r100e` running (MEMO slot 1); family C (`cthr`) Call -0.21 / -0.24, passes Y2, thinned TN (14 columns, needs SEE) -0.20 / -0.23 (84).
 Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
 the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
 the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the
@@ -509,6 +509,12 @@ threatened piece, when the enemy has a safe check square; equal to j5's top valu
 C3 replaced by that form. **Expectation**: cN or cE goes (the two counts overlap), cSs and cCkV go, cS1, cS2 and cCk
 stay (+0.03 .. +0.08 each); Ce -0.10 .. -0.16 (most of C3's and C2's gain, none of C1's); the C3 replacement within
 +0.03 of Call (the flag carries C3, not SEE).
+Result (2026-12-18, TUNING-HISTORY 84): drop-one costs t1 / t3 cS1 +0.04 / +0.07, cS2 and cSs 0.00, cN +0.02 /
++0.02, cE +0.02 / +0.02, cCk +0.08 / +0.09, cCkV +0.04 / +0.03. Without cS2, cSs, cN -0.15 / -0.18 (fails, +0.06
+from Call); TN (cS1, cN, cE, cCk, cCkV, 14 columns) **-0.20 / -0.23**, passes. Ce -0.08 / -0.08, Call with C3 as cCe
+-0.18 / -0.21. Expectation partly right: cSs goes, cS1 and cCk stay; wrong: cS2 goes, cCkV stays, cN and cE are both
+needed (a contrast: the SEE count replaces j5's engine-rule count), Ce smaller. Next: TN in the engine (a SEE per
+attacked piece; speed), decision with the user.
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the

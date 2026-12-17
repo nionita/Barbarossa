@@ -1685,6 +1685,18 @@ valleys problem); piece value constants with variant builds (done differently: m
     Reading: the sizes add almost linearly (sum of the parts -0.25 / -0.29); the tempo of a safe check is a new
     signal, SEE refines j5's values a little. Next (decision with the user): drop-one fits to thin Call, and a form
     without SEE (the engine's threat definition only: cheaper in the engine).
+    Thinning (2026-12-18; plan and expectation in the register; `pstmc` 6433a61 adds `cCe`, `cCeV`, results bcbf514).
+    Drop-one costs against Call (t1 / t3): cS1 +0.04 / +0.07, cS2 and cSs 0.00, cN +0.02 / +0.02, cE +0.02 / +0.02, cCk
+    +0.08 / +0.09, cCkV +0.04 / +0.03. By the rule cS2, cSs, cN and cE could each go, but not together: without cS2,
+    cSs and cN (10 columns) -0.15 / -0.18, +0.06 from Call, over the +0.05 limit; with cN back (TN, 14 columns: cS1,
+    cN2, cN3, cE2, cE3, cCk, cCkV) -0.20 / -0.23, within +0.01 of Call. cN and cE work as a contrast (TN: cN2M -106 /
+    -108, cE2M +90 / +113, cN3O end +359, cE3O end -305): cE is j5's count, already in the eval, so the fit replaces
+    the engine's threat count by the count of pieces really lost by SEE. The form without SEE: Ce (cE2, cE3, cCe,
+    cCeV) -0.08 / -0.08; Call with C3 as cCe -0.18 / -0.21 (+0.03 from Call); the 10 columns with cCe -0.12 / -0.15.
+    Expectation: cS2 stays wrong (it goes), cSs goes right, one of cN / cE goes wrong (both needed together), cCkV goes
+    wrong (it stays), cS1 and cCk stay right; Ce -0.10 .. -0.16 wrong (-0.08); C3 by the cheap flag within +0.03
+    right (at the edge). Reading: SEE carries about two thirds of C; the form for the engine is TN, 14 columns, with a
+    SEE per attacked piece.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
