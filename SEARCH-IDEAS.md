@@ -1565,6 +1565,24 @@ User's ideas, 2026-12-03, not yet designed:
   depend on its history (not deterministic across positions); the measurement alone is the first step and
   answers how wrong the current margins are where the engine really prunes.
 
+### A learned search policy (status: idea, long term)
+The user (2026-12-17): NNUE unified the eval (learned from a loss over many positions), the search is still hand-made
+(reductions, extensions, pruning shaped by hand and tuned ad hoc). A small net could choose the action at a node or
+move (search at full depth, reduce by r, prune, cut), from the static eval, ply, remaining depth, move number, alpha
+and beta, trained by reinforcement in games against the previous search with the same eval. Comments (2026-12-17):
+- Inputs relative, not absolute: eval - alpha, beta - alpha, PV / non-PV, in check, depth; and per move, since
+  reductions and pruning are decisions per move: its index, capture, check, history and killer status.
+- Game results are far too sparse a signal for millions of decisions per game. Better supervised labels from the
+  search itself: would the full search of this move have changed the result (the reduced move that fails high, the
+  pruned move that would have raised alpha)? "Pruning that measures itself" (above) and the LMR re-searches give these
+  labels; the net learns P(the decision is wrong | features), a hand-set or matched mapping turns it into reductions
+  and margins. Games and SPRTs judge the mapping, not each decision.
+- The tree shifts with the policy: train in rounds on the new tree (on-policy, as the eval rounds of 0.8.0).
+- Cost: called at every node or move, it must be much cheaper than the eval; a tiny MLP or a lookup-friendly form.
+- First step: one table replaced (the LMR reduction as a learned function of more inputs, the adaptive level kept on
+  top), then the futility and RFP margins. The radical end point (all actions from one net) is what policy-guided
+  search (MCTS with a policy net) already is; the alpha-beta form stays the open part.
+
 ### Parked forms with a reopening condition
 | Idea | Form, result | Reopen when | 0.9.0 block |
 |---|---|---|---|
