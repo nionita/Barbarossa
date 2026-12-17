@@ -364,7 +364,8 @@ run); H0 look at the cost (extra QS nodes in promotion endings) before another f
 Before the merge (the user, 2026-12-17, after the SPRT): the rare case must cost more than one decision only when it
 occurs: `canPromote` first, `epQsdPro` removed (no state read on the delta cut's middle branch), one colour split in
 `canPromote`; checks: perf nodes 8978611 unchanged, paired speed.
-Result (2026-12-17, S97): SPRT H1 after 7256 games, +2.2 +- 5.5; prediction right. Next: the cheaper form, then the merge.
+Result (2026-12-17, S97): SPRT H1 after 7256 games, +2.2 +- 5.5; prediction right. Cheaper form committed (787c3c9: `canPromote`
+first, one colour split, `epQsdPro` removed; perf nodes 8978611, MEMO bench +0.14% nodes/s against a326907). Next: the merge.
 Review when: the delta margins change, or the QS gets quiet checks or pushes to the 7th.
 
 ### Syzygy tablebase probes (status: open)
