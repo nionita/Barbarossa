@@ -2,6 +2,7 @@
 # SelfPlay -P on a position file alternating between the two exes (A B, B A, A B, ...), prints nodes, time,
 # nodes/s and bytes allocated per node of every run, then the median ratio of the nodes/s (B / A) of the pairs
 # with min and max. Both exes must search the same tree (identical node counts), otherwise the ratio means nothing.
+# -CfgA / -CfgB give an exe a config (-c), e.g. a neutral config for a build with new eval terms.
 #
 # powershell -ExecutionPolicy Bypass -File speed_bench.ps1 -A SelfPlay-rel090p.exe -B SelfPlay-spdgp.exe `
 #     -Fens tests.fen -Depth 10 -Pairs 5
@@ -10,13 +11,16 @@ param(
     [Parameter(Mandatory = $true)][string]$B,
     [string]$Fens = "tests.fen",
     [int]$Depth = 10,
-    [int]$Pairs = 5
+    [int]$Pairs = 5,
+    [string]$CfgA = "",
+    [string]$CfgB = ""
 )
 
 $ErrorActionPreference = "Continue"
 
-function Invoke-Perf([string]$exe) {
-    $out = & $exe -P -i $Fens -d $Depth +RTS -s -RTS 2>&1 | ForEach-Object { "$_" } | Out-String
+function Invoke-Perf([string]$exe, [string]$cfg) {
+    $cargs = if ($cfg) { @("-c", $cfg) } else { @() }
+    $out = & $exe -P -i $Fens -d $Depth @cargs +RTS -s -RTS 2>&1 | ForEach-Object { "$_" } | Out-String
     $nodes = if ($out -match "Total nodes:\s+(\d+)") { [long]$Matches[1] } else { -1 }
     $ms    = if ($out -match "Total time \(ms\):\s+(\d+)") { [long]$Matches[1] } else { -1 }
     $alloc = if ($out -match "([\d,]+) bytes allocated in the heap") { [double]($Matches[1] -replace ",", "") } else { -1 }
@@ -40,8 +44,8 @@ $ratios = @()
 $nodesOk = $true
 for ($i = 1; $i -le $Pairs; $i++) {
     Write-Host "Pair $i"
-    if ($i % 2 -eq 1) { $ra = Invoke-Perf $A; $rb = Invoke-Perf $B }
-    else              { $rb = Invoke-Perf $B; $ra = Invoke-Perf $A }
+    if ($i % 2 -eq 1) { $ra = Invoke-Perf $A $CfgA; $rb = Invoke-Perf $B $CfgB }
+    else              { $rb = Invoke-Perf $B $CfgB; $ra = Invoke-Perf $A $CfgA }
     if ($ra.Nodes -ne $rb.Nodes) { $nodesOk = $false }
     $ratios += $rb.Nps / $ra.Nps
 }
