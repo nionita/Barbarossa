@@ -1619,6 +1619,10 @@ valleys problem); piece value constants with variant builds (done differently: m
     the split by defenders (A2 against A0: -0.04 / -0.05), the smallest pass of the move-choice screens (77's sets
     -0.11 .. -0.32, `chks` -0.89 for +11.6 Elo at 10k); the 377 cp the static eval misses on the same-material roots is
     not king defence. Family A stays open (A2 the candidate; Y4 and the judgement forms not done).
+    Match (2026-12-17): A2 in the engine (local branch `kdefa2` 3439790, `ewKingSafe` replaced by four buckets in
+    sixteenths, -1.6% nodes/s) with its fitted values against the buckets at rel100's value, 12,800 games at 10k nodes
+    on MEMO: +1.1 +- 5.0 (prediction +1 +- 5 right). As the small Y2 pass said: no measurable gain alone; A2 waits as a
+    part of the next combined eval candidate.
 
 83. Family B of `Eval/KING-THREAT-DESIGN.md`, attacks on pieces and on the king zone with x-rays (`katk`,
     2026-12-17; the user's go after 82; plan, expectation and rule in the register before the fits; BarbarossaTuning

@@ -384,8 +384,8 @@ features in the HCE (S14). NNUE: not on the list (user).
 signals in pruning, from the move-choice review against Stockfish's static eval of the leaves:
 `Eval/KING-THREAT-DESIGN.md` (families A .. D with several forms each, yardsticks Y1 .. Y6, a family closed only when
 all its forms failed on all yardsticks including a match). Status: family A screened (TUNING-HISTORY 82): A2 passes
-Y2, small, in the engine (`kdefa2`); family B screened (83):
-Ball passes Y2 large.
+Y2, small, in the engine (`kdefa2`), 10k match +1.1 +- 5.0; family B screened (83):
+Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match running.
 Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
 the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
 the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the
@@ -417,6 +417,8 @@ colour symmetry right. Match `kdefa2-s1-10k` on MEMO: SelfPlay `kdefa2` with `kd
 16000-22399 (as `chks-s1-10k`, `j5-s1-10k`). Prediction **+1 +- 5** (held out -0.06 / -0.07, the earlier wins gave
 10 .. 40 Elo per 1% of t1 / t3). Rule: above +5 an SPRT at 10+0.1 [0, 5]; otherwise A2 waits as a part of the next
 combined eval candidate (with family B), not closed.
+Result (2026-12-17, MEMO): **+1.1 +- 5.0** (12800 games, 50.2%, shards -5 .. +5), TUNING-HISTORY 82. Prediction right.
+By the rule no SPRT: A2 waits as a part of the next combined eval candidate, not closed (Y4 and the judgement forms open).
 Family B, attacks and x-rays (`katk`, the user's go 2026-12-17; `hv_feat.py --set katk`, 52 columns, checked by hand
 on constructed positions). Columns per attacking side, mover's attacks and the other's apart (B4): B1p (attacker,
 target) pairs by target type; B1v the attacked values by attacker type; B1s B1v as mover minus other (B4's control);
