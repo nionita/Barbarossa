@@ -409,6 +409,14 @@ Result (2026-12-17, TUNING-HISTORY 82): A2 passes Y2 on 151k and 604k roots (t1 
 Expectation for A2 right, Y3 wrong. Next by the rule: A2 in Haskell with a switch and a 10k match; small for one
 (the weakest set of 77 was twice as large), decision with the user: implement A2 now (user, 2026-12-17; branch
 `kdefa2`, feature session), 10k match when it is checked.
+A2 in the engine (`kdefa2` 3439790, 2026-12-17): `ewKingSafe` replaced by `ewKdKs0` .. `ewKdKs3` in sixteenths (mid 21,
+22, 19, 16; end -3, -5, -5, -4), the eval summed in 1/128 cp; checks: the buckets at 16 / 0 give rel100's perf nodes
+8945795, compiled 8742449, -1.6% nodes/s, export linear and equal to the Python columns (47,492 rows), perft and
+colour symmetry right. Match `kdefa2-s1-10k` on MEMO: SelfPlay `kdefa2` with `kdefa2-s1.cfg` (= compiled) against
+`kdefa2-off.cfg` (the buckets at 16 / 0 = rel100's eval), 4 shards x 1600 pairs = 12800 games at 10k nodes, openings
+16000-22399 (as `chks-s1-10k`, `j5-s1-10k`). Prediction **+1 +- 5** (held out -0.06 / -0.07, the earlier wins gave
+10 .. 40 Elo per 1% of t1 / t3). Rule: above +5 an SPRT at 10+0.1 [0, 5]; otherwise A2 waits as a part of the next
+combined eval candidate (with family B), not closed.
 Family B, attacks and x-rays (`katk`, the user's go 2026-12-17; `hv_feat.py --set katk`, 52 columns, checked by hand
 on constructed positions). Columns per attacking side, mover's attacks and the other's apart (B4): B1p (attacker,
 target) pairs by target type; B1v the attacked values by attacker type; B1s B1v as mover minus other (B4's control);
