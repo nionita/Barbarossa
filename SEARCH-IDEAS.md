@@ -501,6 +501,14 @@ Y4 still open).
 Result (2026-12-17, TUNING-HISTORY 84): Call **-0.21 / -0.24** (Texel test +0.03), C1 -0.09 / -0.12, C2 -0.06 /
 -0.07, C3 -0.10 / -0.10, Call without j5's threat weights -0.21 / -0.23. Expectation right in size, wrong in the
 parts (C3 as large as C1). All pass Y2. Next: drop-one thinning and a form without SEE, decision with the user.
+Thinning and a cheap form (2026-12-17, the user's go; plan before the fits): drop-one refits of Call (604k roots,
+lam 1), groups cS1, cS2, cSs, cN (2, 3+ by SEE), cE (2, 3+ by the engine's rule), cCk, cCkV; rule as 83: a group goes
+if dropping it costs under +0.03 on both t1 and t3, the thinned set must stay within +0.05 of Call. The form without
+SEE, Ce (8 columns): cE2, cE3 and C3 with the engine's threat rule (`cCe` flag, `cCeV` the value of the most valuable
+threatened piece, when the enemy has a safe check square; equal to j5's top value then on 3,000 rows); and Call with
+C3 replaced by that form. **Expectation**: cN or cE goes (the two counts overlap), cSs and cCkV go, cS1, cS2 and cCk
+stay (+0.03 .. +0.08 each); Ce -0.10 .. -0.16 (most of C3's and C2's gain, none of C1's); the C3 replacement within
++0.03 of Call (the flag carries C3, not SEE).
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the
