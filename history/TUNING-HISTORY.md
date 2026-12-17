@@ -1644,6 +1644,17 @@ valleys problem); piece value constants with variant builds (done differently: m
     all fail Y3. Reading: the largest move-choice signal since j5; what the leaf eval misses most is the next move of
     the side to move, discovered checks and attacks above all, and the count of attacked pieces. Next: drop-one and
     nested fits to thin Ball before Haskell (as 77), then a 10k match.
+    Thinning (2026-12-17, the user's go; plan and rule in the register before the fits): drop-one refits of Ball on
+    the 604k roots, lam 1, the cost of a dropped group as t1 / t3 against Ball (%): B1p +0.32 / +0.36, B3 +0.20 /
+    +0.24, B1v +0.08 / +0.16, B2 +0.07 / +0.05; inside them bxH +0.10 / +0.11, bxK +0.08 / +0.07, bxZ +0.02 / +0.05,
+    bxE (pins, skewers) +0.00 / +0.01, baPQ (pairs on queens) -0.00 / -0.01, baVK +0.00 / +0.00. By the rule bxE, baPQ
+    and baVK go (10 columns; baPQM's -255 was a collinear artefact). The thinned set (30 columns: B1p without queen
+    targets, B1v without king attackers, B2, B3 through own blockers only) refitted: Texel test +0.15, t1 / t3 -0.66 /
+    -0.80, within +0.01 / +0.02 of Ball: passes. Largest weights unchanged (bxKOM +466 / +296, bxHOM +279 / +64, bz3
+    +235 / -278 mid); the pair weights grow (baPNM +124, baPBM +160, baPRM +148, the other's -105 .. -183): B1p and B1v
+    share their signal. Expectation: B3 and B1p as the largest right (but B1p above B3), B1v and B2 under +0.03 wrong
+    (+0.05 .. +0.16), bxK the largest inside B3 wrong (bxH), bxE and baPQ right. Next: the thinned set in Haskell, a
+    10k match, decision with the user.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
