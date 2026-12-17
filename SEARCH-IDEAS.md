@@ -388,7 +388,7 @@ signals in pruning, from the move-choice review against Stockfish's static eval 
 `Eval/KING-THREAT-DESIGN.md` (families A .. D with several forms each, yardsticks Y1 .. Y6, a family closed only when
 all its forms failed on all yardsticks including a match). Status: family A screened (TUNING-HISTORY 82): A2 passes
 Y2, small, in the engine (`kdefa2`), 10k match +1.1 +- 5.0; family B screened (83):
-Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match running.
+Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match +20.6 +- 5.1, speed next.
 Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
 the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
 the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the
@@ -458,6 +458,9 @@ zone counts); not optimised (exploring). Match: SelfPlay `katkb` with `katkb-s1.
 mover's next-move signal). Rule: above +15 the term is worth its speed: optimise (target under -8%), then an SPRT at
 10+0.1 [0, 5]; +5 .. +15 the speed decides against it until a cheaper form (drop the x-rays or counts); under +5
 family B as an eval term fails the match (it stays open for Y4, pruning); decision with the user.
+Result (2026-12-18, MEMO): **+20.6 +- 5.1** (12800 games, 53.0%, shards +16 .. +26), TUNING-HISTORY 83. Prediction
++25 +- 12 right. By the rule: above +15, the term is worth its speed; next the speed (target under -8% nodes/s, the
+exact eval kept), then an SPRT at 10+0.1 [0, 5]; decision with the user.
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the

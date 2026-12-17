@@ -1659,6 +1659,11 @@ valleys problem); piece value constants with variant builds (done differently: m
     share their signal. Expectation: B3 and B1p as the largest right (but B1p above B3), B1v and B2 under +0.03 wrong
     (+0.05 .. +0.16), bxK the largest inside B3 wrong (bxH), bxE and baPQ right. Next: the thinned set in Haskell, a
     10k match, decision with the user.
+    Match (2026-12-18): the thinned set in the engine (local branch `katkb` 9614968, 30 terms `ewBa*`, `ewBz*`,
+    `ewBx*`, exact against the Python columns, -15 .. -17% nodes/s) with its fitted values against the 30 weights at 0
+    (rel100's eval), 12,800 games at 10k nodes on MEMO: +20.6 +- 5.1 (shards +16 .. +26; prediction +25 +- 12 right).
+    About 60% of j5's +50.8 for about 75% of its held-out gain: the move-choice yardstick ranks it again. Next: a faster
+    form (the speed cost would eat much of the gain at a time control), then an SPRT at 10+0.1.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
