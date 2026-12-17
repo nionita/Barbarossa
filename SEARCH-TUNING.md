@@ -344,3 +344,13 @@ against the frozen base `r100d` on MEMO, hash 16, openings 142981-152980: H0 aft
 Reading: the finer score does not pay for the 5.5% larger tree (fewer ties at a bound, more re-searches); the grain of
 4 stays. A grain 2 was the follow-up only for a run near 0 with a positive trend: not given. Closed.
 Results in `C:\Learn\Data\results\memo\grain1-r100d-tc10`.
+
+**S97.** QS delta cut at a possible promotion, `qsdpromo` at 10+0.1 (2026-12-16/17): no delta cut in the middle branch
+(deficit bishop .. queen) when the mover has a pawn on its 7th with the square ahead free or a capture onto the 8th.
+Branch `qsdpromo` a326907 on rel100 c86d6be; perf nodes 8978611 (+0.37%); 0.51% of the old cuts blocked; at 10k nodes
++0.3 +- 9. Non-regression SPRT [-5, 0] against the frozen base `r100d` on MEMO, hash 16, openings 152981-162980: H1
+after 7256 games, **+2.2 +- 5.5** (nElo +3.2, pentanomial 207 / 858 / 1469 / 870 / 224), LOS 78%, 16.1 h. Prediction
++0.5, H1 about 85%: right. No time losses or crashes reported in the summary.
+Reading: the bug fix (the TODO of the delta cut) costs nothing measurable and may help a little in promotion endings.
+Adopted by the rule (merge, compiled default; no 60+1 run): before the merge the cheaper form (register).
+Results in `C:\Learn\Data\results\memo\qsdpromo-r100d-tc10`.

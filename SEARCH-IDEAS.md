@@ -347,7 +347,7 @@ in cp. Perf nodes 9439687 (+5.5% against 8945795: in the expected +3 .. +10%), p
 Prediction (before the SPRT `grain1-r100d-tc10`, [0, 5], 10+0.1, hash 16, MEMO): +1 Elo, H0 with about 65%.
 Result: H0 after 4852 games, -5.1 +- 7.0 (S96): the grain stays 4.
 
-### QS delta cut at a possible promotion (`qsdpromo`; status: running, SPRT)
+### QS delta cut at a possible promotion (`qsdpromo`; status: H1, to merge)
 2026-12-16, from the move-choice review (QS leaves with an unpromoted free pawn on the 7th): the delta cut of the QS
 (`qsDelta`) cut before move generation when the mover is more than a bishop behind alpha and no enemy queen is
 attacked, also when the mover can promote (the TODO there). Form P1 (branch `qsdpromo`, a326907 on rel100 c86d6be,
@@ -364,6 +364,7 @@ run); H0 look at the cost (extra QS nodes in promotion endings) before another f
 Before the merge (the user, 2026-12-17, after the SPRT): the rare case must cost more than one decision only when it
 occurs: `canPromote` first, `epQsdPro` removed (no state read on the delta cut's middle branch), one colour split in
 `canPromote`; checks: perf nodes 8978611 unchanged, paired speed.
+Result (2026-12-17, S97): SPRT H1 after 7256 games, +2.2 +- 5.5; prediction right. Next: the cheaper form, then the merge.
 Review when: the delta margins change, or the QS gets quiet checks or pushes to the 7th.
 
 ### Syzygy tablebase probes (status: open)
