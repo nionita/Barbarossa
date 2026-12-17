@@ -1640,7 +1640,7 @@ valleys problem); piece value constants with variant builds (done differently: m
     every form within -0.8% on the 301 roots of the same material, Ball -2.4% on the 1,438, the control -2.0%.
     Expectation: B1p, B1v, B3 sizes wrong (twice the top of the ranges), Ball -0.05 .. -0.20 wrong (-0.67 / -0.82,
     near j5's -0.86 / -1.32 in 77), B1s weaker than B1v right on t1 only, B2 right, B3a not better than B3 right (the
-    pawn rule halves nothing: B3 twice B3a), Y3 under 3% right. By the rule B1p, B1v, B1s, B3, B3a and Ball pass Y2,
+    pawn rule matters: B3 gains twice as much), Y3 under 3% right. By the rule B1p, B1v, B1s, B3, B3a and Ball pass Y2,
     all fail Y3. Reading: the largest move-choice signal since j5; what the leaf eval misses most is the next move of
     the side to move, discovered checks and attacks above all, and the count of attacked pieces. Next: drop-one and
     nested fits to thin Ball before Haskell (as 77), then a 10k match.
