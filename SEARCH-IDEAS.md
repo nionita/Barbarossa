@@ -392,7 +392,7 @@ signals in pruning, from the move-choice review against Stockfish's static eval 
 `Eval/KING-THREAT-DESIGN.md` (families A .. D with several forms each, yardsticks Y1 .. Y6, a family closed only when
 all its forms failed on all yardsticks including a match). Status: family A screened (TUNING-HISTORY 82): A2 passes
 Y2, small, in the engine (`kdefa2`), 10k match +1.1 +- 5.0; family B screened (83):
-Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match +20.6 +- 5.1, speed -15.2% (MEMO), decision with the user.
+Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match +20.6 +- 5.1, speed -12.8% (MEMO, ee3976b), decision with the user.
 Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
 the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
 the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the
@@ -473,6 +473,11 @@ form only). The target -8% is not reached; the cost is the term's own computatio
 Rough estimate: -15% nodes/s about -14 Elo at 10+0.1, so +20.6 at 10k nodes nets about +5 timed. Left exact:
 per piece type attacked-once / attacked-twice sets beside the position's attack maps (`posLazy`), estimated -11%;
 decision with the user.
+Attack slices (2026-12-17): katkb ee3976b, `posLazy` keeps per side and piece type the squares attacked twice, katk
+reads its counts from them (loops only with 3+ pieces of a type); export identical to 48b4e90, perf nodes, colour
+flip, perft unchanged; with katk summed off the build searches rel100's tree (8,945,795). MEMO bench, 10 pairs each
+against rel100 ee48560: ee3976b **-12.8%** (0.872, min 0.852, max 0.957), 48b4e90 again -14.9%, slices without
+katk +1.3% (no cost). Estimate: about -12 Elo at 10+0.1, so the 10k gain +20.6 nets about +8 timed.
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the
