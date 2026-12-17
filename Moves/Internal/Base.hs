@@ -345,6 +345,9 @@ getRootMoveNumber = gets rootmn
 incrementRootMoveNumber :: Game ()
 incrementRootMoveNumber = modify $ \s -> s { rootmn = rootmn s + 1 }
 
+-- The delta cut of the QS: True when no capture (and no promotion) can bring the deficit a back.
+-- A promotion gains at least Q - P (more than a rook), so a side that can promote is not cut here
+-- (only up to a deficit of a queen, like the attacked queen)
 -- {-# INLINE qsDelta #-}
 qsDelta :: Int -> Game Bool
 qsDelta !a
@@ -353,13 +356,25 @@ qsDelta !a
     | otherwise = do
         p <- getPos
         let !ua = yo p .&. myAttacs p	-- under attack!
-        if ua .&. queens p /= 0	-- TODO: need to check also pawns on 7th!
+        if ua .&. queens p /= 0 || canPromote p
            then return False
            else if matPiece White Rook < a
                    then return True
                    else if ua .&. rooks p /= 0
                            then return False
                            else return True
+
+-- The side to move can promote: a pawn on its 7th with the square ahead free, or a capture onto the 8th
+-- (almost always decided by the first test: no pawn on the 7th)
+{-# INLINE canPromote #-}
+canPromote :: MyPos -> Bool
+canPromote !p
+    | moving p == White
+    = let !p7 = pawns p .&. me p .&. row7
+      in p7 /= 0 && ((p7 `unsafeShiftL` 8) .&. complement (occup p) /= 0 || myPAttacs p .&. yo p .&. row8 /= 0)
+    | otherwise
+    = let !p7 = pawns p .&. me p .&. row2
+      in p7 /= 0 && ((p7 `unsafeShiftR` 8) .&. complement (occup p) /= 0 || myPAttacs p .&. yo p .&. row1 /= 0)
 
 {-# INLINE ttRead #-}
 ttRead :: Game (Int, Int, Int, Move, Int64)
