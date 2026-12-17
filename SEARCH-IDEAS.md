@@ -138,6 +138,7 @@ Names `r<version><letters>`: `r100a`, `r100b`, ... for 1.0.0; the newest base is
 | `r100b` | `rel100` 9cf06a0 | d776e97 | `r100a` + `tlow` (low-clock regime 2 s .. 16 increments), `currm` (currmove after 1 s), `bmrace` (no lost bestmove on forced moves); same search and eval | 10251160 |
 | `r100c` | `rel100` 325c6f6 | 10c84a8 | `r100b` + RFP R (`epRFut1` 35, `epRFut2` 75; = player `rfptab-lowdR` of S87, S89) | 9859234 |
 | `r100d` | `rel100` cf63ee3 | 2ac9172 | `r100c` + the Stockfish move-choice shift (`mcysf`, 75), the safe checks and the 36 j5 terms (`mcj5c`, 77), the speed folds `pcfold`, `ppfold`, `kpfold`, the pawn hash `pawnh`, `evalfrc` (all exact); base of the `simp9` SPRT | 8945795 |
+| `r100e` | `rel100` c32456e | 9fff9e8 | `r100d` + `qsdpromo` (no QS delta cut when the side to move can promote, S97); base of the `katkb` SPRT | 8978611 |
 
 Earlier bases `r080`, `r90a` ... `r90d` and the player comparisons of 0.9.0: 0.9.0: "Match builds and players".
 
@@ -392,7 +393,7 @@ signals in pruning, from the move-choice review against Stockfish's static eval 
 `Eval/KING-THREAT-DESIGN.md` (families A .. D with several forms each, yardsticks Y1 .. Y6, a family closed only when
 all its forms failed on all yardsticks including a match). Status: family A screened (TUNING-HISTORY 82): A2 passes
 Y2, small, in the engine (`kdefa2`), 10k match +1.1 +- 5.0; family B screened (83):
-Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match +20.6 +- 5.1, speed -12.8% (MEMO, ee3976b), decision with the user.
+Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match +20.6 +- 5.1, speed -12.8% (MEMO, ee3976b), SPRT against `r100e` next.
 Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
 the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
 the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the
@@ -478,6 +479,12 @@ reads its counts from them (loops only with 3+ pieces of a type); export identic
 flip, perft unchanged; with katk summed off the build searches rel100's tree (8,945,795). MEMO bench, 10 pairs each
 against rel100 ee48560: ee3976b **-12.8%** (0.872, min 0.852, max 0.957), 48b4e90 again -14.9%, slices without
 katk +1.3% (no cost). Estimate: about -12 Elo at 10+0.1, so the 10k gain +20.6 nets about +8 timed.
+SPRT `katkb-r100e-tc10` (prepared 2026-12-17, the user: the SPRT of ee3976b): `katkb` fast (ee3976b with rel100
+c32456e merged in, a013918; the 30 Bthin values compiled) against the new base `r100e` (rel100 c32456e = r100d + qsdpromo; perf
+8978611, katkb neutral 8978611, compiled 9102538, perft right), 10+0.1, hash 16, SPRT [0, 5], up to 10000 rounds, MEMO. **Prediction** (2026-12-17, before the run): +6 +- 7, H1 about
+50%. Basis: the timed gain of the earlier move-choice terms was 0.3 .. 0.45 of their 10k gain, speed cost included
+(`j5` +50.8 at 10k with -18% gave +22.1 timed, an early stop; `chksm` +6.6 gave +2.0); here +20.6 at 10k with -12.8%.
+Then: H1, family B adopted as an eval term; H0, it stays open only in pruning (Y4).
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the
