@@ -1620,6 +1620,31 @@ valleys problem); piece value constants with variant builds (done differently: m
     -0.11 .. -0.32, `chks` -0.89 for +11.6 Elo at 10k); the 377 cp the static eval misses on the same-material roots is
     not king defence. Family A stays open (A2 the candidate; Y4 and the judgement forms not done).
 
+83. Family B of `Eval/KING-THREAT-DESIGN.md`, attacks on pieces and on the king zone with x-rays (`katk`,
+    2026-12-17; the user's go after 82; plan, expectation and rule in the register before the fits; BarbarossaTuning
+    `pstmc` 41dcff9, `hv_feat.py --set katk`, 52 columns, checked by hand on constructed positions;
+    `results/mcy/katk.txt`, fits in `C:\Learn\Tune\mcy-data\pst\katk`). Columns per attacking side, the mover's
+    attacks (M) and the other's (O) apart: B1p (attacker, target) pairs by target type; B1v the attacked values by
+    attacker type; B1s B1v as mover minus other; B2 enemy king zone squares attacked by 1, 2, 3+ own pieces; B3 x-rays of
+    bishops, rooks and queens through one blocker, own (discovered attack) or enemy (pin, skewer), pawn blockers only
+    own pawns that can push on a diagonal or rank, to the king zone, the king and pieces worth more than the slider; B3a
+    the same through any blocker. Screen as 82 (one form free from 0, HCE and PST fixed, Texel + lam x move choice of
+    Stockfish's move, old 151k roots). Held out at lam 1 (Texel test, t1 / t3, %): B1p +0.04, -0.30 / -0.39; B1v
+    +0.01, -0.11 / -0.21; B1s -0.01, -0.08 / -0.19; B2 +0.06, -0.04 / +0.01; B3 +0.09, -0.21 / -0.26; B3a +0.08, -0.12 /
+    -0.12; Ball (B1p + B1v + B2 + B3, 40 columns) +0.16, -0.67 / -0.82; lam 0.3 about half. On all 604k roots: Ball
+    +0.14, -0.67 / -0.83; B1p +0.03, -0.30 / -0.39; B3 +0.08, -0.21 / -0.26 (weights within a few cp of the 151k fits).
+    Largest weights (Ball, 604k, mid / end cp): the mover's slider aimed through its own piece at the enemy king
+    (`bxKOM`, a discovered check) +454 / +286, at a higher piece (`bxHOM`) +278 / +64, the other's -221 / -164 and
+    -177 / +136; king zone squares attacked 3+ times by the mover +219 / -17, by the other -268 / +64; pairs on enemy
+    queens by the mover -255 / -9 (against the sign one would expect: overlap with the threat terms of j5). Y3 (as 82):
+    every form within -0.8% on the 301 roots of the same material, Ball -2.4% on the 1,438, the control -2.0%.
+    Expectation: B1p, B1v, B3 sizes wrong (twice the top of the ranges), Ball -0.05 .. -0.20 wrong (-0.67 / -0.82,
+    near j5's -0.86 / -1.32 in 77), B1s weaker than B1v right on t1 only, B2 right, B3a not better than B3 right (the
+    pawn rule halves nothing: B3 twice B3a), Y3 under 3% right. By the rule B1p, B1v, B1s, B3, B3a and Ball pass Y2,
+    all fail Y3. Reading: the largest move-choice signal since j5; what the leaf eval misses most is the next move of
+    the side to move, discovered checks and attacks above all, and the count of attacked pieces. Next: drop-one and
+    nested fits to thin Ball before Haskell (as 77), then a 10k match.
+
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
 computed from all pieces at every eval: slow), `SelfPlay --data`.

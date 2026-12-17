@@ -384,7 +384,8 @@ features in the HCE (S14). NNUE: not on the list (user).
 signals in pruning, from the move-choice review against Stockfish's static eval of the leaves:
 `Eval/KING-THREAT-DESIGN.md` (families A .. D with several forms each, yardsticks Y1 .. Y6, a family closed only when
 all its forms failed on all yardsticks including a match). Status: family A screened (TUNING-HISTORY 82): A2 passes
-Y2, small, in the engine (`kdefa2`); family B screening.
+Y2, small, in the engine (`kdefa2`); family B screened (83):
+Ball passes Y2 large.
 Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
 the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
 the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the
@@ -421,6 +422,10 @@ weaker than B1v, B2 0 .. -0.06 (`katt` failed in 77), B3 -0.02 .. -0.10, B3a not
 A single form passing Y2: about 45%; Y3: about 10%. Rule as family A: Y2 pass t1 and t3 each -0.05 or better (Texel
 test not worse than +0.3%), Y3 the 301 error 10%+ smaller (control within +2%); a pass goes to the 604k roots, then
 decision with the user; no pass leaves B open for Y4.
+Result (2026-12-17, TUNING-HISTORY 83): Ball -0.67 / -0.83 on t1 / t3 (604k roots, Texel test +0.14), B1p -0.30 /
+-0.39, B3 -0.21 / -0.26, B1v, B1s, B3a pass smaller, B2 fails; Y3 fails for all. Sizes far above the expectation
+(Ball predicted -0.05 .. -0.20); the discovered checks and attacks of the side to move carry B3. Next: thin Ball
+(drop-one, nested), then Haskell and a 10k match, decision with the user.
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the
