@@ -361,6 +361,9 @@ non-regression SPRT [-5, 0] at 10+0.1 against the parent. Result at 10k nodes (m
 Prediction (before the SPRT `qsdpromo-r100d-tc10`, [-5, 0], 10+0.1, hash 16, MEMO; `r100d` is the same engine with
 the old rule): +0.5 Elo, H1 with about 85%. Rule: H1 adopted (merge into rel100, compiled default 1; a bug fix, no 60+1
 run); H0 look at the cost (extra QS nodes in promotion endings) before another form.
+Before the merge (the user, 2026-12-17, after the SPRT): the rare case must cost more than one decision only when it
+occurs: `canPromote` first, `epQsdPro` removed (no state read on the delta cut's middle branch), one colour split in
+`canPromote`; checks: perf nodes 8978611 unchanged, paired speed.
 Review when: the delta margins change, or the QS gets quiet checks or pushes to the 7th.
 
 ### Syzygy tablebase probes (status: open)
