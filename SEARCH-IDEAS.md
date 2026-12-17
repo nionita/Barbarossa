@@ -26,7 +26,9 @@ experience: negative history and squared bonuses lost Elo each time.
   2026-12-13: `perPassedPawn` branchless, exact, +0.7%; `kpfold`, merged 2026-12-13:
   `kingPawnsBonus` without lists, the pawn shelter with 4 distances, exact, +4.4%; `pawnh`,
   merged 2026-12-13: a pawn hash for the pawn-only terms, exact, +1.0 .. +1.2%; search `evalfrc`, merged 2026-12-14:
-  the futility flag lazy in check (zero window), 3.1% of the evals fewer, exact, +0.5 .. +0.6%; `PROFILING.md`). Perf reference 8945795 nodes (tests.fen, depth 10, deterministic perf build; 9248557 before `mcj5c`, 9859234 before `mcysf`,
+  the futility flag lazy in check (zero window), 3.1% of the evals fewer, exact, +0.5 .. +0.6%; `PROFILING.md`); search `qsdpromo`,
+  merged 2026-12-17: no QS delta cut when the mover can promote (S97). Perf reference 8978611 nodes (tests.fen, depth 10,
+  deterministic perf build; 8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`,
   10251160 before R). Strength: about 2730 CCRL Blitz (S77) before R.
   Frozen match base: `r100c` (= `r100b` + R; no base with `mcysf`, `chksm`, `j5` yet: the next base, on the user's
   request); `r100b` stays for runs started against it (`lmrkp`).
@@ -347,7 +349,7 @@ in cp. Perf nodes 9439687 (+5.5% against 8945795: in the expected +3 .. +10%), p
 Prediction (before the SPRT `grain1-r100d-tc10`, [0, 5], 10+0.1, hash 16, MEMO): +1 Elo, H0 with about 65%.
 Result: H0 after 4852 games, -5.1 +- 7.0 (S96): the grain stays 4.
 
-### QS delta cut at a possible promotion (`qsdpromo`; status: H1, to merge)
+### QS delta cut at a possible promotion (`qsdpromo`; status: merged 2026-12-17)
 2026-12-16, from the move-choice review (QS leaves with an unpromoted free pawn on the 7th): the delta cut of the QS
 (`qsDelta`) cut before move generation when the mover is more than a bishop behind alpha and no enemy queen is
 attacked, also when the mover can promote (the TODO there). Form P1 (branch `qsdpromo`, a326907 on rel100 c86d6be,
@@ -365,7 +367,7 @@ Before the merge (the user, 2026-12-17, after the SPRT): the rare case must cost
 occurs: `canPromote` first, `epQsdPro` removed (no state read on the delta cut's middle branch), one colour split in
 `canPromote`; checks: perf nodes 8978611 unchanged, paired speed.
 Result (2026-12-17, S97): SPRT H1 after 7256 games, +2.2 +- 5.5; prediction right. Cheaper form committed (787c3c9: `canPromote`
-first, one colour split, `epQsdPro` removed; perf nodes 8978611, MEMO bench +0.14% nodes/s against a326907). Next: the merge.
+first, one colour split, `epQsdPro` removed; perf nodes 8978611, MEMO bench +0.14% nodes/s against a326907). Merged into rel100 2026-12-17 (0af9199, perf 8978611).
 Review when: the delta margins change, or the QS gets quiet checks or pushes to the 7th.
 
 ### Syzygy tablebase probes (status: open)
