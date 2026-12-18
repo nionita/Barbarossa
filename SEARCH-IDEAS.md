@@ -490,6 +490,11 @@ Then: H1, family B adopted as an eval term; H0, it stays open only in pruning (Y
 the speed cost (-12.8%) was larger in play than the 10k gain carried over. Family B as an eval term rejected in this form
 (open: Y4 pruning, or a form at a few % cost). Lesson for C and D: speed first, a term at more than a few % cost needs
 a timed test before more fitting.
+Longer time control (prepared 2026-12-18, MEMO idle during the per-piece screening): `katkb` fast a013918 against
+`r100e`, the same builds as S98, at 60+1, hash 64, 500 rounds (1000 games, read once at the end), openings
+173000-173499. Question: does B's eval gain grow with depth faster than its speed cost (S98 reading)? **Prediction**
+(before the run): -6 +- 15 (the speed cost about -8 at 60+1, the eval gain a little larger than at 10+0.1); above +5
+would say B is worth a cheaper form at longer time controls, below -10 closes B as an eval term.
 Attack maps on demand (`lzatt`, the user's idea 2026-12-18, feature session from rel100 2942648): `posLazy` builds
 all 14 attack maps in one strict record and the legality test after a move (`checkOk`, `check`) forces them, so every
 visited position pays for all of them. Instead: legality and check from the king square (attackers of the king by
