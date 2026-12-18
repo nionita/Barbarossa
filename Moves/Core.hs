@@ -368,13 +368,13 @@ posLazy !co !ocp !tblack !tpawns !tknights !tbishops !trooks !tqueens !tkings
                       _yoRAttacs = twhRAtt, _yoQAttacs = twhQAtt, _yoKAttacs = twhKAtt,
                       _myAttacs  = tblAttacs, _yoAttacs = twhAttacs
                   }
-    where !twhPAtt = bbToSquaresBB (pAttacs White) $ tpawns .&. white
+    where !twhPAtt = pawnWhiteAttacks $ tpawns .&. white
           !twhNAtt = bbToSquaresBB nAttacs $ tknights .&. white
           !twhBAtt = bbToSquaresBB (bAttacs ocp) $ tbishops .&. white
           !twhRAtt = bbToSquaresBB (rAttacs ocp) $ trooks .&. white
           !twhQAtt = bbToSquaresBB (qAttacs ocp) $ tqueens .&. white
           !twhKAtt = kAttacs $ firstOne $ tkings .&. white
-          !tblPAtt = bbToSquaresBB (pAttacs Black) $ tpawns .&. tblack
+          !tblPAtt = pawnBlackAttacks $ tpawns .&. tblack
           !tblNAtt = bbToSquaresBB nAttacs $ tknights .&. tblack
           !tblBAtt = bbToSquaresBB (bAttacs ocp) $ tbishops .&. tblack
           !tblRAtt = bbToSquaresBB (rAttacs ocp) $ trooks .&. tblack
