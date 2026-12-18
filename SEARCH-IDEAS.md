@@ -497,6 +497,14 @@ export identical. Per-type unions where per piece is right (mobility, king safet
 fit. **Expectation** (before any number): the eval needs the maps at about 96% of the nodes, so the lazy maps save only
 on illegal or early-cut positions: +1 .. +4% nodes/s for check test and lazy maps together, the per-piece step 0 .. +3%;
 the whole +2 .. +6%. It also makes costly attack terms (family B's slices, C's SEE) cheaper where they are not reached.
+Result (2026-12-18, mini; MEMO bench open): branch `lzatt` e4ce252 (identity e9a921c; check from the king square d7671a1,
+`incheck` field 4d5f6c2, pawn attacks set-wise 6320083, the first two rooks' attacks kept in `LazyBits` for `pieceSide`
+e4ce252), exact: perf 8978611, export byte-identical (133k rows), perft right. 95.8% of the positions need their maps
+(eval 93.1%, illegal 0.7%): laziness saves about 0.2%. Pinned medians of 8 rounds, time against rel100: check test 1.004,
++ pawns 0.989, + rooks 0.981: about +2% nodes/s, from the cheaper maps, not from laziness. Expectation +2 .. +6% right at
+its low end; the laziness part wrong (0, expected +1 .. +4). Per-type unions found (proposals, each needs a fit): king
+safety `ksSide` (one attacker per type), mobility `mobDiff` (per piece at no cost), centre control; the "attacked twice"
+map for about 10 bit operations from `pieceSide`.
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the
@@ -527,6 +535,13 @@ from Call); TN (cS1, cN, cE, cCk, cCkV, 14 columns) **-0.20 / -0.23**, passes. C
 -0.18 / -0.21. Expectation partly right: cSs goes, cS1 and cCk stay; wrong: cS2 goes, cCkV stays, cN and cE are both
 needed (a contrast: the SEE count replaces j5's engine-rule count), Ce smaller. Next: TN in the engine (a SEE per
 attacked piece; speed), decision with the user.
+In the engine (2026-12-18, feature session): local branch `cthr` bcbf838 (term d88a038, weights `ewC*` from the TN fit,
+own swap SEE in pawn units `seeWin`, four exact faster forms), exact: 0 differences in 14 columns on 47,492 rows,
+neutral perf 8978611, compiled 8639139, export linear, perft right, colour flip identical but one row (the reference's
+tie-break between equal attackers by square, kept). Speed on mini (pinned, +- 2-3%): **-15 .. -18%** nodes/s, the SEE
+losses (`cS1`, `cN`) -11 .. -13%, `cE` -1 .. -5%, `cCk` -1 .. -2%; both sides have attacked pieces in 95% of the
+evals. Target 3 .. 4% missed. After S98 (B at -12.8% lost -15.7 timed with a larger held-out gain) TN in this form is
+not worth an SPRT.
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the
