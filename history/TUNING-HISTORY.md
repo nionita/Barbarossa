@@ -1700,6 +1700,12 @@ valleys problem); piece value constants with variant builds (done differently: m
     wrong (it stays), cS1 and cCk stay right; Ce -0.10 .. -0.16 wrong (-0.08); C3 by the cheap flag within +0.03
     right (at the edge). Reading: SEE carries about two thirds of C; the form for the engine is TN, 14 columns, with a
     SEE per attacked piece.
+    The cheap form with only new columns free (2026-12-18, after finding 85's lesson: Ce frees cE2 / cE3, which count
+    as j5's compiled `ewThr*Two`): Ck-e (flag and value, 4 columns) -0.076 / -0.075, Ck-e1 (the flag alone) -0.036 / -0.044; Ce with cE free was
+    -0.081 / -0.081, so cE adds nothing. Weights Ck-e (mid / end): cCeM -135 / -76, cCeO +125 / -90, cCeVM end +30, cCeVO
+    -20 / +73. Expectation Ck-e
+    -0.05 .. -0.08 right, Ck-e1 -0.04 .. -0.06 just missed. Reading: the tempo of a safe check next to a threatened
+    piece is the cheap part of C that passes Y2 (Ck-e, 4 columns, no SEE).
 85. Mobility and king safety per piece instead of per type (`ppms`, 2026-12-18; the lzatt review's phase 2, the
     user's go; plan and expectation in the register before the fits; BarbarossaTuning `pstmc` 664a47b, `hv_feat.py
     --set ppms`, `results/mcy/ppms.txt`). The engine counts the mobility of all pieces of a type as one union and the

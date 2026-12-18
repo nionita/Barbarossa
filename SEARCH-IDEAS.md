@@ -560,6 +560,10 @@ Family C, the cheap form again (the user's go 2026-12-18): Ce frees cE2 / cE3, w
 Ck-e (cCe, cCeV: a piece threatened by the engine's definition while the enemy has a safe check square, flag and
 value) and Ck-e1 (the flag alone). **Expectation**: Ck-e -0.05 .. -0.08 on t1 / t3 (C3 with SEE gave -0.10), Ck-e1
 -0.04 .. -0.06; passing Y2: the engine form (the safe check squares exist from `chks`), speed first, then 10k nodes.
+**Result** (2026-12-18): Ck-e (flag and value, 4 columns) -0.076 / -0.075, Ck-e1 (the flag alone) -0.036 / -0.044; Ce with cE free was
+-0.081 / -0.081, so cE adds nothing. Weights Ck-e (mid / end): cCeM -135 / -76, cCeO +125 / -90, cCeVM end +30, cCeVO
+-20 / +73. Expectation: Ck-e right, Ck-e1 just under its range (fails Y2 on t1).
+Ck-e passes Y2: the engine form next (speed first, then 10k nodes with only these weights changed).
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the
