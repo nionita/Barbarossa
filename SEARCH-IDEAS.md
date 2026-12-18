@@ -520,6 +520,15 @@ perf 8978611, export byte-identical, perft right, no warnings. MEMO bench `pawns
 rel100 engine: **+1.8%** nodes/s (median 1.018, min 1.012, max 1.022, all 10 pairs faster). Expected about +2.3%: right
 within the noise. Exact, so adoptable by the bench; merge on the user's request.
 Merged into rel100 2026-12-18 (46bb28b, identity 0f072a3; perf 8978611, perft right, no warnings).
+Per piece instead of per type (the lzatt review's phase 2; the user's go 2026-12-18; BarbarossaTuning `pstmc`,
+`hv_feat.py --set ppms`, checked: the union forms equal `ewKingSafe` and `ewMobility*` on 44,000 rows). Columns, mover
+minus other: `ppmN/B/R/Q` the per-piece mobility sum minus the union's (non-zero in 3% / 0% / 26% / 0.5% of the rows);
+`ksP1` kingSafe with knights, bishops, rooks, queens counted per piece (differs from the union in 0.3% of the rows),
+`ksP2` the same with the c * q part halved (a shape change as well), `ksX` the extra attackers. Move-choice fits as
+84 (604k roots, lam 1), the old weights free in every fit: B0 (`ewMobility*`, `ewKingSafe` alone: the refit's own
+share), M (+ ppm), K1 (+ ksP1, ksX), K2 (+ ksP2), All. **Expectation** (before the fits): against B0, M -0.02 .. -0.05
+on t1 / t3 (rooks), K1 0 .. -0.01 (too rare), K2 0 .. -0.02 (the king attack constants were at their optimum, 47);
+All under the Y2 bar or just at it. Pass: Haskell in the mobility loops (no speed cost); fail: per piece closed on Y2.
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the
