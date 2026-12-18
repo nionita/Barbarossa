@@ -27,7 +27,8 @@ experience: negative history and squared bonuses lost Elo each time.
   `kingPawnsBonus` without lists, the pawn shelter with 4 distances, exact, +4.4%; `pawnh`,
   merged 2026-12-13: a pawn hash for the pawn-only terms, exact, +1.0 .. +1.2%; search `evalfrc`, merged 2026-12-14:
   the futility flag lazy in check (zero window), 3.1% of the evals fewer, exact, +0.5 .. +0.6%; `PROFILING.md`); search `qsdpromo`,
-  merged 2026-12-17: no QS delta cut when the mover can promote (S97). Perf reference 8978611 nodes (tests.fen, depth 10,
+  merged 2026-12-17: no QS delta cut when the mover can promote (S97); speed `pawnsw`, merged 2026-12-18: pawn attacks
+  of `posLazy` set-wise, exact, +1.8%. Perf reference 8978611 nodes (tests.fen, depth 10,
   deterministic perf build; 8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`,
   10251160 before R). Strength: about 2730 CCRL Blitz (S77) before R.
   Frozen match base: `r100c` (= `r100b` + R; no base with `mcysf`, `chksm`, `j5` yet: the next base, on the user's
@@ -513,6 +514,7 @@ The pawn step alone: local branch `pawnsw` 790fcbc (identity 0686e67, from rel10
 perf 8978611, export byte-identical, perft right, no warnings. MEMO bench `pawnspd` (2026-12-18, 10 pairs) against the
 rel100 engine: **+1.8%** nodes/s (median 1.018, min 1.012, max 1.022, all 10 pairs faster). Expected about +2.3%: right
 within the noise. Exact, so adoptable by the bench; merge on the user's request.
+Merged into rel100 2026-12-18 (46bb28b, identity 0f072a3; perf 8978611, perft right, no warnings).
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the
