@@ -542,6 +542,10 @@ Python's ppmN / ppmR (0 differences, 47,492 rows), colour flip identical, perft 
 6 paired rounds) 0.998. Match `ppmnr-s1-10k` on MEMO: SelfPlay `ppmnr` with `ppmnr-s1.cfg` (= compiled) against
 `ppmnr-off.cfg` (rel100's eval), 12800 games at 10k nodes, openings 16000-22399. **Prediction** +3 +- 8 (a Y2 signal
 the size of kdefa2's, which gave +1.1; the refitted queen mobility 29 -> 44 / 26 -> 7 is the larger change).
+MEMO `ppmnr-s1-10k` (2026-12-18, 12800 games at 10k nodes): **-9.7 +- 5.0** (48.6%; shards -4, -15, -12, -8, all negative).
+Prediction +3 +- 8 wrong (worse). The candidate bundles the per-piece terms with the refit of the old mobility weights
+(queen end 26 -> 7, in every fit of 85, B0 too); which part loses is not separated. ppmnr rejected as fitted; the Y2 pass
+of a -0.03 signal did not carry to play (as `evcomb`, 70).
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the

@@ -1715,6 +1715,12 @@ valleys problem); piece value constants with variant builds (done differently: m
     right. Reading: per-piece mobility of knights and rooks passes Y2 (MNR), a small signal (as kdefa2, 82); king
     safety per piece is closed on Y2. Next: knights and rooks per piece in the engine's mobility loops (the speed
     cost of a per-piece popcount is the first number, S98), then 10k nodes.
+    In the engine (local branch `ppmnr`, candidate 9c6e43e): `posLazy` keeps the squares attacked twice by knights and
+    by rooks; exact (0 differences to Python, colour flip, perft), speed 0.998 on mini, compiled perf nodes 9059262.
+    MEMO `ppmnr-s1-10k` (2026-12-18, 12800 games at 10k nodes): -9.7 +- 5.0 (48.6%; shards -4, -15, -12, -8, all negative);
+    prediction +3 +- 8 wrong. The candidate also carries the refit of the old mobility weights (queen mid 29 -> 44, end
+    26 -> 7, the same in B0), so the loss is not pinned on the per-piece terms. Reading: a Y2 gain of -0.03 against the
+    refit of the same weights is below what carries to play; per piece mobility rejected as fitted.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
