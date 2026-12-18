@@ -489,6 +489,14 @@ Then: H1, family B adopted as an eval term; H0, it stays open only in pruning (Y
 the speed cost (-12.8%) was larger in play than the 10k gain carried over. Family B as an eval term rejected in this form
 (open: Y4 pruning, or a form at a few % cost). Lesson for C and D: speed first, a term at more than a few % cost needs
 a timed test before more fitting.
+Attack maps on demand (`lzatt`, the user's idea 2026-12-18, feature session from rel100 2942648): `posLazy` builds
+all 14 attack maps in one strict record and the legality test after a move (`checkOk`, `check`) forces them, so every
+visited position pays for all of them. Instead: legality and check from the king square (attackers of the king by
+type), the maps only on demand, per piece where the eval looks them up anyway. Pure refactor: perf nodes 8978611,
+export identical. Per-type unions where per piece is right (mobility, king safety): a list only, eval changes need a
+fit. **Expectation** (before any number): the eval needs the maps at about 96% of the nodes, so the lazy maps save only
+on illegal or early-cut positions: +1 .. +4% nodes/s for check test and lazy maps together, the per-piece step 0 .. +3%;
+the whole +2 .. +6%. It also makes costly attack terms (family B's slices, C's SEE) cheaper where they are not reached.
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the
