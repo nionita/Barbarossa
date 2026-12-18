@@ -393,7 +393,7 @@ signals in pruning, from the move-choice review against Stockfish's static eval 
 `Eval/KING-THREAT-DESIGN.md` (families A .. D with several forms each, yardsticks Y1 .. Y6, a family closed only when
 all its forms failed on all yardsticks including a match). Status: family A screened (TUNING-HISTORY 82): A2 passes
 Y2, small, in the engine (`kdefa2`), 10k match +1.1 +- 5.0; family B screened (83):
-Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match +20.6 +- 5.1, speed -12.8% (MEMO, ee3976b), SPRT against `r100e` running (MEMO slot 1); family C (`cthr`) Call -0.21 / -0.24, passes Y2, thinned TN (14 columns, needs SEE) -0.20 / -0.23 (84).
+Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match +20.6 +- 5.1, speed -12.8% (MEMO, ee3976b), SPRT against `r100e` H0, -15.7 +- 10.9 (S98, speed); family C (`cthr`) Call -0.21 / -0.24, passes Y2, thinned TN (14 columns, needs SEE) -0.20 / -0.23 (84), in the engine on local branch `cthr` (from rel100 11cf07c, feature session, speed first).
 Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
 the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
 the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the
@@ -485,6 +485,10 @@ c32456e merged in, a013918; the 30 Bthin values compiled) against the new base `
 50%. Basis: the timed gain of the earlier move-choice terms was 0.3 .. 0.45 of their 10k gain, speed cost included
 (`j5` +50.8 at 10k with -18% gave +22.1 timed, an early stop; `chksm` +6.6 gave +2.0); here +20.6 at 10k with -12.8%.
 Then: H1, family B adopted as an eval term; H0, it stays open only in pruning (Y4).
+**Result** (2026-12-18, S98): H0 after 1966 games, **-15.7 +- 10.9**, LOS 0.2%. Prediction +6 +- 7 wrong by 22 Elo:
+the speed cost (-12.8%) was larger in play than the 10k gain carried over. Family B as an eval term rejected in this form
+(open: Y4 pruning, or a form at a few % cost). Lesson for C and D: speed first, a term at more than a few % cost needs
+a timed test before more fitting.
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the

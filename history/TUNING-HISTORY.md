@@ -1664,6 +1664,9 @@ valleys problem); piece value constants with variant builds (done differently: m
     (rel100's eval), 12,800 games at 10k nodes on MEMO: +20.6 +- 5.1 (shards +16 .. +26; prediction +25 +- 12 right).
     About 40% of j5's +50.8 for 60 .. 77% of its held-out gain: the yardstick orders them right, not in proportion. Next: a faster
     form (the speed cost would eat much of the gain at a time control), then an SPRT at 10+0.1.
+    SPRT (2026-12-18, S98): the faster form with attack slices (ee3976b, -12.8% nodes/s) against `r100e` at 10+0.1:
+    H0 after 1966 games, -15.7 +- 10.9 (prediction +6 +- 7 wrong). The 10k gain does not survive the speed cost at a
+    time control; family B as an eval term rejected in this form.
 
 84. Family C of `Eval/KING-THREAT-DESIGN.md`, multiple threats (`cthr`, 2026-12-17; the user's go; plan and
     expectation in the register before the fits; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`, 18 columns;

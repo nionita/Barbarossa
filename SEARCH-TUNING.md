@@ -354,3 +354,15 @@ after 7256 games, **+2.2 +- 5.5** (nElo +3.2, pentanomial 207 / 858 / 1469 / 870
 Reading: the bug fix (the TODO of the delta cut) costs nothing measurable and may help a little in promotion endings.
 Adopted by the rule (merge, compiled default; no 60+1 run): before the merge the cheaper form (register).
 Results in `C:\Learn\Data\results\memo\qsdpromo-r100d-tc10`.
+
+**S98.** Family B attack terms, `katkb` at 10+0.1 (2026-12-17/18; eval, register "Family B"; TUNING-HISTORY 83): the 30
+Bthin terms (attacks on pieces and on the king zone with x-rays) with attack slices in `posLazy`, branch `katkb` a013918
+(ee3976b + rel100 c32456e), against the frozen base `r100e`; perf 8978611 neutral, 9102538 compiled; -12.8% nodes/s on
+MEMO; at 10k nodes +20.6 +- 5.1. SPRT [0, 5] on MEMO, hash 16, openings 162981-172980: H0 after 1966 games, **-15.7 +-
+10.9** (nElo -22.2, pentanomial 81 / 248 / 382 / 223 / 49), LOS 0.2%, 4.3 h. Prediction +6 +- 7, H1 about 50%: wrong,
+by 22 Elo. No time losses or crashes reported in the summary.
+Reading: the rule "timed = 0.3 .. 0.45 of the 10k gain" (j5, chksm) does not carry over: -12.8% speed costs about 12
+Elo here and the eval gain at 10k nodes mostly does not reach the time control (shallower search, the terms' gain may
+need depth). The 10k node match does not price speed; for costly terms the speed is the first number. Family B as an eval
+term: rejected in this form; open only in pruning (Y4) or in a much cheaper form.
+Results in `C:\Learn\Data\results\memo\katkb-r100e-tc10`.
