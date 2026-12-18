@@ -564,6 +564,14 @@ value) and Ck-e1 (the flag alone). **Expectation**: Ck-e -0.05 .. -0.08 on t1 / 
 -0.081 / -0.081, so cE adds nothing. Weights Ck-e (mid / end): cCeM -135 / -76, cCeO +125 / -90, cCeVM end +30, cCeVO
 -20 / +73. Expectation: Ck-e right, Ck-e1 just under its range (fails Y2 on t1).
 Ck-e passes Y2: the engine form next (speed first, then 10k nodes with only these weights changed).
+In the engine: local branch `cke` (identity 657c7bb, term 9309aef, from rel100 1b5b926): four weights `ewCeM`, `ewCeO`,
+`ewCeVM`, `ewCeVO` inside `threats` (the value is `threatSide`'s top value times the flag; a safe check test with
+captures, only when the side has a threatened piece). Checks: neutral 8978611 and compiled 9034206 (both verified here),
+export equal to Python's (0 differences, 47,492 rows), colour flip identical, perft right, no warnings. Speed (mini,
+perf, 32 pairs) median 0.988, mean 0.994. Match `cke-s1-10k` on MEMO: SelfPlay `cke` with `cke-s1.cfg` (= compiled)
+against `cke-off.cfg` (rel100's eval), 12800 games at 10k nodes, openings 16000-22399; then the MEMO bench `ckespd` of
+the two perf builds. **Prediction** +4 +- 6 at 10k nodes (a -0.075 signal with no compiled weight moved; ppmnrpp's
+-0.03 gave +1.3); bench 0.985 .. 0.995. Worth an SPRT if the 10k gain is +5 or more.
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the
