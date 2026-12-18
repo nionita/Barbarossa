@@ -100,6 +100,10 @@ and only the winners are written in Haskell. The general method of the fits: ski
   (+0.31% and +0.09%). For them the bar is not the Texel loss but the held-out move choice of the teachers they
   were not fitted to (bsw t1, t3), which ranked all three such candidates right; screen a term there, then drop
   features by drop-one fits before writing it in Haskell.
+  Free only the new term's weights in such a fit, the compiled ones fixed (finding 85, 2026-12-18): per-piece
+  mobility fitted with the old mobility weights free passed Y2 but lost -9.7 at 10k nodes; the new weights alone
+  played +1.3, the drift of the freed old weights (queen mobility end 26 -> 7) cost about 11 Elo, unseen by the
+  held-out move choice. A refit of compiled weights is a candidate of its own and is played on its own.
 - The Texel bar is necessary, not sufficient, for Texel fits: a scale table by material (54, -0.87%) lost -15.6 +-
   6.4 at 10k nodes (56). A multiplicative scale with steps between material classes misleads the search; judge a
   scale only by matches, part by part (a switch per part). The weight of the engine games: x1 (55); a candidate's
