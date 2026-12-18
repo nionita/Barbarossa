@@ -492,7 +492,7 @@ the speed cost (-12.8%) was larger in play than the 10k gain carried over. Famil
 a timed test before more fitting.
 Longer time control (prepared 2026-12-18, MEMO idle during the per-piece screening): `katkb` fast a013918 against
 `r100e`, the same builds as S98, at 60+1, hash 64, 500 rounds (1000 games, read once at the end), openings
-173000-173499. Question: does B's eval gain grow with depth faster than its speed cost (S98 reading)? **Prediction**
+172981-173480. Question: does B's eval gain grow with depth faster than its speed cost (S98 reading)? **Prediction**
 (before the run): -6 +- 15 (the speed cost about -8 at 60+1, the eval gain a little larger than at 10+0.1); above +5
 would say B is worth a cheaper form at longer time controls, below -10 closes B as an eval term.
 Attack maps on demand (`lzatt`, the user's idea 2026-12-18, feature session from rel100 2942648): `posLazy` builds
