@@ -555,6 +555,11 @@ Prediction -2 +- 6 right. The per-piece terms alone are neutral; the refit of th
 (+- 7) of the -9.7. Per piece mobility closed (no gain, no reason for the code). Lesson for move-choice fits: freeing
 compiled weights next to a new term lets the fit move them (queen mobility end 26 -> 7) in ways that lose in play;
 judge new terms with the old weights fixed, or play the refit separately.
+Family C, the cheap form again (the user's go 2026-12-18): Ce frees cE2 / cE3, which count as j5's compiled
+`ewThr*Two` (a refit of compiled weights in another form, finding 85's lesson). Clean forms, only new columns free:
+Ck-e (cCe, cCeV: a piece threatened by the engine's definition while the enemy has a safe check square, flag and
+value) and Ck-e1 (the flag alone). **Expectation**: Ck-e -0.05 .. -0.08 on t1 / t3 (C3 with SEE gave -0.10), Ck-e1
+-0.04 .. -0.06; passing Y2: the engine form (the safe check squares exist from `chks`), speed first, then 10k nodes.
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the
