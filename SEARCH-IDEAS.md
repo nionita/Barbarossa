@@ -509,6 +509,10 @@ MEMO bench (2026-12-18, `lzcspd`, 10 pairs each, tests.fen d10, all 8978611 node
 steps: check from the king square with the `incheck` field (chk2 / base) **0.984**, pawn attacks set-wise (pw / chk2)
 **1.023**, rooks per piece (rk / pw) 0.999. The mini's order was wrong: the check test costs 1.6%, the pawn step
 gains 2.3%, the rook step nothing. Next: the pawn step alone on rel100 (about +2.3%).
+The pawn step alone: local branch `pawnsw` 790fcbc (identity 0686e67, from rel100 18d4007; 6320083 cherry-picked),
+perf 8978611, export byte-identical, perft right, no warnings. MEMO bench `pawnspd` (2026-12-18, 10 pairs) against the
+rel100 engine: **+1.8%** nodes/s (median 1.018, min 1.012, max 1.022, all 10 pairs faster). Expected about +2.3%: right
+within the noise. Exact, so adoptable by the bench; merge on the user's request.
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the
