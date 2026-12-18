@@ -534,6 +534,14 @@ per piece) -0.056 / -0.093, MN -0.045 / -0.081, K1 -0.026 / -0.069, K2 +0.384 / 
 Expectation for M right in size (-0.03 against B0) but knights carry it, not rooks (ppmN 43 / 30, ppmR 10 mid);
 K1 right, K2 wrong (hurts). MNR passes Y2: knights and rooks per piece go to the engine (speed first); king safety
 per piece closed on Y2.
+In the engine: local branch `ppmnr` (feature session; identity 989a3e2, from rel100 29462ff). `posLazy` keeps the
+squares attacked twice by the knights and by the rooks of each side (one AND and OR per piece); with 3+ pieces sum minus
+union. Weights `ewMobKnightPP`, `ewMobRookPP`; candidate 9c6e43e compiles MNR's values (ppm N 43 / 30, R 10 / -8; mobility
+N 85 / 32, B 51 / 20, R 59 / 36, Q 44 / 7). Checks: neutral 8978611 (verified here), compiled 9059262; export equal to
+Python's ppmN / ppmR (0 differences, 47,492 rows), colour flip identical, perft right, no warnings. Speed (mini, perf,
+6 paired rounds) 0.998. Match `ppmnr-s1-10k` on MEMO: SelfPlay `ppmnr` with `ppmnr-s1.cfg` (= compiled) against
+`ppmnr-off.cfg` (rel100's eval), 12800 games at 10k nodes, openings 16000-22399. **Prediction** +3 +- 8 (a Y2 signal
+the size of kdefa2's, which gave +1.1; the refitted queen mobility 29 -> 44 / 26 -> 7 is the larger change).
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the
