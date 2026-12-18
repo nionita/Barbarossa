@@ -1721,6 +1721,11 @@ valleys problem); piece value constants with variant builds (done differently: m
     prediction +3 +- 8 wrong. The candidate also carries the refit of the old mobility weights (queen mid 29 -> 44, end
     26 -> 7, the same in B0), so the loss is not pinned on the per-piece terms. Reading: a Y2 gain of -0.03 against the
     refit of the same weights is below what carries to play; per piece mobility rejected as fitted.
+    Separation: MEMO `ppmnrpp-10k` (2026-12-18, 12800 games at 10k nodes): +1.3 +- 5.0 (50.2%; shards +9, -5, +4, -3), the per-piece
+    weights alone with the old ones as rel100; prediction -2 +- 6 right. So the per-piece terms are neutral and the
+    refit of the old mobility weights (queen end 26 -> 7) lost about 11 Elo. Per piece mobility closed. Lesson: in a
+    move-choice fit the freed compiled weights can drift where the held-out move choice does not object but play does;
+    screen new terms with the old weights fixed, and play a refit of compiled weights on its own.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

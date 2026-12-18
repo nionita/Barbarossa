@@ -550,6 +550,11 @@ Separation `ppmnrpp-10k` (MEMO, the user's go 2026-12-18): the same SelfPlay `pp
 per-piece weights, N 43 / 30, R 10 / -8; the old mobility weights as rel100) against `ppmnr-off.cfg`, 12800 games at
 10k nodes, openings 16000-22399 (as `ppmnr-s1-10k`). **Prediction** -2 +- 6: the per-piece terms alone near 0, so most
 of the -9.7 from the refit of the old weights (queen end 26 -> 7). Under -5: the per-piece terms lose themselves.
+**Result**: MEMO `ppmnrpp-10k` (2026-12-18, 12800 games at 10k nodes): +1.3 +- 5.0 (50.2%; shards +9, -5, +4, -3).
+Prediction -2 +- 6 right. The per-piece terms alone are neutral; the refit of the old mobility weights cost about -11
+(+- 7) of the -9.7. Per piece mobility closed (no gain, no reason for the code). Lesson for move-choice fits: freeing
+compiled weights next to a new term lets the fit move them (queen mobility end 26 -> 7) in ways that lose in play;
+judge new terms with the old weights fixed, or play the refit separately.
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the
