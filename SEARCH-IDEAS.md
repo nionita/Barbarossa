@@ -505,6 +505,10 @@ e4ce252), exact: perf 8978611, export byte-identical (133k rows), perft right. 9
 its low end; the laziness part wrong (0, expected +1 .. +4). Per-type unions found (proposals, each needs a fit): king
 safety `ksSide` (one attacker per type), mobility `mobDiff` (per piece at no cost), centre control; the "attacked twice"
 map for about 10 bit operations from `pieceSide`.
+MEMO bench (2026-12-18, `lzcspd`, 10 pairs each, tests.fen d10, all 8978611 nodes): the whole branch rk / base 1.007;
+steps: check from the king square with the `incheck` field (chk2 / base) **0.984**, pawn attacks set-wise (pw / chk2)
+**1.023**, rooks per piece (rk / pw) 0.999. The mini's order was wrong: the check test costs 1.6%, the pawn step
+gains 2.3%, the rook step nothing. Next: the pawn step alone on rel100 (about +2.3%).
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the
@@ -542,6 +546,8 @@ tie-break between equal attackers by square, kept). Speed on mini (pinned, +- 2-
 losses (`cS1`, `cN`) -11 .. -13%, `cE` -1 .. -5%, `cCk` -1 .. -2%; both sides have attacked pieces in 95% of the
 evals. Target 3 .. 4% missed. After S98 (B at -12.8% lost -15.7 timed with a larger held-out gain) TN in this form is
 not worth an SPRT.
+MEMO bench (2026-12-18, `lzcspd`): full / term off with the neutral config **0.846** (min 0.841, max 0.851): -15.5%,
+as on mini. Family C as TN rejected for speed; open: the cheap form without SEE (-0.08 held out), or a pruning use (Y4).
 2026-12-03, detune test of the loss as a guide to play (TUNING-HISTORY 46, 47; 48 when the result is in). The
 tangent steps of the passed pawn and king attack constants gain only -0.02 .. -0.04% loss (real, 2.5 .. 4 standard
 errors); the question (user): does the loss underrate these terms near its optimum? Test the other way round: the
