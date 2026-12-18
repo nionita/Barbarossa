@@ -1700,6 +1700,21 @@ valleys problem); piece value constants with variant builds (done differently: m
     wrong (it stays), cS1 and cCk stay right; Ce -0.10 .. -0.16 wrong (-0.08); C3 by the cheap flag within +0.03
     right (at the edge). Reading: SEE carries about two thirds of C; the form for the engine is TN, 14 columns, with a
     SEE per attacked piece.
+85. Mobility and king safety per piece instead of per type (`ppms`, 2026-12-18; the lzatt review's phase 2, the
+    user's go; plan and expectation in the register before the fits; BarbarossaTuning `pstmc` 664a47b, `hv_feat.py
+    --set ppms`, `results/mcy/ppms.txt`). The engine counts the mobility of all pieces of a type as one union and the
+    king attack of a type once; per piece counts a square reached by two knights twice. Columns, mover minus other:
+    `ppmN/B/R/Q` the per-piece sum minus the union (non-zero in 3% / 0% / 26% / 0.5% of the rows), `ksP1` kingSafe
+    with the pieces counted per piece, `ksP2` the same with a halved c * q part, `ksX` the extra attackers. Checked:
+    the union forms equal `ewKingSafe` and `ewMobility*` on 44,000 rows. Move-choice fits as 84, the old mobility and
+    king safety weights free in every fit (t1 / t3, %): B0 (old weights alone) -0.03 / -0.07; M (+ ppm) -0.06 / -0.10;
+    MNR (knights and rooks only) -0.06 / -0.09; MN (knights only) -0.05 / -0.08; K1 -0.03 / -0.07; K2 +0.38 / +0.27;
+    All -0.05 / -0.10. Weights (MNR, mid / end): ppmN 43 / 30, ppmR 10. Expectation: M -0.02 .. -0.05 against B0
+    right (-0.03 / -0.03), rooks the carrier wrong (knights carry most, rooks -0.01), K1 0 .. -0.01 right, K2 0 ..
+    -0.02 wrong (it hurts: the shape change moves the king attack constants off their optimum, 47), All at the bar
+    right. Reading: per-piece mobility of knights and rooks passes Y2 (MNR), a small signal (as kdefa2, 82); king
+    safety per piece is closed on Y2. Next: knights and rooks per piece in the engine's mobility loops (the speed
+    cost of a per-piece popcount is the first number, S98), then 10k nodes.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

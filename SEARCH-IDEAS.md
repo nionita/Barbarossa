@@ -529,6 +529,11 @@ minus other: `ppmN/B/R/Q` the per-piece mobility sum minus the union's (non-zero
 share), M (+ ppm), K1 (+ ksP1, ksX), K2 (+ ksP2), All. **Expectation** (before the fits): against B0, M -0.02 .. -0.05
 on t1 / t3 (rooks), K1 0 .. -0.01 (too rare), K2 0 .. -0.02 (the king attack constants were at their optimum, 47);
 All under the Y2 bar or just at it. Pass: Haskell in the mobility loops (no speed cost); fail: per piece closed on Y2.
+**Result** (2026-12-18, finding 85; t1 / t3, %): B0 -0.030 / -0.065, M -0.057 / -0.097, MNR (knights and rooks
+per piece) -0.056 / -0.093, MN -0.045 / -0.081, K1 -0.026 / -0.069, K2 +0.384 / +0.267, All -0.053 / -0.100.
+Expectation for M right in size (-0.03 against B0) but knights carry it, not rooks (ppmN 43 / 30, ppmR 10 mid);
+K1 right, K2 wrong (hurts). MNR passes Y2: knights and rooks per piece go to the engine (speed first); king safety
+per piece closed on Y2.
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the
