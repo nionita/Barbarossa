@@ -524,6 +524,12 @@ over the attacker types once (about 12-16 popcounts instead of about 40, the kin
 between-squares table (the sliders on the target's lines, exactly one own blocker between: no magic lookups); kept in
 the position: the ray lookups per king shared with `ewPinKing`. Less precise: pairs without multiplicity, N and B
 targets merged; dropping B2 saves 1.4 for +0.07 / +0.05 of loss.
+Exact speed-ups (2026-12-19): df78f5c B1 from one count per square summed over all attacker types (B1p and B2 read
+from it, B1v 8 popcounts per type, `katkCount` and `katkZone` gone), 6a2448b x-rays by a between table (32 KB, no magic
+lookups); exact (export identical, perf 9,017,631 / 8,978,611, colour flip, perft). Speed on mini: 6a2448b / 0d78888
+1.016 (0.969 .. 1.029), df78f5c / 0d78888 0.997: no gain (expectation -6 .. -7% against rel100 wrong; katkx about -9%,
+0d78888 measured 1.102 to rel100 in the same rounds, 1.128 before: mini's noise). Reading: what a switched-off part
+saves is not its popcounts or lookups; fewer operations for the same counts do not get the time back.
 Attack maps on demand (`lzatt`, the user's idea 2026-12-18, feature session from rel100 2942648): `posLazy` builds
 all 14 attack maps in one strict record and the legality test after a move (`checkOk`, `check`) forces them, so every
 visited position pays for all of them. Instead: legality and check from the king square (attackers of the king by
