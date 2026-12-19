@@ -572,6 +572,9 @@ perf, 32 pairs) median 0.988, mean 0.994. Match `cke-s1-10k` on MEMO: SelfPlay `
 against `cke-off.cfg` (rel100's eval), 12800 games at 10k nodes, openings 16000-22399; then the MEMO bench `ckespd` of
 the two perf builds. **Prediction** +4 +- 6 at 10k nodes (a -0.075 signal with no compiled weight moved; ppmnrpp's
 -0.03 gave +1.3); bench 0.985 .. 0.995. Worth an SPRT if the 10k gain is +5 or more.
+**Result**: MEMO `cke-s1-10k` (2026-12-19, 12800 games at 10k nodes): +7.8 +- 5.0 (51.1%; shards +8, +4, +10, +9). Prediction +4 +- 6
+right (at its upper side). Above +5: an SPRT at 10+0.1 against a new frozen base with `pawnsw` (r100e lacks it: +1.8%
+speed would go to the candidate).
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the

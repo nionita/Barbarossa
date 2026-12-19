@@ -1706,6 +1706,10 @@ valleys problem); piece value constants with variant builds (done differently: m
     -20 / +73. Expectation Ck-e
     -0.05 .. -0.08 right, Ck-e1 -0.04 .. -0.06 just missed. Reading: the tempo of a safe check next to a threatened
     piece is the cheap part of C that passes Y2 (Ck-e, 4 columns, no SEE).
+    In the engine (local branch `cke`, 9309aef): exact (export, colour flip, perft), speed 0.988 on mini (32 pairs),
+    compiled perf nodes 9034206. MEMO `cke-s1-10k` (2026-12-19, 12800 games at 10k nodes): +7.8 +- 5.0 (51.1%; shards +8, +4, +10, +9);
+    prediction +4 +- 6 right. With only new weights free, the Y2 signal of -0.075 carried to play (against ppmnrpp's
+    -0.03, +1.3).
 85. Mobility and king safety per piece instead of per type (`ppms`, 2026-12-18; the lzatt review's phase 2, the
     user's go; plan and expectation in the register before the fits; BarbarossaTuning `pstmc` 664a47b, `hv_feat.py
     --set ppms`, `results/mcy/ppms.txt`). The engine counts the mobility of all pieces of a type as one union and the
