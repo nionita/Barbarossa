@@ -616,6 +616,10 @@ Smoke on mini: 16 games, no time losses, both commits in the manifest. **Predict
 the speed cost of about 1%); H1 likely but not sure: about 60%.
 MEMO bench `ckespd` (2026-12-19, 10 pairs, perf builds with the 4 weights 0, next to the running matches): cke / rel100
 1b5b926 median **0.987** (min 0.968, max 1.004); expected 0.985 .. 0.995, right. The SPRT started 2026-12-19 in MEMO slot 2.
+**Result** (2026-12-19, S100): H0 after 3752 games, **-6.8 +- 7.7**, LOS 4.3%. Prediction +5 +- 6 wrong by 12 Elo: the
+10k gain (+7.8) did not carry to 10+0.1 although the speed cost is small. Ck-e rejected; branch `cke` stays local.
+Lesson: a 10k gain under about +10 is no basis for an SPRT prediction above 0 (j5 +50.8 and katkb +20.6 were large,
+chksm +6.6 gave +2.0 and cke +7.8 gave -6.8).
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the

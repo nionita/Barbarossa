@@ -1712,6 +1712,8 @@ valleys problem); piece value constants with variant builds (done differently: m
     compiled perf nodes 9034206. MEMO `cke-s1-10k` (2026-12-19, 12800 games at 10k nodes): +7.8 +- 5.0 (51.1%; shards +8, +4, +10, +9);
     prediction +4 +- 6 right. With only new weights free, the Y2 signal of -0.075 carried to play (against ppmnrpp's
     -0.03, +1.3).
+    SPRT (2026-12-19, S100): against `r100f` at 10+0.1: H0 after 3752 games, -6.8 +- 7.7 (prediction +5 +- 6 wrong);
+    the speed cost is 1.3%, so the 10k gain itself did not reach the time control. Ck-e rejected as an eval term.
 85. Mobility and king safety per piece instead of per type (`ppms`, 2026-12-18; the lzatt review's phase 2, the
     user's go; plan and expectation in the register before the fits; BarbarossaTuning `pstmc` 664a47b, `hv_feat.py
     --set ppms`, `results/mcy/ppms.txt`). The engine counts the mobility of all pieces of a type as one union and the

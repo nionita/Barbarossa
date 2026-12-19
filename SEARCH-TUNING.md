@@ -377,3 +377,15 @@ with depth or its speed cost weighs less, not a finding. S98's decision stands (
 a much cheaper form or in pruning (Y4). A second 60+1 batch was not run: LOS 65% is far from the 95% that would call
 for one.
 Results in `C:\Learn\Data\results\memo\katkb-r100e-tc60`.
+
+**S100.** Family C cheap flag Ck-e, `cke` at 10+0.1 (2026-12-19; eval, register "Family C"; TUNING-HISTORY 84): 4
+terms (`ewCeM`, `ewCeO`, `ewCeVM`, `ewCeVO`: a piece of a side losing by the engine's threat rule while the enemy has a
+safe check square; only the new weights fitted), branch `cke` 9309aef against the frozen base `r100f` (rel100
+1b5b926); perf 8978611 neutral, 9034206 compiled; speed 0.987 on MEMO; at 10k nodes +7.8 +- 5.0. SPRT [0, 5] on MEMO,
+hash 16, openings 173481-183480: H0 after 3752 games, **-6.8 +- 7.7** (nElo -9.7), LOS 4.3%, pentanomial 121 / 470 /
+758 / 415 / 112, 8.3 h; one time loss of cke, no crashes. Prediction +5 +- 6, H1 about 60%: wrong, by 12 Elo.
+Reading: unlike S98 the speed cost (1.3%, about 1.5 Elo) does not explain it: the 10k gain did not reach the time
+control at all. The rule "timed = 0.3 .. 0.45 of the 10k gain" (j5, chksm) would have given +2 .. +4; the result is
+1.3 standard errors below that, so a small 10k gain (under about +10) does not predict a timed gain. Ck-e as an eval
+term rejected.
+Results in `C:\Learn\Data\results\memo\cke-r100f-tc10`.
