@@ -428,3 +428,16 @@ on `spdg` (above), merged into `rel090` (SEARCH-TUNING S51); +5.5% here, +4.5% o
 
 A realistic total is maybe 10-20% speed for considerable work. By the usual rule of thumb (not measured here) that is about
 10-15 Elo.
+
+## Exact speed of the j5 terms, second round (j5spd2)
+
+Feature session 2026-12-19, local branch `j5spd2` from rel100 dc44a5b (engine = 1b5b926; identity 5cc7939), each step
+exact (export byte-identical on 107,235 rows, perf 8978611, perft right, no warnings): d4ace66 the knight forks of all
+knights at once from `myNAttacs` / `yoNAttacs` (`knightForks` gone); 7e3fba1 `threatSide` without branches or popcounts
+(277 -> 140 instructions, NOINLINE); d99d6a6 `pieceSide` counts without branches and `-fno-liberate-case` for
+`Eval.Core` (the module 35,245 -> 31,140 instructions, `pieceSide` 2,518 -> 1,554, `$wpawnStrSide` 942 -> 481). Costs by
+the `pwcost` method (a group computed a second time) for the same bench. MEMO bench `j5spd2` (10 pairs each, top quarter
+per exe), expectations before the run: 1. base / forks twice 0.975 (0.96 .. 0.99); 2. threats twice 0.98 (0.965 ..
+0.995); 3. pieceTerms twice 0.93 (0.90 .. 0.96); 4. base -> d4ace66 +0.7% (-0.3 .. +1.5%); 5. d4ace66 -> 7e3fba1 +0.5% (0
+.. +1.5%); 6. 7e3fba1 -> the flag alone +1% (0 .. +3%); 7. the flag -> d99d6a6 +0.7% (-0.5 .. +2%); 8. base -> d99d6a6
++3% (+1 .. +5%).
