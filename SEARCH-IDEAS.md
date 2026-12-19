@@ -505,6 +505,9 @@ exact as before, bxZ dropped (no cheap target form; smallest drop-one cost, +0.0
 `katkb` a013918 with rel100 1b5b926 merged (feature session); the fit without bxZ (`BthinNZ`) runs here.
 Expectation: the x-ray part from about 4-5 points to under 1, katkx about -8 .. -10% nodes/s against rel100; BthinNZ
 t1 / t3 within +0.05 of Bthin (-0.66 / -0.80). Then the cost per part (B1p, B1v, B2) for the next cut.
+Fit (2026-12-19): BthinNZ (28 columns) Texel test +0.135, t1 / t3 -0.633 / -0.752 (Bthin +0.151, -0.656 /
+-0.802): +0.023 / +0.050, at the edge of the expectation (right on t1, at the limit on t3); passes Y2. Weights within a
+few cp of Bthin (bxKOM 505 / 282, was 466 / 296); `C:\Learn\Tune\mcy-data\pst\katk\BthinNZ`.
 Attack maps on demand (`lzatt`, the user's idea 2026-12-18, feature session from rel100 2942648): `posLazy` builds
 all 14 attack maps in one strict record and the legality test after a move (`checkOk`, `check`) forces them, so every
 visited position pays for all of them. Instead: legality and check from the king square (attackers of the king by
