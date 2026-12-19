@@ -130,6 +130,8 @@ and only the winners are written in Haskell. The general method of the fits: ski
 - Prediction before every match, in the register (`SEARCH-IDEAS.md` on rel100, skill `search-idea-test`).
 - First SelfPlay at 10k nodes against the compiled engine (`on-policy-tuning` 4: gains show more at depth), then an
   SPRT on MEMO at 10+0.1 (eval changes; skill `match-runs`), gain bounds [0, 5].
+  The 10k match does not price speed and overstates small gains: a 10k gain under about +10 is no reason for an SPRT
+  (`chksm` +6.6 gave +2.0, `cke` +7.8 gave -6.8, S100); a costly term needs its speed measured first (S98).
 - Records: a finding in `history/TUNING-HISTORY.md` (data, features, fit numbers, matches; a summary row), the state
   and the idea list in `TUNING.md`, the match in the register; a term below the bar is a finding too (what was tried).
 
