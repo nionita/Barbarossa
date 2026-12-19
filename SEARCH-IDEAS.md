@@ -387,6 +387,14 @@ high 2.0 .. 2.3x the others', confirmed by the full re-search 3.8 .. 4.3x (paire
 rescued move fails high in 0.17%. Perf nodes: D1 +18.4%, D3 1 ply +7.0%, 2 plies +12.2%, D1 + D3 +29.6%. Not rare (as
 S88) but broad: costly in nodes. Session's expectations at 10k: D3 1 ply 0 +- 5, D3 2 plies -2 +- 5, D1 -8 +- 6; none
 expected to reach +5. Next: the 10k screens on MEMO (predictions here before the start), on the user's go.
+10k screens (the user's go 2026-12-19; D1 not played: its rescued moves buy almost no cuts for +18% nodes):
+SelfPlay `thrmv` 934ec68 (normal build) with `thrmv-d31.cfg` (`epLmrThr` 1) and `thrmv-d32.cfg` (2), each against
+`thrmv-off.cfg` (= rel100's search), 4 shards x 1600 pairs = 12800 games at 10k nodes, openings 0-6399, MEMO slots 1 and 2.
+**Prediction** (before the start): D3 1 ply -1 +- 5, D3 2 plies -3 +- 5. Basis: the re-search confirms threat moves 4x
+as often, but at 10k nodes +7% (+12%) nodes per depth cost about as much as the better ordering of the reductions
+gives; the earlier LMR forms here lost (`improving` LMR -19.4 at 10+0.1, S93; `lmrkp` -6.6, S91), the adaptive LMR
+takes their share. Rule: above +5 an SPRT [0, 5] at 10+0.1; +2 .. +5 a narrower form first (threats on more valuable
+pieces only); below +2 D3 closed, and with D1's census family D's threat signal in pruning.
 Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
 the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
 the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the
