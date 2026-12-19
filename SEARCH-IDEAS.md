@@ -530,6 +530,10 @@ lookups); exact (export identical, perf 9,017,631 / 8,978,611, colour flip, perf
 1.016 (0.969 .. 1.029), df78f5c / 0d78888 0.997: no gain (expectation -6 .. -7% against rel100 wrong; katkx about -9%,
 0d78888 measured 1.102 to rel100 in the same rounds, 1.128 before: mini's noise). Reading: what a switched-off part
 saves is not its popcounts or lookups; fewer operations for the same counts do not get the time back.
+6a2448b reverted (72b64f0, code = df78f5c). Allocation (`+RTS -s`, perf d10): katkx 6,165 bytes per node, B off
+6,126 (+0.6%), GC about 1% in every build; `LazyBits` is strict and computed at every node anyway (B only reads the
+`*Twice` fields). B's cost is plain compute time in the eval (MUT 18.2 s against 16.4 s with B off, unpinned), not
+allocation or forced maps.
 Attack maps on demand (`lzatt`, the user's idea 2026-12-18, feature session from rel100 2942648): `posLazy` builds
 all 14 attack maps in one strict record and the legality test after a move (`checkOk`, `check`) forces them, so every
 visited position pays for all of them. Instead: legality and check from the king square (attackers of the king by
