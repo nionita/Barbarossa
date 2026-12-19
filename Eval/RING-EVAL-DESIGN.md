@@ -1,0 +1,147 @@
+# Ring eval: design of a one-pass implementation
+
+State (2026-12-19): Python prototype only (`hv_feat.py --set ring`, `--set ring2`, BarbarossaTuning); results in
+`history/TUNING-HISTORY.md` 86. Pure-ring fits (passers on rings, king products, ridge, PST refit) running; nothing in
+Haskell yet.
+
+## The idea (the user, 2026-12-19)
+
+An eval from the relative placement of the pieces and their attacks, not from hand-shaped terms: the important points
+of the board are the own king, the enemy king, the centre and "forward" (the relative rank). Every piece and every
+attacked square is counted in the ring (distance) around each point it lies in, without its exact square. The weights
+are fitted; the eval stays linear in them. It replaces the HCE terms, not adds to them: the PST, the endgame
+knowledge (specials, scale factors) and the phase stay. Two goals: the eval must be fast (the speed of the HCE is one
+of its problems: `posEval` 513 ns per call, 30% of the time, `PROFILING.md`), and it must catch the most important
+chess-specific things in general form. Further knowledge comes later and only for what the rings are shown to miss.
+
+## The features (as in the prototype)
+
+Per side, mover minus other; types P N B R Q K; attacks counted per piece (a square attacked by two knights counts
+twice); slider attacks stop at the first piece (own or enemy).
+
+| Block | Content | Columns |
+|---|---|---|
+| Rank | attacks of type T on relative rank r | 46 |
+| Centre | attacks of type T on centre ring r (ring 0 = d4 e4 d5 e5) | 18 |
+| King cells, occupancy | own piece of type T in cell c of the own king / of the enemy king | 2 x 70 |
+| King cells, attacks | attacks of type T on cell c of the own king / of the enemy king | 75 + 89 |
+| Zone buckets | one-hot: attackers of the enemy king zone (1..4+, with and without queen), safe ring-1 squares | 13 |
+| Passers | passer on relative rank r; own / enemy king at distance g (0..4, 5+) from its stop square | 66 |
+| King products | products of the 10 attack counts on the enemy king's rings 1, 2 by type (55); those attacks times the defender's pieces on the rings (25) | 80 |
+
+A cell = ring group (1, 2, 3, 4, 5+) x sector (front, side, behind, as seen by the king's owner), plus cell 0 = the
+king's square (attacks on it = check). Occupancy of rank and centre is not a feature: it is a function of the square,
+the PST holds it.
+
+## Principle: weighted sums, not counts
+
+The eval is linear in the weights, so the engine never needs the feature counts, only their weighted sum: every
+occupied square and every attacked square adds a weight looked up from small tables. Counts are needed only for the
+nonlinear part (the king products: 10 attack counts and 5 defender counts per side) and for the tuning export.
+
+Values in 1/8 cp like the other weights; mid and end packed into one `Int` as `pstPack` (`pstPacked`, `Moves/Core.hs`),
+so one addition updates both, unpacked once at the end.
+
+## Tables
+
+All from the side's own view: a black piece uses the vertically mirrored squares (`sq xor 56`), as `pstIndex` does, so
+one table serves both colours.
+
+- `cellOf :: UArray Int Word8`, index `k * 64 + s`: the cell (0..15) of square `s` around a king on `k`, own view.
+  4 KB, built once at start. The Chebyshev distance exists already (`squareDistArr`).
+- Attack weights, packed: `attO[t * 16 + c]` (attack of type t on cell c of the own king), `attX[t * 16 + c]` (enemy
+  king), `attR[t * 64 + s]` (rank and centre folded into one square table: rank weight of s + centre-ring weight of s).
+  96 + 96 + 384 entries.
+- Occupancy weights, packed: `occO[t * 16 + c]`, `occX[t * 16 + c]`, 80 + 80 entries.
+- Passers: `pasR[r]`, `pasO[r * 6 + g]`, `pasX[r * 6 + g]`.
+- King products: `kq[i * 10 + j]` (i <= j) and `kd[t * 5 + u]`, mid and end apart (multiplied, not added).
+
+Everything together is a few KB and stays in L1. Two loads per lookup (cell, then weight) are cheaper than one load
+from a king-pair table: `t x k x s` tables would be 5 x 4096 entries per point (160 KB), out of L1.
+
+## The pass
+
+One function per side (called for the mover and the other, result mine minus yours), one loop over the side's pieces:
+
+```
+ringSide c:
+  ko, kx        own / enemy king square (own view)
+  rowO = ko * 64, rowX = kx * 64          -- offsets into cellOf
+  acc = 0 (packed), a[10] = 0 (zone attack counts)
+  for every piece of the side, type t, square q:
+      if t /= King: acc += occO[t, cellOf(rowO + q)] + occX[t, cellOf(rowX + q)]
+      att = attacks t q occ                -- magic lookups as in posLazy
+      for every square s in att:
+          cO = cellOf(rowO + s); cX = cellOf(rowX + s)
+          acc += attO[t, cO] + attX[t, cX] + attR[t, s]
+          if t /= King and ringOf(cX) in {1, 2}: a[t, ring] += 1    -- for the products
+  for every passer q of the side (passed .&. own): r = rank, st = stop square
+      acc += pasR[r] + pasO[r, min 5 (dist ko st)] + pasX[r, min 5 (dist kx st)]
+  d[u] = popCount (pieces of type u of the other side .&. ring12 kx)
+  products: sum over i <= j with a[i] a[j] /= 0 of kq[i, j] a[i] a[j], plus kd[t, u] (a[t, 1] + a[t, 2]) d[u]
+  zone buckets: from the number of pieces whose att touches ring01 kx, and the safe ring-1 squares
+```
+
+Cost, measured on the benchmark rows (PV leaves of games, 2026-12-19): 13.5 pieces and 72 attacked squares per position
+(both sides), 1.1 passers. So about 150 attack-square steps per eval (2 loads for the cells, 3 for the weights, 3 adds,
+one compare) and 13 occupancy steps, plus the magic lookups the current eval does too. The middle game has about twice
+the pieces and squares. A first guess, to be measured: the pass alone below half of the 513 ns of `posEval`.
+
+Notes for the code (lessons of `pieceSide` / `pcFoldN`, `PROFILING.md`):
+- one worker loop per piece type (knights, sliders, pawns, king), called once, not inlined into branches (the compiler
+  copied inlined loops into every branch: 17 copies of the rook loop);
+- strict accumulators, the result built at the end so it is returned unboxed; `unsafeAt` on `UArray Int Int`;
+- pawns: per pawn or from the two shifted pawn attack sets (union + the squares attacked twice = intersection of the two
+  shifts, exact: at most two pawns attack a square); the per-type unions are hardly shorter than the per-piece sets
+  (70 against 72 squares), so per piece for the other types;
+- the sector and ring of a cell from the cell number (`c = 0` king square, else ring group `(c - 1) / 3 + 1`, sector
+  `(c - 1) mod 3`), no further tables.
+
+## What stays, what goes
+
+- Stays: the PST (incremental, `pstPack`), `gamePhase`, the specials and scale factors (`normalParts`, `drawScale`,
+  `scaleFactor`), the 50 moves scaling, the pawn hash if pawn-only parts are added later.
+- Goes in the pure ring eval: all terms of `evalTermSum` except `pstTerm`.
+- `LazyBits` (the per-type attack unions, `posLazy`) stays as it is first: the search uses them (checks, SEE,
+  pruning). Later the ring pass could deliver them, or use them: kept separate until the speed numbers say otherwise.
+
+## Incremental parts (later, after the speed of the plain pass is known)
+
+The occupancy part is a king-relative piece-square table: it changes only for the moved pieces (two lookups per point)
+and is recomputed when a king moves, as an NNUE accumulator refresh. It could be kept in `MyPos` next to `pstPack`.
+It is the small part (13 of about 165 steps), so only worth it if the rest is cheap. The attacks cannot be kept
+incrementally at a reasonable cost (sliders change with every move).
+
+## Tuning export and checks
+
+- The export (`TuneSGD -X`) needs the counts: a counting twin of the pass (same loop, writes the counts into a vector),
+  checked against the weighted pass (sum of counts x weights = the weighted pass, exact) and against the Python
+  harness on the benchmark rows (0 differences, as for every term: skill `eval-term-test`).
+- Python harness = reference: same definitions of passers (engine definition), attacks, cells.
+- Checks as usual: colour symmetry eval(p) = eval(flip p) on a data set, perft, perf nodes with the deterministic build,
+  speed with the perf build on mini and MEMO.
+
+## Where the bar is
+
+The loss gap converts to play at about 8 .. 15 Elo per 1% near the optimum (finding 48). Replacing the 46 HCE weights
+by the first ring blocks left +6.8% test loss (finding 86): at equal nodes 50 .. 100 Elo worse, more than any speed
+gain buys (the eval is 30% of the time: even a free eval gives about +40% nodes/s, about +30 .. 40 Elo). So the
+pure ring eval must first close most of its loss gap in Python (passers, king products, ridge, PST refit, then what the
+residuals point at); Haskell starts when the remaining gap is in the range a speed gain can pay for.
+
+## Stages
+
+1. Python: pure-ring fits until the gap is small enough (running: passers, products, ridge, PST refit).
+2. A branch `ring`: the pass as an alternative eval (a compile switch, the HCE untouched), weights from the fit, the
+   counting twin for the export; checks as above.
+3. Speed of the pass alone against `posEval` (perf build), then 10k nodes and timed against `rel100`.
+4. Only then: what the rings miss (residual bias tables by descriptor, `hv_bias.py`), added as ring-style blocks where
+   possible.
+
+## Open questions
+
+- Multiplicity: per-piece counts (now) or per-type unions; x-rays through own pieces (a battery behind a queen).
+- Safe attacks (squares not defended by enemy pawns) as an extra cell flag for the king rings: doubles those tables.
+- Pawn structure in ring form: pawns around own pawns (rings around each pawn) would be the general form of isolated,
+  backward, connected; costs a loop over pawns, could go into the pawn hash.
+- The tempo (side to move) for the passer race: mover minus other loses who moves first.

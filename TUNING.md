@@ -335,3 +335,4 @@ and `history/TUNING-HISTORY.md`.
    weights (PST kept) it takes back 58% of their part, on top of the full eval nothing. Open: which HCE groups the
    rings replace (partial replacement fits), the missing blocks (pawn structure, passers on rings, hanging pieces),
    products of king terms for the nonlinear king safety, a ridge for the block, the PST refitted with it.
+   Design of a one-pass implementation: `Eval/RING-EVAL-DESIGN.md`.
