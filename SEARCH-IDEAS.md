@@ -515,6 +515,15 @@ shared columns identical to katkb's (bxZ at 0), linear; colour flip identical; p
 1.128 (about -11% nodes/s, rounds 1.07 .. 1.17), katkb merged / rel100 1.173, katkx / katkb 0.963: the x-rays down
 by about 3.7 points (expectation 4-5 right), the total -11% (expectation -8 .. -10 a little wrong). The rest, about
 10 points, is B1p, B1v and B2: the next cut needs their cost per part. Configs `katkx-s1.cfg`, `katkx-off.cfg`.
+Cost per part (2026-12-19, mini, perf builds with one part's work switched off, neutral 8,978,611 each, 3 rounds,
+median time against full katkx; rough, +-2 .. 3 points per round): all of B 12.8% of katkx's time (-11.4% nodes/s
+against rel100), B1 4.5 (B1p alone 1.9, B1v alone about 0: shared popcounts), x-rays 3.1, B2 1.4; sum 9.0, the other
+3.8 shared (slices from the `posLazy` maps, pawn shifts and blocker sets, 28 multiply-adds per side, the two
+`katkSide` calls); the `posLazy` slices with B off cost nothing (0.99). Ways found (exact): B1 counts per square summed
+over the attacker types once (about 12-16 popcounts instead of about 40, the king's call gone); x-rays by a
+between-squares table (the sliders on the target's lines, exactly one own blocker between: no magic lookups); kept in
+the position: the ray lookups per king shared with `ewPinKing`. Less precise: pairs without multiplicity, N and B
+targets merged; dropping B2 saves 1.4 for +0.07 / +0.05 of loss.
 Attack maps on demand (`lzatt`, the user's idea 2026-12-18, feature session from rel100 2942648): `posLazy` builds
 all 14 attack maps in one strict record and the legality test after a move (`checkOk`, `check`) forces them, so every
 visited position pays for all of them. Instead: legality and check from the king square (attackers of the king by
