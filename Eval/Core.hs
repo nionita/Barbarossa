@@ -897,29 +897,43 @@ threats p !ew = mad (ewThrMover1   ew) m1 .
 
 data Thr = Thr !Int !Int !Int
 
-data T2 = T2 !Int !Int
-
 -- The threatened pieces of one side: the position, own pieces, own attacks, enemy attacks (all, pawns,
 -- knights, bishops, rooks)
+-- Without branches: the classes of threatened pieces (pawns, knights and bishops, rooks, queens: i = 0 .. 3)
+-- as bits of a word, bit 2i+1 for one or more threatened pieces of class i, bit 2i+2 for two or more, bit 0
+-- always; the highest bit gives the most valuable threatened piece, the highest after it the second (0 when
+-- it is bit 0); thrVals holds the values by bit index in its nibbles
+-- NOINLINE: so small, it would be inlined twice into threats, and threats into the 4 eval entry points
+{-# NOINLINE threatSide #-}
 threatSide :: MyPos -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Thr
 threatSide p !own !oatt !eatt !epa !ena !eba !era = Thr v1 v2 n2
     where !hang = eatt `less` oatt
           !a1   = epa .|. ena .|. eba
-          !np   = popCount (own .&. pawns p .&. hang)
-          !nm   = popCount (own .&. (knights p .|. bishops p) .&. (hang .|. epa))
-          !nr   = popCount (own .&. rooks p .&. (hang .|. a1))
-          !nq   = popCount (own .&. queens p .&. (hang .|. a1 .|. era))
-          !(T2 v1 v2) = top2 1 np $ top2 3 nm $ top2 5 nr $ top2 9 nq (T2 0 0)
-          !n2 | np + nm + nr + nq >= 2 = 1
-              | otherwise              = 0
+          !xp   = own .&. pawns p .&. hang
+          !xm   = own .&. (knights p .|. bishops p) .&. (hang .|. epa)
+          !xr   = own .&. rooks p .&. (hang .|. a1)
+          !xq   = own .&. queens p .&. (hang .|. a1 .|. era)
+          !w    = 1 .|. thermo 1 xp .|. thermo 3 xm .|. thermo 5 xr .|. thermo 7 xq
+          !h1   = 63 - countLeadingZeros w
+          !h2   = 63 - countLeadingZeros ((w `xor` uBit h1) .|. 1)
+          !v1   = fromIntegral $ (thrVals `unsafeShiftR` (4 * h1)) .&. 15
+          !v2   = fromIntegral $ (thrVals `unsafeShiftR` (4 * h2)) .&. 15
+          !u    = xp .|. xm .|. xr .|. xq
+          !n2   = fromIntegral $ nonZero (u .&. (u - 1))
 
--- The two highest values, given n pieces of value v (called in descending order of the values)
-top2 :: Int -> Int -> T2 -> T2
-top2 !v !n t@(T2 a b)
-    | n == 0    = t
-    | a == 0    = if n >= 2 then T2 v v else T2 v 0
-    | b == 0    = T2 a v
-    | otherwise = t
+-- The values of the threatened pieces by the bit index of threatSide: 0, 1, 1, 3, 3, 5, 5, 9, 9
+thrVals :: BBoard
+thrVals = 0x995533110
+
+-- Bit i when a bitboard is not empty, bit i+1 when it has two or more squares
+{-# INLINE thermo #-}
+thermo :: Int -> BBoard -> BBoard
+thermo !i !x = (nonZero x `unsafeShiftL` i) .|. (nonZero (x .&. (x - 1)) `unsafeShiftL` (i + 1))
+
+-- 1 when a bitboard is not empty, else 0, without a branch
+{-# INLINE nonZero #-}
+nonZero :: BBoard -> BBoard
+nonZero !x = (x .|. negate x) `unsafeShiftR` 63
 
 -- Forks one move away (fork_side), the side to move (Mover) and the other side (Other) apart, not differences:
 -- ewForkPX: 1 when a safe pawn push (single or double) attacks two enemy pieces (not pawns, the king counts)
