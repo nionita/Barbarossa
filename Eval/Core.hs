@@ -938,14 +938,16 @@ forks p !ew = mad (ewForkPMover   ew) fm .
     where !nonm = myPAttacs p .|. myBAttacs p .|. myRAttacs p .|. myQAttacs p .|. myKAttacs p
           !nony = yoPAttacs p .|. yoBAttacs p .|. yoRAttacs p .|. yoQAttacs p .|. yoKAttacs p
           !(Frk fm pm nm) = forkSide (moving p) p (me p) (yo p) (myAttacs p) (yoAttacs p) (yoPAttacs p) nonm
+                                     (myNAttacs p)
           !(Frk fo po no) = forkSide (other (moving p)) p (yo p) (me p) (yoAttacs p) (myAttacs p) (myPAttacs p) nony
+                                     (yoNAttacs p)
 
 data Frk = Frk !Int !Int !Int
 
 -- The forks of one side: its colour, the position, own and enemy pieces, own and enemy attacks, enemy pawn
--- attacks, own attacks without the knights
-forkSide :: Color -> MyPos -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Frk
-forkSide c p !own !opp !oatt !eatt !epa !nonn = Frk fp pt nf
+-- attacks, own attacks without the knights, own knight attacks
+forkSide :: Color -> MyPos -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Frk
+forkSide c p !own !opp !oatt !eatt !epa !nonn !onatt = Frk fp pt nf
     where !occ  = occup p
           !ops  = pawns p .&. own
           !tgt  = opp `less` pawns p
@@ -966,31 +968,42 @@ forkSide c p !own !opp !oatt !eatt !epa !nonn = Frk fp pt nf
           !pt = popCount (hits .&. tgt)
           !ons = knights p .&. own
           !val = opp .&. (kings p .|. queens p .|. rooks p .|. ((knights p .|. bishops p) `less` eatt))
-          -- The squares from which a knight attacks two or more valuable targets
-          fsq = knightTwice val 0 0
-          !nf | ons == 0 || val .&. (val - 1) == 0 || fsq == 0 = 0
-              | otherwise = knightForks ons (own .|. epa) (complement eatt) nonn fsq
+          -- A knight can go to a fork square (from which a knight attacks two or more valuable targets): a
+          -- square it attacks, not of an own piece or attacked by an enemy pawn, and not attacked by the enemy
+          -- or defended by the side's other pieces. Set-wise over all knights: a square attacked by two own
+          -- knights is defended by the other one, for each of them
+          !nf | ons == 0 || val .&. (val - 1) == 0 = 0
+              | reach == 0 || knightTwice val .&. reach == 0 = 0
+              | otherwise = 1
+          reach = (onatt `less` (own .|. epa)) .&. (complement eatt .|. nonn .|. twice)
+          twice | ons .&. (ons - 1) == 0 = 0
+                | otherwise              = knightTwice ons
 
--- The squares attacked twice or more by knights on the squares of a bitboard
-knightTwice :: BBoard -> BBoard -> BBoard -> BBoard
-knightTwice !b !o !t
-    | b == 0    = t
-    | otherwise = let !a = nAttacs (firstOne b) in knightTwice (b .&. (b - 1)) (o .|. a) (t .|. (o .&. a))
-
--- 1 when one of the knights (ns) can go to a fork square (fsq): not to a square of bad, and to a square not
--- attacked by the enemy (free) or defended by the side's other pieces (the attacks without the knights, nonn,
--- and those of the other knights)
-knightForks :: BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Int
-knightForks !ns !bad !free !nonn !fsq = go ns
-    where go !b
-              | b == 0            = 0
-              | fork (firstOne b) = 1
-              | otherwise         = go (b .&. (b - 1))
-          fork !n = let !others = nonn .|. knightAtts (ns `less` uBit n) 0
-                    in (nAttacs n `less` bad) .&. (free .|. others) .&. fsq /= 0
-          knightAtts !b !a
-              | b == 0    = a
-              | otherwise = knightAtts (b .&. (b - 1)) (a .|. nAttacs (firstOne b))
+-- The squares attacked twice or more by knights on the squares of a bitboard, set-wise by the 8 knight
+-- directions: two knights attack a square from two different directions
+knightTwice :: BBoard -> BBoard
+knightTwice !b = t8
+    where !o1 = (b `less` fileH) `unsafeShiftL` 17
+          !d2 = (b `less` fileA) `unsafeShiftL` 15
+          !d3 = (b `less` (fileG .|. fileH)) `unsafeShiftL` 10
+          !d4 = (b `less` (fileA .|. fileB)) `unsafeShiftL` 6
+          !d5 = (b `less` fileA) `unsafeShiftR` 17
+          !d6 = (b `less` fileH) `unsafeShiftR` 15
+          !d7 = (b `less` (fileA .|. fileB)) `unsafeShiftR` 10
+          !d8 = (b `less` (fileG .|. fileH)) `unsafeShiftR` 6
+          !t2 = o1 .&. d2
+          !o2 = o1 .|. d2
+          !t3 = t2 .|. (o2 .&. d3)
+          !o3 = o2 .|. d3
+          !t4 = t3 .|. (o3 .&. d4)
+          !o4 = o3 .|. d4
+          !t5 = t4 .|. (o4 .&. d5)
+          !o5 = o4 .|. d5
+          !t6 = t5 .|. (o5 .&. d6)
+          !o6 = o5 .|. d6
+          !t7 = t6 .|. (o6 .&. d7)
+          !o7 = o6 .|. d7
+          !t8 = t7 .|. (o7 .&. d8)
 
 ------ Material ------
 
