@@ -1,7 +1,8 @@
 # Ring eval: design of a one-pass implementation
 
 State (2026-12-19): Python prototype only (`hv_feat.py --set ring`, `--set ring2`, BarbarossaTuning); results in
-`history/TUNING-HISTORY.md` 86. Pure-ring fits (passers on rings, king products, ridge, PST refit) running; nothing in
+`history/TUNING-HISTORY.md` 86. Pure rings (all 46 HCE weights replaced, PST kept) at +4.4% test loss against the compiled
+eval, 73% of the HCE's part (passers on rings +13 points, king products +1.3; ridge and PST refit nothing); nothing in
 Haskell yet.
 
 ## The idea (the user, 2026-12-19)
@@ -131,7 +132,8 @@ residuals point at); Haskell starts when the remaining gap is in the range a spe
 
 ## Stages
 
-1. Python: pure-ring fits until the gap is small enough (running: passers, products, ridge, PST refit).
+1. Python: pure-ring fits until the gap is small enough (done: passers, products, ridge, PST refit: +4.4% left).
+   Next: what the rings miss, measured by adding back the HCE term groups one by one on top of the pure rings.
 2. A branch `ring`: the pass as an alternative eval (a compile switch, the HCE untouched), weights from the fit, the
    counting twin for the export; checks as above.
 3. Speed of the pass alone against `posEval` (perf build), then 10k nodes and timed against `rel100`.

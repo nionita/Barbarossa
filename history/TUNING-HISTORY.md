@@ -80,7 +80,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 83 | Attacks on pieces and the king zone with x-rays (family B) | Ball -0.67 / -0.83, thinned to 30 terms -0.66 / -0.80; `katkb` 10k +20.6 +- 5.1, -12.8% nodes/s, SPRT H0 -15.7 (S98), 60+1 +2.8 +- 14.0 (S99); `katkx` (x-rays from the targets, no zone x-rays, -0.633 / -0.752) still about -9% | the speed eats the gain; B parked as an eval term, its signal for pruning (D) |
 | 84 | Multiple threats (family C) | Call -0.21 / -0.24, TN needs SEE (cost about 15%); the cheap flag Ck-e (only new weights free) -0.076 / -0.075, 10k +7.8 +- 5.0, SPRT H0 -6.8 +- 7.7 (S100) | rejected; a 10k gain under about +10 does not predict a timed gain |
 | 85 | Mobility and king safety per piece instead of per type (`ppms`) | knights + rooks mobility per piece -0.056 / -0.093; `ppmnr` 10k -9.7 +- 5.0, the new terms alone +1.3 +- 5.0 | closed; free only the new term's weights in move-choice fits |
-| 86 | Pieces and attacks on distance rings around the kings, the centre and by rank (`ring`), on top of and instead of the HCE terms | on top: C -0.12 / -0.85 (test / selection; refit alone -0.08 / -0.28); instead of the 46 HCE weights (PST kept): PST alone +16.1%, C +6.8% (58% of the HCE's part taken back, plain rings 55%) | on top below the bar; as a replacement a general block, the rest is pawn structure, tactics and nonlinear king safety |
+| 86 | Pieces and attacks on distance rings around the kings, the centre and by rank (`ring`), on top of and instead of the HCE terms | on top: C -0.12 / -0.85 (test / selection; refit alone -0.08 / -0.28); instead of the 46 HCE weights (PST kept): PST alone +16.1%, C +6.8% (58% of the HCE's part), + passers on rings +4.6% (71%), + king attack products +4.4% (73%); ridge and PST refit nothing | on top below the bar; pure rings open (Eval/RING-EVAL-DESIGN.md): the +4.4% left is more than speed can pay |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1772,6 +1772,19 @@ valleys problem); piece value constants with variant builds (done differently: m
     3%; the rest is what the rings cannot see (pawn structure, passed pawns, hanging pieces, bishop pair, the
     nonlinear king safety). On top of the full eval they find nothing new. Work files `C:\Learn\Tune\r100fit`
     (`exp-ring-*`, `fit-ring-*`, `fit-ringx-*`, logs).
+    Pure rings, step 2 (the user: no HCE terms back, first see how far the rings get and how fast; design
+    `Eval/RING-EVAL-DESIGN.md`). Set `ring2` (BarbarossaTuning, appended to the ring export): passers (engine
+    definition) by relative rank and by the distance of each king to the stop square (0..4, 5+), 66 columns; the 55
+    products of the attack counts by type on the enemy king's rings 1 and 2 and the 25 products of those attacks
+    with the defender's pieces there. `hv_fit.py --htau`: a ridge of the free weights (prior sd in cp RMS of the
+    contribution), chosen on the selection half. All 46 weights dropped, against the compiled eval (test /
+    selection): C + passers +4.62 / +5.28 (71% / 70% of the HCE's part); + king products +4.41 / +4.79 (73% / 73%);
+    ridge path 0.5, 1, 2, 4 cp, none: test 0.082297, 0.082132, 0.082112, 0.082115, 0.082122 (the selection half
+    chooses none; overfit small, test - train +0.46%); the PST refitted on top (tau 5, 10, 20) nothing (+4.44 test).
+    Reading: the passers are the big step (+13 points of the HCE's part), the quadratic king attack a small one
+    (+1.3 / +2.8); neither ridge nor PST change it. Left: +4.4% test, at 8 .. 15 Elo per 1% (48) 35 .. 65 Elo at
+    equal nodes, more than a fast eval can pay for (design, "Where the bar is"). Work files `exp-ring2-*`,
+    `fit-ring2-full`, `fit-ring2-pas` (logs).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
