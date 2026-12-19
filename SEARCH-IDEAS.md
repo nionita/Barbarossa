@@ -13,77 +13,56 @@ History: the full register of 0.9.0 (forms, evidence tables, predictions, interp
 branches (before 0.8.0, e.g. `lmrfix`, `hlmr`, `slmr`, `ttlmr`, `hiss`, `mpru`) hold earlier tries, not reviewed. The user's
 experience: negative history and squared bonuses lost Elo each time.
 
-## Now (2026-12-12)
+## Now (2026-12-19)
 
 - 1.0.0 development since 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code). Feature branches fork from
   `rel100` and merge back when adopted; `rel090` stays frozen.
-- Engine on `rel100` = the 0.9.0 search (LMR cap 15, floor 4, TT replacement fix, PV node type after a fail low, mate
-  bound fixes, depth cap 40, pondering, hash 64 MB) + the merged UCI and time fixes `tmov`, `tlow`, `currm`, `bmrace` +
-  RFP R (`rfptab`, merged 2026-12-08: margins 35, 75 at d1, d2; S89); eval: the HCE weights with the Stockfish
-  move-choice shift (`mcysf`, merged 2026-12-11, finding 75 c) + the safe checks term in its one-feature form (`chksm`)
-  and the 36 move-choice terms `j5` (`mcj5c`, merged 2026-12-12, finding 77 d; eval about 18% slower; `pcfold`, merged 2026-12-13:
-  the folds of `pieceSide` as own functions, exact, +1.0% nodes/s; `ppfold` 72847a5, merged
-  2026-12-13: `perPassedPawn` branchless, exact, +0.7%; `kpfold`, merged 2026-12-13:
-  `kingPawnsBonus` without lists, the pawn shelter with 4 distances, exact, +4.4%; `pawnh`,
-  merged 2026-12-13: a pawn hash for the pawn-only terms, exact, +1.0 .. +1.2%; search `evalfrc`, merged 2026-12-14:
-  the futility flag lazy in check (zero window), 3.1% of the evals fewer, exact, +0.5 .. +0.6%; `PROFILING.md`); search `qsdpromo`,
-  merged 2026-12-17: no QS delta cut when the mover can promote (S97); speed `pawnsw`, merged 2026-12-18: pawn attacks
-  of `posLazy` set-wise, exact, +1.8%. Speed `j5spd2`, merged 2026-12-19: forks set-wise, threats and `pieceSide`
-  without branches, exact, +3.4%. Perf reference 8978611 nodes (tests.fen, depth 10,
-  deterministic perf build; 8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`,
-  10251160 before R). Strength: about 2730 CCRL Blitz (S77) before R.
-  Frozen match base: `r100c` (= `r100b` + R; no base with `mcysf`, `chksm`, `j5` yet: the next base, on the user's
-  request); `r100b` stays for runs started against it (`lmrkp`).
-- Pruning margins (2026-12-03 .. 09, S78 .. S90, closed; block "RFP margins from a model of the eval error by depth"):
-  - Passed: R, RFP margins 35, 75 at d1, d2 (`epRFut1`, `epRFut2`; rel100 wider), the rest as rel100. 10k +6.2 (S82),
-    SPRT at 10+0.1 +6.1 +- 4.9 H1 (S87), 60+1 pooled +12.3 +- 9.4, LOS 99.5% (S89, 2026-12-08), nodes -3.8%. Merged into
-    rel100 2026-12-08 (`rfptab` with the defaults 35, 75; the margin parameters `epRFut1 .. 6` now on rel100), base
-    `r100c`. R2 (25, 60) against R at 10k +1.8 +- 5.0 (S90): no step, R stays; the d1, d2 margins are closed.
-  - Learned: narrowing near the horizon (d1, d2) gains at every depth tested; margin changes at d3 and above cost more
-    with depth (F2 -25.1 at 10+0.1, S85) and are judged only at 10+0.1 or more (Methods, "Depth by budget"). Futility
-    stays as rel100 (flat forms and narrower d1, d2 forms: S80, S83); phase-dependent RFP +2.4 / +3.3 (S78, not
-    pursued); constant-risk and wider forms lose (S79, S81).
-  - Closed: king pressure in RFP (`rfpka`, S86, S88: the signal is real but in under 1% of the nodes, no effect).
-- Direction (user, 2026-12-10): search work paused. Several pruning and reduction forms that work in other engines
-  lose here (`improving` S92 .. S94, king pressure S86, S88, S91), probably because the adaptive LMR already takes their
-  share; singular extensions stay for later. Focus again on the eval.
-- Eval (block "Eval"; TUNING-HISTORY 46 .. 76): by the Texel loss the weights are at the fixed point of their features
-  (68), and new features by the score test (`hv_score.py`, 69) stay below the bar (the best combination -0.42% test);
-  off-policy positions with own search labels: no gain (71, closed). Method (user): ideas known from other engines or
-  human judgement are implemented, fitted and played, then judged after an on-policy round, not rejected on the loss
-  alone. A PST refit needs about 3.5M+ rows (skill `eval-term-test`). Since 75 the move choice of teachers a candidate
-  was not fitted to judges fits better than the Texel loss (next item).
-- Move-choice yardstick (block, findings 72 .. 77 b): how a candidate's eval of the leaves of all legal moves picks the
-  teacher's move (72: a second look next to the Texel loss). Fits of the HCE weights on Texel + move choice: the own
-  teacher -4.8 +- 5.1 at 10k nodes (73, closed); Stockfish's move (100k nodes) as the teacher, the shift alone on the
-  compiled weights (`mcysf-s1`) **+8.2 +- 5.0** at 10k (75), compiled as `mcysf`: SPRT against `r100c` at 10+0.1 **H1**
-  after 2318 games (75 c), **merged into rel100 2026-12-11**; the shift of the quiet roots alone -2.0 +- 5.0 (75 b: the
-  gain is learned on the roots with a capture on the PV; all roots are used); a longer step (lam 3) -2.5 +- 5.0 against
-  lam 1 (75 d): lam 1 stays. The Texel loss called the winners worse; the held-out move choice of the other teachers
-  (t1, t3) ranks the candidates: a gain of -0.6% and more won three times, -0.3 .. -0.4% twice nothing. The safe checks
-  as a term (`chks`, 11 features fitted on `mcysf-s1`): **+11.6 +- 5.0** at 10k against `mcysf-s1` (76); the one-feature
-  form `chksm` (the mover's own safe check squares, 205 / 95, speed -0.7%) **+6.6 +- 5.0** (76 b); at 10+0.1
-  against `mcysf` +2.0 +- 4.9 after 10000 games, stopped undecided (76 c). Then (user): one new frozen base, with both if `chksm` passes. The terms the Texel loss called too
-  small, judged by the move choice (77): five sets jointly (`j5`: pawn structure, pins and defence, low mobility without
-  the queen, threats, forks; 36 features) t1 -0.86, t3 -1.32 beyond `chksm-s1`; written in Haskell on the local branch
-  `mcj5` (from `chksm`, a feature session: identity at weight 0, columns = Python, colour symmetric; speed -18%), the
-  10k match `j5-s1-10k` against `chksm-s1` **+50.8 +- 5.1** (77 c; prediction +7 +- 7, far too low). `ewKingThreat` (not king safety: the enemy
-  pieces next to the own king that no enemy pawn defends) split by case and piece type: no gain (77 b), it stays. Open:
-  the capture-root shift, the six safe check differences if the one feature falls short, a new benchmark export with a
-  rel100 build.
-- `evcomb` (12 features of 69 + the fitted HCE weights) at 10k nodes: -6.0 +- 5.0 (finding 70; prediction +3 +- 5),
-  closed.
-- Running (2026-12-13): MEMO slots free; the speed bench `pcfold-bench` prepared (`PROFILING.md`). Before: SPRT
-  `chksm-mcysf-tc10` stopped by hand at 10000 games, undecided, +2.0 +- 4.9, LLR -0.45 (76 c; prediction +5 +- 6, H1
-  about 55%: the size right); slot 1 SPRT `mcj5c-chksm-tc10` H1 after 1986 games, +22.1 +- 11.2 (77 d, prediction +20 +- 12,
-  H1 about 90%: right). Last: `j5-s1-10k` +50.8 +- 5.1 (77 c, prediction +7 +- 7 wrong), `mcysf3-s1-10k` -2.5 +- 5.0 (75 d, prediction +2 +- 6 right), `chksm-s1-10k` +6.6 +- 5.0 (76 b,
-  prediction +9 +- 6 right), `mcysf-r100c-tc10` H1 (75 c), `chks-s1-10k` +11.6 +- 5.0 (76), `hrootw` -0.3 +- 4.3 H0
-  (S95, closed), `improving` closed (RFP form -9.6 S92, LMR form -19.4 S93, futility form -4.1 S94, all H0), `lmrkp`
-  -6.6 H0 (S91). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
-- Candidates for 1.0.0 (open): the safe checks in their one-feature form on top of the merged move-choice shift
-  (`chksm`, +6.6 at 10k, +2.0 at 10+0.1, in rel100 with `mcj5c`, 76 c); the `j5` terms of 77 (`mcj5c`: +50.8 at 10k nodes, SPRT H1 at 10+0.1, +22.1;
-  merged 2026-12-12; next faster (-18% now) and reduced); time management changes A, D, B; singular extensions; Syzygy; the trace probe for
-  lost games; LMR mate escape and slow-down at mates and draws (2026-12-17); speed (mutable search state; before the release).
+- Engine on `rel100` (cbf1e6d) = the 0.9.0 search (LMR cap 15, floor 4, TT replacement fix, PV node type after a fail low,
+  mate bound fixes, depth cap 40, pondering, hash 64 MB) + the UCI and time fixes `tmov`, `tlow`, `currm`, `bmrace` + RFP R
+  (`rfptab`, merged 2026-12-08: margins 35, 75 at d1, d2; S89) + `qsdpromo` (no QS delta cut when the mover can promote,
+  merged 2026-12-17, S97); eval: the HCE weights with the Stockfish move-choice shift (`mcysf`, merged 2026-12-11, finding
+  75 c) + the safe checks term in its one-feature form (`chksm`) and the 36 move-choice terms `j5` (`mcj5c`, merged
+  2026-12-12, finding 77 d; eval about 18% slower then). Exact speed work since (`PROFILING.md`): `pcfold` +1.0%, `ppfold`
+  +0.7%, `kpfold` +4.4%, `pawnh` +1.0 .. +1.2% (2026-12-13), `evalfrc` +0.5% (2026-12-14), `pawnsw` +1.8% (2026-12-18),
+  `j5spd2` +3.4% (2026-12-19: forks set-wise, threats and `pieceSide` without branches; GHC's liberate-case pass copies
+  loops, a module-wide `-fno-liberate-case` alone cost 0.7% and was dropped). Perf reference 8978611 nodes (tests.fen,
+  depth 10, deterministic perf build; 8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`, 10251160
+  before R).
+- Frozen bases: newest `r100f` (rel100 1b5b926 = all of the above except `j5spd2`); the next base (`r100g`) is cut when a
+  run needs one (build table below).
+- Strength: about 2730 CCRL Blitz for 0.9.0 (S77). The gain since 0.9.0 is not measured: the chain of adopted steps
+  (R +6.1, `mcysf` +19.1 and `j5` +22.1 both early H1 stops, `chksm` +2.0, `qsdpromo` +2.2, about +13% nodes/s since `j5`)
+  sums to about +60 at 10+0.1; with the early stops and self-play inflation the estimate is +35 .. +50 (2026-12-19).
+  A direct match of a new base against `r90e` (10+0.1, 4000 games; 60+1, 1000 games) and a gauntlet at 60+1 before the
+  release: proposed, the user: not now (2026-12-19).
+- Direction (user, 2026-12-10): search work paused (several pruning and reduction forms that work in other engines lose
+  here: `improving` S92 .. S94, king pressure S86, S88, S91); focus on the eval. Since 2026-12-16 the king and threat
+  design `Eval/KING-THREAT-DESIGN.md` (families A .. D, yardsticks Y1 .. Y6; block "Eval"):
+  - A, king defence (82): A2 passes Y2 small; `kdefa2` 10k +1.1 +- 5.0, not merged (by the S100 lesson too small for a
+    timed test).
+  - B, attacks with x-rays (83): 10k +20.6 +- 5.1, but -12.8% nodes/s: SPRT H0 -15.7 (S98), 60+1 +2.8 +- 14.0
+    inconclusive (S99). Cheaper forms on the local branch `katkx` (x-rays from the targets as the pins, the zone x-rays
+    dropped, refit BthinNZ -0.633 / -0.752): still about -9 .. -11% (mini); cost per part B1 4.5, x-rays 3.1, B2 1.4,
+    shared 3.8 points; exact rewrites with fewer operations gained nothing, allocation is not the cause. No form under
+    about 7% in sight: B as an eval term parked; its signal goes to D.
+  - C, multiple threats (84): the full form needs SEE (cost about 15%); the cheap flag Ck-e (4 terms, only new weights
+    fitted) 10k +7.8 +- 5.0, SPRT H0 -6.8 +- 7.7 (S100): rejected.
+  - Per piece instead of per type (85): mobility of knights and rooks per piece -9.7 at 10k, the new terms alone +1.3
+    (the refit of the old weights lost): closed.
+  - D, the same signals in pruning: D2 (RFP) is covered by `epRFutT` (+100 when own pieces hang, since 0.9.0) and king
+    pressure (closed S86, S88). D1 (no futility pruning of quiet moves that create a threat) and D3 (less LMR for them),
+    never tested: feature session on the local branch `thrmv` (2026-12-19, the user's go): census first, then `-p`
+    parameters off by default, then 2 .. 3 forms at 10k nodes on MEMO with predictions, an SPRT for a form above +5.
+  - Lessons of the week (skill `eval-term-test`): for a costly term the speed is the first number (S98); a 10k gain under
+    about +10 does not predict a timed gain (S100: `chksm` +6.6 gave +2.0, `cke` +7.8 gave -6.8); in move-choice fits
+    free only the new term's weights (85); a costly term gets cheaper in two directions: less precise, or values kept in
+    the position (2026-12-19).
+- Running (2026-12-19): MEMO idle in both slots; the `thrmv` census in its feature session. Boxes m3a, m3b off since
+  2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`). Last results: S98 .. S100 (above), `j5spd2` +3.4% merged, `cke` 10k
+  +7.8, `ppmnr` -9.7 and +1.3 (85).
+- Candidates for 1.0.0 (open): D1 / D3 (`thrmv`); time management changes A, D, B; singular extensions; Syzygy; the trace
+  probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
+  release); the strength measurement against 0.9.0 before the release.
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
 
 ## Methods
@@ -119,7 +98,7 @@ review of 2026-11-15 (`history/METHOD-REVIEW.md`) and 0.9.0: "Methods".
 | Node totals at fixed depth | search quality | identity check only (placebo spread 3-5%) | S2, S18, S20 |
 | Node minimum at fixed depth | pruning parameters | refuted | S10, S13 |
 | Overlap of the top 1% roots | anomalies | useful | S13 |
-| 10k-node games | large effects, pruning at d1, d2 | limited (completed depth 6.6, the pruning zone is the whole tree; not for margins at d4 .. d6) | S3, S5, S8, Methods "Depth by budget" |
+| 10k-node games | large effects, pruning at d1, d2 | limited (completed depth 6.6, the pruning zone is the whole tree; not for margins at d4 .. d6; no speed price; a gain under about +10 does not predict a timed gain) | S3, S5, S8, S98, S100, Methods "Depth by budget" |
 | Timed SPRT on MEMO, 10+0.1 | strength | screens search changes, decides eval changes | |
 | Fixed matches at 60+1 (MEMO) or 192+3.2 (boxes) | strength, search | decides | S40, S46, S48 |
 | GHC profiler | time shares | counts only (3x slower, misleads) | S16, `PROFILING.md` |
@@ -397,6 +376,8 @@ signals in pruning, from the move-choice review against Stockfish's static eval 
 all its forms failed on all yardsticks including a match). Status: family A screened (TUNING-HISTORY 82): A2 passes
 Y2, small, in the engine (`kdefa2`), 10k match +1.1 +- 5.0; family B screened (83):
 Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match +20.6 +- 5.1, speed -12.8% (MEMO, ee3976b), SPRT against `r100e` H0, -15.7 +- 10.9 (S98, speed); family C (`cthr`) Call -0.21 / -0.24, passes Y2, thinned TN (14 columns, needs SEE) -0.20 / -0.23 (84), in the engine on local branch `cthr` (from rel100 11cf07c, feature session, speed first).
+State (2026-12-19): B parked as an eval term (S98, S99, `katkx` about -9%), C's flag Ck-e rejected (S100), per-piece
+mobility closed (85), A2 too small for a timed test; D1 / D3 in the feature session `thrmv` ("Now").
 Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
 the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
 the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the
@@ -781,7 +762,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Move-choice yardstick (status: running; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
+### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
 while many HCE engines are hundreds of Elo stronger). Why: the Texel test loss gates changes it cannot resolve. Elo per
 1% of loss varies by more than 10 x (`r2-both` -0.39% gave +6.8 at 10k, 34; `sctab` -0.87% gave -15.6, 56; detuned

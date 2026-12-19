@@ -8,6 +8,10 @@ BarbarossaTuning (`README.md`, section "On-policy tuning of the HCE").
 
 ## Where we stand
 
+State (2026-12-19): the list below is the state of 0.8.0 (branches `scale`, `w5`). The eval of 1.0.0 (move-choice
+fits 72 .. 77, the king and threat design 82 .. 85) and its state: the register `SEARCH-IDEAS.md` ("Now", block "Eval")
+and `history/TUNING-HISTORY.md`.
+
 - Engine (branch `scale`): HCE with 43 weights (`Struct/Weights.hs`) plus an antisymmetric piece square table
   (`Struct/Pst.hs`, incremental, packed mid/end sums in the position), both from on-policy fits; material and
   the other pure piece-square terms are in the PST (33). Compiled: round 2 (`r2-both`, 34) and the drawishness
