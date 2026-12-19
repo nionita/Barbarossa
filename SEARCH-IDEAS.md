@@ -499,6 +499,12 @@ would say B is worth a cheaper form at longer time controls, below -10 closes B 
 **Result** (2026-12-19, S99): **+2.8 +- 14.0**, LOS 65%, 1000 games. Prediction -6 +- 15 right; between the two marks:
 inconclusive. 18 Elo above 10+0.1, about one standard error: a hint of a gain growing with depth, not a finding. S98's
 rejection stands; B open only in a much cheaper form or in pruning (Y4).
+Cheaper forms (2026-12-19, the user): the x-rays from the target, not from each slider (the j5 pin form `pinsR` /
+`pinsB`: an empty-board line test, attacks from the target, first own blockers removed, attacks again), bxK and bxH
+exact as before, bxZ dropped (no cheap target form; smallest drop-one cost, +0.02 / +0.05). Local branch `katkx` from
+`katkb` a013918 with rel100 1b5b926 merged (feature session); the fit without bxZ (`BthinNZ`) runs here.
+Expectation: the x-ray part from about 4-5 points to under 1, katkx about -8 .. -10% nodes/s against rel100; BthinNZ
+t1 / t3 within +0.05 of Bthin (-0.66 / -0.80). Then the cost per part (B1p, B1v, B2) for the next cut.
 Attack maps on demand (`lzatt`, the user's idea 2026-12-18, feature session from rel100 2942648): `posLazy` builds
 all 14 attack maps in one strict record and the legality test after a move (`checkOk`, `check`) forces them, so every
 visited position pays for all of them. Instead: legality and check from the king square (attackers of the king by

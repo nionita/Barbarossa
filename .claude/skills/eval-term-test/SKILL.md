@@ -117,6 +117,13 @@ and only the winners are written in Haskell. The general method of the fits: ski
 - Checks: `TuneSGD -X` of the new build gives the Python model's eval on the benchmark positions; symmetry
   eval(p) = eval(colour flip of p) on a data set (`TUNING.md` 3 d); perft (`AGENTS.md`); speed with the
   deterministic perf build (`PROFILING.md`; 1-2% accepted while exploring, optimised before a release).
+- A term that wins at 10k nodes but costs more than a few % nodes/s loses at a time control (family B: +20.6 at 10k,
+  -12.8% speed, -15.7 at 10+0.1, S98). Measure the speed per part first (a switch per part), then make the costly parts
+  cheaper in one of two directions (the user, 2026-12-19): less precise but faster (drop a part whose loss per % of
+  speed is poor, count from bitboards instead of per piece, compute from the few targets instead of the many
+  attackers: family B's x-rays as `pinsR` / `pinsB`), or keep values in the position that change less often than the
+  eval is called (`posLazy` attack slices; per-move incremental state), so the eval only reads them. Each form is its
+  own branch, checked and benched on its own.
 
 ## 6. Matches and records
 
