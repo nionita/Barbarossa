@@ -441,3 +441,12 @@ per exe), expectations before the run: 1. base / forks twice 0.975 (0.96 .. 0.99
 0.995); 3. pieceTerms twice 0.93 (0.90 .. 0.96); 4. base -> d4ace66 +0.7% (-0.3 .. +1.5%); 5. d4ace66 -> 7e3fba1 +0.5% (0
 .. +1.5%); 6. 7e3fba1 -> the flag alone +1% (0 .. +3%); 7. the flag -> d99d6a6 +0.7% (-0.5 .. +2%); 8. base -> d99d6a6
 +3% (+1 .. +5%).
+Result on MEMO (2026-12-19, 10 pairs each, nothing else running, same 8978611 nodes, pairs tight: spread under 1.5%
+except 8.): 1. forks twice **0.981** (0.978 .. 0.984), expectation 0.975 right; 2. threats twice **0.981**, 0.98 right;
+3. pieceTerms twice **0.931**, 0.93 right; 4. forks set-wise d4ace66 **+2.1%** (1.0177 .. 1.0247), expectation +0.7%
+(-0.3 .. +1.5%) wrong, larger: the rewrite saves about the whole cost of the forks; 5. threats branchless 7e3fba1
+**+0.0%** (0.995 .. 1.004), expectation +0.5% (0 .. +1.5%) at its low edge: no gain; 6. `-fno-liberate-case` alone
+**-0.7%** (0.987 .. 0.996), expectation +1% wrong, the other sign: 11.7% less code, slower; 7. `pieceSide` branchless on
+top of the flag **+1.4%**, expectation +0.7% right; 8. all, d99d6a6 against the base **+2.85%** (median 1.0285, 1.023 ..
+1.043; top quarter 607,788 against 591,646 nodes/s, +2.7%), expectation +3% (+1 .. +5%) right. Not measured: the
+`pieceSide` rewrite without the flag (the flag alone costs 0.7%). Log in `C:\Learn\Data\results\memo\j5spd2`.
