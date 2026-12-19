@@ -453,3 +453,9 @@ top of the flag **+1.4%**, expectation +0.7% right; 8. all, d99d6a6 against the 
 Without the flag (c3e230f = d99d6a6 without `-fno-liberate-case`, exact): liberate-case copies the new loop again
 (`$wpcFoldS` 663 -> 1,467, the module 31,179 -> 36,006). MEMO bench `j5spd2q` (10 pairs each), expectations before the
 run: (a) d99d6a6 -> c3e230f +0.5% (-0.5 .. +1.5%); (b) base -> c3e230f +3.3% (+2 .. +4.5%).
+Result on MEMO (2026-12-19, 10 pairs each, all pairs one-sided): (a) d99d6a6 -> c3e230f **+0.8%** (1.0083, 1.0007 ..
+1.0176), expectation +0.5% (-0.5 .. +1.5%) right; (b) base -> c3e230f **+3.4%** (1.0342, 1.0305 .. 1.0423; top quarter
+612,750 against 592,746 nodes/s), expectation +3.3% (+2 .. +4.5%) right; consistent with the first bench (2.85 + 0.8).
+Reading: the copied loop costs less than the flag; the module-wide flag is dropped. Candidate for rel100: `j5spd2`
+c3e230f (forks set-wise, threats and `pieceSide` without branches, no flag), exact, +3.4% nodes/s, adoptable on the bench.
+Log in `C:\Learn\Data\results\memo\j5spd2`.
