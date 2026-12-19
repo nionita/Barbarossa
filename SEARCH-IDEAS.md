@@ -508,6 +508,13 @@ t1 / t3 within +0.05 of Bthin (-0.66 / -0.80). Then the cost per part (B1p, B1v,
 Fit (2026-12-19): BthinNZ (28 columns) Texel test +0.135, t1 / t3 -0.633 / -0.752 (Bthin +0.151, -0.656 /
 -0.802): +0.023 / +0.050, at the edge of the expectation (right on t1, at the limit on t3); passes Y2. Weights within a
 few cp of Bthin (bxKOM 505 / 282, was 466 / 296); `C:\Learn\Tune\mcy-data\pst\katk\BthinNZ`.
+In the engine (2026-12-19, feature session): `katkx` 0d78888 (identity 08d8fb4, merge of rel100 1b5b926 e631222,
+x-rays from the targets f3b5d17 via `pinsR` / `pinsB`, BthinNZ compiled 0d78888). Checks: export 47,492 rows, the 120
+shared columns identical to katkb's (bxZ at 0), linear; colour flip identical; perft right; perf 8,978,611 neutral
+(= r100f), 9,017,631 compiled. Speed on mini (perf builds, pinned, 5 rounds, median time ratio): katkx / rel100
+1.128 (about -11% nodes/s, rounds 1.07 .. 1.17), katkb merged / rel100 1.173, katkx / katkb 0.963: the x-rays down
+by about 3.7 points (expectation 4-5 right), the total -11% (expectation -8 .. -10 a little wrong). The rest, about
+10 points, is B1p, B1v and B2: the next cut needs their cost per part. Configs `katkx-s1.cfg`, `katkx-off.cfg`.
 Attack maps on demand (`lzatt`, the user's idea 2026-12-18, feature session from rel100 2942648): `posLazy` builds
 all 14 attack maps in one strict record and the legality test after a move (`checkOk`, `check`) forces them, so every
 visited position pays for all of them. Instead: legality and check from the king square (attackers of the king by
