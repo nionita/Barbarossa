@@ -1,6 +1,6 @@
 # Ring eval: design of a one-pass implementation
 
-State (2026-12-19): Python prototype only (`hv_feat.py --set ring`, `--set ring2`, BarbarossaTuning); results in
+State (2026-12-19): Python prototype (`hv_feat.py --set ring`, `--set ring2`, BarbarossaTuning); results in
 `history/TUNING-HISTORY.md` 86. Pure rings (all 46 HCE weights replaced, PST kept) at +4.4% test loss against the compiled
 eval, 73% of the HCE's part (passers on rings +13 points, king products +1.3; ridge and PST refit nothing).
 First Haskell form on the local branch `ring` (1123a07, the user's request: see it play in the GUI): `Eval/Ring.hs`
