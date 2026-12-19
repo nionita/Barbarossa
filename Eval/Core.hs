@@ -1,6 +1,3 @@
--- No liberate-case: it peels the first iteration of loops over a loop-invariant case (as rook or bishop
--- in pcFoldS), it made the hot functions of this module 13% larger
-{-# OPTIONS_GHC -fno-liberate-case #-}
 {-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE MagicHash #-}
 {-# LANGUAGE UnboxedTuples #-}
