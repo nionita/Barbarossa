@@ -140,6 +140,7 @@ Names `r<version><letters>`: `r100a`, `r100b`, ... for 1.0.0; the newest base is
 | `r100c` | `rel100` 325c6f6 | 10c84a8 | `r100b` + RFP R (`epRFut1` 35, `epRFut2` 75; = player `rfptab-lowdR` of S87, S89) | 9859234 |
 | `r100d` | `rel100` cf63ee3 | 2ac9172 | `r100c` + the Stockfish move-choice shift (`mcysf`, 75), the safe checks and the 36 j5 terms (`mcj5c`, 77), the speed folds `pcfold`, `ppfold`, `kpfold`, the pawn hash `pawnh`, `evalfrc` (all exact); base of the `simp9` SPRT | 8945795 |
 | `r100e` | `rel100` c32456e | 9fff9e8 | `r100d` + `qsdpromo` (no QS delta cut when the side to move can promote, S97); base of the `katkb` SPRT | 8978611 |
+| `r100f` | `rel100` 1b5b926 | 70d731e | `r100e` + `pawnsw` (pawn attacks set-wise, exact, +1.8% nodes/s); same search and eval; base of the `cke` SPRT | 8978611 |
 
 Earlier bases `r080`, `r90a` ... `r90d` and the player comparisons of 0.9.0: 0.9.0: "Match builds and players".
 
@@ -575,6 +576,10 @@ the two perf builds. **Prediction** +4 +- 6 at 10k nodes (a -0.075 signal with n
 **Result**: MEMO `cke-s1-10k` (2026-12-19, 12800 games at 10k nodes): +7.8 +- 5.0 (51.1%; shards +8, +4, +10, +9). Prediction +4 +- 6
 right (at its upper side). Above +5: an SPRT at 10+0.1 against a new frozen base with `pawnsw` (r100e lacks it: +1.8%
 speed would go to the candidate).
+SPRT `cke-r100f-tc10` (prepared 2026-12-19, the user's go): `cke` fast (9309aef, contains rel100 1b5b926) against the
+new base `r100f` (rel100 1b5b926, identity 70d731e, perf 8978611 checked), [0, 5] at 10+0.1, hash 16, openings from 173481.
+Smoke on mini: 16 games, no time losses, both commits in the manifest. **Prediction** +5 +- 6 (10k +7.8 less about 1.5 for
+the speed cost of about 1%); H1 likely but not sure: about 60%.
 Family C, multiple threats (`cthr`, the user's go 2026-12-17; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`).
 Columns per threatened side, M (the side to move's pieces) and O (the other's), as `ewThrMover*` / `ewThrOther*`:
 C1 `cS1`, `cS2` the largest and second largest exchange loss (SEE: least valuable attacker, x-rays behind the
