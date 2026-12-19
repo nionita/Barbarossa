@@ -1,7 +1,8 @@
 # King defence, attacks with x-rays, multiple threats: design before implementation
 
 State (2026-12-19): A2 small (`kdefa2` +1.1 at 10k), B lost timed on speed (S98, S99; cheaper `katkx` still
-about -9%), C's cheap flag rejected (S100), D1 / D3 in work (`thrmv`); details in `history/TUNING-HISTORY.md` 82 .. 85
+about -9%), C's cheap flag rejected (S100), D closed for the threat signal (D3 -4.9 / -4.4 at 10k, S101; D1 by its census;
+D2 covered by `epRFutT`, S86, S88); details in `history/TUNING-HISTORY.md` 82 .. 85
 and the register `SEARCH-IDEAS.md` ("Now", block "Eval").
 
 2026-12-16. Started by the user's review of single positions in the move-choice view (`mcy_view.py`, BarbarossaTuning)

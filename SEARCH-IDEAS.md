@@ -51,16 +51,16 @@ experience: negative history and squared bonuses lost Elo each time.
     (the refit of the old weights lost): closed.
   - D, the same signals in pruning: D2 (RFP) is covered by `epRFutT` (+100 when own pieces hang, since 0.9.0) and king
     pressure (closed S86, S88). D1 (no futility pruning of quiet moves that create a threat) and D3 (less LMR for them),
-    never tested: feature session on the local branch `thrmv` (2026-12-19, the user's go): census first, then `-p`
-    parameters off by default, then 2 .. 3 forms at 10k nodes on MEMO with predictions, an SPRT for a form above +5.
+    never tested: local branch `thrmv` (census, `-p` parameters off by default). D3 at 10k: 1 ply -4.9, 2 plies -4.4
+    (S101, 2026-12-20); D1 not played (its census: no signal for +18% nodes). Family D closed for the threat signal.
   - Lessons of the week (skill `eval-term-test`): for a costly term the speed is the first number (S98); a 10k gain under
     about +10 does not predict a timed gain (S100: `chksm` +6.6 gave +2.0, `cke` +7.8 gave -6.8); in move-choice fits
     free only the new term's weights (85); a costly term gets cheaper in two directions: less precise, or values kept in
     the position (2026-12-19).
-- Running (2026-12-19): MEMO idle in both slots; the `thrmv` census in its feature session. Boxes m3a, m3b off since
-  2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`). Last results: S98 .. S100 (above), `j5spd2` +3.4% merged, `cke` 10k
+- Running (2026-12-20): MEMO idle in both slots. Boxes m3a, m3b off since
+  2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`). Last results: S98 .. S101 (above), `j5spd2` +3.4% merged, `cke` 10k
   +7.8, `ppmnr` -9.7 and +1.3 (85).
-- Candidates for 1.0.0 (open): D1 / D3 (`thrmv`); time management changes A, D, B; singular extensions; Syzygy; the trace
+- Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
   release); the strength measurement against 0.9.0 before the release.
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
@@ -377,7 +377,8 @@ all its forms failed on all yardsticks including a match). Status: family A scre
 Y2, small, in the engine (`kdefa2`), 10k match +1.1 +- 5.0; family B screened (83):
 Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match +20.6 +- 5.1, speed -12.8% (MEMO, ee3976b), SPRT against `r100e` H0, -15.7 +- 10.9 (S98, speed); family C (`cthr`) Call -0.21 / -0.24, passes Y2, thinned TN (14 columns, needs SEE) -0.20 / -0.23 (84), in the engine on local branch `cthr` (from rel100 11cf07c, feature session, speed first).
 State (2026-12-19): B parked as an eval term (S98, S99, `katkx` about -9%), C's flag Ck-e rejected (S100), per-piece
-mobility closed (85), A2 too small for a timed test; D1 / D3 in the feature session `thrmv` ("Now").
+mobility closed (85), A2 too small for a timed test; D1 / D3 in the feature session `thrmv` ("Now"); 2026-12-20: D3
+-4.9 / -4.4 at 10k (S101), family D closed for the threat signal.
 D1 / D3 (2026-12-19, local branch `thrmv` 934ec68: `threatMove` in `Moves/Internal/Base.hs`, a quiet move whose piece
 attacks from its target an undefended enemy piece or one worth more, tested before the move; parameters `epFutThr` (1 =
 threat moves not futility pruned) and `epLmrThr` (k plies less LMR), both 0 = off: perf 8978611, perft right, speed of
@@ -395,6 +396,8 @@ as often, but at 10k nodes +7% (+12%) nodes per depth cost about as much as the 
 gives; the earlier LMR forms here lost (`improving` LMR -19.4 at 10+0.1, S93; `lmrkp` -6.6, S91), the adaptive LMR
 takes their share. Rule: above +5 an SPRT [0, 5] at 10+0.1; +2 .. +5 a narrower form first (threats on more valuable
 pieces only); below +2 D3 closed, and with D1's census family D's threat signal in pruning.
+**Result** (2026-12-20, S101): D3 1 ply **-4.9 +- 5.0**, 2 plies **-4.4 +- 5.0**; predictions -1 and -3 right. D3 closed,
+D1 not played (census); family D closed for the threat signal (D2 covered by `epRFutT`, S86, S88).
 Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
 the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
 the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the

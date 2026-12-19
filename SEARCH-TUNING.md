@@ -389,3 +389,16 @@ control at all. The rule "timed = 0.3 .. 0.45 of the 10k gain" (j5, chksm) would
 1.3 standard errors below that, so a small 10k gain (under about +10) does not predict a timed gain. Ck-e as an eval
 term rejected.
 Results in `C:\Learn\Data\results\memo\cke-r100f-tc10`.
+
+**S101.** Threat moves reduced less by LMR (family D3), `thrmv` at 10k nodes (2026-12-19/20; register block "Eval",
+D1 / D3): a quiet move whose piece attacks from its target an undefended enemy piece or one worth more is reduced 1
+(`epLmrThr` 1) or 2 plies less. SelfPlay `thrmv` 934ec68 with `thrmv-d31.cfg` / `thrmv-d32.cfg` against `thrmv-off.cfg`
+(= rel100's search), 12800 games each at 10k nodes, openings 0-6399, MEMO slots 1 and 2. Census before: threat moves
+11 .. 13% of the reduced searches, their fail highs confirmed by the full re-search about 4x as often; perf nodes +7.0%
+and +12.2%. Prediction: -1 +- 5 and -3 +- 5. Result: **1 ply -4.9 +- 5.0** (W/D/L 4327 / 3966 / 4507; shards -12 .. +1),
+**2 plies -4.4 +- 5.0** (4273 / 4092 / 4435). Both predictions right (within).
+Reading: the better ordering of the reductions does not pay for the nodes, as the other LMR forms here (S91, S93); the
+adaptive LMR already takes the share. By the rule (below +2) D3 closed; D1 not played (its census: futility prunes
+threat moves as often as the others, a rescued move fails high in 0.17%, +18% nodes). Family D's threat signal in
+pruning closed with D2 (covered by `epRFutT`, king pressure S86, S88). Branch `thrmv` stays local.
+Results in `C:\Learn\Data\results\memo\thrmv-d31-10k`, `thrmv-d32-10k`.
