@@ -80,6 +80,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 83 | Attacks on pieces and the king zone with x-rays (family B) | Ball -0.67 / -0.83, thinned to 30 terms -0.66 / -0.80; `katkb` 10k +20.6 +- 5.1, -12.8% nodes/s, SPRT H0 -15.7 (S98), 60+1 +2.8 +- 14.0 (S99); `katkx` (x-rays from the targets, no zone x-rays, -0.633 / -0.752) still about -9% | the speed eats the gain; B parked as an eval term, its signal for pruning (D) |
 | 84 | Multiple threats (family C) | Call -0.21 / -0.24, TN needs SEE (cost about 15%); the cheap flag Ck-e (only new weights free) -0.076 / -0.075, 10k +7.8 +- 5.0, SPRT H0 -6.8 +- 7.7 (S100) | rejected; a 10k gain under about +10 does not predict a timed gain |
 | 85 | Mobility and king safety per piece instead of per type (`ppms`) | knights + rooks mobility per piece -0.056 / -0.093; `ppmnr` 10k -9.7 +- 5.0, the new terms alone +1.3 +- 5.0 | closed; free only the new term's weights in move-choice fits |
+| 86 | Pieces and attacks on distance rings around the kings, the centre and by rank (`ring`), on top of and instead of the HCE terms | on top: C -0.12 / -0.85 (test / selection; refit alone -0.08 / -0.28); instead of the 46 HCE weights (PST kept): PST alone +16.1%, C +6.8% (58% of the HCE's part taken back, plain rings 55%) | on top below the bar; as a replacement a general block, the rest is pawn structure, tactics and nonlinear king safety |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1748,6 +1749,29 @@ valleys problem); piece value constants with variant builds (done differently: m
     refit of the old mobility weights (queen end 26 -> 7) lost about 11 Elo. Per piece mobility closed. Lesson: in a
     move-choice fit the freed compiled weights can drift where the held-out move choice does not object but play does;
     screen new terms with the old weights fixed, and play a refit of compiled weights on its own.
+86. Relative placement on distance rings (`ring`, 2026-12-19; the user's idea of an eval from the relative positions
+    of the pieces and their attacks, NNUE-like but without the exact square; BarbarossaTuning main 198a9cc,
+    `hv_feat.py --set ring`). Points: the own king, the enemy king (Chebyshev rings), the centre (ring 0 = d4 e4 d5
+    e5) and the relative rank; per side, mover minus other; attacks counted per piece (python-chess masks); a
+    reference cell is left out wherever the cells add up to a count. Rank and centre attacks (64 columns) in every
+    variant; occupancy of rank and centre left out (a function of the square: the PST holds it). A: pieces and
+    attacks on plain king rings (136 columns); B: the same on ring groups 1..4, 5+ times sector (front / side /
+    behind of the king's owner, 304); C: B + one-hot king zone buckets (attacking pieces, the same with a queen,
+    safe ring-1 squares, 13). Colour flip: 0 differences on 3000 rows; 100 us per position in Python. Benchmark of
+    40, PST fixed, offset and k per source, all HCE weights free, test / selection loss against the compiled eval.
+    On top of the eval: weights refitted alone -0.083 / -0.28; rank + centre -0.076 / -0.38; A -0.071 / -0.61;
+    B -0.095 / -0.84; C -0.122 / -0.85 (training -1.30; 2300 iterations). The test half sees nothing, the selection
+    half the expected order A < B < C, its gap to the test half larger than the usual 0.1-0.2%; the weights cancel
+    each other (mid: queen attacks next to the enemy king negative, 4+ zone attackers -508): a large collinear
+    block without ridge. Below the bar.
+    Replacing the eval (the user's intent: rings instead of the HCE terms, the PST and the endgame knowledge kept;
+    `--drop` of all 46 weights): PST alone +16.1 / +17.6 against the compiled eval; with rank + centre attacks
+    +9.0 / +9.9; A +7.3 / +8.3; C +6.8 / +7.6. Of the loss the 46 HCE terms give, rank + centre take back 44%, A
+    55%, C 58% (both halves alike); k stays at the PST-only fit (108.5), the PST is not refitted. Reading: the rings
+    are a fast general placement block that takes back more than half of the HCE, the sectors and zone buckets add
+    3%; the rest is what the rings cannot see (pawn structure, passed pawns, hanging pieces, bishop pair, the
+    nonlinear king safety). On top of the full eval they find nothing new. Work files `C:\Learn\Tune\r100fit`
+    (`exp-ring-*`, `fit-ring-*`, `fit-ringx-*`, logs).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
