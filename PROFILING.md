@@ -450,3 +450,6 @@ except 8.): 1. forks twice **0.981** (0.978 .. 0.984), expectation 0.975 right; 
 top of the flag **+1.4%**, expectation +0.7% right; 8. all, d99d6a6 against the base **+2.85%** (median 1.0285, 1.023 ..
 1.043; top quarter 607,788 against 591,646 nodes/s, +2.7%), expectation +3% (+1 .. +5%) right. Not measured: the
 `pieceSide` rewrite without the flag (the flag alone costs 0.7%). Log in `C:\Learn\Data\results\memo\j5spd2`.
+Without the flag (c3e230f = d99d6a6 without `-fno-liberate-case`, exact): liberate-case copies the new loop again
+(`$wpcFoldS` 663 -> 1,467, the module 31,179 -> 36,006). MEMO bench `j5spd2q` (10 pairs each), expectations before the
+run: (a) d99d6a6 -> c3e230f +0.5% (-0.5 .. +1.5%); (b) base -> c3e230f +3.3% (+2 .. +4.5%).
