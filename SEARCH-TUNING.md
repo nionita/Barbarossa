@@ -366,3 +366,14 @@ Elo here and the eval gain at 10k nodes mostly does not reach the time control (
 need depth). The 10k node match does not price speed; for costly terms the speed is the first number. Family B as an eval
 term: rejected in this form; open only in pruning (Y4) or in a much cheaper form.
 Results in `C:\Learn\Data\results\memo\katkb-r100e-tc10`.
+
+**S99.** Family B attack terms, `katkb` at 60+1 (2026-12-18/19; eval, register "Family B"; TUNING-HISTORY 83): the
+same builds as S98 (`katkb` a013918 against `r100e` 9fff9e8), 60+1, hash 64, 500 rounds (1000 games, read once at the
+end), openings 172981-173480, MEMO: **+2.8 +- 14.0** (nElo +4.3 +- 21.5), LOS 65%, pentanomial 26 / 112 / 207 / 138 / 17,
+15.4 h. Prediction -6 +- 15: right (within), neither above +5 (a cheaper form worth it at long time controls) nor
+below -10 (B closed as an eval term): inconclusive.
+Reading: 18 Elo better than at 10+0.1 (-15.7 +- 10.9), about one combined standard error: a hint that B's gain grows
+with depth or its speed cost weighs less, not a finding. S98's decision stands (rejected in this form); B stays open in
+a much cheaper form or in pruning (Y4). A second 60+1 batch was not run: LOS 65% is far from the 95% that would call
+for one.
+Results in `C:\Learn\Data\results\memo\katkb-r100e-tc60`.

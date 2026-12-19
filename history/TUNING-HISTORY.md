@@ -1667,6 +1667,8 @@ valleys problem); piece value constants with variant builds (done differently: m
     SPRT (2026-12-18, S98): the faster form with attack slices (ee3976b, -12.8% nodes/s) against `r100e` at 10+0.1:
     H0 after 1966 games, -15.7 +- 10.9 (prediction +6 +- 7 wrong). The 10k gain does not survive the speed cost at a
     time control; family B as an eval term rejected in this form.
+    60+1 (2026-12-19, S99): the same builds, 1000 games: +2.8 +- 14.0 (prediction -6 +- 15 right), inconclusive;
+    18 Elo above 10+0.1, about one standard error. The rejection stands; open in a much cheaper form or in pruning.
 
 84. Family C of `Eval/KING-THREAT-DESIGN.md`, multiple threats (`cthr`, 2026-12-17; the user's go; plan and
     expectation in the register before the fits; BarbarossaTuning `pstmc` 9a1cb23, `hv_feat.py --set cthr`, 18 columns;
