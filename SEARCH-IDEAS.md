@@ -378,6 +378,15 @@ Y2, small, in the engine (`kdefa2`), 10k match +1.1 +- 5.0; family B screened (8
 Ball passes Y2 large, thinned to 30 terms (`katkb`), 10k match +20.6 +- 5.1, speed -12.8% (MEMO, ee3976b), SPRT against `r100e` H0, -15.7 +- 10.9 (S98, speed); family C (`cthr`) Call -0.21 / -0.24, passes Y2, thinned TN (14 columns, needs SEE) -0.20 / -0.23 (84), in the engine on local branch `cthr` (from rel100 11cf07c, feature session, speed first).
 State (2026-12-19): B parked as an eval term (S98, S99, `katkx` about -9%), C's flag Ck-e rejected (S100), per-piece
 mobility closed (85), A2 too small for a timed test; D1 / D3 in the feature session `thrmv` ("Now").
+D1 / D3 (2026-12-19, local branch `thrmv` 934ec68: `threatMove` in `Moves/Internal/Base.hs`, a quiet move whose piece
+attacks from its target an undefended enemy piece or one worth more, tested before the move; parameters `epFutThr` (1 =
+threat moves not futility pruned) and `epLmrThr` (k plies less LMR), both 0 = off: perf 8978611, perft right, speed of
+the off build about 1.00). Census (depth 10, tests.fen / 200 chilo positions): threat moves 18 .. 20% of the quiet
+moves at the futility decision, pruned 95 .. 96% (all quiet 97%); 11 .. 13% of the LMR-reduced searches, re-search fail
+high 2.0 .. 2.3x the others', confirmed by the full re-search 3.8 .. 4.3x (paired by move index 1.2 .. 2.25x); a D1
+rescued move fails high in 0.17%. Perf nodes: D1 +18.4%, D3 1 ply +7.0%, 2 plies +12.2%, D1 + D3 +29.6%. Not rare (as
+S88) but broad: costly in nodes. Session's expectations at 10k: D3 1 ply 0 +- 5, D3 2 plies -2 +- 5, D1 -8 +- 6; none
+expected to reach +5. Next: the 10k screens on MEMO (predictions here before the start), on the user's go.
 Family A, king defence (`kdef`, the user's go 2026-12-16; BarbarossaTuning `pstmc`, `hv_feat.py --set kdef`, checked:
 the kingSafe column recomputed on 132,000 rows, 0 differences). Forms as columns: A1 attacked zone squares defended by
 the defender's pieces / by nothing (also only while the attacker has a queen); A2 the kingSafe value split by the
