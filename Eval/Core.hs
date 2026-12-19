@@ -778,6 +778,7 @@ pieceSide mv p = PcS pk pq dbl dfd dfp n0 n1 b0 b1 r0 r1 bd rd bl rl
 
 -- The per piece folds of pieceSide are functions of their own, called once per type: inlined into pieceSide,
 -- the compiler copied their loops into every branch before them (17 copies of the rook loop)
+-- The counts of a step have no branches (nonZeroI): with them the step was compiled as a tree of its outcomes
 
 -- Knights: mobility area, knights, attacks of the knights; the squares attacked once or more, twice or more,
 -- the knights with no / one square of the mobility area (open directions 0)
@@ -792,11 +793,10 @@ pcFoldN !area !bb !un = go bb 0 0 0 0
               where sq  = firstOne b
                     a | single    = un
                       | otherwise = nAttacs sq
-                    m   = popCount (a .&. area)
-                    z0' | m == 0    = z0 + 1
-                        | otherwise = z0
-                    z1' | m == 1    = z1 + 1
-                        | otherwise = z1
+                    aa  = a .&. area
+                    nz  = nonZeroI aa
+                    z0' = z0 + 1 - nz	-- no square of the area
+                    z1' = z1 + nz - nonZeroI (aa .&. (aa - 1))	-- one square
 
 -- Bishops (rk False) or rooks (rk True): whether the attacks of a bishop are those of its colour (csp),
 -- occupancy, mobility area, the pieces, their attacks, the squares attacked once or more, twice or more by
@@ -813,18 +813,15 @@ pcFoldS !rk !csp !occ !area !bb !un !o0 !t0 = go bb o0 t0 0 0 0 0
                       | rk        = rAttacs occ sq
                       | otherwise = bAttacs occ sq
                     aa  = a .&. area
-                    m   = popCount aa
-                    z0' | m == 0    = z0 + 1
-                        | otherwise = z0
-                    z1' | m == 1    = z1 + 1
-                        | otherwise = z1
+                    nz  = nonZeroI aa
+                    z0' = z0 + 1 - nz	-- no square of the area
+                    z1' = z1 + nz - nonZeroI (aa .&. (aa - 1))	-- one square
                     -- Rooks: the rank of the rook splits E from N and W from S
                     -- Bishops: the files right of the bishop split NE from NW and SE from SW
                     sp | rk        = 0xFF `unsafeShiftL` (sq .&. 56)
                        | otherwise = ((0xFE `unsafeShiftL` (sq .&. 7)) .&. 0xFF) * fileA
                     od  = openDirs aa sq sp
-                    l' | od <= 1   = l + 1
-                       | otherwise = l
+                    l'  = l + fromIntegral ((fromIntegral (od - 2) :: BBoard) `unsafeShiftR` 63)	-- od <= 1
 
 -- Two or more queens: the squares attacked twice or more, given occupancy, queens and the squares attacked
 -- once or more, twice or more by the other pieces
@@ -837,12 +834,10 @@ queensTwice !occ !bb !o0 !t0 = go bb o0 t0
 -- Open directions of a slider on a square, given its attacks in the mobility area and the split of the rays
 -- with a higher square index (and the lower ones) in two directions
 openDirs :: BBoard -> Square -> BBoard -> Int
-openDirs !aa !sq !s = nz (hi .&. s) + nz (hi `less` s) + nz (lo .&. s) + nz (lo `less` s)
+openDirs !aa !sq !s = nonZeroI (hi .&. s) + nonZeroI (hi `less` s) + nonZeroI (lo .&. s) + nonZeroI (lo `less` s)
     where !b  = uBit sq
           !lo = aa .&. (b - 1)
           !hi = aa `less` (b .|. (b - 1))
-          nz x | x /= 0    = 1
-               | otherwise = 0
 
 -- The squares of the colour of a square
 {-# INLINE sqColour #-}
@@ -897,29 +892,47 @@ threats p !ew = mad (ewThrMover1   ew) m1 .
 
 data Thr = Thr !Int !Int !Int
 
-data T2 = T2 !Int !Int
-
 -- The threatened pieces of one side: the position, own pieces, own attacks, enemy attacks (all, pawns,
 -- knights, bishops, rooks)
+-- Without branches: the classes of threatened pieces (pawns, knights and bishops, rooks, queens: i = 0 .. 3)
+-- as bits of a word, bit 2i+1 for one or more threatened pieces of class i, bit 2i+2 for two or more, bit 0
+-- always; the highest bit gives the most valuable threatened piece, the highest after it the second (0 when
+-- it is bit 0); thrVals holds the values by bit index in its nibbles
+-- NOINLINE: so small, it would be inlined twice into threats, and threats into the 4 eval entry points
+{-# NOINLINE threatSide #-}
 threatSide :: MyPos -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Thr
 threatSide p !own !oatt !eatt !epa !ena !eba !era = Thr v1 v2 n2
     where !hang = eatt `less` oatt
           !a1   = epa .|. ena .|. eba
-          !np   = popCount (own .&. pawns p .&. hang)
-          !nm   = popCount (own .&. (knights p .|. bishops p) .&. (hang .|. epa))
-          !nr   = popCount (own .&. rooks p .&. (hang .|. a1))
-          !nq   = popCount (own .&. queens p .&. (hang .|. a1 .|. era))
-          !(T2 v1 v2) = top2 1 np $ top2 3 nm $ top2 5 nr $ top2 9 nq (T2 0 0)
-          !n2 | np + nm + nr + nq >= 2 = 1
-              | otherwise              = 0
+          !xp   = own .&. pawns p .&. hang
+          !xm   = own .&. (knights p .|. bishops p) .&. (hang .|. epa)
+          !xr   = own .&. rooks p .&. (hang .|. a1)
+          !xq   = own .&. queens p .&. (hang .|. a1 .|. era)
+          !w    = 1 .|. thermo 1 xp .|. thermo 3 xm .|. thermo 5 xr .|. thermo 7 xq
+          !h1   = 63 - countLeadingZeros w
+          !h2   = 63 - countLeadingZeros ((w `xor` uBit h1) .|. 1)
+          !v1   = fromIntegral $ (thrVals `unsafeShiftR` (4 * h1)) .&. 15
+          !v2   = fromIntegral $ (thrVals `unsafeShiftR` (4 * h2)) .&. 15
+          !u    = xp .|. xm .|. xr .|. xq
+          !n2   = fromIntegral $ nonZero (u .&. (u - 1))
 
--- The two highest values, given n pieces of value v (called in descending order of the values)
-top2 :: Int -> Int -> T2 -> T2
-top2 !v !n t@(T2 a b)
-    | n == 0    = t
-    | a == 0    = if n >= 2 then T2 v v else T2 v 0
-    | b == 0    = T2 a v
-    | otherwise = t
+-- The values of the threatened pieces by the bit index of threatSide: 0, 1, 1, 3, 3, 5, 5, 9, 9
+thrVals :: BBoard
+thrVals = 0x995533110
+
+-- Bit i when a bitboard is not empty, bit i+1 when it has two or more squares
+{-# INLINE thermo #-}
+thermo :: Int -> BBoard -> BBoard
+thermo !i !x = (nonZero x `unsafeShiftL` i) .|. (nonZero (x .&. (x - 1)) `unsafeShiftL` (i + 1))
+
+-- 1 when a bitboard is not empty, else 0, without a branch
+{-# INLINE nonZero #-}
+nonZero :: BBoard -> BBoard
+nonZero !x = (x .|. negate x) `unsafeShiftR` 63
+
+{-# INLINE nonZeroI #-}
+nonZeroI :: BBoard -> Int
+nonZeroI = fromIntegral . nonZero
 
 -- Forks one move away (fork_side), the side to move (Mover) and the other side (Other) apart, not differences:
 -- ewForkPX: 1 when a safe pawn push (single or double) attacks two enemy pieces (not pawns, the king counts)
@@ -938,14 +951,16 @@ forks p !ew = mad (ewForkPMover   ew) fm .
     where !nonm = myPAttacs p .|. myBAttacs p .|. myRAttacs p .|. myQAttacs p .|. myKAttacs p
           !nony = yoPAttacs p .|. yoBAttacs p .|. yoRAttacs p .|. yoQAttacs p .|. yoKAttacs p
           !(Frk fm pm nm) = forkSide (moving p) p (me p) (yo p) (myAttacs p) (yoAttacs p) (yoPAttacs p) nonm
+                                     (myNAttacs p)
           !(Frk fo po no) = forkSide (other (moving p)) p (yo p) (me p) (yoAttacs p) (myAttacs p) (myPAttacs p) nony
+                                     (yoNAttacs p)
 
 data Frk = Frk !Int !Int !Int
 
 -- The forks of one side: its colour, the position, own and enemy pieces, own and enemy attacks, enemy pawn
--- attacks, own attacks without the knights
-forkSide :: Color -> MyPos -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Frk
-forkSide c p !own !opp !oatt !eatt !epa !nonn = Frk fp pt nf
+-- attacks, own attacks without the knights, own knight attacks
+forkSide :: Color -> MyPos -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Frk
+forkSide c p !own !opp !oatt !eatt !epa !nonn !onatt = Frk fp pt nf
     where !occ  = occup p
           !ops  = pawns p .&. own
           !tgt  = opp `less` pawns p
@@ -966,31 +981,42 @@ forkSide c p !own !opp !oatt !eatt !epa !nonn = Frk fp pt nf
           !pt = popCount (hits .&. tgt)
           !ons = knights p .&. own
           !val = opp .&. (kings p .|. queens p .|. rooks p .|. ((knights p .|. bishops p) `less` eatt))
-          -- The squares from which a knight attacks two or more valuable targets
-          fsq = knightTwice val 0 0
-          !nf | ons == 0 || val .&. (val - 1) == 0 || fsq == 0 = 0
-              | otherwise = knightForks ons (own .|. epa) (complement eatt) nonn fsq
+          -- A knight can go to a fork square (from which a knight attacks two or more valuable targets): a
+          -- square it attacks, not of an own piece or attacked by an enemy pawn, and not attacked by the enemy
+          -- or defended by the side's other pieces. Set-wise over all knights: a square attacked by two own
+          -- knights is defended by the other one, for each of them
+          !nf | ons == 0 || val .&. (val - 1) == 0 = 0
+              | reach == 0 || knightTwice val .&. reach == 0 = 0
+              | otherwise = 1
+          reach = (onatt `less` (own .|. epa)) .&. (complement eatt .|. nonn .|. twice)
+          twice | ons .&. (ons - 1) == 0 = 0
+                | otherwise              = knightTwice ons
 
--- The squares attacked twice or more by knights on the squares of a bitboard
-knightTwice :: BBoard -> BBoard -> BBoard -> BBoard
-knightTwice !b !o !t
-    | b == 0    = t
-    | otherwise = let !a = nAttacs (firstOne b) in knightTwice (b .&. (b - 1)) (o .|. a) (t .|. (o .&. a))
-
--- 1 when one of the knights (ns) can go to a fork square (fsq): not to a square of bad, and to a square not
--- attacked by the enemy (free) or defended by the side's other pieces (the attacks without the knights, nonn,
--- and those of the other knights)
-knightForks :: BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Int
-knightForks !ns !bad !free !nonn !fsq = go ns
-    where go !b
-              | b == 0            = 0
-              | fork (firstOne b) = 1
-              | otherwise         = go (b .&. (b - 1))
-          fork !n = let !others = nonn .|. knightAtts (ns `less` uBit n) 0
-                    in (nAttacs n `less` bad) .&. (free .|. others) .&. fsq /= 0
-          knightAtts !b !a
-              | b == 0    = a
-              | otherwise = knightAtts (b .&. (b - 1)) (a .|. nAttacs (firstOne b))
+-- The squares attacked twice or more by knights on the squares of a bitboard, set-wise by the 8 knight
+-- directions: two knights attack a square from two different directions
+knightTwice :: BBoard -> BBoard
+knightTwice !b = t8
+    where !o1 = (b `less` fileH) `unsafeShiftL` 17
+          !d2 = (b `less` fileA) `unsafeShiftL` 15
+          !d3 = (b `less` (fileG .|. fileH)) `unsafeShiftL` 10
+          !d4 = (b `less` (fileA .|. fileB)) `unsafeShiftL` 6
+          !d5 = (b `less` fileA) `unsafeShiftR` 17
+          !d6 = (b `less` fileH) `unsafeShiftR` 15
+          !d7 = (b `less` (fileA .|. fileB)) `unsafeShiftR` 10
+          !d8 = (b `less` (fileG .|. fileH)) `unsafeShiftR` 6
+          !t2 = o1 .&. d2
+          !o2 = o1 .|. d2
+          !t3 = t2 .|. (o2 .&. d3)
+          !o3 = o2 .|. d3
+          !t4 = t3 .|. (o3 .&. d4)
+          !o4 = o3 .|. d4
+          !t5 = t4 .|. (o4 .&. d5)
+          !o5 = o4 .|. d5
+          !t6 = t5 .|. (o5 .&. d6)
+          !o6 = o5 .|. d6
+          !t7 = t6 .|. (o6 .&. d7)
+          !o7 = o6 .|. d7
+          !t8 = t7 .|. (o7 .&. d8)
 
 ------ Material ------
 
