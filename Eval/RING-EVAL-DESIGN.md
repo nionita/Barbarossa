@@ -2,8 +2,17 @@
 
 State (2026-12-19): Python prototype only (`hv_feat.py --set ring`, `--set ring2`, BarbarossaTuning); results in
 `history/TUNING-HISTORY.md` 86. Pure rings (all 46 HCE weights replaced, PST kept) at +4.4% test loss against the compiled
-eval, 73% of the HCE's part (passers on rings +13 points, king products +1.3; ridge and PST refit nothing); nothing in
-Haskell yet.
+eval, 73% of the HCE's part (passers on rings +13 points, king products +1.3; ridge and PST refit nothing).
+First Haskell form on the local branch `ring` (1123a07, the user's request: see it play in the GUI): `Eval/Ring.hs`
+replaces the HCE terms (`useRing`), weights of the ridge fit at 2 cp (`fit-ring2-h2`, test as without ridge) generated
+by `ring_weights.py` (BarbarossaTuning); export eval = Python model (98% of the rows within 1 cp, the rest mostly sign
+changes of the scale factors), colour flip 0 differences on 57,831 rows; `ringScale` 55/64 puts the eval on the
+compiled scale (sigmoid k 92.5 against 108.5 of the fit). Fast build `Barbarossa-ring-fast.exe`. First speed, 4
+positions at 4 s on mini, twice: 180 .. 220k nodes/s in the middle game against 290 .. 320k of `r100f` (about -35%),
+endgame -17%: the plain form is slower than the HCE, not faster (lists per eval for the products, mid and end apart,
+three weight and two cell loads per attacked square, the pawn hash bypassed). Not measured with the perf build yet.
+Lesson: no bang patterns on the bindings of a loop step in `where` (forced before the guard: square 64 on an empty
+bitboard read the knight table out of bounds).
 
 ## The idea (the user, 2026-12-19)
 
