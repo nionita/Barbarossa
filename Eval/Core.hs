@@ -35,6 +35,7 @@ import Struct.Config
 import Struct.MidEnd
 import Moves.Core
 import Eval.KPK (kpkProbe)
+import Eval.Ring (ringTerm)
 import Hash.PawnTab
 
 ------------------------------------------------------------------
@@ -129,6 +130,16 @@ evalMax = 20000 - 256
 
 useSpecials :: Bool
 useSpecials = True
+
+-- The ring eval (Eval.Ring) instead of the HCE terms; the compiled PST, the specials and the scales stay
+-- ringScale (1/64) scales the ring sum and the PST together: the fit kept the PST fixed with the sigmoid scale
+-- k of the PST alone (108.5 cp) where the compiled eval has 92.5, so 55 puts the ring eval on the scale of
+-- the compiled eval (and of the search margins); 64 = the fitted values (to check against the Python model)
+useRing :: Bool
+useRing = True
+
+ringScale :: Int
+ringScale = 55
 
 {-# INLINE posEval #-}
 posEval :: MyPos -> EvalState -> Int
@@ -269,7 +280,9 @@ evalScales p sti = (sf, tot)
 -- The optional PST (pstTerm) is added as it is (no weight)
 {-# INLINE evalTermSum #-}
 evalTermSum :: MyPos -> EvalState -> MidEnd
-evalTermSum p !sti = foldr ($) (MidEnd 0 0) [
+evalTermSum p !sti
+    | useRing   = ringTerm p (MidEnd 0 0)
+    | otherwise = foldr ($) (MidEnd 0 0) [
                          evalBishops p ew
                        , kingSafe p ew
                        , kingPlace ep p ew
@@ -334,10 +347,12 @@ pawnTerms p !ew = isolDiff p ew . backDiff p ew . advPawns p ew . pawnStruct p e
 {-# INLINE evalFullSum #-}
 evalFullSum :: MyPos -> EvalState -> MidEnd
 evalFullSum p !sti
+    | useRing     = MidEnd (rsc (mid nev + mid ps)) (rsc (end nev + end ps))
     | esPstOn sti = MidEnd (mid nev + mid ps) (end nev + end ps)
     | otherwise   = nev
     where !nev = evalTermSum p sti
           !ps  = evalPstSum p
+          rsc x = (x * ringScale) `unsafeShiftR` 6
 
 -- The compiled PST sums from the p.o.v. of the side to move
 {-# INLINE evalPstSum #-}
