@@ -28,7 +28,8 @@ experience: negative history and squared bonuses lost Elo each time.
   merged 2026-12-13: a pawn hash for the pawn-only terms, exact, +1.0 .. +1.2%; search `evalfrc`, merged 2026-12-14:
   the futility flag lazy in check (zero window), 3.1% of the evals fewer, exact, +0.5 .. +0.6%; `PROFILING.md`); search `qsdpromo`,
   merged 2026-12-17: no QS delta cut when the mover can promote (S97); speed `pawnsw`, merged 2026-12-18: pawn attacks
-  of `posLazy` set-wise, exact, +1.8%. Perf reference 8978611 nodes (tests.fen, depth 10,
+  of `posLazy` set-wise, exact, +1.8%. Speed `j5spd2`, merged 2026-12-19: forks set-wise, threats and `pieceSide`
+  without branches, exact, +3.4%. Perf reference 8978611 nodes (tests.fen, depth 10,
   deterministic perf build; 8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`,
   10251160 before R). Strength: about 2730 CCRL Blitz (S77) before R.
   Frozen match base: `r100c` (= `r100b` + R; no base with `mcysf`, `chksm`, `j5` yet: the next base, on the user's
