@@ -3,7 +3,8 @@
 State (2026-12-19): Python prototype (`hv_feat.py --set ring`, `--set ring2`, BarbarossaTuning); results in
 `history/TUNING-HISTORY.md` 86. Pure rings (all 46 HCE weights replaced, PST kept) at +4.4% test loss against the compiled
 eval, 73% of the HCE's part (passers on rings +13 points, king products +1.3; ridge and PST refit nothing); with set
-`ring3` (pawn cells around every pawn, passer extensions; 2026-12-20) +2.7%, 83%; in the branch since eaa166b.
+`ring3` (pawn cells around every pawn, passer extensions; 2026-12-20) +2.7%, 83%; in the branch since eaa166b; with
+`ring4` (bishop pair, attacks on pieces, safe mobility) +1.3%, 92% (Python only).
 First Haskell form on the local branch `ring` (1123a07, the user's request: see it play in the GUI): `Eval/Ring.hs`
 replaces the HCE terms (`useRing`), weights of the ridge fit at 2 cp (`fit-ring2-h2`, test as without ridge) generated
 by `ring_weights.py` (BarbarossaTuning); export eval = Python model (98% of the rows within 1 cp, the rest mostly sign

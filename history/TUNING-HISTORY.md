@@ -80,7 +80,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 83 | Attacks on pieces and the king zone with x-rays (family B) | Ball -0.67 / -0.83, thinned to 30 terms -0.66 / -0.80; `katkb` 10k +20.6 +- 5.1, -12.8% nodes/s, SPRT H0 -15.7 (S98), 60+1 +2.8 +- 14.0 (S99); `katkx` (x-rays from the targets, no zone x-rays, -0.633 / -0.752) still about -9% | the speed eats the gain; B parked as an eval term, its signal for pruning (D) |
 | 84 | Multiple threats (family C) | Call -0.21 / -0.24, TN needs SEE (cost about 15%); the cheap flag Ck-e (only new weights free) -0.076 / -0.075, 10k +7.8 +- 5.0, SPRT H0 -6.8 +- 7.7 (S100) | rejected; a 10k gain under about +10 does not predict a timed gain |
 | 85 | Mobility and king safety per piece instead of per type (`ppms`) | knights + rooks mobility per piece -0.056 / -0.093; `ppmnr` 10k -9.7 +- 5.0, the new terms alone +1.3 +- 5.0 | closed; free only the new term's weights in move-choice fits |
-| 86 | Pieces and attacks on distance rings around the kings, the centre and by rank (`ring`), on top of and instead of the HCE terms | on top: C -0.12 / -0.85 (test / selection; refit alone -0.08 / -0.28); instead of the 46 HCE weights (PST kept): PST alone +16.1%, C +6.8% (58% of the HCE's part), + passers on rings +4.6% (71%), + king attack products +4.4% (73%); ridge and PST refit nothing; + pawn cells and passer extensions (`ring3`) +2.7% (83%) | on top below the bar; pure rings open (Eval/RING-EVAL-DESIGN.md): +2.7% left, more than speed can pay so far |
+| 86 | Pieces and attacks on distance rings around the kings, the centre and by rank (`ring`), on top of and instead of the HCE terms | on top: C -0.12 / -0.85 (test / selection; refit alone -0.08 / -0.28); instead of the 46 HCE weights (PST kept): PST alone +16.1%, C +6.8% (58% of the HCE's part), + passers on rings +4.6% (71%), + king attack products +4.4% (73%); ridge and PST refit nothing; + pawn cells and passer extensions (`ring3`) +2.7% (83%); + bishop pair, threats, safe mobility (`ring4`) +1.3% (92%) | on top below the bar; pure rings open (Eval/RING-EVAL-DESIGN.md): +1.3% left |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1799,6 +1799,18 @@ valleys problem); piece value constants with variant builds (done differently: m
     +15, backward -8 / -6. Reading: the pawn cells are the second big step (+8.6 points), the passer extensions +2;
     left +2.7%, at 8 .. 15 Elo per 1% (48) 20 .. 40 Elo at equal nodes. Work files `exp-ring3-*`, `fit-ring3-all`,
     `fit-ring3-pawn` (logs).
+    Step 4, set `ring4` (2026-12-20, the user's proposals after play; 138 columns on top of ring3): bishop pair (and
+    times the pawns on the board), attacks on pieces by attacker type (unions per type) and victim type, defended or
+    not, the mover's and the other's with their own weights; safe mobility of N B R Q (no own pieces, no squares
+    attacked by enemy pawns) and the pieces with 0, 1, 2 safe squares. Pure rings, ridge 2 cp (test / selection
+    against the compiled eval): ring3 +2.68 / +2.77; with ring4 +1.26 / +1.07 (92% / 94% of the HCE's part). Drop one
+    group: without the pair +1.41 / +1.32, without mobility +1.70 / +1.54, without the threats +2.08 / +2.00: threats
+    0.8 points, mobility 0.4, pair 0.15. Weights (mid / end, cp): pair +49 / +55, -1.6 / -0.8 per pawn on the board;
+    safe square N +5.6 / +4.4, B +5.0 / +4.1, R +2.4 / +8.1, Q +3.3 / +3.0; knight with no safe square end -76;
+    the other's threats: pawn on an undefended knight -22 / -46, on an undefended bishop -14 / -59, bishop on an
+    undefended rook -68 / -39, rook on a defended queen -46 / -44. The mover's threats are rare in this data (PV
+    leaves after the quiescence search). Left: +1.3%, 10 .. 19 Elo at equal nodes by (48). Work files `exp-ring4-*`,
+    `fit-ring4-{all,noBp,noT,noM}` (logs).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

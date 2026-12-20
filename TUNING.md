@@ -337,4 +337,4 @@ and `history/TUNING-HISTORY.md`.
    products of king terms for the nonlinear king safety, a ridge for the block, the PST refitted with it.
    Design of a one-pass implementation: `Eval/RING-EVAL-DESIGN.md`. Pure rings with passers and king products:
    +4.4% test loss against the compiled eval (73% of the HCE's part); with pawn cells and passer extensions
-   (`ring3`) +2.7% (83%).
+   (`ring3`) +2.7% (83%); with bishop pair, threats and safe mobility (`ring4`) +1.3% (92%).
