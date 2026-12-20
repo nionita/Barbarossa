@@ -35,7 +35,7 @@ import Struct.Config
 import Struct.MidEnd
 import Moves.Core
 import Eval.KPK (kpkProbe)
-import Eval.Ring (ringTerm)
+import Eval.Ring (ringTerm, ringPawnTerms)
 import Hash.PawnTab
 
 ------------------------------------------------------------------
@@ -281,7 +281,7 @@ evalScales p sti = (sf, tot)
 {-# INLINE evalTermSum #-}
 evalTermSum :: MyPos -> EvalState -> MidEnd
 evalTermSum p !sti
-    | useRing   = ringTerm p (MidEnd 0 0)
+    | useRing   = ringPawnGroup (esPawnTab sti) p (ringTerm p (MidEnd 0 0))
     | otherwise = foldr ($) (MidEnd 0 0) [
                          evalBishops p ew
                        , kingSafe p ew
@@ -327,6 +327,30 @@ pawnGroup (Just t) p !ew (MidEnd m e)
                        then return r
                        else do
                            let !(MidEnd dm de) = pawnTerms p ew (MidEnd 0 0)
+                               !x | moving p == White = packMidEnd dm de
+                                  | otherwise         = packMidEnd (negate dm) (negate de)
+                           writePawnTab t wp bp x
+                           return x
+          !vm = fromIntegral (fromIntegral v `unsafeShiftR` 32 :: Int)
+          !ve = fromIntegral (fromIntegral v :: Int32)
+
+-- The pawn structure part of the ring eval (Eval.Ring.ringPawnTerms), from the pawn hash as pawnGroup: in the ring
+-- eval the table holds these values instead of those of pawnTerms (White's value)
+{-# NOINLINE ringPawnGroup #-}
+ringPawnGroup :: Maybe PawnTab -> MyPos -> MidEnd -> MidEnd
+ringPawnGroup Nothing  p (MidEnd m e) = let !(MidEnd dm de) = ringPawnTerms p in MidEnd (m + dm) (e + de)
+ringPawnGroup (Just t) p (MidEnd m e)
+    | moving p == White = MidEnd (m + vm) (e + ve)
+    | otherwise         = MidEnd (m - vm) (e - ve)
+    where !wp = pawns p .&. (if moving p == White then me p else yo p)
+          !bp = pawns p `xor` wp
+          !v  = case runRW# (unIO probe) of (# _, r #) -> r
+          probe = do
+                    r <- readPawnTab t wp bp
+                    if r /= pawnTabMiss
+                       then return r
+                       else do
+                           let !(MidEnd dm de) = ringPawnTerms p
                                !x | moving p == White = packMidEnd dm de
                                   | otherwise         = packMidEnd (negate dm) (negate de)
                            writePawnTab t wp bp x
