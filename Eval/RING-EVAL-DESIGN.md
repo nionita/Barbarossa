@@ -41,6 +41,13 @@ the products 0.36 us (55 products through a case per factor, most factors 0), th
 depends on the pawn table's hit rate. Lesson: check the object size of a new eval module (and the build time), a
 large one means duplicated code.
 
+Then (b794c5e): the weights of the pass fused per king square (`attOK`, `attXK`, `occOK`, `occXK`: index (king square,
+type, square), 196 KB each, a position reads 6 rows of 512 bytes; 2 loads per attacked square instead of 5) and the
+king products as straight-line multiply-adds (55 + 25). Bench: pass 823 -> 686 ns, products 365 -> 49 ns, ring terms
+2,148 -> 1,841 ns (the HCE terms 1,103 .. 1,245 ns in the same runs: mini's noise). Search on mini, three alternating
+rounds of 4 positions at 4 s: middle game about 300k nodes/s against 321k of `r100f` (-7%), endgame 378k against 388k
+(-3%). Export byte identical.
+
 Lesson: no bang patterns on the bindings of a loop step in `where` (forced before the guard: square 64 on an empty
 bitboard read the knight table out of bounds).
 
