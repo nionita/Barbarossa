@@ -47,6 +47,12 @@ px   = mkPk ringPx
 kq   = mkPk ringKq
 kd   = mkPk ringKd
 
+bpr, tt, mt, lt :: UArray Int Int
+bpr  = mkPk ringBp
+tt   = mkPk ringT
+mt   = mkPk ringM
+lt   = mkPk ringL
+
 pc, bw, pq, pcf, pm, ps, pout :: UArray Int Int
 pc   = mkPk ringPc
 bw   = mkPk ringBw
@@ -177,19 +183,26 @@ data TS = TS !Int !Int !Int !Int
 -- The pieces of type t (0 .. 5 = P N B R Q K) of a side: occupancy and attack weights
 -- No bang patterns on the bindings of a loop step: they are forced before the guard, also when the bitboard is
 -- empty (square 64: the knight and king tables are read out of bounds)
-typeSum :: Int -> Bool -> BBoard -> Int -> Int -> Int -> BBoard -> BBoard -> BBoard -> BBoard -> TS
-typeSum !t !white !occ !fl !baseO !baseX !r1 !r2 !z0 = go
+-- With mobility (safe: the squares which count), N B R Q: the safe squares and the pieces with 0, 1, 2 of them
+typeSum :: Int -> Bool -> BBoard -> Int -> Int -> Int -> BBoard -> BBoard -> BBoard -> Bool -> BBoard -> BBoard -> TS
+typeSum !t !white !occ !fl !baseO !baseX !r1 !r2 !z0 !mob !safe = go
     where !rowO = baseO + t * 64
+          !mobOn = mob && t >= 1 && t <= 4
+          !mw | mobOn     = mt `unsafeAt` (t - 1)
+              | otherwise = 0
           !rowX = baseX + t * 64
           go !bb = goP bb 0 0 0 0
           goP !b !w !a1 !a2 !nz
               | b == 0    = TS w a1 a2 nz
-              | otherwise = goP (b .&. (b - 1)) (w + ow + sqSum att 0) (a1 + popCount (att .&. r1))
+              | otherwise = goP (b .&. (b - 1)) (w + ow + mo + sqSum att 0) (a1 + popCount (att .&. r1))
                                 (a2 + popCount (att .&. r2)) (nz + zt)
               where sq = countTrailingZeros b
                     v  = sq `xor` fl
                     att = attacks sq
                     ow = occOK `unsafeAt` (rowO + v) + occXK `unsafeAt` (rowX + v)
+                    mo | mobOn     = let m = popCount (att .&. safe)
+                                     in if m < 3 then mw * m + lt `unsafeAt` ((t - 1) * 3 + m) else mw * m
+                       | otherwise = 0
                     zt  | t >= 1 && t <= 4 && att .&. z0 /= 0 = 1
                         | otherwise                          = 0
           sqSum !a !w
@@ -215,12 +228,13 @@ data PS = PS !Int !Int !Int !Int !Int
 ringSide :: Bool -> MyPos -> Int
 ringSide = ringSideLv 9
 
--- lv (bench only): 0 the pass over the pieces, 1 + king zone, 2 + passers, 3 + products
+-- lv (bench only): 0 the pass over the pieces, 1 + king zone, 2 + passers, 3 + products, 4 + bishop pair and
+-- threats, 5 + safe mobility
 -- NOINLINE, and the passers and products in functions of their own: inlined, GHC copied their loops into
 -- every branch of the conditions around them (side, the opponent's pieces, tempo), 19 MB of code
 {-# NOINLINE ringSideLv #-}
 ringSideLv :: Int -> Bool -> MyPos -> Int
-ringSideLv !lv !mv !p = wP + wN + wB + wR + wQ + wK + zw + pw + qw
+ringSideLv !lv !mv !p = wP + wN + wB + wR + wQ + wK + zw + pw + qw + bw4 + tw
     where !own | mv        = me p
                | otherwise = yo p
           !opp = occup p `xor` own
@@ -239,14 +253,28 @@ ringSideLv !lv !mv !p = wP + wN + wB + wR + wQ + wK + zw + pw + qw
           !r1  = ring1 `unsafeAt` kx
           !r2  = ring2 `unsafeAt` kx
           !z0  = ring01 `unsafeAt` kx
-          !(TS wP aP1 aP2 _ ) = typeSum 0 white occ fl rowO rowX r1 r2 z0 (pawns p .&. own)
-          !(TS wN aN1 aN2 zN) = typeSum 1 white occ fl rowO rowX r1 r2 z0 (knights p .&. own)
-          !(TS wB aB1 aB2 zB) = typeSum 2 white occ fl rowO rowX r1 r2 z0 (bishops p .&. own)
-          !(TS wR aR1 aR2 zR) = typeSum 3 white occ fl rowO rowX r1 r2 z0 (rooks p .&. own)
-          !(TS wQ aQ1 aQ2 zQ) = typeSum 4 white occ fl rowO rowX r1 r2 z0 (queens p .&. own)
-          !(TS wK _   _   _ ) = typeSum 5 white occ fl rowO rowX r1 r2 z0 (kings p .&. own)
+          !(TS wP aP1 aP2 _ ) = typeSum 0 white occ fl rowO rowX r1 r2 z0 mob safe (pawns p .&. own)
+          !(TS wN aN1 aN2 zN) = typeSum 1 white occ fl rowO rowX r1 r2 z0 mob safe (knights p .&. own)
+          !(TS wB aB1 aB2 zB) = typeSum 2 white occ fl rowO rowX r1 r2 z0 mob safe (bishops p .&. own)
+          !(TS wR aR1 aR2 zR) = typeSum 3 white occ fl rowO rowX r1 r2 z0 mob safe (rooks p .&. own)
+          !(TS wQ aQ1 aQ2 zQ) = typeSum 4 white occ fl rowO rowX r1 r2 z0 mob safe (queens p .&. own)
+          !(TS wK _   _   _ ) = typeSum 5 white occ fl rowO rowX r1 r2 z0 mob safe (kings p .&. own)
           !ownAtt | mv        = myAttacs p
                   | otherwise = yoAttacs p
+          -- Safe mobility: without own pieces and squares attacked by enemy pawns
+          !mob = lv >= 5
+          !safe | mv        = complement (own .|. yoPAttacs p)
+                | otherwise = complement (own .|. myPAttacs p)
+          -- Bishop pair
+          !bw4 | lv >= 4 && popCount (bishops p .&. own) >= 2 = bpr `unsafeAt` 0 + bpr `unsafeAt` 1 * popCount (pawns p)
+               | otherwise = 0
+          -- Attacks on pieces: the mover's with weights 0 .. 59, the other's with 60 .. 119, not mine minus yours:
+          -- the other's enter ringTerm with a minus, so they are negated here
+          !tw | lv < 4    = 0
+              | mv        = threats 0 p opp (yoAttacs p) (myPAttacs p) (myNAttacs p) (myBAttacs p) (myRAttacs p)
+                                    (myQAttacs p) (myKAttacs p)
+              | otherwise = negate $ threats 60 p opp (myAttacs p) (yoPAttacs p) (yoNAttacs p) (yoBAttacs p)
+                                    (yoRAttacs p) (yoQAttacs p) (yoKAttacs p)
           !oppAtt | mv        = yoAttacs p
                   | otherwise = myAttacs p
           -- King zone buckets
@@ -259,6 +287,32 @@ ringSideLv !lv !mv !p = wP + wN + wB + wR + wQ + wK + zw + pw + qw
           -- King attack products
           !qw | lv < 3    = 0
               | otherwise = products p opp (r1 .|. r2) aP1 aN1 aB1 aR1 aQ1 aP2 aN2 aB2 aR2 aQ2
+
+-- Attacks of a side (unions per type P N B R Q K) on the opponent's pieces (victims P N B R Q), defended (by
+-- defd) or not; weights from off (0: the mover's, 60: the other's)
+{-# NOINLINE threats #-}
+threats :: Int -> MyPos -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Int
+threats !off !p !opp !defd !aP !aN !aB !aR !aQ !aK = taP + taN + taB + taR + taQ + taK
+    where w i = tt `unsafeAt` (off + i)
+          !und = complement defd
+          !vP = pawns p .&. opp
+          !vN = knights p .&. opp
+          !vB = bishops p .&. opp
+          !vR = rooks p .&. opp
+          !vQ = queens p .&. opp
+          vic i x = w i * popCount (x .&. defd) + w (i + 1) * popCount (x .&. und)
+          !taP = vic 0 (aP .&. vP) + vic 2 (aP .&. vN) + vic 4 (aP .&. vB)
+                + vic 6 (aP .&. vR) + vic 8 (aP .&. vQ)
+          !taN = vic 10 (aN .&. vP) + vic 12 (aN .&. vN) + vic 14 (aN .&. vB)
+                + vic 16 (aN .&. vR) + vic 18 (aN .&. vQ)
+          !taB = vic 20 (aB .&. vP) + vic 22 (aB .&. vN) + vic 24 (aB .&. vB)
+                + vic 26 (aB .&. vR) + vic 28 (aB .&. vQ)
+          !taR = vic 30 (aR .&. vP) + vic 32 (aR .&. vN) + vic 34 (aR .&. vB)
+                + vic 36 (aR .&. vR) + vic 38 (aR .&. vQ)
+          !taQ = vic 40 (aQ .&. vP) + vic 42 (aQ .&. vN) + vic 44 (aQ .&. vB)
+                + vic 46 (aQ .&. vR) + vic 48 (aQ .&. vQ)
+          !taK = vic 50 (aK .&. vP) + vic 52 (aK .&. vN) + vic 54 (aK .&. vB)
+                + vic 56 (aK .&. vR) + vic 58 (aK .&. vQ)
 
 -- King zone: pieces touching the zone, with the queen, safe squares next to the enemy king
 {-# NOINLINE zoneSum #-}
