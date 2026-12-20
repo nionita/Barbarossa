@@ -1,6 +1,7 @@
 # Ring eval: design of a one-pass implementation
 
-State (2026-12-19): Python prototype (`hv_feat.py --set ring`, `--set ring2`, BarbarossaTuning); results in
+State (2026-12-20): timed against `r100f` -86.2 +- 16.7 (10+0.1, 1000 games, register S102); on-policy data
+`ring1-a`, `ring1-b` running for a refit of the ring weights. Before: Python prototype (`hv_feat.py --set ring`, `--set ring2`, BarbarossaTuning); results in
 `history/TUNING-HISTORY.md` 86. Pure rings (all 46 HCE weights replaced, PST kept) at +4.4% test loss against the compiled
 eval, 73% of the HCE's part (passers on rings +13 points, king products +1.3; ridge and PST refit nothing); with set
 `ring3` (pawn cells around every pawn, passer extensions; 2026-12-20) +2.7%, 83%; in the branch since eaa166b; with

@@ -57,7 +57,7 @@ experience: negative history and squared bonuses lost Elo each time.
     about +10 does not predict a timed gain (S100: `chksm` +6.6 gave +2.0, `cke` +7.8 gave -6.8); in move-choice fits
     free only the new term's weights (85); a costly term gets cheaper in two directions: less precise, or values kept in
     the position (2026-12-19).
-- Running (2026-12-20): MEMO idle in both slots. Boxes m3a, m3b off since
+- Running (2026-12-20): MEMO both slots self-play data of the ring eval (`ring1-a`, `ring1-b`; ring eval S102 -86). Boxes m3a, m3b off since
   2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`). Last results: S98 .. S101 (above), `j5spd2` +3.4% merged, `cke` 10k
   +7.8, `ppmnr` -9.7 and +1.3 (85).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
@@ -796,6 +796,12 @@ reading). **Prediction** -70 +- 35. Basis: +1.26% loss is -10 .. -19 at equal no
 weights carry the move-choice fits that the Texel loss does not see (`mcysf` +19, `j5` +22 at 10+0.1, 75 c, 77 d), the
 ring weights are Texel only; the ring scale (55/64) is a guess. Above -30: the ring eval is near enough to go on with
 on-policy data and the move-choice yardstick; below -100: something is wrong in the engine form (scale, a sign).
+**Result** (2026-12-20, S102, MEMO slot 1): **-86.2 +- 16.7** (nElo -115.7 +- 21.5), 1000 games, W/D/L 204 / 349 / 447,
+draws 35%, pentanomial [93, 152, 176, 63, 16]. Prediction -70 +- 35 right (in the band, 16 below its centre). Between
+-30 and -100: the ring eval is behind but not broken; at -12% nodes/s about -10 of it is speed, the rest the eval
+(Texel-only weights off-policy, no move-choice fit, the guessed scale, search margins tuned for the HCE). Next
+(user, 2026-12-20): on-policy self-play data of the ring engine, `ring1-a` (MEMO slot 2) and `ring1-b` (slot 1),
+12,800 games at 50k nodes each, then a refit of the ring weights on them.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum

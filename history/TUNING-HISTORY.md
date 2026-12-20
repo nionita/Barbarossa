@@ -1811,6 +1811,9 @@ valleys problem); piece value constants with variant builds (done differently: m
     undefended rook -68 / -39, rook on a defended queen -46 / -44. The mover's threats are rare in this data (PV
     leaves after the quiescence search). Left: +1.3%, 10 .. 19 Elo at equal nodes by (48). Work files `exp-ring4-*`,
     `fit-ring4-{all,noBp,noT,noM}` (logs).
+    Timed match (2026-12-20, register S102): `ring` f05fc86 (pure rings with ring4, compiled Texel weights, scale
+    55/64) against `r100f`, 10+0.1, 1000 games: **-86.2 +- 16.7** (prediction -70 +- 35). Next: on-policy self-play
+    data of the ring engine (`ring1-a`, `ring1-b`, 50k nodes) and a refit of the ring weights.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
