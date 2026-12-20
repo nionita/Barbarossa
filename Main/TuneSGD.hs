@@ -15,6 +15,11 @@ import System.IO
 import System.Random
 import Data.Time.Clock
 import Debug.Trace (traceShow)
+import Control.Exception (evaluate)
+import Data.IORef
+import Data.Bits (popCount)
+import GHC.Clock (getMonotonicTimeNSec)
+import Eval.Ring (ringPawnTerms, ringLevel)
 
 import qualified Data.Vector.Unboxed as U
 
@@ -226,6 +231,49 @@ theOptions = do
 
 main :: IO ()
 main = do
+    as <- getArgs
+    case as of
+        ("--evalbench" : dir : rs : _) -> evalBench dir (read rs)
+        _ -> main'
+
+-- Bench only: time eval parts over the positions of the *-filt.csv files of a directory
+evalBench :: FilePath -> Int -> IO ()
+evalBench dir rounds = do
+    fs <- filter ("-filt.csv" `isSuffixOf`) <$> listDirectory dir
+    fens <- concat <$> mapM (\f -> map (takeWhile (/= ',')) . lines <$> readFile (dir </> f)) fs
+    let ps = map posFromFen fens
+    _ <- evaluate (sum (map (popCount . occup) ps))
+    ref <- newIORef ps
+    let n = length ps
+        me' (MidEnd m e) = m + e
+        bench :: String -> (EvalState -> MyPos -> Int) -> IO ()
+        bench name fb = do
+            sti <- addPawnTab (initEvalState [])
+            let f = fb sti
+            -- one warm round (pawn table), then the timed rounds
+            ps0 <- readIORef ref
+            _ <- evaluate (sum (map f ps0))
+            t0 <- getMonotonicTimeNSec
+            forM_ [1 .. rounds] $ \_ -> do
+                pr <- readIORef ref
+                evaluate (sum (map f pr))
+            t1 <- getMonotonicTimeNSec
+            let ns = fromIntegral (t1 - t0) / fromIntegral (n * rounds) :: Double
+            putStrLn $ name ++ replicate (22 - length name) ' ' ++ showFFloat (Just 1) ns " ns"
+    putStrLn $ show n ++ " positions, " ++ show rounds ++ " rounds"
+    bench "loop (popCount)" (const (popCount . occup))
+    bench "posEval" (\sti p -> posEval p sti)
+    bench "HCE terms" (\sti p -> me' (evalTermSumHce p sti))
+    bench "ring terms" (\sti p -> me' (evalTermSum p sti))
+    bench "ring pass lv0 pieces" (const (ringLevel 0))
+    bench "ring pass lv1 +zone" (const (ringLevel 1))
+    bench "ring pass lv2 +pass" (const (ringLevel 2))
+    bench "ring pass lv3 +prod" (const (ringLevel 3))
+    bench "ring pawns no cache" (const (me' . ringPawnTerms))
+    bench "PST" (const (me' . evalPstSum))
+
+main' :: IO ()
+main' = do
     (opts, _) <- theOptions
     if optExport opts
         then exportFiles opts

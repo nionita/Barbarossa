@@ -8,7 +8,7 @@
 -- the counts are only kept for the products and the buckets. Mid and end are packed into one Int (as pstPack):
 -- mid * 2^32 + end, unpacked at the end. Mine minus yours, in 1/8 cp.
 module Eval.Ring (
-    ringTerm, ringPawnTerms
+    ringTerm, ringPawnTerms, ringLevel
 ) where
 
 import Data.Array.Base (unsafeAt)
@@ -202,11 +202,20 @@ typeSum !t !white !occ !fl !rowO !rowX !r1 !r2 !z0 = go
 data PS = PS !Int !Int !Int !Int !Int
 
 -- The ring eval of one side (the side to move or the other), packed
+{-# INLINE ringSide #-}
 ringSide :: Bool -> MyPos -> Int
-ringSide mv p = wP + wN + wB + wR + wQ + wK + zw + qw + pw
-    where (!own, !opp, !c) | mv        = (me p, yo p, moving p)
-                           | otherwise = (yo p, me p, other (moving p))
-          !white = c == White
+ringSide = ringSideLv 9
+
+-- lv (bench only): 0 the pass over the pieces, 1 + king zone, 2 + passers, 3 + products
+-- NOINLINE, and the passers and products in functions of their own: inlined, GHC copied their loops into
+-- every branch of the conditions around them (side, the opponent's pieces, tempo), 19 MB of code
+{-# NOINLINE ringSideLv #-}
+ringSideLv :: Int -> Bool -> MyPos -> Int
+ringSideLv !lv !mv !p = wP + wN + wB + wR + wQ + wK + zw + pw + qw
+    where !own | mv        = me p
+               | otherwise = yo p
+          !opp = occup p `xor` own
+          !white = (moving p == White) == mv
           !ci  | white     = 0
                | otherwise = 1 :: Int
           !fl  | white     = 0
@@ -221,82 +230,108 @@ ringSide mv p = wP + wN + wB + wR + wQ + wK + zw + qw + pw
           !r1  = ring1 `unsafeAt` kx
           !r2  = ring2 `unsafeAt` kx
           !z0  = ring01 `unsafeAt` kx
-          ts t bb = typeSum t white occ fl rowO rowX r1 r2 z0 (bb .&. own)
-          !(TS wP aP1 aP2 _ ) = ts 0 (pawns p)
-          !(TS wN aN1 aN2 zN) = ts 1 (knights p)
-          !(TS wB aB1 aB2 zB) = ts 2 (bishops p)
-          !(TS wR aR1 aR2 zR) = ts 3 (rooks p)
-          !(TS wQ aQ1 aQ2 zQ) = ts 4 (queens p)
-          !(TS wK _   _   _ ) = ts 5 (kings p)
+          !(TS wP aP1 aP2 _ ) = typeSum 0 white occ fl rowO rowX r1 r2 z0 (pawns p .&. own)
+          !(TS wN aN1 aN2 zN) = typeSum 1 white occ fl rowO rowX r1 r2 z0 (knights p .&. own)
+          !(TS wB aB1 aB2 zB) = typeSum 2 white occ fl rowO rowX r1 r2 z0 (bishops p .&. own)
+          !(TS wR aR1 aR2 zR) = typeSum 3 white occ fl rowO rowX r1 r2 z0 (rooks p .&. own)
+          !(TS wQ aQ1 aQ2 zQ) = typeSum 4 white occ fl rowO rowX r1 r2 z0 (queens p .&. own)
+          !(TS wK _   _   _ ) = typeSum 5 white occ fl rowO rowX r1 r2 z0 (kings p .&. own)
+          !ownAtt | mv        = myAttacs p
+                  | otherwise = yoAttacs p
+          !oppAtt | mv        = yoAttacs p
+                  | otherwise = myAttacs p
           -- King zone buckets
-          !natt = min 4 (zN + zB + zR + zQ)
-          !hasQ = queens p .&. own /= 0
-          (!ownAtt, !oppAtt, !oppNK)
-              | mv        = (myAttacs p, yoAttacs p,
-                             yoPAttacs p .|. yoNAttacs p .|. yoBAttacs p .|. yoRAttacs p .|. yoQAttacs p)
-              | otherwise = (yoAttacs p, myAttacs p,
-                             myPAttacs p .|. myNAttacs p .|. myBAttacs p .|. myRAttacs p .|. myQAttacs p)
-          !safe = min 5 $ popCount (r1 .&. ownAtt .&. complement oppNK)
-          !zw = zn `unsafeAt` natt + (if hasQ then zq `unsafeAt` natt else 0) + zs `unsafeAt` safe
+          !zw | lv < 1    = 0
+              | otherwise = zoneSum p mv (zN + zB + zR + zQ) (queens p .&. own /= 0) r1 ownAtt
           -- Passed pawns
           !pas = passed p .&. own
-          !mb | queens p .&. opp /= 0 = 4
+          !pw | lv < 2 || pas == 0 = 0
+              | otherwise = passers p pas own opp ownAtt oppAtt ci fl kov kxv (1 - fromEnum mv)
+          -- King attack products
+          !qw | lv < 3    = 0
+              | otherwise = products p opp (r1 .|. r2) aP1 aN1 aB1 aR1 aQ1 aP2 aN2 aB2 aR2 aQ2
+
+-- King zone: pieces touching the zone, with the queen, safe squares next to the enemy king
+{-# NOINLINE zoneSum #-}
+zoneSum :: MyPos -> Bool -> Int -> Bool -> BBoard -> BBoard -> Int
+zoneSum !p !mv !nz !hasQ !r1 !ownAtt = zn `unsafeAt` natt + qv + zs `unsafeAt` safe
+    where !natt = min 4 nz
+          !qv | hasQ      = zq `unsafeAt` natt
+              | otherwise = 0
+          !oppNK | mv        = yoPAttacs p .|. yoNAttacs p .|. yoBAttacs p .|. yoRAttacs p .|. yoQAttacs p
+                 | otherwise = myPAttacs p .|. myNAttacs p .|. myBAttacs p .|. myRAttacs p .|. myQAttacs p
+          !safe = min 5 $ popCount (r1 .&. ownAtt .&. complement oppNK)
+
+-- The passers of a side: each by rank, king distances, the opponent's pieces, stop square and path, square
+-- rule; then the products of their numbers by class, connected pairs, far apart
+{-# NOINLINE passers #-}
+passers :: MyPos -> BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Int -> Int -> Int -> Int -> Int -> Int
+passers !p !pas !own !opp !ownAtt !oppAtt !ci !fl !kov !kxv !tempo
+    = case pasSum pas 0 0 0 0 0 of
+          PS w n0 n1 n2 n3 -> w + multi n0 n1 n2 n3
+    where !mb | queens p .&. opp /= 0 = 4
               | otherwise = let mat = 3 * popCount ((knights p .|. bishops p) .&. opp)
                                     + 5 * popCount (rooks p .&. opp)
                             in if mat == 0 then 0 else if mat <= 3 then 1 else if mat <= 6 then 2 else 3 :: Int
-          !tempo | mv        = 0
-                 | otherwise = 1
-          !(PS pw0 n0 n1 n2 n3) = pasSum pas 0 0 0 0 0
+          !blk = opp .|. oppAtt
+          !outw | mb == 0   = pout `unsafeAt` 0 + pout `unsafeAt` 1
+                | otherwise = pout `unsafeAt` 0
+          pasSum :: BBoard -> Int -> Int -> Int -> Int -> Int -> PS
           pasSum !b !w !m0 !m1 !m2 !m3
               | b == 0    = PS w m0 m1 m2 m3
-              | otherwise = case rc of
-                                0 -> pasSum b' w' (m0 + 1) m1 m2 m3
-                                1 -> pasSum b' w' m0 (m1 + 1) m2 m3
-                                2 -> pasSum b' w' m0 m1 (m2 + 1) m3
-                                _ -> pasSum b' w' m0 m1 m2 (m3 + 1)
-              where b'  = b .&. (b - 1)
-                    s   = countTrailingZeros b
-                    v   = s `xor` fl
-                    r   = v `unsafeShiftR` 3
-                    rc  = rankClass r
-                    st  = v + 8
-                    i   = ci * 64 + s
-                    sb  = stopSq `unsafeAt` i
-                    path = fileAhead `unsafeAt` i
-                    beyond = path .&. complement sb
-                    on m x = if m /= 0 then ps `unsafeAt` (x * 4 + rc) else 0
-                    free = if (opp .|. oppAtt) .&. path == 0 then ps `unsafeAt` (6 * 4 + rc) else 0
-                    moves = if r > 1 then 7 - r else 5
-                    dk = cheb kxv (56 + (v .&. 7)) - tempo
-                    out | dk > moves = pout `unsafeAt` 0 + (if mb == 0 then pout `unsafeAt` 1 else 0)
-                        | otherwise  = 0
-                    w'  = w + pr `unsafeAt` r + po `unsafeAt` (r * 6 + min 5 (cheb kov st))
-                            + px `unsafeAt` (r * 6 + min 5 (cheb kxv st))
-                            + pm `unsafeAt` (rc * 5 + mb)
-                            + on (own .&. sb) 0 + on (opp .&. sb) 1 + on (oppAtt .&. sb) 2 + on (ownAtt .&. sb) 3
-                            + on (opp .&. beyond) 4 + on (oppAtt .&. beyond) 5 + free + out
-          -- Several passers: products of the numbers by class, connected pairs, far apart
-          nAt :: Int -> Int
-          nAt 0 = n0
-          nAt 1 = n1
-          nAt 2 = n2
-          nAt _ = n3
-          !pw | pas == 0  = 0
-              | otherwise = pw0 + pqSum 0 0 0
-                                + pcf `unsafeAt` 0 * (conSum pas 0 `div` 2)
-                                + (if far then pcf `unsafeAt` 1 else 0)
-          pqSum !i !j !w
-              | i >= 4    = w
-              | j >= 4    = pqSum (i + 1) (i + 1) w
-              | otherwise = pqSum i (j + 1) (w + pq `unsafeAt` (i * 4 + j) * nAt i * nAt j)
+              | otherwise = let s   = countTrailingZeros b
+                                b'  = b .&. (b - 1)
+                                v   = s `xor` fl
+                                r   = v `unsafeShiftR` 3
+                                rc  = rankClass r
+                                w'  = w + passer s v r rc
+                            in case rc of
+                                   0 -> pasSum b' w' (m0 + 1) m1 m2 m3
+                                   1 -> pasSum b' w' m0 (m1 + 1) m2 m3
+                                   2 -> pasSum b' w' m0 m1 (m2 + 1) m3
+                                   _ -> pasSum b' w' m0 m1 m2 (m3 + 1)
+          passer :: Int -> Int -> Int -> Int -> Int
+          passer !s !v !r !rc = base + on (own .&. sb) 0 + on (opp .&. sb) 1 + on (oppAtt .&. sb) 2
+                                     + on (ownAtt .&. sb) 3 + on (opp .&. beyond) 4 + on (oppAtt .&. beyond) 5
+                                     + free + out
+              where !i    = ci * 64 + s
+                    !sb   = stopSq `unsafeAt` i
+                    !path = fileAhead `unsafeAt` i
+                    !beyond = path .&. complement sb
+                    !st   = v + 8
+                    !base = pr `unsafeAt` r + po `unsafeAt` (r * 6 + min 5 (cheb kov st))
+                          + px `unsafeAt` (r * 6 + min 5 (cheb kxv st)) + pm `unsafeAt` (rc * 5 + mb)
+                    on m x | m /= 0    = ps `unsafeAt` (x * 4 + rc)
+                           | otherwise = 0
+                    !free | blk .&. path == 0 = ps `unsafeAt` (24 + rc)
+                          | otherwise         = 0
+                    !moves | r > 1     = 7 - r
+                           | otherwise = 5
+                    !out | cheb kxv (56 + (v .&. 7)) - tempo > moves = outw
+                         | otherwise                                 = 0
+          multi :: Int -> Int -> Int -> Int -> Int
+          multi !n0 !n1 !n2 !n3
+              = pq `unsafeAt` 0 * n0 * n0 + pq `unsafeAt` 1 * n0 * n1 + pq `unsafeAt` 2 * n0 * n2
+              + pq `unsafeAt` 3 * n0 * n3 + pq `unsafeAt` 5 * n1 * n1 + pq `unsafeAt` 6 * n1 * n2
+              + pq `unsafeAt` 7 * n1 * n3 + pq `unsafeAt` 10 * n2 * n2 + pq `unsafeAt` 11 * n2 * n3
+              + pq `unsafeAt` 15 * n3 * n3
+              + pcf `unsafeAt` 0 * (conSum pas 0 `unsafeShiftR` 1) + far
+          conSum :: BBoard -> Int -> Int
           conSum !b !k
               | b == 0    = k
               | otherwise = conSum (b .&. (b - 1))
                                    (k + popCount (pas .&. pasNb `unsafeAt` (ci * 64 + countTrailingZeros b)))
-          fset = fileSet pas
-          far = popCount pas >= 2 && (63 - countLeadingZeros fset) - countTrailingZeros fset >= 3
-          -- King attack products
-          aAt :: Int -> Int
+          !fset = fileSet pas
+          far | popCount pas >= 2 && (63 - countLeadingZeros fset) - countTrailingZeros fset >= 3 = pcf `unsafeAt` 1
+              | otherwise = 0
+
+-- King attack products: attacks of the types on rings 1 (a*1) and 2 (a*2) of the enemy king, products of
+-- pairs (kq) and with the defender's pieces near its king (kd)
+{-# NOINLINE products #-}
+products :: MyPos -> BBoard -> BBoard -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int
+products !p !opp !near !aP1 !aN1 !aB1 !aR1 !aQ1 !aP2 !aN2 !aB2 !aR2 !aQ2
+    = prodSum 0 0 0 + kdSum 0 0 0
+    where aAt :: Int -> Int
           aAt i = case i of
                       0 -> aP1
                       1 -> aN1
@@ -308,21 +343,27 @@ ringSide mv p = wP + wN + wB + wR + wQ + wK + zw + qw + pw
                       7 -> aB2
                       8 -> aR2
                       _ -> aQ2
-          !near = r1 .|. r2
+          !nd = near .&. opp
+          !dP = popCount (nd .&. pawns p)
+          !dN = popCount (nd .&. knights p)
+          !dB = popCount (nd .&. bishops p)
+          !dR = popCount (nd .&. rooks p)
+          !dQ = popCount (nd .&. queens p)
           ddAt :: Int -> Int
-          ddAt u = popCount (near .&. opp .&. case u of
-                                                 0 -> pawns p
-                                                 1 -> knights p
-                                                 2 -> bishops p
-                                                 3 -> rooks p
-                                                 _ -> queens p)
-          !qw = prodSum 0 0 0
+          ddAt u = case u of
+                       0 -> dP
+                       1 -> dN
+                       2 -> dB
+                       3 -> dR
+                       _ -> dQ
+          prodSum :: Int -> Int -> Int -> Int
           prodSum !i !j !w
-              | i >= 10   = kdSum 0 0 w
+              | i >= 10   = w
               | j >= 10   = prodSum (i + 1) (i + 1) w
               | x == 0    = prodSum (i + 1) (i + 1) w
               | otherwise = prodSum i (j + 1) (w + kq `unsafeAt` (i * 10 + j) * x * aAt j)
               where x = aAt i
+          kdSum :: Int -> Int -> Int -> Int
           kdSum !t !u !w
               | t >= 5    = w
               | u >= 5    = kdSum (t + 1) 0 w
@@ -336,6 +377,11 @@ fileSet b = b3 .&. 0xFF
     where b1 = b .|. (b `unsafeShiftR` 32)
           b2 = b1 .|. (b1 `unsafeShiftR` 16)
           b3 = b2 .|. (b2 `unsafeShiftR` 8)
+
+-- Bench only: the ring pass up to a level (see ringSideLv)
+{-# NOINLINE ringLevel #-}
+ringLevel :: Int -> MyPos -> Int
+ringLevel lv p = ringSideLv lv True p - ringSideLv lv False p
 
 -- The ring eval (without the pawn structure, see ringPawnTerms), mine minus yours, added to the accumulator
 ringTerm :: MyPos -> MidEnd -> MidEnd

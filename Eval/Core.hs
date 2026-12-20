@@ -10,7 +10,7 @@ module Eval.Core (
     posEval, evalMax,
     posExactEval,
     gamePhase,
-    evalTermSum,
+    evalTermSum, evalTermSumHce,
     evalScales,
     evalFullSum,
     evalPstSum,
@@ -282,7 +282,11 @@ evalScales p sti = (sf, tot)
 evalTermSum :: MyPos -> EvalState -> MidEnd
 evalTermSum p !sti
     | useRing   = ringPawnGroup (esPawnTab sti) p (ringTerm p (MidEnd 0 0))
-    | otherwise = foldr ($) (MidEnd 0 0) [
+    | otherwise = evalTermSumHce p sti
+
+-- The HCE terms (also for the bench of the ring eval)
+evalTermSumHce :: MyPos -> EvalState -> MidEnd
+evalTermSumHce p !sti = foldr ($) (MidEnd 0 0) [
                          evalBishops p ew
                        , kingSafe p ew
                        , kingPlace ep p ew
