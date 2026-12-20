@@ -77,6 +77,17 @@ cellO, cellX :: UArray Int Int
 cellO = cellTab 1
 cellX = cellTab (-1)
 
+-- The weights of the pass fused per king square (own view k, piece type t, square v): index (k * 6 + t) * 64 + v,
+-- 196 KB each, of which a position reads 6 rows of 512 bytes; attOK holds the rank / centre weight, too
+fused :: (Int -> Int -> Int -> Int) -> UArray Int Int
+fused f = listArray (0, 64 * 6 * 64 - 1) [ f k t v | k <- [0 .. 63], t <- [0 .. 5], v <- [0 .. 63] ]
+
+attOK, attXK, occOK, occXK :: UArray Int Int
+attOK = fused (\k t v -> attR `unsafeAt` (t * 64 + v) + attO `unsafeAt` (t * 16 + cellO `unsafeAt` (k * 64 + v)))
+attXK = fused (\k t v -> attX `unsafeAt` (t * 16 + cellX `unsafeAt` (k * 64 + v)))
+occOK = fused (\k t v -> if t == 5 then 0 else occO `unsafeAt` (t * 16 + cellO `unsafeAt` (k * 64 + v)))
+occXK = fused (\k t v -> if t == 5 then 0 else occX `unsafeAt` (t * 16 + cellX `unsafeAt` (k * 64 + v)))
+
 bbOf :: (Int -> Bool) -> BBoard
 bbOf f = foldr (.|.) 0 [ bit s | s <- [0 .. 63], f s ]
 
@@ -167,8 +178,10 @@ data TS = TS !Int !Int !Int !Int
 -- No bang patterns on the bindings of a loop step: they are forced before the guard, also when the bitboard is
 -- empty (square 64: the knight and king tables are read out of bounds)
 typeSum :: Int -> Bool -> BBoard -> Int -> Int -> Int -> BBoard -> BBoard -> BBoard -> BBoard -> TS
-typeSum !t !white !occ !fl !rowO !rowX !r1 !r2 !z0 = go
-    where go !bb = goP bb 0 0 0 0
+typeSum !t !white !occ !fl !baseO !baseX !r1 !r2 !z0 = go
+    where !rowO = baseO + t * 64
+          !rowX = baseX + t * 64
+          go !bb = goP bb 0 0 0 0
           goP !b !w !a1 !a2 !nz
               | b == 0    = TS w a1 a2 nz
               | otherwise = goP (b .&. (b - 1)) (w + ow + sqSum att 0) (a1 + popCount (att .&. r1))
@@ -176,9 +189,7 @@ typeSum !t !white !occ !fl !rowO !rowX !r1 !r2 !z0 = go
               where sq = countTrailingZeros b
                     v  = sq `xor` fl
                     att = attacks sq
-                    ow | t == 5    = 0
-                       | otherwise = occO `unsafeAt` (t * 16 + cellO `unsafeAt` (rowO + v))
-                                   + occX `unsafeAt` (t * 16 + cellX `unsafeAt` (rowX + v))
+                    ow = occOK `unsafeAt` (rowO + v) + occXK `unsafeAt` (rowX + v)
                     zt  | t >= 1 && t <= 4 && att .&. z0 /= 0 = 1
                         | otherwise                          = 0
           sqSum !a !w
@@ -186,9 +197,7 @@ typeSum !t !white !occ !fl !rowO !rowX !r1 !r2 !z0 = go
               | otherwise = sqSum (a .&. (a - 1)) (w + aw)
               where s  = countTrailingZeros a
                     v  = s `xor` fl
-                    aw = attR `unsafeAt` (t * 64 + v)
-                       + attO `unsafeAt` (t * 16 + cellO `unsafeAt` (rowO + v))
-                       + attX `unsafeAt` (t * 16 + cellX `unsafeAt` (rowX + v))
+                    aw = attOK `unsafeAt` (rowO + v) + attXK `unsafeAt` (rowX + v)
           attacks sq = case t of
                            0 | white     -> pawnWhiteAttacks (bit sq)
                              | otherwise -> pawnBlackAttacks (bit sq)
@@ -224,8 +233,8 @@ ringSideLv !lv !mv !p = wP + wN + wB + wR + wQ + wK + zw + pw + qw
           !kx  = countTrailingZeros (kings p .&. opp)
           !kov = ko `xor` fl
           !kxv = kx `xor` fl
-          !rowO = kov * 64
-          !rowX = kxv * 64
+          !rowO = kov * 384
+          !rowX = kxv * 384
           !occ = occup p
           !r1  = ring1 `unsafeAt` kx
           !r2  = ring2 `unsafeAt` kx
@@ -329,47 +338,35 @@ passers !p !pas !own !opp !ownAtt !oppAtt !ci !fl !kov !kxv !tempo
 -- pairs (kq) and with the defender's pieces near its king (kd)
 {-# NOINLINE products #-}
 products :: MyPos -> BBoard -> BBoard -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int
-products !p !opp !near !aP1 !aN1 !aB1 !aR1 !aQ1 !aP2 !aN2 !aB2 !aR2 !aQ2
-    = prodSum 0 0 0 + kdSum 0 0 0
-    where aAt :: Int -> Int
-          aAt i = case i of
-                      0 -> aP1
-                      1 -> aN1
-                      2 -> aB1
-                      3 -> aR1
-                      4 -> aQ1
-                      5 -> aP2
-                      6 -> aN2
-                      7 -> aB2
-                      8 -> aR2
-                      _ -> aQ2
+products !p !opp !near !aP1 !aN1 !aB1 !aR1 !aQ1 !aP2 !aN2 !aB2 !aR2 !aQ2 = q + d
+    where k i = kq `unsafeAt` i
+          e i = kd `unsafeAt` i
           !nd = near .&. opp
           !dP = popCount (nd .&. pawns p)
           !dN = popCount (nd .&. knights p)
           !dB = popCount (nd .&. bishops p)
           !dR = popCount (nd .&. rooks p)
           !dQ = popCount (nd .&. queens p)
-          ddAt :: Int -> Int
-          ddAt u = case u of
-                       0 -> dP
-                       1 -> dN
-                       2 -> dB
-                       3 -> dR
-                       _ -> dQ
-          prodSum :: Int -> Int -> Int -> Int
-          prodSum !i !j !w
-              | i >= 10   = w
-              | j >= 10   = prodSum (i + 1) (i + 1) w
-              | x == 0    = prodSum (i + 1) (i + 1) w
-              | otherwise = prodSum i (j + 1) (w + kq `unsafeAt` (i * 10 + j) * x * aAt j)
-              where x = aAt i
-          kdSum :: Int -> Int -> Int -> Int
-          kdSum !t !u !w
-              | t >= 5    = w
-              | u >= 5    = kdSum (t + 1) 0 w
-              | y == 0    = kdSum (t + 1) 0 w
-              | otherwise = kdSum t (u + 1) (w + kd `unsafeAt` (t * 5 + u) * y * ddAt u)
-              where y = aAt t + aAt (t + 5)
+          -- straight line (generated): sum over i <= j of kq[i * 10 + j] * a_i * a_j
+          !q = aP1 * (k 0 * aP1 + k 1 * aN1 + k 2 * aB1 + k 3 * aR1 + k 4 * aQ1 + k 5 * aP2 + k 6 * aN2
+                      + k 7 * aB2 + k 8 * aR2 + k 9 * aQ2)
+             + aN1 * (k 11 * aN1 + k 12 * aB1 + k 13 * aR1 + k 14 * aQ1 + k 15 * aP2 + k 16 * aN2
+                      + k 17 * aB2 + k 18 * aR2 + k 19 * aQ2)
+             + aB1 * (k 22 * aB1 + k 23 * aR1 + k 24 * aQ1 + k 25 * aP2 + k 26 * aN2 + k 27 * aB2
+                      + k 28 * aR2 + k 29 * aQ2)
+             + aR1 * (k 33 * aR1 + k 34 * aQ1 + k 35 * aP2 + k 36 * aN2 + k 37 * aB2 + k 38 * aR2 + k 39 * aQ2)
+             + aQ1 * (k 44 * aQ1 + k 45 * aP2 + k 46 * aN2 + k 47 * aB2 + k 48 * aR2 + k 49 * aQ2)
+             + aP2 * (k 55 * aP2 + k 56 * aN2 + k 57 * aB2 + k 58 * aR2 + k 59 * aQ2)
+             + aN2 * (k 66 * aN2 + k 67 * aB2 + k 68 * aR2 + k 69 * aQ2)
+             + aB2 * (k 77 * aB2 + k 78 * aR2 + k 79 * aQ2)
+             + aR2 * (k 88 * aR2 + k 89 * aQ2)
+             + aQ2 * (k 99 * aQ2)
+          -- sum over t, u of kd[t * 5 + u] * (a_t1 + a_t2) * d_u
+          !d = (aP1 + aP2) * (e 0 * dP + e 1 * dN + e 2 * dB + e 3 * dR + e 4 * dQ)
+             + (aN1 + aN2) * (e 5 * dP + e 6 * dN + e 7 * dB + e 8 * dR + e 9 * dQ)
+             + (aB1 + aB2) * (e 10 * dP + e 11 * dN + e 12 * dB + e 13 * dR + e 14 * dQ)
+             + (aR1 + aR2) * (e 15 * dP + e 16 * dN + e 17 * dB + e 18 * dR + e 19 * dQ)
+             + (aQ1 + aQ2) * (e 20 * dP + e 21 * dN + e 22 * dB + e 23 * dR + e 24 * dQ)
 
 -- The files (bits 0 .. 7) which hold a square of the bitboard
 fileSet :: BBoard -> BBoard
