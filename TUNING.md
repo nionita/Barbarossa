@@ -336,4 +336,5 @@ and `history/TUNING-HISTORY.md`.
    rings replace (partial replacement fits), the missing blocks (pawn structure, passers on rings, hanging pieces),
    products of king terms for the nonlinear king safety, a ridge for the block, the PST refitted with it.
    Design of a one-pass implementation: `Eval/RING-EVAL-DESIGN.md`. Pure rings with passers and king products:
-   +4.4% test loss against the compiled eval (73% of the HCE's part); next: which HCE groups close the rest.
+   +4.4% test loss against the compiled eval (73% of the HCE's part); with pawn cells and passer extensions
+   (`ring3`) +2.7% (83%).

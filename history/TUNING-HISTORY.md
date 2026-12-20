@@ -80,7 +80,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 83 | Attacks on pieces and the king zone with x-rays (family B) | Ball -0.67 / -0.83, thinned to 30 terms -0.66 / -0.80; `katkb` 10k +20.6 +- 5.1, -12.8% nodes/s, SPRT H0 -15.7 (S98), 60+1 +2.8 +- 14.0 (S99); `katkx` (x-rays from the targets, no zone x-rays, -0.633 / -0.752) still about -9% | the speed eats the gain; B parked as an eval term, its signal for pruning (D) |
 | 84 | Multiple threats (family C) | Call -0.21 / -0.24, TN needs SEE (cost about 15%); the cheap flag Ck-e (only new weights free) -0.076 / -0.075, 10k +7.8 +- 5.0, SPRT H0 -6.8 +- 7.7 (S100) | rejected; a 10k gain under about +10 does not predict a timed gain |
 | 85 | Mobility and king safety per piece instead of per type (`ppms`) | knights + rooks mobility per piece -0.056 / -0.093; `ppmnr` 10k -9.7 +- 5.0, the new terms alone +1.3 +- 5.0 | closed; free only the new term's weights in move-choice fits |
-| 86 | Pieces and attacks on distance rings around the kings, the centre and by rank (`ring`), on top of and instead of the HCE terms | on top: C -0.12 / -0.85 (test / selection; refit alone -0.08 / -0.28); instead of the 46 HCE weights (PST kept): PST alone +16.1%, C +6.8% (58% of the HCE's part), + passers on rings +4.6% (71%), + king attack products +4.4% (73%); ridge and PST refit nothing | on top below the bar; pure rings open (Eval/RING-EVAL-DESIGN.md): the +4.4% left is more than speed can pay |
+| 86 | Pieces and attacks on distance rings around the kings, the centre and by rank (`ring`), on top of and instead of the HCE terms | on top: C -0.12 / -0.85 (test / selection; refit alone -0.08 / -0.28); instead of the 46 HCE weights (PST kept): PST alone +16.1%, C +6.8% (58% of the HCE's part), + passers on rings +4.6% (71%), + king attack products +4.4% (73%); ridge and PST refit nothing; + pawn cells and passer extensions (`ring3`) +2.7% (83%) | on top below the bar; pure rings open (Eval/RING-EVAL-DESIGN.md): +2.7% left, more than speed can pay so far |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1785,6 +1785,20 @@ valleys problem); piece value constants with variant builds (done differently: m
     (+1.3 / +2.8); neither ridge nor PST change it. Left: +4.4% test, at 8 .. 15 Elo per 1% (48) 35 .. 65 Elo at
     equal nodes, more than a fast eval can pay for (design, "Where the bar is"). Work files `exp-ring2-*`,
     `fit-ring2-full`, `fit-ring2-pas` (logs).
+    In play (the user, GUI and MEMO, branch `ring` 1123a07, the ridge fit at 2 cp `fit-ring2-h2`): about 350k nodes/s
+    with all pieces on MEMO, so no speed gain; no notion of doubled or isolated pawns; passers want a nonlinear part.
+    Step 3, set `ring3` (2026-12-20, 150 columns, appended to the ring2 export): pawn structure as cells around every
+    pawn (own pawns ahead / behind on the file, enemy pawns ahead and on the stop square, own pawns on the adjacent
+    files one rank behind / same rank / ahead / anywhere / not ahead, enemy pawns ahead on and one rank ahead of the
+    adjacent files; one-hot 1 or 2+, 0 the reference, by rank class 2-3, 4, 5, 6-7) and a backward flag; passers: the
+    products of their numbers by rank class, connected and far apart, by the opponent's pieces, stop square and path
+    occupied or attacked, free path, the square rule with the side to move (also with no enemy pieces). Pure rings,
+    ridge 2 cp (test / selection against the compiled eval): before +4.39 / +4.85 (73% / 73% of the HCE's part); with
+    the pawn cells +3.01 / +3.12 (81% / 82%); with all of ring3 +2.68 / +2.77 (83% / 84%). Weights (mid / end, cp):
+    own pawn ahead on the file (doubled, class 4) -15 / -17, a neighbour on the adjacent files (not isolated) +12 /
+    +15, backward -8 / -6. Reading: the pawn cells are the second big step (+8.6 points), the passer extensions +2;
+    left +2.7%, at 8 .. 15 Elo per 1% (48) 20 .. 40 Elo at equal nodes. Work files `exp-ring3-*`, `fit-ring3-all`,
+    `fit-ring3-pawn` (logs).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
