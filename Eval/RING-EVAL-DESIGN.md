@@ -18,6 +18,29 @@ pass), weights of `fit-ring3-all`, tables packed (mid * 2^32 + end), no lists pe
 against 205 .. 237k of the first form and 318 .. 347k of `r100f` (still about -32%), endgame -20%. Next: find where
 the time goes (the cell tables are `UArray Int Int`, 32 KB each: as Word8 4 KB; a direct timer of the eval as in
 `PROFILING.md`).
+Eval timing (7d8b948, 2026-12-20; `TuneSGD --evalbench <dir> <rounds>`: each part over 57,831 positions of 4 val
+files, 10 rounds, ns per call on mini; a fresh pawn table per part, which misses here far more than in a search):
+
+| Part | eaa166b | 7d8b948 |
+|---|---|---|
+| ring pass over the pieces | 5,180 | 823 |
+| + king zone | | 830 |
+| + passers | | 1,026 |
+| + king attack products | | 1,391 |
+| ring terms (+ pawn structure from the pawn table) | 4,973 | 2,148 |
+| HCE terms (compiled weights, for comparison) | 1,103 | 1,103 |
+| ring pawn structure without the table | 554 | 552 |
+| posEval with the ring terms | 5,215 | 2,345 |
+
+The first forms were slow by code size, not by work: with the passer and product loops inlined, GHC copied them into
+every branch of the conditions around them (side, the opponent's pieces, tempo): `Eval/Ring.o` 19 MB (`Eval/Core.o`,
+all the HCE, 213 KB), 30 minutes of build, the eval in instruction cache misses. In functions of their own (NOINLINE)
+221 KB, the same eval (export byte identical), 26 s of build. In the search only +5 .. 10% nodes/s: middle game 233 ..
+278k against 330 .. 363k of `r100f` (-25%), endgame 366k against 412k. Still twice the HCE terms: the pass 0.8 us,
+the products 0.36 us (55 products through a case per factor, most factors 0), the passers 0.2 us; the pawn part
+depends on the pawn table's hit rate. Lesson: check the object size of a new eval module (and the build time), a
+large one means duplicated code.
+
 Lesson: no bang patterns on the bindings of a loop step in `where` (forced before the guard: square 64 on an empty
 bitboard read the knight table out of bounds).
 
