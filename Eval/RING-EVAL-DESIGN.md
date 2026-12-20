@@ -4,7 +4,7 @@ State (2026-12-19): Python prototype (`hv_feat.py --set ring`, `--set ring2`, Ba
 `history/TUNING-HISTORY.md` 86. Pure rings (all 46 HCE weights replaced, PST kept) at +4.4% test loss against the compiled
 eval, 73% of the HCE's part (passers on rings +13 points, king products +1.3; ridge and PST refit nothing); with set
 `ring3` (pawn cells around every pawn, passer extensions; 2026-12-20) +2.7%, 83%; in the branch since eaa166b; with
-`ring4` (bishop pair, attacks on pieces, safe mobility) +1.3%, 92% (Python only).
+`ring4` (bishop pair, attacks on pieces, safe mobility) +1.3%, 92%; in the branch since f05fc86.
 First Haskell form on the local branch `ring` (1123a07, the user's request: see it play in the GUI): `Eval/Ring.hs`
 replaces the HCE terms (`useRing`), weights of the ridge fit at 2 cp (`fit-ring2-h2`, test as without ridge) generated
 by `ring_weights.py` (BarbarossaTuning); export eval = Python model (98% of the rows within 1 cp, the rest mostly sign
@@ -48,6 +48,14 @@ king products as straight-line multiply-adds (55 + 25). Bench: pass 823 -> 686 n
 2,148 -> 1,841 ns (the HCE terms 1,103 .. 1,245 ns in the same runs: mini's noise). Search on mini, three alternating
 rounds of 4 positions at 4 s: middle game about 300k nodes/s against 321k of `r100f` (-7%), endgame 378k against 388k
 (-3%). Export byte identical.
+
+ring4 in the branch (f05fc86): the pair in the side's sum, the threats from the attack unions per type (LazyBits,
+straight line, the other's negated in its side's sum, as they have their own weights), safe mobility in the pass.
+Exact as before (98.6% within 1 cp, colour flip 0, perft). Bench: ring4 costs at most 100 .. 150 ns per eval, below
+mini's noise (the same part varies by +-100 ns between runs). Search on mini (cooler that day, three alternating
+rounds): middle game `r100f` 448k, ring3 form 439k, ring4 form 395k nodes/s (-12%); endgame 582k, 588k, 526k. More
+than the eval time: a different eval searches a different tree, so nodes/s between evals are a weak measure; a timed
+match decides.
 
 Lesson: no bang patterns on the bindings of a loop step in `where` (forced before the guard: square 64 on an empty
 bitboard read the knight table out of bounds).
