@@ -1814,6 +1814,19 @@ valleys problem); piece value constants with variant builds (done differently: m
     Timed match (2026-12-20, register S102): `ring` f05fc86 (pure rings with ring4, compiled Texel weights, scale
     55/64) against `r100f`, 10+0.1, 1000 games: **-86.2 +- 16.7** (prediction -70 +- 35). Next: on-policy self-play
     data of the ring engine (`ring1-a`, `ring1-b`, 50k nodes) and a refit of the ring weights.
+    On-policy refit (2026-12-21): `ring1-a` + `ring1-b` (25,600 games of `ring` f05fc86 at 50k nodes, 2.5M positions;
+    shard 4 of each = validation, 634k), exported with the rel100 TuneSGD, all 77 HCE weights dropped (the current
+    export has 77, the 40 of the `r100fit` export plus the newer terms: a drop list of 40 leaves 37 HCE terms in the
+    base; first fit on `ring1-a` lost that way), ring sets from zero, ridge 2 cp. Test loss against the PST alone,
+    k and offset fitted per weight set (BarbarossaTuning-free helper `ringdata\tools\evalw.py`): compiled HCE
+    -13.70%, current ring weights (Texel fit of step 4) -16.11%, refitted -16.17%. Reading: on its own games the ring
+    eval predicts better than the HCE (each eval is better on its own games: on the HCE's games rings were +1.3%
+    behind), and the refit gains nothing (0.06 points, below the noise): the ring weights are not off-policy in the
+    sense of the loss. The -86 of S102 lies outside the Texel loss: speed (-12% nodes/s), the move choice the HCE
+    weights carry from the SF fits (`mcysf`, `j5`), the scale, search margins tuned for the HCE. Only the k moved:
+    the old weights need k 113.5 against 122 of the refit and of the PST alone (the ring part about 7% too small
+    against the PST in the fit's units, before `ringScale`). Work folder `C:\Learn\Tune\ringdata\r1ab`
+    (`fit-all77`).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
