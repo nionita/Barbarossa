@@ -782,6 +782,21 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
+### Ring eval (status: open; TUNING-HISTORY 86, `Eval/RING-EVAL-DESIGN.md`)
+The user's idea (2026-12-19): the HCE terms replaced by pieces and attacks on distance rings around the kings, the
+centre and by rank, plus passers, pawn cells, king products, bishop pair, threats and safe mobility (PST, specials and
+scales kept). Texel test loss of the pure ring eval against the compiled eval +1.26% (92% of the HCE's part). Branch
+`ring` f05fc86 (pushed, contains rel100 1b5b926 = `r100f`'s base; code differs from `r100f` only in the ring eval and
+TuneSGD's bench), ring terms about 1.4 us against 0.8 .. 1.2 us of the HCE terms, nodes/s on mini -12% in the middle
+game (another tree, so partly not eval time).
+Match `ring-r100f-tc10` (prepared 2026-12-20, the user's go): `ring` fast f05fc86 against `r100f` 70d731e, 10+0.1, hash
+16, 500 rounds (1000 games, fixed: the question is the distance, not a gain; an SPRT would stop at H0 with a rough
+Elo), openings 183481-183980. Smoke on mini: 16 games, no time losses, both commits in the manifest (2 - 10 - 4, no
+reading). **Prediction** -70 +- 35. Basis: +1.26% loss is -10 .. -19 at equal nodes (48); -10% nodes/s about -8; the HCE
+weights carry the move-choice fits that the Texel loss does not see (`mcysf` +19, `j5` +22 at 10+0.1, 75 c, 77 d), the
+ring weights are Texel only; the ring scale (55/64) is a guess. Above -30: the ring eval is near enough to go on with
+on-policy data and the move-choice yardstick; below -100: something is wrong in the engine form (scale, a sign).
+
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
 while many HCE engines are hundreds of Elo stronger). Why: the Texel test loss gates changes it cannot resolve. Elo per
