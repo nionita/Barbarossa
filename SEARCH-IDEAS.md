@@ -57,7 +57,7 @@ experience: negative history and squared bonuses lost Elo each time.
     about +10 does not predict a timed gain (S100: `chksm` +6.6 gave +2.0, `cke` +7.8 gave -6.8); in move-choice fits
     free only the new term's weights (85); a costly term gets cheaper in two directions: less precise, or values kept in
     the position (2026-12-19).
-- Running (2026-12-20): MEMO both slots self-play data of the ring eval (`ring1-a`, `ring1-b`; ring eval S102 -86). Boxes m3a, m3b off since
+- Running (2026-12-21): MEMO idle; ring eval S102 -86 against `r100f`, move-choice fit `ringmc03` +42.4 against `ring` (S103). Boxes m3a, m3b off since
   2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`). Last results: S98 .. S101 (above), `j5spd2` +3.4% merged, `cke` 10k
   +7.8, `ppmnr` -9.7 and +1.3 (85).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
@@ -833,6 +833,12 @@ configurable, and the UCI engine ignores `go nodes`; same code, same speed, so 1
 cost about 11 Elo unseen by the move choice) and bsw Texel got worse by 1 point. Reading: H1 = the move-choice fit
 works for the ring eval too, then lam 1 and 3 by the same match; H0 = the yardstick does not carry over to a fully free
 refit, then only the free weights of new features (finding 85 rule) or a smaller lam.
+**Result** (2026-12-21, S103, MEMO slot 1): H1 after 1178 games, **+42.4 +- 15.9** (nElo +53.6 +- 19.8), LOS 100%,
+W/D/L 443 / 435 / 300, pentanomial [41, 106, 193, 167, 82], 2.7 h. Prediction +15 +- 15 wrong, by 12 above its band
+(an early H1 stop overstates; the true gain is likely lower but well above +15). Reading: the move-choice fit works for
+the ring eval, even with all weights free and the extremes of the unridged fit (half of S102's -86 back from one fit);
+the finding 85 rule (free only new weights) does not hold for a fit of a whole table set from a Texel-only start.
+Next by the reading: lam 1 and 3, and the ridge versions (`ringmr*`) against `ringmc03`.
 Extreme weights in all lam > 0 (2026-12-21, `ringstats.py`, `pairchk.py`): `mcy_fit.py` had no ridge. Collinear pawn
 cells (`r3OAdj1_3` / `r3OSup1_3`, corr 0.94 .. 0.96) split into about -2500 / +2400 (the 2-pawn pair -+5200): the pair
 alone moves the eval by up to 800 .. 1200 cp (`ring`: under 60); rare cells jump (`r3OFw2_3` mid 1165 -> 33060 on 21

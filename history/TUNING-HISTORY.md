@@ -1842,6 +1842,8 @@ valleys problem); piece value constants with variant builds (done differently: m
     the same losses (lam 0.3 -5.75 / -7.02 / -7.27 / -15.85; lam 1 -7.00 / -8.32 / -8.95 / -15.55; lam 3 -7.91 /
     -9.16 / -10.12 / -14.31), pair swings and group RMS as in `ring`: the extremes bought no loss. Branches `ringmr03`,
     `ringmr1`, `ringmr3`.
+    `ringmc03` (lam 0.3, free fit) against `ring` at 10+0.1 (S103): H1, +42.4 +- 15.9 in 1178 games: the move-choice
+    fit closes about half of the -86 of S102.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
