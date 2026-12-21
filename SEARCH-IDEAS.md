@@ -843,7 +843,7 @@ Two matches against `ringmc03` (prepared 2026-12-21, the user's go for both; MEM
 - `ringmr03-ringmc03-tc10`: `ringmr03` fast 0116a7c (ridge, lam 0.3) against `ringmc03` fast 09f42a9, SPRT [-3, 2]
   (the question is whether the ridge costs, not a gain), openings from 193981. **Prediction** +3 +- 12. Basis: the
   same losses on all yardsticks (SF -5.75 / -5.70, T3 -7.27 / -7.15), the extremes act on few positions (pair swings
-  over 100 cp in under 0.1% of the rows), a slight plus for the saner king tables. Reading: H1 = the ridge is the
+  over 100 cp in 0.5% of the rows), a slight plus for the saner king tables. Reading: H1 = the ridge is the
   form to go on with (the `ringmr` line for lam 1, 3); H0 = the extremes carry play the yardsticks do not see.
 - `ringmc1-ringmc03-tc10`: `ringmc1` fast e8ba0a2 (free, lam 1) against `ringmc03`, SPRT [0, 5], openings from
   203981. **Prediction** +8 +- 15. Basis: SF -1.3, T1 -1.4, T3 -1.8 points more than lam 0.3, Texel test and bsw Texel
