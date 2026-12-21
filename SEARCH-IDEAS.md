@@ -819,10 +819,12 @@ Move-choice fit of the ring weights (2026-12-21, `C:\Learn\Tune\ringdata\mcyR`, 
 ring weights free; Texel half of the `ring1-a`+`b` training files, move choice SF on half of the `bsw` games, held out:
 the other half, T1, T3, bsw Texel; changes against the PST-only base): start SF -4.80, T1 -6.22, T3 -6.45, Texel test
 -15.52, bsw Texel -11.26; lam 0 (Texel only) SF -3.97, T1 -4.67, T3 -5.13, test -15.53; lam 0.3 SF **-5.70**, T1 **-6.95**,
-T3 **-7.15**, test -15.75, bsw Texel -10.31 (about a third of the gap to the HCE on SF). Lam 1 and 3 still running.
+T3 **-7.15**, test -15.75, bsw Texel -10.31 (about a third of the gap to the HCE on SF); lam 1 SF -6.99, T1 -8.30, T3
+-8.92, test -15.48, bsw Texel -10.43; lam 3 SF -7.92, T1 -9.16, T3 -10.12, test -14.24, bsw Texel -10.02. The held-out
+teachers follow SF all the way to lam 3 (T3 gains more than SF), the Texel cost grows only at lam 3 (+1.3 points test).
 Each lam becomes its own branch and fast build (user, 2026-12-21: play them regardless of the losses): `ringmc03`
 09f42a9 (lam 0.3; `ring` f05fc86 + `Eval/RingWeights.hs` from `mcy-lam0.3.cfg`, generator checked: f05fc86's cfg gives
-its file byte for byte), later `ringmc1`, `ringmc3`.
+its file byte for byte), `ringmc1` e8ba0a2 (lam 1), `ringmc3` 8c49157 (lam 3).
 Match `ringmc03-ring-tc10` (prepared 2026-12-21, the user's go; timed instead of 10k: the ring tables are compiled, not
 configurable, and the UCI engine ignores `go nodes`; same code, same speed, so 10+0.1 measures the weights alone):
 `ringmc03` fast 09f42a9 against `ring` fast f05fc86, 10+0.1, hash 16, SPRT [0, 5], openings from 183981.

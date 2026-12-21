@@ -1830,6 +1830,13 @@ valleys problem); piece value constants with variant builds (done differently: m
     Move-choice yardstick (2026-12-21, register "Ring eval"): ring against the HCE of `r100f` on the `bsw` leaves, CE
     SF +2.82%, T1 +5.13%, T3 +3.10%, captures +8%; agreement 1.7 .. 3.4 points lower. The move choice, not the Texel
     loss, is where the ring eval is behind (`mcysf`: SF -0.57% for +19 timed).
+    Move-choice fit (2026-12-21, `mcy_fit.py`, `C:\Learn\Tune\ringdata\mcyR`): all 1630 ring weights free from
+    f05fc86's, Texel on half of the `ring1-a`+`b` training files plus lam x SF move choice on half of the `bsw` roots
+    (76k roots, 2.2M leaves); held out: the other half (96k roots), T1, T3, bsw Texel. Changes against the PST alone:
+    start SF -4.80, T1 -6.22, T3 -6.45, Texel test -15.52; lam 0 -3.97 / -4.67 / -5.13 / -15.53 (Texel alone loses move
+    choice); lam 0.3 -5.70 / -6.95 / -7.15 / -15.75; lam 1 -6.99 / -8.30 / -8.92 / -15.48; lam 3 -7.92 / -9.16 / -10.12 /
+    -14.24. The held-out teachers follow SF up to lam 3, Texel pays only at lam 3. Each lam its own branch
+    (`ringmc03`, `ringmc1`, `ringmc3`, user: play them regardless of the losses); matches in the register.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
