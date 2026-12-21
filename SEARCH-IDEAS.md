@@ -839,6 +839,17 @@ W/D/L 443 / 435 / 300, pentanomial [41, 106, 193, 167, 82], 2.7 h. Prediction +1
 the ring eval, even with all weights free and the extremes of the unridged fit (half of S102's -86 back from one fit);
 the finding 85 rule (free only new weights) does not hold for a fit of a whole table set from a Texel-only start.
 Next by the reading: lam 1 and 3, and the ridge versions (`ringmr*`) against `ringmc03`.
+Two matches against `ringmc03` (prepared 2026-12-21, the user's go for both; MEMO slots 1 and 2, 10+0.1, hash 16):
+- `ringmr03-ringmc03-tc10`: `ringmr03` fast 0116a7c (ridge, lam 0.3) against `ringmc03` fast 09f42a9, SPRT [-3, 2]
+  (the question is whether the ridge costs, not a gain), openings from 193981. **Prediction** +3 +- 12. Basis: the
+  same losses on all yardsticks (SF -5.75 / -5.70, T3 -7.27 / -7.15), the extremes act on few positions (pair swings
+  over 100 cp in under 0.1% of the rows), a slight plus for the saner king tables. Reading: H1 = the ridge is the
+  form to go on with (the `ringmr` line for lam 1, 3); H0 = the extremes carry play the yardsticks do not see.
+- `ringmc1-ringmc03-tc10`: `ringmc1` fast e8ba0a2 (free, lam 1) against `ringmc03`, SPRT [0, 5], openings from
+  203981. **Prediction** +8 +- 15. Basis: SF -1.3, T1 -1.4, T3 -1.8 points more than lam 0.3, Texel test and bsw Texel
+  equal; S103 gave about +40 for SF -0.9 against `ring` (overstated by the early stop), with diminishing returns and
+  the larger extremes of the free lam 1. Reading: H1 = more move choice keeps paying, lam 3 next; H0 = lam 0.3 is
+  near the best mix.
 Extreme weights in all lam > 0 (2026-12-21, `ringstats.py`, `pairchk.py`): `mcy_fit.py` had no ridge. Collinear pawn
 cells (`r3OAdj1_3` / `r3OSup1_3`, corr 0.94 .. 0.96) split into about -2500 / +2400 (the 2-pawn pair -+5200): the pair
 alone moves the eval by up to 800 .. 1200 cp (`ring`: under 60); rare cells jump (`r3OFw2_3` mid 1165 -> 33060 on 21
