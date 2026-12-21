@@ -802,6 +802,13 @@ draws 35%, pentanomial [93, 152, 176, 63, 16]. Prediction -70 +- 35 right (in th
 (Texel-only weights off-policy, no move-choice fit, the guessed scale, search margins tuned for the HCE). Next
 (user, 2026-12-20): on-policy self-play data of the ring engine, `ring1-a` (MEMO slot 2) and `ring1-b` (slot 1),
 12,800 games at 50k nodes each, then a refit of the ring weights on them.
+Refit on them (2026-12-21, TUNING-HISTORY 86): no gain (-16.17% against -16.11% of the current weights; HCE -13.70% on
+these games): the gap lies outside the Texel loss. Move-choice yardstick of the ring eval (2026-12-21, user's go;
+`C:\Learn\Tune\mcy-data`, `cands-ring.csv`: `ring` f05fc86 against the HCE of `r100f`, same leaves, CE per teacher).
+**Prediction** (before the export): ring worse on all three teachers, CE +2 .. +5% on SF and T3 (the HCE carries the
+move-choice fits, `mcysf` -0.65%, `j5`, and was the search that chose the leaves), more on captures (+5 .. +10%);
+agreement 1 .. 3 points lower. Reading: a gap of this size points to a move-choice fit of the ring weights (as
+`mcysf`); below +1% the move choice does not explain the -86 and the scale and the search margins come first.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
