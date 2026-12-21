@@ -809,6 +809,12 @@ these games): the gap lies outside the Texel loss. Move-choice yardstick of the 
 move-choice fits, `mcysf` -0.65%, `j5`, and was the search that chose the leaves), more on captures (+5 .. +10%);
 agreement 1 .. 3 points lower. Reading: a gap of this size points to a move-choice fit of the ring weights (as
 `mcysf`); below +1% the move choice does not explain the -86 and the scale and the search margins come first.
+**Result** (2026-12-21, `report-ring.txt`): CE of ring against `r100f`, % (95% by games): SF **+2.82** [+2.69, +2.95],
+T1 +5.13, T3 **+3.10** [+2.89, +3.32]; captures SF +7.9, T3 +8.3, quiet SF +2.2, T3 +2.5; more with pieces on the board
+(SF npm >= 40 +3.8, < 40 +2.1). Agreement SF 29.3 / 31.0%, T1 34.6 / 38.0%, T3 30.1 / 32.0% (ring / HCE); T 51 / 55.
+Prediction right in all parts (T1 above SF and T3: its home bias). Scale: `mcysf` gained +19 timed for SF -0.57%;
+the ring eval is about 5 times that far behind, the captures most (trades, threats). Next by the reading: a
+move-choice fit of the ring weights (SF teacher, Texel on the ring games beside it), only the ring weights free.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum

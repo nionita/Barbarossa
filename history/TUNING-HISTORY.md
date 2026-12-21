@@ -1827,6 +1827,9 @@ valleys problem); piece value constants with variant builds (done differently: m
     the old weights need k 113.5 against 122 of the refit and of the PST alone (the ring part about 7% too small
     against the PST in the fit's units, before `ringScale`). Work folder `C:\Learn\Tune\ringdata\r1ab`
     (`fit-all77`).
+    Move-choice yardstick (2026-12-21, register "Ring eval"): ring against the HCE of `r100f` on the `bsw` leaves, CE
+    SF +2.82%, T1 +5.13%, T3 +3.10%, captures +8%; agreement 1.7 .. 3.4 points lower. The move choice, not the Texel
+    loss, is where the ring eval is behind (`mcysf`: SF -0.57% for +19 timed).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
