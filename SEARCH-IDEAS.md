@@ -833,6 +833,22 @@ configurable, and the UCI engine ignores `go nodes`; same code, same speed, so 1
 cost about 11 Elo unseen by the move choice) and bsw Texel got worse by 1 point. Reading: H1 = the move-choice fit
 works for the ring eval too, then lam 1 and 3 by the same match; H0 = the yardstick does not carry over to a fully free
 refit, then only the free weights of new features (finding 85 rule) or a smaller lam.
+Extreme weights in all lam > 0 (2026-12-21, `ringstats.py`, `pairchk.py`): `mcy_fit.py` had no ridge. Collinear pawn
+cells (`r3OAdj1_3` / `r3OSup1_3`, corr 0.94 .. 0.96) split into about -2500 / +2400 (the 2-pawn pair -+5200): the pair
+alone moves the eval by up to 800 .. 1200 cp (`ring`: under 60); rare cells jump (`r3OFw2_3` mid 1165 -> 33060 on 21
+rows); group RMS king attackers 87 / 62 cp (`ring` 21). Samples: 956k Texel rows, 76k move-choice roots, 815
+features: median 62k rows and 16k varying roots, 25 never seen, 49 under 1000 rows. Speed (`TuneSGD --evalbench`):
+a weight near 0 still costs its lookup in the one-pass eval, only whole parts save time; the cheapest weak part is the
+zone buckets (39 ns of 1056 for 6 cp RMS).
+Ridge refit (2026-12-21, `mcy_fit.py --htau 2`, BarbarossaTuning `mcy` 5b1e6bc: the `hv_fit` ridge, prior std 2 cp of
+each weight's contribution RMS around f05fc86's): lam 0.3 SF -5.75, T1 -7.02, T3 -7.27, Texel test -15.85, bsw Texel
+-10.36; lam 1 -7.00 / -8.32 / -8.95 / -15.55 / -10.49; lam 3 -7.91 / -9.16 / -10.12 / -14.31 / -10.07: the losses of
+the free fit, without its extremes: the collinear pairs move the eval as in `ring` (max 30 .. 85 cp), group RMS
+near `ring` (king attackers 28 / 31 .. 35), weights |w| >= 1000: 52 .. 62 (free 66 .. 82, `ring` 40). Left: passers
+by material (`r3Pm` group RMS 28 .. 31 against 18) and the rare `r3OFw2_3` (about 24000, 21 rows). Branches with
+their own identity: `ringmr03` 0116a7c, `ringmr1` 730842b, `ringmr3` 3663d20 (f05fc86 + `RingWeights.hs` from
+`fit2/mcy-lam*.cfg`). Reading against `ringmc03-ring-tc10`: if the free fit wins, the ridge versions are the next
+candidates against it; if it loses, the extremes are the first suspect.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum

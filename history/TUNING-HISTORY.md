@@ -1837,6 +1837,11 @@ valleys problem); piece value constants with variant builds (done differently: m
     choice); lam 0.3 -5.70 / -6.95 / -7.15 / -15.75; lam 1 -6.99 / -8.30 / -8.92 / -15.48; lam 3 -7.92 / -9.16 / -10.12 /
     -14.24. The held-out teachers follow SF up to lam 3, Texel pays only at lam 3. Each lam its own branch
     (`ringmc03`, `ringmc1`, `ringmc3`, user: play them regardless of the losses); matches in the register.
+    Without a ridge the free fit drove collinear features into opposite extremes (pawn cells Adj / Sup -2500 / +2400,
+    pair swings up to 1200 cp) and rare cells far out. With the `hv_fit` ridge (`--htau 2` cp around f05fc86's):
+    the same losses (lam 0.3 -5.75 / -7.02 / -7.27 / -15.85; lam 1 -7.00 / -8.32 / -8.95 / -15.55; lam 3 -7.91 /
+    -9.16 / -10.12 / -14.31), pair swings and group RMS as in `ring`: the extremes bought no loss. Branches `ringmr03`,
+    `ringmr1`, `ringmr3`.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
