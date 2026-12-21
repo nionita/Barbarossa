@@ -850,6 +850,10 @@ Two matches against `ringmc03` (prepared 2026-12-21, the user's go for both; MEM
   equal; S103 gave about +40 for SF -0.9 against `ring` (overstated by the early stop), with diminishing returns and
   the larger extremes of the free lam 1. Reading: H1 = more move choice keeps paying, lam 3 next; H0 = lam 0.3 is
   near the best mix.
+  **Result** (2026-12-21, S104, MEMO slot 2): H1 after 1570 games, **+27.5 +- 12.6** (nElo +37.6 +- 17.2), LOS 100%,
+  W/D/L 513 / 668 / 389, pentanomial [45, 161, 275, 233, 71], 3.5 h. Prediction +8 +- 15 wrong, 4.5 above its band
+  (early H1 stop: overstated). Reading: more move choice keeps paying (SF -1.3 points gave about as much as S103's
+  -0.9 against `ring`), returns not yet diminishing; lam 3 next, against `ringmc1`.
 Extreme weights in all lam > 0 (2026-12-21, `ringstats.py`, `pairchk.py`): `mcy_fit.py` had no ridge. Collinear pawn
 cells (`r3OAdj1_3` / `r3OSup1_3`, corr 0.94 .. 0.96) split into about -2500 / +2400 (the 2-pawn pair -+5200): the pair
 alone moves the eval by up to 800 .. 1200 cp (`ring`: under 60); rare cells jump (`r3OFw2_3` mid 1165 -> 33060 on 21

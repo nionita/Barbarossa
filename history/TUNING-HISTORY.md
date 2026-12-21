@@ -1844,6 +1844,7 @@ valleys problem); piece value constants with variant builds (done differently: m
     `ringmr1`, `ringmr3`.
     `ringmc03` (lam 0.3, free fit) against `ring` at 10+0.1 (S103): H1, +42.4 +- 15.9 in 1178 games: the move-choice
     fit closes about half of the -86 of S102.
+    `ringmc1` (lam 1) against `ringmc03` (S104): H1, +27.5 +- 12.6 in 1570 games: a larger lam keeps paying.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
