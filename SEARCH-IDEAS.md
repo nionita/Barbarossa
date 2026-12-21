@@ -815,6 +815,22 @@ T1 +5.13, T3 **+3.10** [+2.89, +3.32]; captures SF +7.9, T3 +8.3, quiet SF +2.2,
 Prediction right in all parts (T1 above SF and T3: its home bias). Scale: `mcysf` gained +19 timed for SF -0.57%;
 the ring eval is about 5 times that far behind, the captures most (trades, threats). Next by the reading: a
 move-choice fit of the ring weights (SF teacher, Texel on the ring games beside it), only the ring weights free.
+Move-choice fit of the ring weights (2026-12-21, `C:\Learn\Tune\ringdata\mcyR`, `mcy_fit.py` from f05fc86's weights, all
+ring weights free; Texel half of the `ring1-a`+`b` training files, move choice SF on half of the `bsw` games, held out:
+the other half, T1, T3, bsw Texel; changes against the PST-only base): start SF -4.80, T1 -6.22, T3 -6.45, Texel test
+-15.52, bsw Texel -11.26; lam 0 (Texel only) SF -3.97, T1 -4.67, T3 -5.13, test -15.53; lam 0.3 SF **-5.70**, T1 **-6.95**,
+T3 **-7.15**, test -15.75, bsw Texel -10.31 (about a third of the gap to the HCE on SF). Lam 1 and 3 still running.
+Each lam becomes its own branch and fast build (user, 2026-12-21: play them regardless of the losses): `ringmc03`
+09f42a9 (lam 0.3; `ring` f05fc86 + `Eval/RingWeights.hs` from `mcy-lam0.3.cfg`, generator checked: f05fc86's cfg gives
+its file byte for byte), later `ringmc1`, `ringmc3`.
+Match `ringmc03-ring-tc10` (prepared 2026-12-21, the user's go; timed instead of 10k: the ring tables are compiled, not
+configurable, and the UCI engine ignores `go nodes`; same code, same speed, so 10+0.1 measures the weights alone):
+`ringmc03` fast 09f42a9 against `ring` fast f05fc86, 10+0.1, hash 16, SPRT [0, 5], openings from 183981.
+**Prediction** +15 +- 15. Basis: SF CE about -0.9% relative to `ring` and T1, T3 better by the same order held out;
+`mcysf` gave +19 timed for SF -0.57%; less here because all ring weights were free (finding 85: drift of freed weights
+cost about 11 Elo unseen by the move choice) and bsw Texel got worse by 1 point. Reading: H1 = the move-choice fit
+works for the ring eval too, then lam 1 and 3 by the same match; H0 = the yardstick does not carry over to a fully free
+refit, then only the free weights of new features (finding 85 rule) or a smaller lam.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
