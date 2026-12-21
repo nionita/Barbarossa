@@ -854,6 +854,12 @@ Two matches against `ringmc03` (prepared 2026-12-21, the user's go for both; MEM
   W/D/L 513 / 668 / 389, pentanomial [45, 161, 275, 233, 71], 3.5 h. Prediction +8 +- 15 wrong, 4.5 above its band
   (early H1 stop: overstated). Reading: more move choice keeps paying (SF -1.3 points gave about as much as S103's
   -0.9 against `ring`), returns not yet diminishing; lam 3 next, against `ringmc1`.
+- `ringmc3-ringmc1-tc10` (prepared 2026-12-21, the user's go; MEMO slot 2): `ringmc3` fast 8c49157 (free, lam 3)
+  against `ringmc1` fast e8ba0a2, 10+0.1, hash 16, SPRT [0, 5], openings from 213981. **Prediction** +5 +- 15. Basis:
+  SF -0.9, T1 -0.9, T3 -1.2 points more than lam 1 (as much as lam 0.3 -> 1 on SF, less on T1, T3), but Texel test
+  +1.2 points and bsw Texel +0.4 worse (lam 1 was equal to lam 0.3 there); S103, S104 gave +42, +28 (overstated).
+  Reading: H1 = the move choice still dominates, a lam above 3 or a PST in the fit next; H0 = lam 1 is near the best
+  mix, the Texel cost of lam 3 eats its move-choice gain.
 Extreme weights in all lam > 0 (2026-12-21, `ringstats.py`, `pairchk.py`): `mcy_fit.py` had no ridge. Collinear pawn
 cells (`r3OAdj1_3` / `r3OSup1_3`, corr 0.94 .. 0.96) split into about -2500 / +2400 (the 2-pawn pair -+5200): the pair
 alone moves the eval by up to 800 .. 1200 cp (`ring`: under 60); rare cells jump (`r3OFw2_3` mid 1165 -> 33060 on 21
