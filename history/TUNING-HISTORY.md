@@ -1845,6 +1845,13 @@ valleys problem); piece value constants with variant builds (done differently: m
     `ringmc03` (lam 0.3, free fit) against `ring` at 10+0.1 (S103): H1, +42.4 +- 15.9 in 1178 games: the move-choice
     fit closes about half of the -86 of S102.
     `ringmc1` (lam 1) against `ringmc03` (S104): H1, +27.5 +- 12.6 in 1570 games: a larger lam keeps paying.
+    PST refit in the move-choice fit (2026-12-22, `mcy_fit.py --pst-tau`, BarbarossaTuning f6274bc, `mcyR\fit3`): from
+    `ringmc1`, lam 1, ring weights under `--htau 2`, PST corrections free with a ridge tau 5 / 10 / 20 cp. Changes
+    against the PST alone (start -6.99 / -8.30 / -8.92 / -15.36, bsw Texel -10.43): tau 5 -7.19 / -8.43 / -9.20 /
+    -15.36 / -10.46 (PST change RMS 6.5 cp, max 30); tau 10 -7.20 / -8.42 / -9.22 / -15.27 (RMS 10.5, max 40); tau 20
+    -7.20 / -8.40 / -9.21 / -15.21 (RMS 15.2, max 57). 0.1 .. 0.3 points on the held-out teachers, about a fifth of
+    the lam 0.3 -> 1 step (S104); more freedom does not help, mean shifts per piece under 1.5 cp: the HCE PST is
+    near its optimum for the ring eval. Not compiled or played (user).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
