@@ -67,8 +67,8 @@ experience: negative history and squared bonuses lost Elo each time.
   Open next steps, none decided by the user: lam above 3; the `ringScale` (55/64,
   a guess); search margins (tuned for the HCE). User's idea for later: tiny hidden layers only for king safety, passers and
   low / high mobility. Declined for now (2026-12-19): the fits that add HCE term groups back.
-- Running (2026-12-22): `ringmp3-ringmc3-tc10` on MEMO (SPRT [0, 5], prediction +3 +- 12) and `ringmc3-ringmc1-tc10`;
-  prepared for the slot of the latter: `ringmc3-r100f-tc10`, the distance to the HCE (prediction -20 +- 20). Boxes m3a,
+- Running (2026-12-22): on MEMO `ringmp3-ringmc3-tc10` (SPRT [0, 5], prediction +3 +- 12) and `ringmc3-r100f-tc10`, the
+  distance to the HCE (2000 games, prediction -20 +- 20), in the slot of `ringmc3-ringmc1-tc10` (final open). Boxes m3a,
   m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
@@ -901,7 +901,7 @@ differences in 20000, perft right on the 5 positions.
   worse, bsw Texel -0.06; same speed (tables of the same size). Written before the final of `ringmc3-ringmc1-tc10`
   (interim seen: +21.1 +- 11.5 after 2000 games). Reading: H1 = the PST stays free in later move-choice fits; H0 =
   the HCE PST is good enough for the ring eval, closed until new data.
-- `ringmc3-r100f-tc10` (prepared 2026-12-22, the user's go; MEMO, in the slot of `ringmc3-ringmc1-tc10`, which the user
+- `ringmc3-r100f-tc10` (started 2026-12-22, the user's go; MEMO, in the slot of `ringmc3-ringmc1-tc10`, which the user
   stops for it): `ringmc3` fast 8c49157 against `r100f` fast 70d731e, 10+0.1, hash 16, 1000 rounds (2000 games, fixed:
   the question is the distance to the HCE, as in S102), openings start 233981. Smoke on mini: 16 games, no time losses,
   both commits in the manifest (no reading). **Prediction** -20 +- 20. Basis: the chain S102 -86.2, S103 +42.4, S104
