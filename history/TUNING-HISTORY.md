@@ -1847,6 +1847,8 @@ valleys problem); piece value constants with variant builds (done differently: m
     `ringmc1` (lam 1) against `ringmc03` (S104): H1, +27.5 +- 12.6 in 1570 games: a larger lam keeps paying.
     `ringmr03` (ridge) against `ringmc03` (S105): -1.4 +- 5.9 in 7200 games, stopped undecided: the ridge costs
     nothing visible, the extremes bring nothing visible.
+    `ringmc3` (lam 3) against `ringmc1` (S106): +6.9 +- 7.0 in 5398 games, stopped undecided: a small step at most,
+    the returns of a larger lam diminish.
     PST refit in the move-choice fit (2026-12-22, `mcy_fit.py --pst-tau`, BarbarossaTuning f6274bc, `mcyR\fit3`): from
     `ringmc1`, lam 1, ring weights under `--htau 2`, PST corrections free with a ridge tau 5 / 10 / 20 cp. Changes
     against the PST alone (start -6.99 / -8.30 / -8.92 / -15.36, bsw Texel -10.43): tau 5 -7.19 / -8.43 / -9.20 /

@@ -62,13 +62,13 @@ experience: negative history and squared bonuses lost Elo each time.
   weights) against `r100f` -86.2 +- 16.7 at -12% nodes/s (S102). A Texel refit on its own games gains nothing; the
   move-choice fit of all ring weights (`mcy_fit.py`, Stockfish teacher) does: `ringmc03` (lam 0.3) +42.4 against `ring`
   (S103), `ringmc1` (lam 1) +27.5 against `ringmc03` (S104), both early H1 stops; `ringmc3` (lam 3) against `ringmc1`:
-  interim +6.9 +- 7.0 after 5398 games (+21.1 after 2000), LLR 1.70, undecided (would be S106). A ridge (`ringmr03`)
-  changes nothing visible: -1.4 +- 5.9 (S105); keep it in later fits. PST free in the fit: small gains, compiled on `ringmc3` as `ringmp3`.
-  Open next steps, none decided by the user: lam above 3; the `ringScale` (55/64,
-  a guess); search margins (tuned for the HCE). User's idea for later: tiny hidden layers only for king safety, passers and
+  +6.9 +- 7.0, stopped undecided (S106). A ridge (`ringmr03`) changes nothing visible: -1.4 +- 5.9 (S105); keep it in
+  later fits. PST free in the fit: small gains, compiled on `ringmc3` as `ringmp3`.
+  Open next steps, none decided by the user: lam above 3 (less promising after S106); the `ringScale` (55/64, a guess);
+  search margins (tuned for the HCE). User's idea for later: tiny hidden layers only for king safety, passers and
   low / high mobility. Declined for now (2026-12-19): the fits that add HCE term groups back.
 - Running (2026-12-22): on MEMO `ringmp3-ringmc3-tc10` (SPRT [0, 5], prediction +3 +- 12) and `ringmc3-r100f-tc10`, the
-  distance to the HCE (2000 games, prediction -20 +- 20), in the slot of `ringmc3-ringmc1-tc10` (final open). Boxes m3a,
+  distance to the HCE (2000 games, prediction -20 +- 20), in the slot of `ringmc3-ringmc1-tc10` (S106). Boxes m3a,
   m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
@@ -792,7 +792,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Ring eval (status: open, move-choice fits in matches, S102 .. S105; TUNING-HISTORY 86, `Eval/RING-EVAL-DESIGN.md`)
+### Ring eval (status: open, move-choice fits in matches, S102 .. S106; TUNING-HISTORY 86, `Eval/RING-EVAL-DESIGN.md`)
 The user's idea (2026-12-19): the HCE terms replaced by pieces and attacks on distance rings around the kings, the
 centre and by rank, plus passers, pawn cells, king products, bishop pair, threats and safe mobility (PST, specials and
 scales kept). Texel test loss of the pure ring eval against the compiled eval +1.26% (92% of the HCE's part). Branch
@@ -874,6 +874,11 @@ Two matches against `ringmc03` (prepared 2026-12-21, the user's go for both; MEM
   +1.2 points and bsw Texel +0.4 worse (lam 1 was equal to lam 0.3 there); S103, S104 gave +42, +28 (overstated).
   Reading: H1 = the move choice still dominates, a lam above 3 or a PST in the fit next; H0 = lam 1 is near the best
   mix, the Texel cost of lam 3 eats its move-choice gain.
+  **Result** (2026-12-22, S106, MEMO): stopped by the user for `ringmc3-r100f-tc10` without a decision, last finished
+  game 5465; the last summary, at 5398 games: LLR 1.70, **+6.9 +- 7.0** (nElo +9.1 +- 9.3), LOS 97.3%, W/D/L 1662 / 2181
+  / 1555, pentanomial [216, 603, 989, 640, 251]. Prediction +5 +- 15 right. Reading: lam 3 is probably a little better
+  than lam 1, but the step pays much less than the earlier ones (S103, S104): diminishing returns, as the Texel cost
+  grows; `ringmc3` stays the base of the further steps, a lam above 3 promises little.
 Extreme weights in all lam > 0 (2026-12-21, `ringstats.py`, `pairchk.py`): `mcy_fit.py` had no ridge. Collinear pawn
 cells (`r3OAdj1_3` / `r3OSup1_3`, corr 0.94 .. 0.96) split into about -2500 / +2400 (the 2-pawn pair -+5200): the pair
 alone moves the eval by up to 800 .. 1200 cp (`ring`: under 60); rare cells jump (`r3OFw2_3` mid 1165 -> 33060 on 21

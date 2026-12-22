@@ -403,7 +403,7 @@ threat moves as often as the others, a rescued move fails high in 0.17%, +18% no
 pruning closed with D2 (covered by `epRFutT`, king pressure S86, S88). Branch `thrmv` stays local.
 Results in `C:\Learn\Data\results\memo\thrmv-d31-10k`, `thrmv-d32-10k`.
 
-**S102 .. S105.** Ring eval matches (2026-12-20 .. 22; eval, register block "Ring eval" with the full predictions and
+**S102 .. S106.** Ring eval matches (2026-12-20 .. 22; eval, register block "Ring eval" with the full predictions and
 readings; TUNING-HISTORY 86). All on MEMO at 10+0.1, hash 16, fast builds; pentanomials in the register.
 
 | No. | Match | Test, openings | Prediction | Result |
@@ -412,7 +412,9 @@ readings; TUNING-HISTORY 86). All on MEMO at 10+0.1, hash 16, fast builds; penta
 | S103 | `ringmc03` 09f42a9 against `ring` | SPRT [0, 5], from 183981 | +15 +- 15 | H1, 1178 games, **+42.4 +- 15.9**, too low |
 | S104 | `ringmc1` e8ba0a2 against `ringmc03` | SPRT [0, 5], from 203981 | +8 +- 15 | H1, 1570 games, **+27.5 +- 12.6**, too low |
 | S105 | `ringmr03` 0116a7c against `ringmc03` | SPRT [-3, 2], from 193981 | +3 +- 12 | stopped by the user at 7200 games, LLR -0.48, **-1.4 +- 5.9**, right |
+| S106 | `ringmc3` 8c49157 against `ringmc1` | SPRT [0, 5], from 213981 | +5 +- 15 | stopped by the user at about 5465 games, LLR 1.70, **+6.9 +- 7.0** (at 5398 games), right |
 
 Reading: the pure ring eval with Texel weights is behind the HCE; fitting all its weights to Stockfish's move choice pays
-in play, more weight on it pays more (early H1 stops overstate both); a ridge against extreme weights is neutral.
+in play, more weight on it pays more (early H1 stops overstate both), from lam 1 to 3 only a little; a ridge against extreme
+weights is neutral.
 Results in `C:\Learn\Data\results\memo\<run>`.
