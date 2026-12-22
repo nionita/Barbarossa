@@ -76,7 +76,7 @@ experience: negative history and squared bonuses lost Elo each time.
   squares covered by enemy pawns, only the new weights free: held-out move choice -1.17%, 15 of the 51 features keep -1.06%
   (`ringx\fit-smallnp`); the pawn-covered squares closed. Built on local branch `ringx` b720bb7 (= `ringspd` + the terms worth
   their time): safe checks, pins to the king, discovered checks, 7 terms, held-out -0.75%, about -3.5% nodes/s; perf nodes
-  8756647 (tests.fen, depth 10). Not played. Next: against `ringspd`, prediction before the start (estimate +4 +- 10 at 10+0.1).
+  8756647 (tests.fen, depth 10). Match `ringx-ringspd-tc10` prepared (prediction +4 +- 10).
 - Running (2026-12-22): on MEMO `ringmp3-ringmc3-tc10` (SPRT [0, 5], prediction +3 +- 12) and
   `ringmc3s64-ringmc3-tc10` (ring scale 64 against 55, SPRT [0, 5], prediction +2 +- 10); next `ringmc3s47`. Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
@@ -950,6 +950,12 @@ is between 53 and 61, by the slope 62 .. 64. Checks: exact rescaling of `ringmc3
 - `ringmc3s47-ringmc3-tc10` (prepared 2026-12-22, the user's go; MEMO, the next free slot): `ringmc3s47` fast 875617d against
   `ringmc3` fast 8c49157, the same conditions. **Prediction** -6 +- 10 (all measures say it is too small). Reading: H1 = the
   margins want to be wider for the ring eval, the margins next; H0 with H0 for 64 = 55 is near the best scale, closed.
+- `ringx-ringspd-tc10` (prepared 2026-12-22, the user's go; MEMO, after `ringmc3s47`): `ringx` fast b720bb7 (7 new terms:
+  safe checks, pins to the king, discovered checks; TUNING-HISTORY 87) against `ringspd` fast c2b51f2 (`ringmc3` with the
+  tables and the eval cache, the same eval), 10+0.1, hash 16, SPRT [0, 5], openings random order. **Prediction** +4 +- 10.
+  Basis: held-out move choice -0.75% (about 10 Elo per 1%) less about 3.5% nodes/s (about 1 Elo per 1%); `chksm`, the same
+  idea on the HCE, gave +2.0 timed. Reading: H1 = the terms go into the next ring base; H0 = they do not, and terms of this
+  size (held-out gain under 1%) are not tried again at such a cost.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
