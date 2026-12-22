@@ -69,8 +69,8 @@ experience: negative history and squared bonuses lost Elo each time.
   (tuned for the HCE). Open, not decided by the user: the merge into `rel100`; lam above 3 (less promising after S106).
   User's idea for later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
   (2026-12-19): the fits that add HCE term groups back.
-- Running (2026-12-22): on MEMO `ringmp3-ringmc3-tc10` (SPRT [0, 5], prediction +3 +- 12); the other slot
-  is free since `ringmc3-r100f-tc10` (S107). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
+- Running (2026-12-22): on MEMO `ringmp3-ringmc3-tc10` (SPRT [0, 5], prediction +3 +- 12) and
+  `ringmc3s64-ringmc3-tc10` (ring scale 64 against 55, SPRT [0, 5], prediction +2 +- 10); next `ringmc3s47`. Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
   release); the strength measurement against 0.9.0 before the release.
@@ -934,7 +934,7 @@ self-play (so10, sob10) and 80k of ring self-play (r1ab validation):
 
 At 55 the ring eval is larger than the HCE on quiet positions and about 10 .. 15% smaller on decided ones; by k the match
 is between 53 and 61, by the slope 62 .. 64. Checks: exact rescaling of `ringmc3`'s eval within the rounding (max 4 cp).
-- `ringmc3s64-ringmc3-tc10` (prepared 2026-12-22, the user's go; MEMO, first): `ringmc3s64` fast b1a4e26 against `ringmc3`
+- `ringmc3s64-ringmc3-tc10` (started 2026-12-22, the user's go; MEMO): `ringmc3s64` fast b1a4e26 against `ringmc3`
   fast 8c49157, 10+0.1, hash 16, SPRT [0, 5], openings random order. **Prediction** +2 +- 10. Basis: the slope and the k on ring games
   say 64 is nearer to the scale the margins were tuned for, the k on HCE games says 55 is; a mixed
   signal, so a small step. Reading: H1 = 64 is the new base, a larger scale next; H0 = 55 stays unless 47 wins.
