@@ -921,6 +921,26 @@ differences in 20000, perft right on the 5 positions.
   95% range is about -11 .. +14. `r100f` does not have `j5spd2` (+3.4% nodes/s of the HCE), so the HCE of `rel100`
   is a little stronger than this opponent. One time loss of `ringmc3` in 2000 games, not looked at yet (the PGN is on
   MEMO).
+Ring scale (2026-12-22): `ringmc3s47` 875617d and `ringmc3s64` b1a4e26 (local) = `ringmc3` 8c49157 with `ringScale` 47 and
+64 instead of 55 (/64): the same step (x0.86) to both sides, 64 = the fitted weights unscaled. The scale moves the eval
+against the search margins only. Size measured with `TuneSGD -X` against the HCE (`TuneSGD-rel100`), on 137k positions of HCE
+self-play (so10, sob10) and 80k of ring self-play (r1ab validation):
+
+| scale | sigmoid k / k of the HCE (HCE games, ring games) | slope on the HCE eval, below 300 cp | RMS ratio at 0-100, 100-300, 300-1000 cp |
+|---|---|---|---|
+| 47 | 0.89, 0.76 | 0.76, 0.73 | 1.02, 0.78, 0.72 (HCE games) |
+| 55 | 1.04, 0.89 | 0.89, 0.85 | 1.18, 0.91, 0.85 |
+| 64 | 1.21, 1.04 | 1.03, 0.99 | 1.37, 1.06, 0.98 |
+
+At 55 the ring eval is larger than the HCE on quiet positions and about 10 .. 15% smaller on decided ones; by k the match
+is between 53 and 61, by the slope 62 .. 64. Checks: exact rescaling of `ringmc3`'s eval within the rounding (max 4 cp).
+- `ringmc3s64-ringmc3-tc10` (prepared 2026-12-22, the user's go; MEMO, first): `ringmc3s64` fast b1a4e26 against `ringmc3`
+  fast 8c49157, 10+0.1, hash 16, SPRT [0, 5], openings random order. **Prediction** +2 +- 10. Basis: the slope and the k on ring games
+  say 64 is nearer to the scale the margins were tuned for, the k on HCE games says 55 is; a mixed
+  signal, so a small step. Reading: H1 = 64 is the new base, a larger scale next; H0 = 55 stays unless 47 wins.
+- `ringmc3s47-ringmc3-tc10` (prepared 2026-12-22, the user's go; MEMO, the next free slot): `ringmc3s47` fast 875617d against
+  `ringmc3` fast 8c49157, the same conditions. **Prediction** -6 +- 10 (all measures say it is too small). Reading: H1 = the
+  margins want to be wider for the ring eval, the margins next; H0 with H0 for 64 = 55 is near the best scale, closed.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
