@@ -94,6 +94,19 @@ attXK = fused (\k t v -> attX `unsafeAt` (t * 16 + cellX `unsafeAt` (k * 64 + v)
 occOK = fused (\k t v -> if t == 5 then 0 else occO `unsafeAt` (t * 16 + cellO `unsafeAt` (k * 64 + v)))
 occXK = fused (\k t v -> if t == 5 then 0 else occX `unsafeAt` (t * 16 + cellX `unsafeAt` (k * 64 + v)))
 
+-- Pawns, knights and king: their attacks do not depend on the other pieces, so the sum over the attacked squares and
+-- the occupancy weight of a piece are one entry per king square: index ((i * 64 + k) * 64 + v) for i = 0 .. 2 (pawn,
+-- knight, king), own view, 96 KB each, of which a position reads rows of 512 bytes
+leapO, leapX :: UArray Int Int
+leapO = leapTab occOK attOK
+leapX = leapTab occXK attXK
+
+leapTab :: UArray Int Int -> UArray Int Int -> UArray Int Int
+leapTab occK attK = listArray (0, 3 * 64 * 64 - 1)
+    [ occK `unsafeAt` (row + v) + sum [ attK `unsafeAt` (row + s) | s <- bbToSquares (att v) ]
+    | (t, att) <- [(0, pawnWhiteAttacks . bit), (1, nAttacs), (5, kAttacs)], k <- [0 .. 63 :: Int]
+    , let row = (k * 6 + t) * 64, v <- [0 .. 63] ]
+
 bbOf :: (Int -> Bool) -> BBoard
 bbOf f = foldr (.|.) 0 [ bit s | s <- [0 .. 63], f s ]
 
@@ -180,15 +193,14 @@ ringPawnTerms p = unpack (mv - yv)
 -- Sum of one piece type: packed weights, attacks on the enemy king's rings 1 and 2, pieces touching its zone
 data TS = TS !Int !Int !Int !Int
 
--- The pieces of type t (0 .. 5 = P N B R Q K) of a side: occupancy and attack weights
+-- The sliders of type t (2 .. 4 = B R Q) of a side: occupancy and attack weights
 -- No bang patterns on the bindings of a loop step: they are forced before the guard, also when the bitboard is
 -- empty (square 64: the knight and king tables are read out of bounds)
--- With mobility (safe: the squares which count), N B R Q: the safe squares and the pieces with 0, 1, 2 of them
-typeSum :: Int -> Bool -> BBoard -> Int -> Int -> Int -> BBoard -> BBoard -> BBoard -> Bool -> BBoard -> BBoard -> TS
-typeSum !t !white !occ !fl !baseO !baseX !r1 !r2 !z0 !mob !safe = go
+-- With mobility (safe: the squares which count): the safe squares and the pieces with 0, 1, 2 of them
+typeSum :: Int -> BBoard -> Int -> Int -> Int -> BBoard -> BBoard -> BBoard -> Bool -> BBoard -> BBoard -> TS
+typeSum !t !occ !fl !baseO !baseX !r1 !r2 !z0 !mob !safe = go
     where !rowO = baseO + t * 64
-          !mobOn = mob && t >= 1 && t <= 4
-          !mw | mobOn     = mt `unsafeAt` (t - 1)
+          !mw | mob       = mt `unsafeAt` (t - 1)
               | otherwise = 0
           !rowX = baseX + t * 64
           go !bb = goP bb 0 0 0 0
@@ -200,11 +212,11 @@ typeSum !t !white !occ !fl !baseO !baseX !r1 !r2 !z0 !mob !safe = go
                     v  = sq `xor` fl
                     att = attacks sq
                     ow = occOK `unsafeAt` (rowO + v) + occXK `unsafeAt` (rowX + v)
-                    mo | mobOn     = let m = popCount (att .&. safe)
+                    mo | mob       = let m = popCount (att .&. safe)
                                      in if m < 3 then mw * m + lt `unsafeAt` ((t - 1) * 3 + m) else mw * m
                        | otherwise = 0
-                    zt  | t >= 1 && t <= 4 && att .&. z0 /= 0 = 1
-                        | otherwise                          = 0
+                    zt  | att .&. z0 /= 0 = 1
+                        | otherwise       = 0
           sqSum !a !w
               | a == 0    = w
               | otherwise = sqSum (a .&. (a - 1)) (w + aw)
@@ -212,13 +224,43 @@ typeSum !t !white !occ !fl !baseO !baseX !r1 !r2 !z0 !mob !safe = go
                     v  = s `xor` fl
                     aw = attOK `unsafeAt` (rowO + v) + attXK `unsafeAt` (rowX + v)
           attacks sq = case t of
-                           0 | white     -> pawnWhiteAttacks (bit sq)
-                             | otherwise -> pawnBlackAttacks (bit sq)
-                           1 -> nAttacs sq
                            2 -> bAttacs occ sq
                            3 -> rAttacs occ sq
-                           4 -> qAttacs occ sq
-                           _ -> kAttacs sq
+                           _ -> qAttacs occ sq
+
+-- The weights of the pawns of a side: rows of leapO and leapX for the two kings
+leapSum :: Int -> Int -> Int -> BBoard -> Int
+leapSum !fl !rowO !rowX = go 0
+    where go !w !b
+              | b == 0    = w
+              | otherwise = go (w + leapO `unsafeAt` (rowO + v) + leapX `unsafeAt` (rowX + v)) (b .&. (b - 1))
+              where v = countTrailingZeros b `xor` fl
+
+-- The knights: the weights from leapO and leapX, the counts as in typeSum
+knightSum :: Int -> Int -> Int -> BBoard -> BBoard -> BBoard -> Bool -> BBoard -> BBoard -> TS
+knightSum !fl !rowO !rowX !r1 !r2 !z0 !mob !safe = go 0 0 0 0
+    where !mw | mob       = mt `unsafeAt` 0
+              | otherwise = 0
+          go !w !a1 !a2 !nz !b
+              | b == 0    = TS w a1 a2 nz
+              | otherwise = go (w + leapO `unsafeAt` (rowO + v) + leapX `unsafeAt` (rowX + v) + mo)
+                               (a1 + popCount (att .&. r1)) (a2 + popCount (att .&. r2)) (nz + zt) (b .&. (b - 1))
+              where sq = countTrailingZeros b
+                    v  = sq `xor` fl
+                    att = nAttacs sq
+                    mo | mob       = let m = popCount (att .&. safe)
+                                     in if m < 3 then mw * m + lt `unsafeAt` m else mw * m
+                       | otherwise = 0
+                    zt  | att .&. z0 /= 0 = 1
+                        | otherwise       = 0
+
+-- Attacks of a set of pawns on a set of squares, counted per pawn
+pawnHits :: Bool -> BBoard -> BBoard -> Int
+pawnHits !white !b !r
+    | white     = popCount ((b `unsafeShiftL` 7) .&. notH .&. r) + popCount ((b `unsafeShiftL` 9) .&. notA .&. r)
+    | otherwise = popCount ((b `unsafeShiftR` 9) .&. notH .&. r) + popCount ((b `unsafeShiftR` 7) .&. notA .&. r)
+    where notA = 0xFEFEFEFEFEFEFEFE
+          notH = 0x7F7F7F7F7F7F7F7F
 
 -- Passers: packed weights and the numbers by rank class
 data PS = PS !Int !Int !Int !Int !Int
@@ -253,12 +295,17 @@ ringSideLv !lv !mv !p = wP + wN + wB + wR + wQ + wK + zw + pw + qw + bw4 + tw
           !r1  = ring1 `unsafeAt` kx
           !r2  = ring2 `unsafeAt` kx
           !z0  = ring01 `unsafeAt` kx
-          !(TS wP aP1 aP2 _ ) = typeSum 0 white occ fl rowO rowX r1 r2 z0 mob safe (pawns p .&. own)
-          !(TS wN aN1 aN2 zN) = typeSum 1 white occ fl rowO rowX r1 r2 z0 mob safe (knights p .&. own)
-          !(TS wB aB1 aB2 zB) = typeSum 2 white occ fl rowO rowX r1 r2 z0 mob safe (bishops p .&. own)
-          !(TS wR aR1 aR2 zR) = typeSum 3 white occ fl rowO rowX r1 r2 z0 mob safe (rooks p .&. own)
-          !(TS wQ aQ1 aQ2 zQ) = typeSum 4 white occ fl rowO rowX r1 r2 z0 mob safe (queens p .&. own)
-          !(TS wK _   _   _ ) = typeSum 5 white occ fl rowO rowX r1 r2 z0 mob safe (kings p .&. own)
+          !leO = kov * 64
+          !leX = kxv * 64
+          !ownP = pawns p .&. own
+          !wP  = leapSum fl leO leX ownP
+          !aP1 = pawnHits white ownP r1
+          !aP2 = pawnHits white ownP r2
+          !(TS wN aN1 aN2 zN) = knightSum fl (4096 + leO) (4096 + leX) r1 r2 z0 mob safe (knights p .&. own)
+          !(TS wB aB1 aB2 zB) = typeSum 2 occ fl rowO rowX r1 r2 z0 mob safe (bishops p .&. own)
+          !(TS wR aR1 aR2 zR) = typeSum 3 occ fl rowO rowX r1 r2 z0 mob safe (rooks p .&. own)
+          !(TS wQ aQ1 aQ2 zQ) = typeSum 4 occ fl rowO rowX r1 r2 z0 mob safe (queens p .&. own)
+          !wK  = leapO `unsafeAt` (8192 + leO + kov) + leapX `unsafeAt` (8192 + leX + kov)
           !ownAtt | mv        = myAttacs p
                   | otherwise = yoAttacs p
           -- Safe mobility: without own pieces and squares attacked by enemy pawns
