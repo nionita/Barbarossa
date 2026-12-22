@@ -81,6 +81,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 84 | Multiple threats (family C) | Call -0.21 / -0.24, TN needs SEE (cost about 15%); the cheap flag Ck-e (only new weights free) -0.076 / -0.075, 10k +7.8 +- 5.0, SPRT H0 -6.8 +- 7.7 (S100) | rejected; a 10k gain under about +10 does not predict a timed gain |
 | 85 | Mobility and king safety per piece instead of per type (`ppms`) | knights + rooks mobility per piece -0.056 / -0.093; `ppmnr` 10k -9.7 +- 5.0, the new terms alone +1.3 +- 5.0 | closed; free only the new term's weights in move-choice fits |
 | 86 | Pieces and attacks on distance rings around the kings, the centre and by rank (`ring`), on top of and instead of the HCE terms | on top: C -0.12 / -0.85 (test / selection; refit alone -0.08 / -0.28); instead of the 46 HCE weights (PST kept): PST alone +16.1%, C +6.8% (58% of the HCE's part), + passers on rings +4.6% (71%), + king attack products +4.4% (73%); ridge and PST refit nothing; + pawn cells and passer extensions (`ring3`) +2.7% (83%); + bishop pair, threats, safe mobility (`ring4`) +1.3% (92%) | on top below the bar; pure rings open (Eval/RING-EVAL-DESIGN.md): +1.3% left; timed -86 against `r100f` (S102), move-choice fits of the ring weights +42, +28 (S103, S104) |
+| 87 | New terms on top of `ringmc3` (safe checks, pins and forks, x-rays, attacks on squares covered by enemy pawns), only their weights free | held-out move choice -1.17% (bsw t1 / t3 -1.26 / -1.09); 15 of 51 features keep -1.06%; Texel test +0.32% | passes the move-choice bar; not implemented or played yet |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1861,6 +1862,32 @@ valleys problem); piece value constants with variant builds (done differently: m
     The same from `ringmc3` (lam 3, `mcyR\fit4`; start -7.92 / -9.16 / -10.12 / -14.19, bsw Texel -10.02): tau 5
     -8.20 / -9.30 / -10.59 / -14.11 / -10.09 (PST change RMS 9.2 cp, max 44); tau 7 -8.21 / -9.30 / -10.61 / -14.05 /
     -10.07 (RMS 11.5, max 52): a little more than at lam 1, mostly T3. Tau 5 compiled as branch `ringmp3` (user).
+
+87. New terms on top of the ring eval (2026-12-22, user's go for all four groups; `C:\Learn\Tune\ringdata`:
+    `tools\ringx.py`, `tools\ringx_judge.py`, fits in `ringx`). Base = `ringmc3` folded into the eval of all rows, 51 new
+    features (mid and end), only their weights free, `mcy_fit.py` lam 3, `--htau 2`, same data as 86. Changes against
+    `ringmc3` in %, 95% interval by a bootstrap over the 4488 bsw games; expectation (mean of t1 and t3) written before
+    the fits, bar -0.4% with both teachers better:
+    | group | features | expected | mean t1, t3 | bsw t1 | bsw t3 | bsw sf | Texel test |
+    |---|---|---|---|---|---|---|---|
+    | safe checks (`chks`) | 11 | -0.8 | -0.63 (-0.71 .. -0.54) | -0.71 | -0.54 | -0.61 | +0.19 |
+    | pins, forks | 12 | -0.3 | -0.25 (-0.31 .. -0.19) | -0.25 | -0.26 | -0.38 | +0.09 |
+    | x-rays through one own piece | 12 | -0.2 | -0.26 (-0.31 .. -0.21) | -0.28 | -0.23 | -0.25 | +0.02 |
+    | attacks on squares covered by enemy pawns | 16 | -0.2 | -0.05 (-0.07 .. -0.03) | -0.07 | -0.03 | -0.07 | +0.11 |
+    | all | 51 | -1.3 | **-1.17 (-1.30 .. -1.05)** | -1.26 | -1.09 | -1.28 | +0.33 |
+    | reduced (`smallnp`) | 15 | | **-1.06 (-1.17 .. -0.94)** | -1.14 | -0.98 | -1.08 | +0.32 |
+    Only the safe checks pass alone; together they add up. On top of `all` the pawn-covered squares give -0.04: dropped (mostly in
+    the mobility weights already). Also dropped, each under 0.03: checks and safe check squares per piece type, x-rays on
+    the king rings, queen contact checks, pawn forks, targets of a safe pawn push (sf -0.10). Left: number of piece types
+    with a safe check, the mover's safe check squares; pins to the king per type, minors and rooks pinned to the
+    queen; knight fork, mover and other; x-ray squares per type; king, queen, rook behind the own blocker (discovered
+    attack). Weights of a 20 feature set fitted on two halves of the training games agree in sign and mostly in size, each
+    half -1.10 against -1.11 of the full fit. Largest (cp mid / end): discovered check +94 / +38, knight fork mover +26 / +42,
+    other -24 / -10, pinned knight -29 / -43, pinned to the queen -34 / -34, a type with a safe check +26 / -5, each safe
+    check square of the mover +17 / +20.
+    Caveats: the features were chosen on the same bsw games they are judged on (the drops are small, so is the bias). The Texel
+    loss is 0.3% worse, as for the move-choice winners 75 and 76 (+0.31, +0.09). A gain here is not Elo, and the x-rays and safe
+    checks cost speed (family B: S98): measure the speed per part before any match.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

@@ -206,6 +206,7 @@ residuals point at); Haskell starts when the remaining gap is in the range a spe
 ## Open questions
 
 - Multiplicity: per-piece counts (now) or per-type unions; x-rays through own pieces (a battery behind a queen).
+  X-rays, safe checks, pins and knight forks as extra terms: -1.06% held-out move choice (TUNING-HISTORY 87).
 - Safe attacks (squares not defended by enemy pawns) as an extra cell flag for the king rings: doubles those tables.
 - Pawn structure in ring form: pawns around own pawns (rings around each pawn) would be the general form of isolated,
   backward, connected; costs a loop over pawns, could go into the pawn hash.
