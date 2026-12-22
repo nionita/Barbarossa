@@ -36,7 +36,6 @@ import Struct.MidEnd
 import Moves.Core
 import Eval.KPK (kpkProbe)
 import Eval.Ring (ringTerm, ringPawnTerms)
-import Eval.RingX (pinsR, pinsB, queenPins, knightTwice)
 import Hash.PawnTab
 import Hash.EvalTab
 
@@ -919,6 +918,33 @@ sqColour sq
     | lightSquares `uTestBit` sq = lightSquares
     | otherwise                  = darkSquares
 
+-- The lines of a square on the empty board, of the rook and of the bishop
+rLinesArr, bLinesArr :: UArray Int BBoard
+rLinesArr = listArray (0, 63) [ rAttacs 0 sq | sq <- [0 .. 63] ]
+bLinesArr = listArray (0, 63) [ bAttacs 0 sq | sq <- [0 .. 63] ]
+
+-- Pins on the rook (bishop) rays of a square: the first piece on the ray is one which can be pinned (pn), the
+-- next one an enemy slider of the ray's kind (sl); counted by pinner (each pins one piece)
+pinsR, pinsB :: BBoard -> Square -> BBoard -> BBoard -> Int
+pinsR !occ !sq !pn !sl
+    | rLinesArr `unsafeAt` sq .&. sl == 0 = 0
+    | otherwise = let !a = rAttacs occ sq
+                      !x = rAttacs (occ `less` (a .&. pn)) sq
+                  in popCount ((x `less` a) .&. sl)
+pinsB !occ !sq !pn !sl
+    | bLinesArr `unsafeAt` sq .&. sl == 0 = 0
+    | otherwise = let !a = bAttacs occ sq
+                      !x = bAttacs (occ `less` (a .&. pn)) sq
+                  in popCount ((x `less` a) .&. sl)
+
+-- Pins to the queens: occupancy, own queens, own pieces which can be pinned, enemy rooks, enemy bishops
+queenPins :: BBoard -> BBoard -> BBoard -> BBoard -> BBoard -> Int
+queenPins !occ !qs !pn !er !eb = go qs 0
+    where go !b !s
+              | b == 0    = s
+              | otherwise = let !q = firstOne b
+                            in go (b .&. (b - 1)) (s + pinsR occ q pn er + pinsB occ q pn eb)
+
 -- Threatened pieces (threat_features), the side to move (ewThrMover*) and the other side (ewThrOther*) apart,
 -- not differences: a pawn, knight, bishop, rook or queen is threatened when it is attacked and not defended, or
 -- attacked by a less valuable piece (values 1, 3, 3, 5, 9; a king is never the cheaper attacker)
@@ -1037,6 +1063,32 @@ forkSide c p !own !opp !oatt !eatt !epa !nonn !onatt = Frk fp pt nf
           reach = (onatt `less` (own .|. epa)) .&. (complement eatt .|. nonn .|. twice)
           twice | ons .&. (ons - 1) == 0 = 0
                 | otherwise              = knightTwice ons
+
+-- The squares attacked twice or more by knights on the squares of a bitboard, set-wise by the 8 knight
+-- directions: two knights attack a square from two different directions
+knightTwice :: BBoard -> BBoard
+knightTwice !b = t8
+    where !o1 = (b `less` fileH) `unsafeShiftL` 17
+          !d2 = (b `less` fileA) `unsafeShiftL` 15
+          !d3 = (b `less` (fileG .|. fileH)) `unsafeShiftL` 10
+          !d4 = (b `less` (fileA .|. fileB)) `unsafeShiftL` 6
+          !d5 = (b `less` fileA) `unsafeShiftR` 17
+          !d6 = (b `less` fileH) `unsafeShiftR` 15
+          !d7 = (b `less` (fileA .|. fileB)) `unsafeShiftR` 10
+          !d8 = (b `less` (fileG .|. fileH)) `unsafeShiftR` 6
+          !t2 = o1 .&. d2
+          !o2 = o1 .|. d2
+          !t3 = t2 .|. (o2 .&. d3)
+          !o3 = o2 .|. d3
+          !t4 = t3 .|. (o3 .&. d4)
+          !o4 = o3 .|. d4
+          !t5 = t4 .|. (o4 .&. d5)
+          !o5 = o4 .|. d5
+          !t6 = t5 .|. (o5 .&. d6)
+          !o6 = o5 .|. d6
+          !t7 = t6 .|. (o6 .&. d7)
+          !o7 = o6 .|. d7
+          !t8 = t7 .|. (o7 .&. d8)
 
 ------ Material ------
 

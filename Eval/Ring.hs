@@ -231,7 +231,7 @@ typeSum !t !occ !fl !baseO !baseX !r1 !r2 !z0 !mob !safe !opc !nown = go
               where s  = countTrailingZeros a
                     v  = s `xor` fl
                     aw = attOK `unsafeAt` (rowO + v) + attXK `unsafeAt` (rowX + v)
-          !xw = xsw `unsafeAt` (t + 7)
+          !xw = xsw `unsafeAt` (t + 5)
           attacks o sq = case t of
                              2 -> bAttacs o sq
                              3 -> rAttacs o sq
@@ -277,16 +277,16 @@ data PS = PS !Int !Int !Int !Int !Int
 -- The ring eval of one side (the side to move or the other), packed
 {-# INLINE ringSide #-}
 ringSide :: Bool -> MyPos -> Int
-ringSide = ringSideLv 9
+ringSide = ringSideLv 8
 
 -- lv (bench only): 0 the pass over the pieces, 1 + king zone, 2 + passers, 3 + products, 4 + bishop pair and
--- threats, 5 + safe mobility, 6 + safe checks, 7 + knight forks, 8 + pins and
--- discovered attacks, 9 + x-ray squares
+-- threats, 5 + safe mobility, 6 + safe checks, 7 + pins to the king and
+-- discovered checks, 8 + x-ray squares
 -- NOINLINE, and the passers and products in functions of their own: inlined, GHC copied their loops into
 -- every branch of the conditions around them (side, the opponent's pieces, tempo), 19 MB of code
 {-# NOINLINE ringSideLv #-}
 ringSideLv :: Int -> Bool -> MyPos -> Int
-ringSideLv !lv !mv !p = wP + wN + wB + wR + wQ + wK + zw + pw + qw + bw4 + tw + ck + pn + nf
+ringSideLv !lv !mv !p = wP + wN + wB + wR + wQ + wK + zw + pw + qw + bw4 + tw + ck + pn
     where !own | mv        = me p
                | otherwise = yo p
           !opp = occup p `xor` own
@@ -323,17 +323,14 @@ ringSideLv !lv !mv !p = wP + wN + wB + wR + wQ + wK + zw + pw + qw + bw4 + tw + 
           !safe | mv        = complement (own .|. yoPAttacs p)
                 | otherwise = complement (own .|. myPAttacs p)
           -- X-rays through own pieces
-          !opc | lv >= 9   = own .&. complement (pawns p .|. kings p)
+          !opc | lv >= 8   = own .&. complement (pawns p .|. kings p)
                | otherwise = 0
           !nown = complement own
-          -- Safe checks, pins and discovered attacks, knight forks (the weights of the other's fork are for its count, not mine minus yours)
+          -- Safe checks, pins and discovered checks
           !ck | lv < 6    = 0
               | otherwise = safeCheckSum mv p kx
-          !pn | lv < 8    = 0
-              | otherwise = lineSum p own opp kx
-          !nf | lv < 7 || not (knightFork mv p own opp) = 0
-              | mv        = xsw `unsafeAt` 7
-              | otherwise = negate $ xsw `unsafeAt` 8
+          !pn | lv < 7    = 0
+              | otherwise = kingLines p own kx
           -- Bishop pair
           !bw4 | lv >= 4 && popCount (bishops p .&. own) >= 2 = bpr `unsafeAt` 0 + bpr `unsafeAt` 1 * popCount (pawns p)
                | otherwise = 0
