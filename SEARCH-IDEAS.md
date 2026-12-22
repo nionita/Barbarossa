@@ -880,7 +880,13 @@ PST refit in the move-choice fit (2026-12-22, `mcy_fit.py --pst-tau`, numbers in
 from `ringmc3` (lam 3) small gains, tau 5 cp enough. Branch `ringmp3` a99e3ce (from `ringmc3` 8c49157: `fit4` lam 3,
 tau 5, ring weights and PST corrections): SF -0.28, T1 -0.14, T3 -0.46 points against `ringmc3`, Texel test +0.08.
 Checks: eval change against the predicted one residual 0.43 cp mean, 98.5% within 2 cp (19936 rows), colour flip 0
-differences in 20000, perft right on the 5 positions. No match yet; opponent `ringmc3`, expected +2 .. +5.
+differences in 20000, perft right on the 5 positions.
+- `ringmp3-ringmc3-tc10` (prepared 2026-12-22, the user's go; MEMO, the next free slot): `ringmp3` fast a99e3ce against
+  `ringmc3` fast 8c49157, 10+0.1, hash 16, SPRT [0, 5], openings from 223981. **Prediction** +3 +- 12. Basis: SF -0.28,
+  T1 -0.14, T3 -0.46 points of held-out move choice, about a sixth of the lam 1 -> 3 step on T1; Texel test +0.08
+  worse, bsw Texel -0.06; same speed (tables of the same size). Written before the final of `ringmc3-ringmc1-tc10`
+  (interim seen: +21.1 +- 11.5 after 2000 games). Reading: H1 = the PST stays free in later move-choice fits; H0 =
+  the HCE PST is good enough for the ring eval, closed until new data.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
