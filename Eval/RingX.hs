@@ -1,7 +1,7 @@
 {-# LANGUAGE BangPatterns #-}
 
 -- New terms on top of the ring eval (TUNING-HISTORY finding 87; reference: ringx.py, sets chks, pind and fork of hv_feat.py,
--- BarbarossaTuning): safe checks, pins to the king and the queens, knight forks. The x-rays through own pieces are
+-- BarbarossaTuning): safe checks, knight forks, pins to the king and the queens, discovered attacks. The x-ray squares are
 -- counted in the pass over the sliders (Eval.Ring.typeSum), which has their attacks
 -- The attack maps are those of the position (pseudo attacks with the full occupancy: pinned pieces count, no x-rays)
 -- The helpers of the pins and forks are used by the HCE terms (Eval.Core), too
@@ -9,7 +9,7 @@
 -- squares of the mover, 2 .. 5 own N B R Q pinned to the king, 6 pinned to a queen, 7 / 8 knight fork of the mover / the
 -- other, 9 .. 11 x-ray squares of B R Q, 12 .. 14 enemy king, queen, rook behind an own piece
 module Eval.RingX (
-    xsw, safeCheckSum, pinSum, knightFork,
+    xsw, safeCheckSum, lineSum, knightFork,
     pinsR, pinsB, queenPins, knightTwice
 ) where
 
@@ -45,39 +45,52 @@ safeCheckSum !mv !p !kx
                     !nt   = one cN + one cB + one cR + one cQ
           one b = fromIntegral ((b .|. negate b) `unsafeShiftR` 63) :: Int
 
--- Pins of a side: own pieces (no pawns), its king square, enemy pieces: own knights, bishops, rooks, queens pinned to
--- the king by a slider; own knights, bishops, rooks pinned to an own queen by an enemy rook or bishop
-{-# NOINLINE pinSum #-}
-pinSum :: MyPos -> BBoard -> Square -> BBoard -> Int
-pinSum !p !own !ko !opp = kr + kb + qp
-    where !occ = occup p
-          !er  = rooks p .&. opp
-          !eb  = bishops p .&. opp
-          !eq  = queens p .&. opp
-          !oq  = queens p .&. own
-          !mr  = (knights p .|. bishops p .|. rooks p) .&. own
-          !pn  = mr .|. oq
-          !kr | rLinesArr `unsafeAt` ko .&. (er .|. eq) == 0 = 0
-              | otherwise = line rAttacs (er .|. eq)
-          !kb | bLinesArr `unsafeAt` ko .&. (eb .|. eq) == 0 = 0
-              | otherwise = line bAttacs (eb .|. eq)
-          !qp | oq == 0   = 0
-              | otherwise = xsw `unsafeAt` 6 * queenPins occ oq mr er eb
-          {-# INLINE line #-}
-          line att sl
-              | a == 0    = 0
-              | otherwise = go ((att (occ `xor` a) ko .&. complement a0) .&. sl) 0
-              where !a0 = att occ ko
-                    !a  = a0 .&. pn
-                    -- by pinner: the pinned piece is the one of a on its line to the king
-                    go !b !w
-                        | b == 0    = w
-                        | otherwise = go (b .&. (b - 1)) (w + pinW (att occ (countTrailingZeros b) .&. a))
-          pinW !x
-              | x .&. knights p /= 0 = xsw `unsafeAt` 2
-              | x .&. bishops p /= 0 = xsw `unsafeAt` 3
-              | x .&. rooks p /= 0   = xsw `unsafeAt` 4
+-- One piece alone between a slider of a side and an enemy king, queen or rook (exact twin of the pins of pind_side and of
+-- xrK, xrQ, xrR), one pass over the pairs: an own piece (no pawn, no king) = a discovered attack, by target; an enemy
+-- knight, bishop, rook or queen before its king, or a knight, bishop or rook before its queen (slider rook or bishop) = pinned:
+-- counted for the other side, so negative here
+{-# NOINLINE lineSum #-}
+lineSum :: MyPos -> BBoard -> BBoard -> Square -> Int
+lineSum !p !own !opp !kx = pairs 0 kx (cands (sR .|. sQ) (sB .|. sQ) kx) (targets rest)
+    where !occ  = occup p
+          !sR   = rooks p .&. own
+          !sB   = bishops p .&. own
+          !sQ   = queens p .&. own
+          !pcs  = complement (pawns p .|. kings p)
+          !rest = (queens p .|. rooks p) .&. opp
+          cands !o !d !t = (rLinesArr `unsafeAt` t .&. o) .|. (bLinesArr `unsafeAt` t .&. d)
+          targets !ts !w
+              | ts == 0   = w
+              | otherwise = let !t = countTrailingZeros ts
+                            in pairs w t (cands (sR .|. sQ) (sB .|. sQ) t) (targets (ts .&. (ts - 1)))
+          pairs !w !t !cs k
+              | cs == 0 = k w
+              | m == 0 || m .&. (m - 1) /= 0 || m .&. pcs == 0 = pairs w t cs' k
+              | m .&. own /= 0 = pairs (w + disc) t cs' k
+              | otherwise      = pairs (w - pin) t cs' k
+              where !s   = countTrailingZeros cs
+                    !cs' = cs .&. (cs - 1)
+                    !m   = betwArr `unsafeAt` (t * 64 + s) .&. occ
+                    tb   = 1 `unsafeShiftL` t :: BBoard
+                    disc | t == kx                = xsw `unsafeAt` 12
+                         | tb .&. queens p /= 0   = xsw `unsafeAt` 13
+                         | otherwise              = xsw `unsafeAt` 14
+                    pin  | t == kx                = pinW m
+                         | tb .&. queens p /= 0 && m .&. queens p == 0 && sQ .&. (1 `unsafeShiftL` s) == 0
+                                                  = xsw `unsafeAt` 6
+                         | otherwise              = 0
+          pinW !m
+              | m .&. knights p /= 0 = xsw `unsafeAt` 2
+              | m .&. bishops p /= 0 = xsw `unsafeAt` 3
+              | m .&. rooks p /= 0   = xsw `unsafeAt` 4
               | otherwise            = xsw `unsafeAt` 5
+
+-- The squares strictly between two squares on a line (else empty), index a * 64 + b, 32 KB
+betwArr :: UArray Int BBoard
+betwArr = listArray (0, 4095) [ betw a b | a <- [0 .. 63], b <- [0 .. 63] ]
+    where betw a b | a /= b && rAttacs 0 a .&. bit b /= 0 = rAttacs (bit b) a .&. rAttacs (bit a) b
+                   | a /= b && bAttacs 0 a .&. bit b /= 0 = bAttacs (bit b) a .&. bAttacs (bit a) b
+                   | otherwise                            = 0
 
 -- A knight of a side can go to a safe square from which it attacks two valuable targets (nf of fork_side): king, queen,
 -- rook, a minor not defended; safe: not attacked by an enemy pawn, and not attacked or defended by another own piece
