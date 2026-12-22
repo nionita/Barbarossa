@@ -876,6 +876,11 @@ by material (`r3Pm` group RMS 28 .. 31 against 18) and the rare `r3OFw2_3` (abou
 their own identity: `ringmr03` 0116a7c, `ringmr1` 730842b, `ringmr3` 3663d20 (f05fc86 + `RingWeights.hs` from
 `fit2/mcy-lam*.cfg`). Reading against `ringmc03-ring-tc10`: if the free fit wins, the ridge versions are the next
 candidates against it; if it loses, the extremes are the first suspect.
+PST refit in the move-choice fit (2026-12-22, `mcy_fit.py --pst-tau`, numbers in finding 86): from `ringmc1` (lam 1) and
+from `ringmc3` (lam 3) small gains, tau 5 cp enough. Branch `ringmp3` a99e3ce (from `ringmc3` 8c49157: `fit4` lam 3,
+tau 5, ring weights and PST corrections): SF -0.28, T1 -0.14, T3 -0.46 points against `ringmc3`, Texel test +0.08.
+Checks: eval change against the predicted one residual 0.43 cp mean, 98.5% within 2 cp (19936 rows), colour flip 0
+differences in 20000, perft right on the 5 positions. No match yet; opponent `ringmc3`, expected +2 .. +5.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum

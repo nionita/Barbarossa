@@ -1852,6 +1852,9 @@ valleys problem); piece value constants with variant builds (done differently: m
     -7.20 / -8.40 / -9.21 / -15.21 (RMS 15.2, max 57). 0.1 .. 0.3 points on the held-out teachers, about a fifth of
     the lam 0.3 -> 1 step (S104); more freedom does not help, mean shifts per piece under 1.5 cp: the HCE PST is
     near its optimum for the ring eval. Not compiled or played (user).
+    The same from `ringmc3` (lam 3, `mcyR\fit4`; start -7.92 / -9.16 / -10.12 / -14.19, bsw Texel -10.02): tau 5
+    -8.20 / -9.30 / -10.59 / -14.11 / -10.09 (PST change RMS 9.2 cp, max 44); tau 7 -8.21 / -9.30 / -10.61 / -14.05 /
+    -10.07 (RMS 11.5, max 52): a little more than at lam 1, mostly T3. Tau 5 compiled as branch `ringmp3` (user).
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
