@@ -64,20 +64,20 @@ experience: negative history and squared bonuses lost Elo each time.
   (S103), `ringmc1` (lam 1) +27.5 against `ringmc03` (S104), both early H1 stops; `ringmc3` (lam 3) against `ringmc1`:
   +6.9 +- 7.0, stopped undecided (S106). `ringmc3` against the HCE (`r100f`): **+1.2 +- 12.5** in 2000 games (S107),
   level; by the rule written before the run the ring eval becomes the main line of the eval work. Not merged. A ridge
-  (`ringmr03`) changes nothing visible: -1.4 +- 5.9 (S105); keep it in later fits. PST free in the fit: small gains,
-  compiled on `ringmc3` as `ringmp3`. Next by that rule: the `ringScale` (55/64, a guess), then the search margins
+  (`ringmr03`) changes nothing visible: -1.4 +- 5.9 (S105); keep it in later fits. PST free in the fit: `ringmp3`
+  against `ringmc3` H1, **+9.7 +- 6.8** (S108): the best ring weights so far, the PST stays free in later fits. Next by that rule: the `ringScale` (55/64, a guess), then the search margins
   (tuned for the HCE). Open, not decided by the user: the merge into `rel100`; lam above 3 (less promising after S106).
   User's idea for later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
   (2026-12-19): the fits that add HCE term groups back.
 - Ring eval speed (2026-12-22): local branch `ringspd` c2b51f2 = `ringmc3` with one table entry per pawn, knight and king and
   an eval cache, exact, +16% nodes/s with 8 engines at once, +20% with 4 (mini; `PROFILING.md` "ringspd"); goes into the
-  next ring base once the weights and the scale are decided.
+  next ring base: `ringspd` + the weights and PST of `ringmp3` (S108), scale and new terms by the running matches.
 - New terms on top of `ringmc3` (2026-12-22, user's go, TUNING-HISTORY 87): safe checks, pins and forks, x-rays, attacks on
   squares covered by enemy pawns, only the new weights free: held-out move choice -1.17%, 15 of the 51 features keep -1.06%
   (`ringx\fit-smallnp`); the pawn-covered squares closed. Built on local branch `ringx` b720bb7 (= `ringspd` + the terms worth
   their time): safe checks, pins to the king, discovered checks, 7 terms, held-out -0.75%, about -3.5% nodes/s; perf nodes
-  8756647 (tests.fen, depth 10). Match `ringx-ringspd-tc10` prepared (prediction +4 +- 10).
-- Running (2026-12-22): on MEMO `ringmp3-ringmc3-tc10` (SPRT [0, 5], prediction +3 +- 12) and
+  8756647 (tests.fen, depth 10). Match `ringx-ringspd-tc10` running (prediction +4 +- 10).
+- Running (2026-12-22): on MEMO `ringx-ringspd-tc10` (SPRT [0, 5], prediction +4 +- 10) and
   `ringmc3s64-ringmc3-tc10` (ring scale 64 against 55, SPRT [0, 5], prediction +2 +- 10); next `ringmc3s47`. Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
@@ -915,6 +915,12 @@ differences in 20000, perft right on the 5 positions.
   worse, bsw Texel -0.06; same speed (tables of the same size). Written before the final of `ringmc3-ringmc1-tc10`
   (interim seen: +21.1 +- 11.5 after 2000 games). Reading: H1 = the PST stays free in later move-choice fits; H0 =
   the HCE PST is good enough for the ring eval, closed until new data.
+  **Result** (2026-12-22, S108, MEMO): H1 after 5542 games (12.4 h), LLR 2.98, **+9.7 +- 6.8** (nElo +13.0 +- 9.2), LOS
+  99.7%, W/D/L 1682 / 2332 / 1528, pentanomial [196, 640, 973, 738, 224]. Prediction right, in the upper half; an SPRT
+  stopped by H1 overstates the size a little. Reading: the PST stays free in later move-choice fits, `ringmp3` gives the
+  weights of the next ring base. The held-out move choice (-0.14 .. -0.46 points) ranked it right but promised less than
+  it gave. One time loss of `ringmp3` in 5542 games (not looked at; the known rate is 0 .. 2 per match). The running
+  matches (`ringmc3s64`, `ringx`) are played on `ringmc3`'s weights: the plan is to take their results over without a repeat.
 - `ringmc3-r100f-tc10` (started 2026-12-22, the user's go; MEMO, in the slot of `ringmc3-ringmc1-tc10`, which the user
   stops for it): `ringmc3` fast 8c49157 against `r100f` fast 70d731e, 10+0.1, hash 16, 1000 rounds (2000 games, fixed:
   the question is the distance to the HCE, as in S102), openings start 233981. Smoke on mini: 16 games, no time losses,
@@ -947,10 +953,10 @@ is between 53 and 61, by the slope 62 .. 64. Checks: exact rescaling of `ringmc3
   fast 8c49157, 10+0.1, hash 16, SPRT [0, 5], openings random order. **Prediction** +2 +- 10. Basis: the slope and the k on ring games
   say 64 is nearer to the scale the margins were tuned for, the k on HCE games says 55 is; a mixed
   signal, so a small step. Reading: H1 = 64 is the new base, a larger scale next; H0 = 55 stays unless 47 wins.
-- `ringmc3s47-ringmc3-tc10` (prepared 2026-12-22, the user's go; MEMO, the next free slot): `ringmc3s47` fast 875617d against
+- `ringmc3s47-ringmc3-tc10` (prepared 2026-12-22, the user's go; MEMO, the next free slot, after `ringx-ringspd-tc10` started first): `ringmc3s47` fast 875617d against
   `ringmc3` fast 8c49157, the same conditions. **Prediction** -6 +- 10 (all measures say it is too small). Reading: H1 = the
   margins want to be wider for the ring eval, the margins next; H0 with H0 for 64 = 55 is near the best scale, closed.
-- `ringx-ringspd-tc10` (prepared 2026-12-22, the user's go; MEMO, after `ringmc3s47`): `ringx` fast b720bb7 (7 new terms:
+- `ringx-ringspd-tc10` (started 2026-12-22 by the user; MEMO, before `ringmc3s47`): `ringx` fast b720bb7 (7 new terms:
   safe checks, pins to the king, discovered checks; TUNING-HISTORY 87) against `ringspd` fast c2b51f2 (`ringmc3` with the
   tables and the eval cache, the same eval), 10+0.1, hash 16, SPRT [0, 5], openings random order. **Prediction** +4 +- 10.
   Basis: held-out move choice -0.75% (about 10 Elo per 1%) less about 3.5% nodes/s (about 1 Elo per 1%); `chksm`, the same
