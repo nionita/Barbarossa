@@ -3,6 +3,8 @@
 State (2026-12-22): built and playing (branch `ring` and its weight versions); the gains now come from move-choice fits
 of the weights: `ringmc03`, `ringmc1`, `ringmc3`, with a PST refit `ringmp3` (register "Now" and "Ring eval", S102 .. S107).
 `ringmc3` is level with the HCE: +1.2 +- 12.5 against `r100f` (10+0.1, 2000 games, S107).
+Speed (2026-12-22, branch `ringspd`): pawns, knights and kings by one table entry per piece, eval cache: +16 .. +20%
+nodes/s, exact (`PROFILING.md` "ringspd").
 
 State (2026-12-20): timed against `r100f` -86.2 +- 16.7 (10+0.1, 1000 games, register S102); on-policy data
 `ring1-a`, `ring1-b` (2026-12-21): the refit on them gains nothing (-16.17% against -16.11% of the current weights,

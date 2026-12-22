@@ -459,3 +459,31 @@ Result on MEMO (2026-12-19, 10 pairs each, all pairs one-sided): (a) d99d6a6 -> 
 Reading: the copied loop costs less than the flag; the module-wide flag is dropped. Candidate for rel100: `j5spd2`
 c3e230f (forks set-wise, threats and `pieceSide` without branches, no flag), exact, +3.4% nodes/s, adoptable on the bench.
 Log in `C:\Learn\Data\results\memo\j5spd2`.
+
+## The ring eval: one table entry per pawn, knight and king, and an eval cache (ringspd)
+
+2026-12-22, local branch `ringspd` from `ringmc3` 8c49157 (identity 62406f6), both steps exact. Before: ring terms about
+1,100 ns per call against 690 ns of the HCE terms (`TuneSGD --evalbench`, 8,001 positions), no cache of the static eval.
+- 1f04757: the attacks of pawns, knights and kings do not depend on the other pieces, so the sum over their attacked
+  squares plus the occupancy weight is one entry per (own king or enemy king, square) in `leapO` and `leapX` (96 KB each,
+  built at start): 2 loads per piece instead of 2 per attacked square. These pieces have 44% of the attacked squares.
+  Pawn hits on the king rings from the shifted pawn sets. Pass over the pieces 460 -> 237 ns, ring terms 1,100 -> 870 ns.
+- c2b51f2: `Hash.EvalTab`, direct mapped, 2^18 entries of 16 bytes (4 MB) per engine, by Zobrist key; it holds the sum
+  and the drawishness factor before the 50 moves scaling, which is applied after the lookup. Hit rate 27% (2^16 entries,
+  tests.fen, depth 9; a temporary counter), a hit about 30 ns against 980 ns for the eval. The tuning export and the special evals do not
+  use it.
+
+Nodes/s on mini, perf builds, tests.fen, the same nodes, mean of alternating rounds:
+
+| Version | 4 copies at once, depth 8, 3 rounds | 8 copies at once, depth 8, 2 rounds |
+|---|---|---|
+| base 62406f6 | 375k | 309k |
+| tables 1f04757 | 419k (+11.8%) | 336k (+8.8%) |
+| + cache 2^14 | 436k (+16.1%) | |
+| + cache 2^16 | 446k (+18.8%) | 353k (+14.3%) |
+| + cache 2^18, c2b51f2 | **451k (+20.2%)** | **358k (+16.0%)** |
+
+Expected before: 3 .. 5% for the tables (wrong, too low: the eval's share of the time is larger than assumed). Not measured on MEMO yet.
+Checks: perf nodes 8,636,140 (tests.fen, depth 10) and 8,238,346 (40 endgames with 50 moves counts up to 88, depth 12)
+as before; `TuneSGD -X` on 217,316 positions byte identical; perft right on the 5 positions.
+The cache does not depend on the ring eval: it could go into `rel100` with the HCE, too (a smaller gain, that eval is cheaper).

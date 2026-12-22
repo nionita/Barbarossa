@@ -69,6 +69,10 @@ experience: negative history and squared bonuses lost Elo each time.
   (tuned for the HCE). Open, not decided by the user: the merge into `rel100`; lam above 3 (less promising after S106).
   User's idea for later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
   (2026-12-19): the fits that add HCE term groups back.
+- Ring eval speed (2026-12-22): local branch `ringspd` c2b51f2 = `ringmc3` with one table entry per pawn, knight and king and
+  an eval cache, exact, +16% nodes/s with 8 engines at once, +20% with 4 (mini; `PROFILING.md` "ringspd"); goes into the
+  next ring base once the weights and the scale are decided. Next ideas (screen in Python on the move-choice yardstick, only the
+  new weights free): pins and forks, safe checks, x-rays through own pieces, attacks on squares covered by enemy pawns.
 - Running (2026-12-22): on MEMO `ringmp3-ringmc3-tc10` (SPRT [0, 5], prediction +3 +- 12) and
   `ringmc3s64-ringmc3-tc10` (ring scale 64 against 55, SPRT [0, 5], prediction +2 +- 10); next `ringmc3s47`. Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
