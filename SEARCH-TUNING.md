@@ -402,3 +402,17 @@ adaptive LMR already takes the share. By the rule (below +2) D3 closed; D1 not p
 threat moves as often as the others, a rescued move fails high in 0.17%, +18% nodes). Family D's threat signal in
 pruning closed with D2 (covered by `epRFutT`, king pressure S86, S88). Branch `thrmv` stays local.
 Results in `C:\Learn\Data\results\memo\thrmv-d31-10k`, `thrmv-d32-10k`.
+
+**S102 .. S105.** Ring eval matches (2026-12-20 .. 22; eval, register block "Ring eval" with the full predictions and
+readings; TUNING-HISTORY 86). All on MEMO at 10+0.1, hash 16, fast builds; pentanomials in the register.
+
+| No. | Match | Test, openings | Prediction | Result |
+|---|---|---|---|---|
+| S102 | `ring` f05fc86 against `r100f` 70d731e | 1000 games, 183481-183980 | -70 +- 35 | **-86.2 +- 16.7**, right |
+| S103 | `ringmc03` 09f42a9 against `ring` | SPRT [0, 5], from 183981 | +15 +- 15 | H1, 1178 games, **+42.4 +- 15.9**, too low |
+| S104 | `ringmc1` e8ba0a2 against `ringmc03` | SPRT [0, 5], from 203981 | +8 +- 15 | H1, 1570 games, **+27.5 +- 12.6**, too low |
+| S105 | `ringmr03` 0116a7c against `ringmc03` | SPRT [-3, 2], from 193981 | +3 +- 12 | stopped by the user at 7200 games, LLR -0.48, **-1.4 +- 5.9**, right |
+
+Reading: the pure ring eval with Texel weights is behind the HCE; fitting all its weights to Stockfish's move choice pays
+in play, more weight on it pays more (early H1 stops overstate both); a ridge against extreme weights is neutral.
+Results in `C:\Learn\Data\results\memo\<run>`.

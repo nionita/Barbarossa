@@ -13,7 +13,7 @@ History: the full register of 0.9.0 (forms, evidence tables, predictions, interp
 branches (before 0.8.0, e.g. `lmrfix`, `hlmr`, `slmr`, `ttlmr`, `hiss`, `mpru`) hold earlier tries, not reviewed. The user's
 experience: negative history and squared bonuses lost Elo each time.
 
-## Now (2026-12-19)
+## Now (2026-12-22)
 
 - 1.0.0 development since 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code). Feature branches fork from
   `rel100` and merge back when adopted; `rel090` stays frozen.
@@ -57,9 +57,18 @@ experience: negative history and squared bonuses lost Elo each time.
     about +10 does not predict a timed gain (S100: `chksm` +6.6 gave +2.0, `cke` +7.8 gave -6.8); in move-choice fits
     free only the new term's weights (85); a costly term gets cheaper in two directions: less precise, or values kept in
     the position (2026-12-19).
-- Running (2026-12-21): MEMO idle; ring eval S102 -86 against `r100f`, move-choice fit `ringmc03` +42.4 against `ring` (S103). Boxes m3a, m3b off since
-  2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`). Last results: S98 .. S101 (above), `j5spd2` +3.4% merged, `cke` 10k
-  +7.8, `ppmnr` -9.7 and +1.3 (85).
+- Ring eval (user's direction since 2026-12-19; block "Ring eval", `Eval/RING-EVAL-DESIGN.md`, TUNING-HISTORY 86): rings
+  instead of the HCE terms, PST, specials and scale factors kept; local branches, nothing merged. `ring` f05fc86 (Texel
+  weights) against `r100f` -86.2 +- 16.7 at -12% nodes/s (S102). A Texel refit on its own games gains nothing; the
+  move-choice fit of all ring weights (`mcy_fit.py`, Stockfish teacher) does: `ringmc03` (lam 0.3) +42.4 against `ring`
+  (S103), `ringmc1` (lam 1) +27.5 against `ringmc03` (S104), both early H1 stops; `ringmc3` (lam 3) against `ringmc1`:
+  interim +21.1 +- 11.5 after 2000 games, final not reported yet (would be S106). A ridge (`ringmr03`) changes nothing
+  visible: -1.4 +- 5.9 (S105); keep it in later fits. PST free in the fit: small gains, compiled on `ringmc3` as `ringmp3`.
+  Open next steps, none decided by the user: lam above 3; the best ring version against `r100f`; the `ringScale` (55/64,
+  a guess); search margins (tuned for the HCE). User's idea for later: tiny hidden layers only for king safety, passers and
+  low / high mobility. Declined for now (2026-12-19): the fits that add HCE term groups back.
+- Running (2026-12-22): `ringmp3-ringmc3-tc10` on MEMO slot 2 (SPRT [0, 5], prediction +3 +- 12); slot 1 free. Boxes m3a,
+  m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
   release); the strength measurement against 0.9.0 before the release.
@@ -782,7 +791,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Ring eval (status: open; TUNING-HISTORY 86, `Eval/RING-EVAL-DESIGN.md`)
+### Ring eval (status: open, move-choice fits in matches, S102 .. S105; TUNING-HISTORY 86, `Eval/RING-EVAL-DESIGN.md`)
 The user's idea (2026-12-19): the HCE terms replaced by pieces and attacks on distance rings around the kings, the
 centre and by rank, plus passers, pawn cells, king products, bishop pair, threats and safe mobility (PST, specials and
 scales kept). Texel test loss of the pure ring eval against the compiled eval +1.26% (92% of the HCE's part). Branch

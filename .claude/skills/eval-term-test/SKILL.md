@@ -104,6 +104,8 @@ and only the winners are written in Haskell. The general method of the fits: ski
   mobility fitted with the old mobility weights free passed Y2 but lost -9.7 at 10k nodes; the new weights alone
   played +1.3, the drift of the freed old weights (queen mobility end 26 -> 7) cost about 11 Elo, unseen by the
   held-out move choice. A refit of compiled weights is a candidate of its own and is played on its own.
+  Exception: a whole table set that had only Texel weights (the ring eval) gains from a move-choice fit with all its
+  weights free (S103 +42, S104 +28, 2026-12-21); give such a fit a ridge (`--htau 2`), neutral in play (S105).
 - The Texel bar is necessary, not sufficient, for Texel fits: a scale table by material (54, -0.87%) lost -15.6 +-
   6.4 at 10k nodes (56). A multiplicative scale with steps between material classes misleads the search; judge a
   scale only by matches, part by part (a switch per part). The weight of the engine games: x1 (55); a candidate's

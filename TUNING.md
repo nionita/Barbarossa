@@ -338,3 +338,5 @@ and `history/TUNING-HISTORY.md`.
    Design of a one-pass implementation: `Eval/RING-EVAL-DESIGN.md`. Pure rings with passers and king products:
    +4.4% test loss against the compiled eval (73% of the HCE's part); with pawn cells and passer extensions
    (`ring3`) +2.7% (83%); with bishop pair, threats and safe mobility (`ring4`) +1.3% (92%).
+   Built and timed since (2026-12-20 .. 22): -86 against `r100f`, then move-choice fits of all ring weights +42 and +28
+   (S102 .. S104): state in the register `SEARCH-IDEAS.md`, "Now".
