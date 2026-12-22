@@ -274,7 +274,6 @@ evalBench dir rounds = do
     bench "ring pass lv5 +mobility" (const (ringLevel 5))
     bench "ring pass lv6 +checks" (const (ringLevel 6))
     bench "ring pass lv7 +kinglines" (const (ringLevel 7))
-    bench "ring pass lv8 +x-rays" (const (ringLevel 8))
     bench "ring pawns no cache" (const (me' . ringPawnTerms))
     bench "PST" (const (me' . evalPstSum))
 

@@ -1,12 +1,11 @@
 {-# LANGUAGE BangPatterns #-}
 
 -- New terms on top of the ring eval (TUNING-HISTORY finding 87; reference: ringx.py of the ring fits and set chks of
--- hv_feat.py, BarbarossaTuning): safe checks, pins to the king, discovered checks. The x-ray squares are counted in the
--- pass over the sliders (Eval.Ring.typeSum), which has their attacks. Knight forks and the lines to queens and rooks
--- were built, too (commits before this form): they gain less than their time costs
+-- hv_feat.py, BarbarossaTuning): safe checks, pins to the king, discovered checks. Knight forks, the lines to queens and
+-- rooks and the x-ray squares were built, too (commits before this form): they gain less than their time costs
 -- The attack maps are those of the position (pseudo attacks with the full occupancy: pinned pieces count, no x-rays)
 -- Weights: ringXs of Eval.RingWeights, packed as in Eval.Ring, index: 0 piece types with a safe check, 1 safe check
--- squares of the mover, 2 .. 5 own N B R Q pinned to the king, 6 discovered check, 7 .. 9 x-ray squares of B R Q
+-- squares of the mover, 2 .. 5 own N B R Q pinned to the king, 6 discovered check
 module Eval.RingX (
     xsw, safeCheckSum, kingLines
 ) where
@@ -30,7 +29,8 @@ safeCheckSum !mv !p !kx
     | mv        = sums (yoAttacs p) (myNAttacs p) (myBAttacs p) (myRAttacs p) (myQAttacs p)
     | otherwise = sums (myAttacs p) (yoNAttacs p) (yoBAttacs p) (yoRAttacs p) (yoQAttacs p)
     where sums !oatt !aN !aB !aR !aQ
-              | mv        = xsw `unsafeAt` 0 * nt + xsw `unsafeAt` 1 * (popCount cN + popCount cB + popCount cR + popCount cQ)
+              | mv        = xsw `unsafeAt` 0 * nt
+                          + xsw `unsafeAt` 1 * (popCount cN + popCount cB + popCount cR + popCount cQ)
               | otherwise = xsw `unsafeAt` 0 * nt
               where !occ  = occup p
                     !safe = complement (occ .|. oatt)
