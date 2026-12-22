@@ -81,7 +81,7 @@ Data paths in the findings are the original ones; the raw data, openings, config
 | 84 | Multiple threats (family C) | Call -0.21 / -0.24, TN needs SEE (cost about 15%); the cheap flag Ck-e (only new weights free) -0.076 / -0.075, 10k +7.8 +- 5.0, SPRT H0 -6.8 +- 7.7 (S100) | rejected; a 10k gain under about +10 does not predict a timed gain |
 | 85 | Mobility and king safety per piece instead of per type (`ppms`) | knights + rooks mobility per piece -0.056 / -0.093; `ppmnr` 10k -9.7 +- 5.0, the new terms alone +1.3 +- 5.0 | closed; free only the new term's weights in move-choice fits |
 | 86 | Pieces and attacks on distance rings around the kings, the centre and by rank (`ring`), on top of and instead of the HCE terms | on top: C -0.12 / -0.85 (test / selection; refit alone -0.08 / -0.28); instead of the 46 HCE weights (PST kept): PST alone +16.1%, C +6.8% (58% of the HCE's part), + passers on rings +4.6% (71%), + king attack products +4.4% (73%); ridge and PST refit nothing; + pawn cells and passer extensions (`ring3`) +2.7% (83%); + bishop pair, threats, safe mobility (`ring4`) +1.3% (92%) | on top below the bar; pure rings open (Eval/RING-EVAL-DESIGN.md): +1.3% left; timed -86 against `r100f` (S102), move-choice fits of the ring weights +42, +28 (S103, S104) |
-| 87 | New terms on top of `ringmc3` (safe checks, pins and forks, x-rays, attacks on squares covered by enemy pawns), only their weights free | held-out move choice -1.17% (bsw t1 / t3 -1.26 / -1.09); 15 of 51 features keep -1.06%; Texel test +0.32% | passes the move-choice bar; not implemented or played yet |
+| 87 | New terms on top of `ringmc3` (safe checks, pins and forks, x-rays, attacks on squares covered by enemy pawns), only their weights free | held-out move choice -1.17% (bsw t1 / t3 -1.26 / -1.09); 15 of 51 features keep -1.06%; Texel test +0.32% | passes the move-choice bar; 7 terms (-0.75%, -3.5% nodes/s) built on `ringx`, not played |
 
 Old plan items (2026-10-13) and what became of them: a loss that ranks the measured configs (replaced by the
 on-policy yardstick, 29); q = 0.2 on the all-phase data (obsolete: on-policy data is fitted on the result only);
@@ -1888,6 +1888,11 @@ valleys problem); piece value constants with variant builds (done differently: m
     Caveats: the features were chosen on the same bsw games they are judged on (the drops are small, so is the bias). The Texel
     loss is 0.3% worse, as for the move-choice winners 75 and 76 (+0.31, +0.09). A gain here is not Elo, and the x-rays and safe
     checks cost speed (family B: S98): measure the speed per part before any match.
+    In Haskell (2026-12-22, branch `ringx`; `PROFILING.md` "ringx"): all 15 exact against Python on 40000 positions, but
+    8 .. 10% fewer nodes/s. Gain on top of the safe checks against cost: safe checks -0.61% for 2%; pins to the king and discovered
+    check -0.14% for 1.5%; x-ray squares -0.18% for 3%; knight fork -0.07% for 1 .. 2%; lines to queens and rooks -0.05% for
+    about 2%. Kept the first two (about 1 Elo per 1% nodes/s, 10 per 1% move-choice loss): 7 terms, refitted alone (`fit-s-AK`),
+    -0.75% (-0.84 .. -0.66), t1 -0.80, t3 -0.71.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,

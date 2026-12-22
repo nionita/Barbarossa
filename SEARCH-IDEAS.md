@@ -74,8 +74,9 @@ experience: negative history and squared bonuses lost Elo each time.
   next ring base once the weights and the scale are decided.
 - New terms on top of `ringmc3` (2026-12-22, user's go, TUNING-HISTORY 87): safe checks, pins and forks, x-rays, attacks on
   squares covered by enemy pawns, only the new weights free: held-out move choice -1.17%, 15 of the 51 features keep -1.06%
-  (`ringx\fit-smallnp`); the pawn-covered squares closed. Next: the 15 in Haskell on `ringspd`, exact against the Python
-  model, speed per part, then 10k nodes and an SPRT.
+  (`ringx\fit-smallnp`); the pawn-covered squares closed. Built on local branch `ringx` b720bb7 (= `ringspd` + the terms worth
+  their time): safe checks, pins to the king, discovered checks, 7 terms, held-out -0.75%, about -3.5% nodes/s; perf nodes
+  8756647 (tests.fen, depth 10). Not played. Next: against `ringspd`, prediction before the start (estimate +4 +- 10 at 10+0.1).
 - Running (2026-12-22): on MEMO `ringmp3-ringmc3-tc10` (SPRT [0, 5], prediction +3 +- 12) and
   `ringmc3s64-ringmc3-tc10` (ring scale 64 against 55, SPRT [0, 5], prediction +2 +- 10); next `ringmc3s47`. Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace

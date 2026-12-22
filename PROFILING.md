@@ -487,3 +487,23 @@ Expected before: 3 .. 5% for the tables (wrong, too low: the eval's share of the
 Checks: perf nodes 8,636,140 (tests.fen, depth 10) and 8,238,346 (40 endgames with 50 moves counts up to 88, depth 12)
 as before; `TuneSGD -X` on 217,316 positions byte identical; perft right on the 5 positions.
 The cache does not depend on the ring eval: it could go into `rel100` with the HCE, too (a smaller gain, that eval is cheaper).
+
+## New terms of the ring eval, the cost per part (ringx)
+
+2026-12-22, local branch `ringx` from `ringspd` c2b51f2 (terms: TUNING-HISTORY 87). Method: the new weights set to 0, so
+every version searches the same tree (2,538,145 nodes, tests.fen, depth 8) and only the computing time differs; parts added
+one by one. mini got hot (the base fell from 451k to 330k nodes/s within hours), so timings one after the other were
+useless: 2 copies of the base and 2 of the variant ran **at the same moment**, the ratio per round (single rounds +-2%).
+
+| Parts (added up) | 98592a7, pins by attack lookups (5 rounds) | eb4139f, pins and discovered attacks by a table of the squares between (7 rounds) | be912a2, king lines only (7 rounds) |
+|---|---|---|---|
+| safe checks | -0.3% (median -1.1%) | -2.0% | -1.2% |
+| + pins to the king, discovered check | | | -3.0%, final build -3.9% (median -3.6%) |
+| + pins to the queen | -4.6% | | |
+| + knight forks | -5.4% | -4.1% (checks + forks) | |
+| + all lines to king, queens, rooks | | -7.8% | |
+| + x-ray squares | -8.2% | -9.8% | -6.2% (with the king lines only) |
+
+Expected: less than 8% after the rewrite; wrong: the table of the squares between is not cheaper than the lookups, only
+fewer targets are. Checks of b720bb7: the parts equal Python on 132000 positions; whole eval against the model at most 1.04 cp
+off (rounding); colour flip identical on 33566 positions; perft right on the 5 positions; perf nodes 8756647 (depth 10).
