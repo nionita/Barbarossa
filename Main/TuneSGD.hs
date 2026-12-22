@@ -262,7 +262,8 @@ evalBench dir rounds = do
             putStrLn $ name ++ replicate (22 - length name) ' ' ++ showFFloat (Just 1) ns " ns"
     putStrLn $ show n ++ " positions, " ++ show rounds ++ " rounds"
     bench "loop (popCount)" (const (popCount . occup))
-    bench "posEval" (\sti p -> posEval p sti)
+    bench "posEval" (\sti p -> posEval p sti { esEvalTab = Nothing })
+    bench "posEval, cache hits" (\sti p -> posEval p sti)
     bench "HCE terms" (\sti p -> me' (evalTermSumHce p sti))
     bench "ring terms" (\sti p -> me' (evalTermSum p sti))
     bench "ring pass lv0 pieces" (const (ringLevel 0))

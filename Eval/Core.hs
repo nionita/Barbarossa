@@ -37,6 +37,7 @@ import Moves.Core
 import Eval.KPK (kpkProbe)
 import Eval.Ring (ringTerm, ringPawnTerms)
 import Hash.PawnTab
+import Hash.EvalTab
 
 ------------------------------------------------------------------
 -- Parameters of this module ------------
@@ -54,16 +55,18 @@ initEvalState sds = EvalState {
         esPst      = pstTable sds,
         esPstOn    = all (\(n, v) -> n /= "pst.off" || v == 0) sds,
         esM50      = m50Table (epSc50Pow ep) (epSc50Knee ep) (epSc50KneeH ep),
-        esPawnTab  = Nothing
+        esPawnTab  = Nothing,
+        esEvalTab  = Nothing
     }
     where ep = npSetParm (colParams sds :: CollectFor EvalParams)
 
--- An eval state with its own pawn hash (for the searches of one engine: the cached values depend
+-- An eval state with its own pawn hash and eval cache (for the searches of one engine: the cached values depend
 -- on the weights); pure users (tuning) keep the state without
 addPawnTab :: EvalState -> IO EvalState
 addPawnTab est = do
     t <- newPawnTab
-    return est { esPawnTab = Just t }
+    v <- newEvalTab
+    return est { esPawnTab = Just t, esEvalTab = Just v }
 
 -- The 50 moves scale of the new scaling in 1/1024, for m50 = 0 .. 100: with a knee kn > 0 two linear
 -- segments (0, 1024) -> (kn, kh) -> (100, 0); else (1 - m50 / 100) ^ (pw / 100), pw < 0: the old linear
@@ -196,12 +199,31 @@ trySpecials p = go
 -- we must divide again by 8 (see shift2Cp)
 -- For the 50 moves rscale we don't get to 0 but to 28/100 (see: 128 - ...)
 normalEval :: SpecialResult -> MyPos -> EvalState -> Int
-normalEval sr p !sti = (sc * tot) `unsafeShiftR` (shift2Cp + 28)
-    where (sc, _, tot) = normalParts sr p sti
+normalEval sr p !sti = (sc * wholeScale p sti dsc) `unsafeShiftR` (shift2Cp + 28)
+    where !v = case esEvalTab sti of
+                   Nothing -> compute
+                   Just t  -> case runRW# (unIO (probe t)) of (# _, r #) -> r
+          !sc  = (fromIntegral v :: Int) `unsafeShiftR` 24
+          !dsc = fromIntegral (v .&. 0xFFFFFF) :: Int
+          probe t = do
+              r <- readEvalTab t (zobkey p)
+              if r /= evalTabMiss
+                 then return r
+                 else do
+                     let !x = compute
+                     writeEvalTab t (zobkey p) x
+                     return x
+          compute = let !(s, _, d) = normalParts sr p sti in packParts s d
+
+-- The scaled sum in the high 40, the drawishness factor in the low 24 bits (both far below their ranges, so a
+-- stored value is never evalTabMiss)
+packParts :: Int -> Int -> Word64
+packParts !s !d = (fromIntegral s `unsafeShiftL` 24) .|. (fromIntegral d .&. 0xFFFFFF)
 
 -- The parts of the normal evaluation: the phase interpolated sum (1/8 cp * 256) with the end game
--- part scaled by the end game scale factor (1/64, also returned), and the scale of the whole eval
--- (1/2^20), so that eval = sum * scale / 2 ^ (shift2Cp + 28)
+-- part scaled by the end game scale factor (1/64, also returned), and the drawishness factor, from which
+-- wholeScale makes the scale of the whole eval (1/2^20), so that eval = sum * scale / 2 ^ (shift2Cp + 28)
+-- None of them depends on the 50 moves count (the eval cache holds them)
 -- Old scaling (epScaleNew = 0): end game scale factor = scaleFactor, whole eval scale = the linear
 -- 50 moves scale (128 - m50) / 128
 -- New scaling: end game scale factor = only the knowledge rule (scaleKnowledge), whole eval scale =
@@ -211,7 +233,7 @@ normalEval sr p !sti = (sc * tot) `unsafeShiftR` (shift2Cp + 28)
 normalParts :: SpecialResult -> MyPos -> EvalState -> (Int, Int, Int)
 normalParts sr p !sti
     | epScaleNew ep == 0 = let !sfo = scaleFactor p (end nev) sr
-                           in (sumWith sfo, sfo, (128 - m50) `unsafeShiftL` 13)
+                           in (sumWith sfo, sfo, 0)
     | otherwise          = let !sfn = case scaleKnowledge p (end nev) of
                                           Just s -> s
                                           _      -> case sr of
@@ -219,13 +241,20 @@ normalParts sr p !sti
                                                         _       -> 64
                                !scn = sumWith sfn
                                !dsc = drawScale ep p (scn >= 0)
-                           in (scn, sfn, dsc * (esM50 sti `unsafeAt` min 100 m50))
+                           in (scn, sfn, dsc)
     where ep   = esEParams  sti
           !gph = gamePhase p
           !nev = evalFullSum p sti
-          !m50 = get50Moves p
           sumWith sf = (mid nev + epMovingMid ep) * gph
                      + (((end nev * sf) `unsafeShiftR` 6) + epMovingEnd ep) * (256 - gph)
+
+-- The scale of the whole eval (1/2^20): the 50 moves scale, with the new scaling times the drawishness factor
+{-# INLINE wholeScale #-}
+wholeScale :: MyPos -> EvalState -> Int -> Int
+wholeScale p !sti !dsc
+    | epScaleNew (esEParams sti) == 0 = (128 - m50) `unsafeShiftL` 13
+    | otherwise                       = dsc * (esM50 sti `unsafeAt` min 100 m50)
+    where !m50 = get50Moves p
 
 -- The drawishness factor of the new scaling (1/1024), given whether the side to move is the stronger
 -- side (sign of the eval): product of the factors (1/64) which apply, in this order (rounding)
@@ -270,8 +299,8 @@ drawScale ep p meStrong = f4
 -- The end game scale factor (1/64) and the scale of the whole eval (1/2^20) of the normal evaluation
 -- (no special eval), see normalParts (for the tuning export)
 evalScales :: MyPos -> EvalState -> (Int, Int)
-evalScales p sti = (sf, tot)
-    where (_, sf, tot) = normalParts NotMatched p sti
+evalScales p sti = (sf, wholeScale p sti dsc)
+    where (_, sf, dsc) = normalParts NotMatched p sti
 
 -- The sum of all weighted eval terms (mid & end) in units of 1/8 centipawns, before the
 -- game phase interpolation, the end game scale factor and the 50 moves scaling
