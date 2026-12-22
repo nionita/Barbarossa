@@ -42,7 +42,7 @@ progName, progVersion, progVerSuff, progAuthor :: String
 progName    = "Barbarossa"
 progAuthor  = "Nicu Ionita"
 progVersion = "1.0.0"
-progVerSuff = "ringmc3"
+progVerSuff = "ringmp3"
 
 data Options = Options {
         optConfFile :: Maybe String,    -- config file
