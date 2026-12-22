@@ -919,8 +919,9 @@ differences in 20000, perft right on the 5 positions.
   pentanomial [111, 223, 325, 230, 111]. Prediction -20 +- 20 (-40 .. 0) too low, by a little. Reading: above -10, so by
   the rule the ring eval becomes the main line, `ringScale` and the search margins next. It shows level, not ahead: the
   95% range is about -11 .. +14. `r100f` does not have `j5spd2` (+3.4% nodes/s of the HCE), so the HCE of `rel100`
-  is a little stronger than this opponent. One time loss of `ringmc3` in 2000 games, not looked at yet (the PGN is on
-  MEMO).
+  is a little stronger than this opponent. One time loss of `ringmc3` in 2000 games (round 177): lost queen ending,
+  living on the increment since long, 150 ms over on the move after a mated score; the HCE builds have the same now
+  and then (0 .. 2 per match, `cke`, `r100c`, `simp9`), so nothing of the ring eval.
 Ring scale (2026-12-22): `ringmc3s47` 875617d and `ringmc3s64` b1a4e26 (local) = `ringmc3` 8c49157 with `ringScale` 47 and
 64 instead of 55 (/64): the same step (x0.86) to both sides, 64 = the fitted weights unscaled. The scale moves the eval
 against the search margins only. Size measured with `TuneSGD -X` against the HCE (`TuneSGD-rel100`), on 137k positions of HCE
