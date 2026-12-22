@@ -845,6 +845,10 @@ Two matches against `ringmc03` (prepared 2026-12-21, the user's go for both; MEM
   same losses on all yardsticks (SF -5.75 / -5.70, T3 -7.27 / -7.15), the extremes act on few positions (pair swings
   over 100 cp in 0.5% of the rows), a slight plus for the saner king tables. Reading: H1 = the ridge is the
   form to go on with (the `ringmr` line for lam 1, 3); H0 = the extremes carry play the yardsticks do not see.
+  **Result** (2026-12-22, S105, MEMO slot 1): stopped by the user after 7200 games without a decision, LLR -0.48,
+  **-1.4 +- 5.9** (nElo -1.9 +- 8.0), LOS 33%, W/D/L 2041 / 3090 / 2069, pentanomial [259, 906, 1287, 900, 248].
+  Prediction +3 +- 12: inside its band. Reading: no difference seen, as the equal losses said; a cost of the ridge over
+  about 7 Elo is unlikely, a small one stays open. The extremes of the free fit neither help nor hurt visibly.
 - `ringmc1-ringmc03-tc10`: `ringmc1` fast e8ba0a2 (free, lam 1) against `ringmc03`, SPRT [0, 5], openings from
   203981. **Prediction** +8 +- 15. Basis: SF -1.3, T1 -1.4, T3 -1.8 points more than lam 0.3, Texel test and bsw Texel
   equal; S103 gave about +40 for SF -0.9 against `ring` (overstated by the early stop), with diminishing returns and
@@ -881,7 +885,7 @@ from `ringmc3` (lam 3) small gains, tau 5 cp enough. Branch `ringmp3` a99e3ce (f
 tau 5, ring weights and PST corrections): SF -0.28, T1 -0.14, T3 -0.46 points against `ringmc3`, Texel test +0.08.
 Checks: eval change against the predicted one residual 0.43 cp mean, 98.5% within 2 cp (19936 rows), colour flip 0
 differences in 20000, perft right on the 5 positions.
-- `ringmp3-ringmc3-tc10` (prepared 2026-12-22, the user's go; MEMO, the next free slot): `ringmp3` fast a99e3ce against
+- `ringmp3-ringmc3-tc10` (started 2026-12-22, MEMO slot 2): `ringmp3` fast a99e3ce against
   `ringmc3` fast 8c49157, 10+0.1, hash 16, SPRT [0, 5], openings from 223981. **Prediction** +3 +- 12. Basis: SF -0.28,
   T1 -0.14, T3 -0.46 points of held-out move choice, about a sixth of the lam 1 -> 3 step on T1; Texel test +0.08
   worse, bsw Texel -0.06; same speed (tables of the same size). Written before the final of `ringmc3-ringmc1-tc10`
