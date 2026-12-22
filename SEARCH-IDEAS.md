@@ -62,14 +62,15 @@ experience: negative history and squared bonuses lost Elo each time.
   weights) against `r100f` -86.2 +- 16.7 at -12% nodes/s (S102). A Texel refit on its own games gains nothing; the
   move-choice fit of all ring weights (`mcy_fit.py`, Stockfish teacher) does: `ringmc03` (lam 0.3) +42.4 against `ring`
   (S103), `ringmc1` (lam 1) +27.5 against `ringmc03` (S104), both early H1 stops; `ringmc3` (lam 3) against `ringmc1`:
-  +6.9 +- 7.0, stopped undecided (S106). A ridge (`ringmr03`) changes nothing visible: -1.4 +- 5.9 (S105); keep it in
-  later fits. PST free in the fit: small gains, compiled on `ringmc3` as `ringmp3`.
-  Open next steps, none decided by the user: lam above 3 (less promising after S106); the `ringScale` (55/64, a guess);
-  search margins (tuned for the HCE). User's idea for later: tiny hidden layers only for king safety, passers and
-  low / high mobility. Declined for now (2026-12-19): the fits that add HCE term groups back.
-- Running (2026-12-22): on MEMO `ringmp3-ringmc3-tc10` (SPRT [0, 5], prediction +3 +- 12) and `ringmc3-r100f-tc10`, the
-  distance to the HCE (2000 games, prediction -20 +- 20), in the slot of `ringmc3-ringmc1-tc10` (S106). Boxes m3a,
-  m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
+  +6.9 +- 7.0, stopped undecided (S106). `ringmc3` against the HCE (`r100f`): **+1.2 +- 12.5** in 2000 games (S107),
+  level; by the rule written before the run the ring eval becomes the main line of the eval work. Not merged. A ridge
+  (`ringmr03`) changes nothing visible: -1.4 +- 5.9 (S105); keep it in later fits. PST free in the fit: small gains,
+  compiled on `ringmc3` as `ringmp3`. Next by that rule: the `ringScale` (55/64, a guess), then the search margins
+  (tuned for the HCE). Open, not decided by the user: the merge into `rel100`; lam above 3 (less promising after S106).
+  User's idea for later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
+  (2026-12-19): the fits that add HCE term groups back.
+- Running (2026-12-22): on MEMO `ringmp3-ringmc3-tc10` (SPRT [0, 5], prediction +3 +- 12); the other slot
+  is free since `ringmc3-r100f-tc10` (S107). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
   release); the strength measurement against 0.9.0 before the release.
@@ -792,12 +793,12 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Ring eval (status: open, move-choice fits in matches, S102 .. S106; TUNING-HISTORY 86, `Eval/RING-EVAL-DESIGN.md`)
+### Ring eval (status: open, move-choice fits level with the HCE, S102 .. S107; TUNING-HISTORY 86, `Eval/RING-EVAL-DESIGN.md`)
 The user's idea (2026-12-19): the HCE terms replaced by pieces and attacks on distance rings around the kings, the
 centre and by rank, plus passers, pawn cells, king products, bishop pair, threats and safe mobility (PST, specials and
 scales kept). Texel test loss of the pure ring eval against the compiled eval +1.26% (92% of the HCE's part). Branch
-`ring` f05fc86 (pushed, contains rel100 1b5b926 = `r100f`'s base; code differs from `r100f` only in the ring eval and
-TuneSGD's bench), ring terms about 1.4 us against 0.8 .. 1.2 us of the HCE terms, nodes/s on mini -12% in the middle
+`ring` f05fc86 (pushed, contains rel100 1b5b926 = `r100f`'s base; code differs from `r100f` in the ring eval,
+TuneSGD's bench and, corrected 2026-12-22, in `j5spd2`: forked from `rel100` 3fc7c6e, after that merge), ring terms about 1.4 us against 0.8 .. 1.2 us of the HCE terms, nodes/s on mini -12% in the middle
 game (another tree, so partly not eval time).
 Match `ring-r100f-tc10` (prepared 2026-12-20, the user's go): `ring` fast f05fc86 against `r100f` 70d731e, 10+0.1, hash
 16, 500 rounds (1000 games, fixed: the question is the distance, not a gain; an SPRT would stop at H0 with a rough
@@ -914,6 +915,12 @@ differences in 20000, perft right on the 5 positions.
   stops (with 70 .. 80% of them real: -30 .. -23), and gains of ring against ring need not carry over to the HCE.
   Reading: above about -10 the ring eval becomes the main line, `ringScale` and the search margins next; below about
   -30 first the question what the rings still miss; between: open, with the user.
+  **Result** (2026-12-22, S107, MEMO, 2000 games): **+1.2 +- 12.5** (nElo +1.5 +- 15.2), LOS 57.6%, W/D/L 678 / 651 / 671,
+  pentanomial [111, 223, 325, 230, 111]. Prediction -20 +- 20 (-40 .. 0) too low, by a little. Reading: above -10, so by
+  the rule the ring eval becomes the main line, `ringScale` and the search margins next. It shows level, not ahead: the
+  95% range is about -11 .. +14. `r100f` does not have `j5spd2` (+3.4% nodes/s of the HCE), so the HCE of `rel100`
+  is a little stronger than this opponent. One time loss of `ringmc3` in 2000 games, not looked at yet (the PGN is on
+  MEMO).
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
