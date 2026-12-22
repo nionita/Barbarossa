@@ -1,8 +1,8 @@
 {-# LANGUAGE BangPatterns #-}
 
 -- New terms on top of the ring eval (TUNING-HISTORY finding 87; reference: ringx.py of the ring fits and set chks of
--- hv_feat.py, BarbarossaTuning): safe checks, pins to the king, discovered checks. Knight forks, the lines to queens and
--- rooks and the x-ray squares were built, too (commits before this form): they gain less than their time costs
+-- hv_feat.py, BarbarossaTuning): safe checks, pins to the king, discovered checks. Knight forks, the lines to queens
+-- and rooks and the x-ray squares were built, too (commits before this form): they gain less than their time costs
 -- The attack maps are those of the position (pseudo attacks with the full occupancy: pinned pieces count, no x-rays)
 -- Weights: ringXs of Eval.RingWeights, packed as in Eval.Ring, index: 0 piece types with a safe check, 1 safe check
 -- squares of the mover, 2 .. 5 own N B R Q pinned to the king, 6 discovered check
@@ -43,8 +43,8 @@ safeCheckSum !mv !p !kx
                     !nt   = one cN + one cB + one cR + one cQ
           one b = fromIntegral ((b .|. negate b) `unsafeShiftR` 63) :: Int
 
--- One piece alone between a slider of a side and the enemy king: an own piece (no pawn, no king) = a discovered check; an enemy
--- knight, bishop, rook or queen = pinned: counted for the other side, so negative here
+-- One piece alone between a slider of a side and the enemy king: an own piece (no pawn, no king) = a discovered check;
+-- an enemy knight, bishop, rook or queen = pinned: counted for the other side, so negative here
 {-# NOINLINE kingLines #-}
 kingLines :: MyPos -> BBoard -> Square -> Int
 kingLines !p !own !kx = go 0 ((rLinesArr `unsafeAt` kx .&. (rooks p .|. queens p)
