@@ -77,15 +77,15 @@ experience: negative history and squared bonuses lost Elo each time.
   `ringmp3` (S108), scale 55; perf nodes 8623248 (tests.fen, depth 10). Match `ringb1-r100f-tc10` prepared (2000 games,
   prediction +25 +- 18), not played: replaced by `ringb2`.
 - Ring base `ringb2` 33fd9a1 (2026-12-23, local): `ringb1` with `ringScale` 64; perf nodes 8247663. Match
-  `ringb2-r100f-tc10` prepared (2000 games, prediction +29 +- 18); next scale step `ringb2s74` 268189e against it,
-  `ringb2s74-ringb2-tc10` prepared (SPRT [0, 5], prediction +1 +- 8).
+  `ringb2-r100f-tc10` running (2000 games, prediction +29 +- 18); next scale step `ringb2s74` 268189e against it,
+  `ringb2s74-ringb2-tc10` running (SPRT [0, 5], prediction +1 +- 8).
 - New terms on top of `ringmc3` (2026-12-22, user's go, TUNING-HISTORY 87): safe checks, pins and forks, x-rays, attacks on
   squares covered by enemy pawns, only the new weights free: held-out move choice -1.17%, 15 of the 51 features keep -1.06%
   (`ringx\fit-smallnp`); the pawn-covered squares closed. Built on local branch `ringx` b720bb7 (= `ringspd` + the terms worth
   their time): safe checks, pins to the king, discovered checks, 7 terms, held-out -0.75%, about -3.5% nodes/s; perf nodes
   8756647 (tests.fen, depth 10). Against `ringspd` H1, **+14.4 +- 8.7** (S109): they go into the next ring base.
-- Running (2026-12-23): on MEMO
-  `ringmc3s64-ringmc3-tc10` (ring scale 64 against 55, SPRT [0, 5], prediction +2 +- 10); next `ringmc3s47`. Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
+- Running (2026-12-23): on MEMO `ringb2-r100f-tc10` (2000 games, prediction +29 +- 18) and `ringb2s74-ringb2-tc10` (ring
+  scale 74 against 64, SPRT [0, 5], prediction +1 +- 8). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
   release); the strength measurement against 0.9.0 before the release.
@@ -995,10 +995,10 @@ perft right on the 5 positions, perf nodes 8623248.
 Ring base `ringb2` 33fd9a1 (2026-12-23): `ringb1` with `ringScale` 64, one constant changed. Checks: eval = `ringb1`'s
 rescaled by 64/55 within the rounding (max 4.1 cp, 33566 positions), colour flip 0 differences in 33566, perft right on the 5
 positions, perf nodes 8247663.
-- `ringb2-r100f-tc10` (prepared 2026-12-23; MEMO, in place of `ringb1-r100f-tc10`): `ringb2` fast 33fd9a1 against `r100f` fast
+- `ringb2-r100f-tc10` (started 2026-12-23; MEMO, in place of `ringb1-r100f-tc10`): `ringb2` fast 33fd9a1 against `r100f` fast
   70d731e, the same conditions (2000 games, fixed, 10+0.1, hash 16, random order). **Prediction** +29 +- 18: that of
   `ringb1` plus about 4 of S110's +5.9. The same reading.
-- `ringb2s74-ringb2-tc10` (prepared 2026-12-23, the user's go; MEMO, the second slot): `ringb2s74` fast 268189e (`ringb2` with
+- `ringb2s74-ringb2-tc10` (started 2026-12-23, the user's go; MEMO, the second slot): `ringb2s74` fast 268189e (`ringb2` with
   `ringScale` 74, the same step x1.16 as 55 -> 64) against `ringb2` fast 33fd9a1, 10+0.1, hash 16, SPRT [0, 5], openings
   random order. **Prediction** +1 +- 8, undecided or H0 more likely than H1. Basis: the parabola of S110 and S111 gives
   about +2; the slope on the HCE eval (0.99 .. 1.03 at 64) says 64 already fits the margins. Reading: H1 = 74 is the new
