@@ -71,8 +71,10 @@ experience: negative history and squared bonuses lost Elo each time.
   (2026-12-19): the fits that add HCE term groups back.
 - Ring eval speed (2026-12-22): local branch `ringspd` c2b51f2 = `ringmc3` with one table entry per pawn, knight and king and
   an eval cache, exact, +16% nodes/s with 8 engines at once, +20% with 4 (mini; `PROFILING.md` "ringspd"); goes into the
-  next ring base: `ringspd` + the weights and PST of `ringmp3` (S108), the
-  7 terms of `ringx` (S109), the scale by the running match.
+  next ring base.
+- Ring base `ringb1` 4efe9c1 (2026-12-23, local): `ringx` (= `ringspd` + the 7 terms, S109) with the ring weights and PST of
+  `ringmp3` (S108), scale 55; perf nodes 8623248 (tests.fen, depth 10). Match `ringb1-r100f-tc10` prepared (2000 games,
+  prediction +25 +- 18). The scale follows when its matches end.
 - New terms on top of `ringmc3` (2026-12-22, user's go, TUNING-HISTORY 87): safe checks, pins and forks, x-rays, attacks on
   squares covered by enemy pawns, only the new weights free: held-out move choice -1.17%, 15 of the 51 features keep -1.06%
   (`ringx\fit-smallnp`); the pawn-covered squares closed. Built on local branch `ringx` b720bb7 (= `ringspd` + the terms worth
@@ -968,6 +970,18 @@ is between 53 and 61, by the slope 62 .. 64. Checks: exact rescaling of `ringmc3
   the prediction (-6 .. +14); an early H1 stop overstates the size. Reading: the 7 terms go into the next ring base. As in
   S108 the held-out move choice promised less than the match gave: on the ring eval "10 Elo per 1%" looks too low, so a
   held-out gain under 1% is worth a match when the cost is a few % nodes/s. Not played together with `ringmp3`'s PST yet.
+Ring base `ringb1` 4efe9c1 (2026-12-23, the user's go): `ringx` b720bb7 merged with `ringmp3` a99e3ce, `ringXs` unchanged
+(fitted on `ringmc3`, not refitted on `ringmp3`), scale 55. Checks: on 33124 positions with the same end game scale its
+eval is `ringmp3` + (`ringx` - `ringmc3`) within 1 cp (the other 442: within 13 cp), colour flip 0 differences in 33566,
+perft right on the 5 positions, perf nodes 8623248.
+- `ringb1-r100f-tc10` (prepared 2026-12-23, the user's go; MEMO, the next free slot): `ringb1` fast 4efe9c1 against `r100f`
+  fast 70d731e, 10+0.1, hash 16, 1000 rounds (2000 games, fixed: the question is the distance to the HCE, as in S107),
+  openings random order. **Prediction** +25 +- 18. Basis: S107 +1.2 +- 12.5, S108 +9.7 and S109 +14.4 (early H1 stops, about 7
+  and 10 of them counted), `ringspd` +16 .. +20% nodes/s on mini (about 1 Elo per 1%, about 12 counted: not measured on
+  MEMO), less a little because gains rarely add up fully. `r100f` has neither an eval cache nor `j5spd2` (+3.4%): part
+  of the gain is speed work the HCE could also get. Reading: above about +15 the ring eval is clearly ahead, the merge
+  into `rel100` is put to the user; +5 .. +15: ahead by the speed alone perhaps, the scale and the margins first; below +5:
+  the gains of ring against ring do not carry over to the HCE, look why before the next fit.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
