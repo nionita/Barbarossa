@@ -106,6 +106,8 @@ and only the winners are written in Haskell. The general method of the fits: ski
   held-out move choice. A refit of compiled weights is a candidate of its own and is played on its own.
   Exception: a whole table set that had only Texel weights (the ring eval) gains from a move-choice fit with all its
   weights free (S103 +42, S104 +28, 2026-12-21); give such a fit a ridge (`--htau 2`), neutral in play (S105).
+  On the ring eval the held-out move choice promises too little: -0.14 .. -0.46 points gave +9.7 (S108), 7 new terms with
+  -0.75% at -3.5% nodes/s gave +14.4 timed (S109). There a cheap term with a held-out gain under 1% is worth a match.
 - The Texel bar is necessary, not sufficient, for Texel fits: a scale table by material (54, -0.87%) lost -15.6 +-
   6.4 at 10k nodes (56). A multiplicative scale with steps between material classes misleads the search; judge a
   scale only by matches, part by part (a switch per part). The weight of the engine games: x1 (55); a candidate's

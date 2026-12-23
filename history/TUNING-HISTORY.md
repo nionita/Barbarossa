@@ -1893,7 +1893,7 @@ valleys problem); piece value constants with variant builds (done differently: m
     8 .. 10% fewer nodes/s. Gain on top of the safe checks against cost: safe checks -0.61% for 2%; pins to the king and discovered
     check -0.14% for 1.5%; x-ray squares -0.18% for 3%; knight fork -0.07% for 1 .. 2%; lines to queens and rooks -0.05% for
     about 2%. Kept the first two (about 1 Elo per 1% nodes/s, 10 per 1% move-choice loss): 7 terms, refitted alone (`fit-s-AK`),
-    -0.75% (-0.84 .. -0.66), t1 -0.80, t3 -0.71.
+    -0.75% (-0.84 .. -0.66), t1 -0.80, t3 -0.71. Timed: H1, +14.4 +- 8.7 against `ringspd` (S109), in the base `ringb2`.
 
 How to repeat: the commands are in `README.md` of BarbarossaTuning, section "On-policy tuning of the HCE".
 Engine changes on `hvar`: `TuneSGD -X` (export), optional PST read from the config (`pst.mid.Ne4 = 37`, 1/8 cp,
