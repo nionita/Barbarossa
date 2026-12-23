@@ -1003,6 +1003,8 @@ positions, perf nodes 8247663.
   random order. **Prediction** +1 +- 8, undecided or H0 more likely than H1. Basis: the parabola of S110 and S111 gives
   about +2; the slope on the HCE eval (0.99 .. 1.03 at 64) says 64 already fits the margins. Reading: H1 = 74 is the new
   value, one step more; H0 = 64 stays, the scale is closed, the search margins next; near 0 after about 10000 games = as H0.
+  Checks: eval = `ringb2`'s rescaled by 74/64 within the rounding (max 4.1 cp, 33566 positions), colour flip 0 differences,
+  perft right on the 5 positions, perf nodes 7256299.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
