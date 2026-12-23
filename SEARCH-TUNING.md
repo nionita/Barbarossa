@@ -426,3 +426,39 @@ for the HCE: it becomes the main line of the eval work. The PST refit in the sam
 later move-choice fits. New terms (safe checks, pins to the king, discovered checks) pay more than their time (S109).
 The ring scale 55 was too small: 64 is the new value (S110, S111).
 Results in `C:\Learn\Data\results\memo\<run>`.
+
+**S112.** How much of a futility change the adaptive LMR takes back (2026-12-23; user's question, after reading Chilo's futility
+model). `rel100` 1b5b926, deterministic perf build, depth 10, the first 250 roots of roots-500 in 10 groups of 25 (each group one
+process), `epFutil1 .. 6` by `-p`, under the adaptive LMR and with `epLmrFix` 11. Node totals against the current margins of the
+same LMR (34.6M adaptive, 39.3M fixed), 95% bootstrap over the groups:
+
+| Futility | Adaptive | Fixed 11 | Ratio adaptive / fixed |
+|---|---|---|---|
+| Off | +63.6% [+57.8, +69.8] | +97.9% [+83.5, +112.6] | -17.3% [-23.5, -10.5] |
+| x 1.5 (36 .. 1152) | +6.4% [+3.6, +9.3] | +9.2% [0.0, +18.4] | -2.5% [-9.2, +5.6] |
+| 16, 32 at d1, d2 | -2.7% [-4.6, -0.7] | -9.6% [-15.5, -4.3] | +7.6% [+1.3, +15.6] |
+| 24/48/76/80/80/80 (F2) | -5.2% [-7.4, -3.1] | -5.0% [-12.7, +2.5] | -0.2% [-6.3, +7.1] |
+
+Trace (`-l 2`, same node totals): node weighted mean level 9.94 now, 9.93 with F2, 11.09 with futility off (level 15: 6.4%, 7.2%,
+20.6% of the nodes); with the current margins 2042 steps up, 10 down.
+Reading: the controller works against a change of the tree size, in both directions; with futility off it takes back about 28% (in
+log nodes), for small margin changes it is clear only for 16, 32. The cause is not the re-search penalty but the ramp (S36): a
+pruned move gives no credit, so more pruning climbs more slowly. Margins are judged with the adaptive LMR on. Caveats: level 11 is
+not the mean level of the adaptive runs, and only 10 groups; nodes, no strength.
+Data and scripts in `C:\Learn\Data\measurements\search\futlmr` (`an.py`, `lev.py`).
+
+**S113.** Futility tail of the ring eval against the HCE (2026-12-23): do the margins fit `ringb2` (33fd9a1, scale 64)? 4000 of the
+50k roots (`roots\depth`), `SelfPlay -P --perf-quiet -d 4`, perf builds of `ringb2` and `rel100` 1b5b926 on the same roots; measure
+as experiment 5 of `Search/RFP-MARGIN-MODEL.md`; 3102 roots with both static evals within 300 and not in check.
+
+| | d1 | d2 | d3 | d4 |
+|---|---|---|---|---|
+| Harmful at the current margins, HCE | 7.70% | 3.48% | 0.93% | 0.26% |
+| Harmful at the current margins, ring | 6.61% | 4.51% | 1.19% | 0.26% |
+| Difference (paired se) | -1.10 (0.50) | +1.03 (0.39) | +0.26 (0.19) | 0.00 (0.05) |
+| Margin at 2% risk, HCE / ring | 56 / 52 | 64 / 76 | 72 / 76 | 84 / 84 |
+
+Reading: the tails are about the same (d1 a little safer, d2 a little riskier, both about 2 to 3 se), so scale 64 gives no reason to
+rescale the futility margins. Says nothing about RFP, null move and QS delta (the other tail), and the risk does not predict
+matches (S80, S85). To repeat if the ring scale changes (75 s with 8 processes).
+Data and scripts in `C:\Learn\Data\measurements\search\futlmr` (`q`, `tail.py`).
