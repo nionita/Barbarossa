@@ -403,7 +403,7 @@ threat moves as often as the others, a rescued move fails high in 0.17%, +18% no
 pruning closed with D2 (covered by `epRFutT`, king pressure S86, S88). Branch `thrmv` stays local.
 Results in `C:\Learn\Data\results\memo\thrmv-d31-10k`, `thrmv-d32-10k`.
 
-**S102 .. S109.** Ring eval matches (2026-12-20 .. 23; eval, register block "Ring eval" with the full predictions and
+**S102 .. S111.** Ring eval matches (2026-12-20 .. 23; eval, register block "Ring eval" with the full predictions and
 readings; TUNING-HISTORY 86). All on MEMO at 10+0.1, hash 16, fast builds; pentanomials in the register.
 
 | No. | Match | Test, openings | Prediction | Result |
@@ -416,10 +416,13 @@ readings; TUNING-HISTORY 86). All on MEMO at 10+0.1, hash 16, fast builds; penta
 | S107 | `ringmc3` 8c49157 against `r100f` 70d731e | 2000 games, random order | -20 +- 20 | **+1.2 +- 12.5**, a little too low; 1 time loss of `ringmc3` |
 | S108 | `ringmp3` a99e3ce against `ringmc3` 8c49157 | SPRT [0, 5], from 223981, random order | +3 +- 12 | H1, 5542 games, LLR 2.98, **+9.7 +- 6.8**, right (upper half); 1 time loss of `ringmp3` |
 | S109 | `ringx` b720bb7 against `ringspd` c2b51f2 | SPRT [0, 5], random order | +4 +- 10 | H1, 3174 games, LLR 2.98, **+14.4 +- 8.7**, at the upper edge |
+| S110 | `ringmc3s64` b1a4e26 against `ringmc3` 8c49157 (ring scale 64 against 55) | SPRT [0, 5], random order | +2 +- 10 | H1, 10906 games, LLR 2.95, **+5.9 +- 4.7**, right |
+| S111 | `ringmc3s47` 875617d against `ringmc3` (ring scale 47 against 55) | SPRT [0, 5], random order | -6 +- 10 | H0, 3072 games, LLR -2.95, **-10.0 +- 9.0**, right |
 
 Reading: the pure ring eval with Texel weights is behind the HCE; fitting all its weights to Stockfish's move choice pays
 in play, more weight on it pays more (early H1 stops overstate both), from lam 1 to 3 only a little; a ridge against extreme
 weights is neutral. With `ringmc3` the ring eval is level with the HCE (S107; from -86 in S102), at search margins tuned
 for the HCE: it becomes the main line of the eval work. The PST refit in the same fit pays too (S108): it stays free in
 later move-choice fits. New terms (safe checks, pins to the king, discovered checks) pay more than their time (S109).
+The ring scale 55 was too small: 64 is the new value (S110, S111).
 Results in `C:\Learn\Data\results\memo\<run>`.

@@ -65,7 +65,8 @@ experience: negative history and squared bonuses lost Elo each time.
   +6.9 +- 7.0, stopped undecided (S106). `ringmc3` against the HCE (`r100f`): **+1.2 +- 12.5** in 2000 games (S107),
   level; by the rule written before the run the ring eval becomes the main line of the eval work. Not merged. A ridge
   (`ringmr03`) changes nothing visible: -1.4 +- 5.9 (S105); keep it in later fits. PST free in the fit: `ringmp3`
-  against `ringmc3` H1, **+9.7 +- 6.8** (S108): the best ring weights so far, the PST stays free in later fits. Next by that rule: the `ringScale` (55/64, a guess), then the search margins
+  against `ringmc3` H1, **+9.7 +- 6.8** (S108): the best ring weights so far, the PST stays free in later fits. Ring scale: 64
+  beats 55 (+5.9 +- 4.7, S110), 47 loses (-10.0 +- 9.0, S111). Next: a scale above 64, then the search margins
   (tuned for the HCE). Open, not decided by the user: the merge into `rel100`; lam above 3 (less promising after S106).
   User's idea for later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
   (2026-12-19): the fits that add HCE term groups back.
@@ -74,7 +75,9 @@ experience: negative history and squared bonuses lost Elo each time.
   next ring base.
 - Ring base `ringb1` 4efe9c1 (2026-12-23, local): `ringx` (= `ringspd` + the 7 terms, S109) with the ring weights and PST of
   `ringmp3` (S108), scale 55; perf nodes 8623248 (tests.fen, depth 10). Match `ringb1-r100f-tc10` prepared (2000 games,
-  prediction +25 +- 18). The scale follows when its matches end.
+  prediction +25 +- 18), not played: replaced by `ringb2`.
+- Ring base `ringb2` 33fd9a1 (2026-12-23, local): `ringb1` with `ringScale` 64; perf nodes 8247663. Match
+  `ringb2-r100f-tc10` prepared (2000 games, prediction +29 +- 18).
 - New terms on top of `ringmc3` (2026-12-22, user's go, TUNING-HISTORY 87): safe checks, pins and forks, x-rays, attacks on
   squares covered by enemy pawns, only the new weights free: held-out move choice -1.17%, 15 of the 51 features keep -1.06%
   (`ringx\fit-smallnp`); the pawn-covered squares closed. Built on local branch `ringx` b720bb7 (= `ringspd` + the terms worth
@@ -956,9 +959,15 @@ is between 53 and 61, by the slope 62 .. 64. Checks: exact rescaling of `ringmc3
   fast 8c49157, 10+0.1, hash 16, SPRT [0, 5], openings random order. **Prediction** +2 +- 10. Basis: the slope and the k on ring games
   say 64 is nearer to the scale the margins were tuned for, the k on HCE games says 55 is; a mixed
   signal, so a small step. Reading: H1 = 64 is the new base, a larger scale next; H0 = 55 stays unless 47 wins.
+  **Result** (2026-12-23, S110, MEMO): H1 after 10906 games (24.1 h), LLR 2.95, **+5.9 +- 4.7** (nElo +8.2 +- 6.5), LOS
+  99.3%, W/D/L 3149 / 4793 / 2964, pentanomial [350, 1279, 2071, 1342, 411]. Prediction right. 64 is the new value.
 - `ringmc3s47-ringmc3-tc10` (prepared 2026-12-22, the user's go; MEMO, the next free slot, after `ringx-ringspd-tc10` started first): `ringmc3s47` fast 875617d against
   `ringmc3` fast 8c49157, the same conditions. **Prediction** -6 +- 10 (all measures say it is too small). Reading: H1 = the
   margins want to be wider for the ring eval, the margins next; H0 with H0 for 64 = 55 is near the best scale, closed.
+  **Result** (2026-12-23, S111, MEMO): H0 after 3072 games (6.7 h), LLR -2.95, **-10.0 +- 9.0** (nElo -13.6 +- 12.3), LOS
+  1.5%, W/D/L 794 / 1396 / 882, pentanomial [124, 402, 543, 372, 95]. Prediction right.
+  Both together: a parabola in log(scale) through -10.0, 0, +5.9 has its top near 74, only about 2 Elo above 64, and its
+  place is very uncertain. By the rule of `ringmc3s64` one step more (74) is the next scale test, on `ringb2`.
 - `ringx-ringspd-tc10` (started 2026-12-22 by the user; MEMO, before `ringmc3s47`): `ringx` fast b720bb7 (7 new terms:
   safe checks, pins to the king, discovered checks; TUNING-HISTORY 87) against `ringspd` fast c2b51f2 (`ringmc3` with the
   tables and the eval cache, the same eval), 10+0.1, hash 16, SPRT [0, 5], openings random order. **Prediction** +4 +- 10.
@@ -974,7 +983,7 @@ Ring base `ringb1` 4efe9c1 (2026-12-23, the user's go): `ringx` b720bb7 merged w
 (fitted on `ringmc3`, not refitted on `ringmp3`), scale 55. Checks: on 33124 positions with the same end game scale its
 eval is `ringmp3` + (`ringx` - `ringmc3`) within 1 cp (the other 442: within 13 cp), colour flip 0 differences in 33566,
 perft right on the 5 positions, perf nodes 8623248.
-- `ringb1-r100f-tc10` (prepared 2026-12-23, the user's go; MEMO, the next free slot): `ringb1` fast 4efe9c1 against `r100f`
+- `ringb1-r100f-tc10` (prepared 2026-12-23, the user's go; not played, replaced by `ringb2-r100f-tc10` after S110): `ringb1` fast 4efe9c1 against `r100f`
   fast 70d731e, 10+0.1, hash 16, 1000 rounds (2000 games, fixed: the question is the distance to the HCE, as in S107),
   openings random order. **Prediction** +25 +- 18. Basis: S107 +1.2 +- 12.5, S108 +9.7 and S109 +14.4 (early H1 stops, about 7
   and 10 of them counted), `ringspd` +16 .. +20% nodes/s on mini (about 1 Elo per 1%, about 12 counted: not measured on
@@ -982,6 +991,12 @@ perft right on the 5 positions, perf nodes 8623248.
   of the gain is speed work the HCE could also get. Reading: above about +15 the ring eval is clearly ahead, the merge
   into `rel100` is put to the user; +5 .. +15: ahead by the speed alone perhaps, the scale and the margins first; below +5:
   the gains of ring against ring do not carry over to the HCE, look why before the next fit.
+Ring base `ringb2` 33fd9a1 (2026-12-23): `ringb1` with `ringScale` 64, one constant changed. Checks: eval = `ringb1`'s
+rescaled by 64/55 within the rounding (max 4.1 cp, 33566 positions), colour flip 0 differences in 33566, perft right on the 5
+positions, perf nodes 8247663.
+- `ringb2-r100f-tc10` (prepared 2026-12-23; MEMO, in place of `ringb1-r100f-tc10`): `ringb2` fast 33fd9a1 against `r100f` fast
+  70d731e, the same conditions (2000 games, fixed, 10+0.1, hash 16, random order). **Prediction** +29 +- 18: that of
+  `ringb1` plus about 4 of S110's +5.9. The same reading.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
