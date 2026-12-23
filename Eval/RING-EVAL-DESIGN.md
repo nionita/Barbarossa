@@ -4,7 +4,7 @@ State (2026-12-23): built and playing (branch `ring` and its weight versions); t
 of the weights: `ringmc03`, `ringmc1`, `ringmc3`, with a PST refit `ringmp3` (register "Now" and "Ring eval", S102 .. S111).
 `ringmc3` is level with the HCE: +1.2 +- 12.5 against `r100f` (10+0.1, 2000 games, S107); `ringmp3` beats `ringmc3` by
 +9.7 +- 6.8 (S108), the 7 new terms of `ringx` (`Eval/RingX.hs`) give +14.4 +- 8.7 (S109);
-`ringScale` 64 beats 55 by +5.9 +- 4.7 (S110), all together in the base `ringb2`.
+`ringScale` 64 beats 55 by +5.9 +- 4.7 (S110), all together in the base `ringb2`, +46.0 +- 12.3 against the HCE of `r100f` (S114).
 Speed (2026-12-22, branch `ringspd`): pawns, knights and kings by one table entry per piece, eval cache: +16 .. +20%
 nodes/s, exact (`PROFILING.md` "ringspd").
 

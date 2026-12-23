@@ -69,10 +69,12 @@ experience: negative history and squared bonuses lost Elo each time.
     (S106): `ringmc3`, level with the HCE, **+1.2 +- 12.5** against `r100f` (S107). A ridge is neutral (S105), keep it in later
     fits. Then against the version before: PST refitted in the same fit **+9.7 +- 6.8** (S108, the PST stays free in later
     fits), the 7 terms **+14.4 +- 8.7** (S109), scale 64 against 55 **+5.9 +- 4.7** (S110), 47 against 55 -10.0 +- 9.0 (S111).
+    Together: `ringb2` against `r100f` **+46.0 +- 12.3** (S114, 2000 games fixed).
   - Lesson of S108, S109: the held-out move choice ranked both right but promised less than they gave; a new ring term with
     a held-out gain under 1% is worth a match when it costs only a few % nodes/s.
-  - Next, by the results of the running matches (readings written in the block): `ringb2` against `r100f` above about +15:
-    the merge into `rel100` is put to the user (then also: the comment at `ringScale` in `Eval/Core.hs` still explains 55);
+  - Next: `ringb2` passed its bar (above about +15, S114): the merge into `rel100` is put to the user (2026-12-23; no
+    conflicts, no code change on `rel100` since the fork; then also: the comment at `ringScale` in `Eval/Core.hs` still
+    explains 55). By the running match (reading in the block):
     scale 74: H1 = one step more, H0 = 64 stays. After the scale the search margins, which are tuned for the HCE
     (futility: the error tail at scale 64 is that of the HCE, no rescaling, S113; repeat it if the scale changes).
   - Open, not decided by the user: the merge; lam above 3 (less promising after S106); `ringXs` were fitted on `ringmc3`,
@@ -80,8 +82,8 @@ experience: negative history and squared bonuses lost Elo each time.
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
     (2026-12-19): the fits that add HCE term groups back.
-- Running (2026-12-23): on MEMO `ringb2-r100f-tc10` (2000 games, prediction +29 +- 18) and `ringb2s74-ringb2-tc10` (ring
-  scale 74 against 64, SPRT [0, 5], prediction +1 +- 8). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
+- Running (2026-12-23): on MEMO `ringb2s74-ringb2-tc10` (ring scale 74 against 64, SPRT [0, 5], prediction +1 +- 8); the
+  other slot is free. Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
   release); the strength measurement against 0.9.0 before the release.
@@ -804,7 +806,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Ring eval (status: running, main line, base `ringb2`, S102 .. S111; TUNING-HISTORY 86, 87, `Eval/RING-EVAL-DESIGN.md`)
+### Ring eval (status: running, main line, base `ringb2`, S102 .. S111, S114; TUNING-HISTORY 86, 87, `Eval/RING-EVAL-DESIGN.md`)
 The user's idea (2026-12-19): the HCE terms replaced by pieces and attacks on distance rings around the kings, the
 centre and by rank, plus passers, pawn cells, king products, bishop pair, threats and safe mobility (PST, specials and
 scales kept). Texel test loss of the pure ring eval against the compiled eval +1.26% (92% of the HCE's part). Branch
@@ -994,6 +996,11 @@ positions, perf nodes 8247663.
 - `ringb2-r100f-tc10` (started 2026-12-23; MEMO, in place of `ringb1-r100f-tc10`): `ringb2` fast 33fd9a1 against `r100f` fast
   70d731e, the same conditions (2000 games, fixed, 10+0.1, hash 16, random order). **Prediction** +29 +- 18: that of
   `ringb1` plus about 4 of S110's +5.9. The same reading.
+  **Result** (2026-12-23, S114, MEMO): 2000 games (4.7 h), **+46.0 +- 12.3** (nElo +57.8 +- 15.2), LOS 100%, W/D/L 814 / 635
+  / 551, pentanomial [67, 171, 350, 256, 156]; the summary names no time losses. At the upper edge of the prediction
+  (+11 .. +47). Against S107 (`ringmc3`, the same opponent and conditions) +44.8 +- 17.5, where the single steps S108 .. S110
+  sum to +30 and the speed was expected to give about 12: so no sign of the usual loss when gains are added. How much is
+  speed and how much is eval is not separated. Reading by the rule: clearly ahead, the merge is put to the user.
 - `ringb2s74-ringb2-tc10` (started 2026-12-23, the user's go; MEMO, the second slot): `ringb2s74` fast 268189e (`ringb2` with
   `ringScale` 74, the same step x1.16 as 55 -> 64) against `ringb2` fast 33fd9a1, 10+0.1, hash 16, SPRT [0, 5], openings
   random order. **Prediction** +1 +- 8, undecided or H0 more likely than H1. Basis: the parabola of S110 and S111 gives
