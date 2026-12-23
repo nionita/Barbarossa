@@ -142,7 +142,7 @@ useRing :: Bool
 useRing = True
 
 ringScale :: Int
-ringScale = 55
+ringScale = 64
 
 {-# INLINE posEval #-}
 posEval :: MyPos -> EvalState -> Int
