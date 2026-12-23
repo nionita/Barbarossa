@@ -77,7 +77,8 @@ experience: negative history and squared bonuses lost Elo each time.
   `ringmp3` (S108), scale 55; perf nodes 8623248 (tests.fen, depth 10). Match `ringb1-r100f-tc10` prepared (2000 games,
   prediction +25 +- 18), not played: replaced by `ringb2`.
 - Ring base `ringb2` 33fd9a1 (2026-12-23, local): `ringb1` with `ringScale` 64; perf nodes 8247663. Match
-  `ringb2-r100f-tc10` prepared (2000 games, prediction +29 +- 18).
+  `ringb2-r100f-tc10` prepared (2000 games, prediction +29 +- 18); next scale step `ringb2s74` 268189e against it,
+  `ringb2s74-ringb2-tc10` prepared (SPRT [0, 5], prediction +1 +- 8).
 - New terms on top of `ringmc3` (2026-12-22, user's go, TUNING-HISTORY 87): safe checks, pins and forks, x-rays, attacks on
   squares covered by enemy pawns, only the new weights free: held-out move choice -1.17%, 15 of the 51 features keep -1.06%
   (`ringx\fit-smallnp`); the pawn-covered squares closed. Built on local branch `ringx` b720bb7 (= `ringspd` + the terms worth
@@ -997,6 +998,11 @@ positions, perf nodes 8247663.
 - `ringb2-r100f-tc10` (prepared 2026-12-23; MEMO, in place of `ringb1-r100f-tc10`): `ringb2` fast 33fd9a1 against `r100f` fast
   70d731e, the same conditions (2000 games, fixed, 10+0.1, hash 16, random order). **Prediction** +29 +- 18: that of
   `ringb1` plus about 4 of S110's +5.9. The same reading.
+- `ringb2s74-ringb2-tc10` (prepared 2026-12-23, the user's go; MEMO, the second slot): `ringb2s74` fast 268189e (`ringb2` with
+  `ringScale` 74, the same step x1.16 as 55 -> 64) against `ringb2` fast 33fd9a1, 10+0.1, hash 16, SPRT [0, 5], openings
+  random order. **Prediction** +1 +- 8, undecided or H0 more likely than H1. Basis: the parabola of S110 and S111 gives
+  about +2; the slope on the HCE eval (0.99 .. 1.03 at 64) says 64 already fits the margins. Reading: H1 = 74 is the new
+  value, one step more; H0 = 64 stays, the scale is closed, the search margins next; near 0 after about 10000 games = as H0.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
