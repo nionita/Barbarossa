@@ -17,22 +17,26 @@ experience: negative history and squared bonuses lost Elo each time.
 
 - 1.0.0 development since 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code). Feature branches fork from
   `rel100` and merge back when adopted; `rel090` stays frozen.
-- Engine on `rel100` (cbf1e6d) = the 0.9.0 search (LMR cap 15, floor 4, TT replacement fix, PV node type after a fail low,
-  mate bound fixes, depth cap 40, pondering, hash 64 MB) + the UCI and time fixes `tmov`, `tlow`, `currm`, `bmrace` + RFP R
+- Engine on `rel100` = `ringb2` since 2026-12-23: the **ring eval** instead of the HCE terms (S114, +46.0 +- 12.3 against
+  `r100f`; below, "Ring eval"), perf reference **8247663** nodes (tests.fen, depth 10, deterministic perf build). The HCE
+  terms are still in the source (`useRing` in `Eval/Core.hs`), but not evaluated: their weights in a config do nothing now.
+  The search, unchanged by the merge, and the HCE as of `r100f`: the 0.9.0 search (LMR cap 15,
+  floor 4, TT replacement fix, PV node type after a fail low, mate bound fixes, depth cap 40, pondering, hash 64 MB) + the UCI and time fixes `tmov`, `tlow`, `currm`, `bmrace` + RFP R
   (`rfptab`, merged 2026-12-08: margins 35, 75 at d1, d2; S89) + `qsdpromo` (no QS delta cut when the mover can promote,
   merged 2026-12-17, S97); eval: the HCE weights with the Stockfish move-choice shift (`mcysf`, merged 2026-12-11, finding
   75 c) + the safe checks term in its one-feature form (`chksm`) and the 36 move-choice terms `j5` (`mcj5c`, merged
   2026-12-12, finding 77 d; eval about 18% slower then). Exact speed work since (`PROFILING.md`): `pcfold` +1.0%, `ppfold`
   +0.7%, `kpfold` +4.4%, `pawnh` +1.0 .. +1.2% (2026-12-13), `evalfrc` +0.5% (2026-12-14), `pawnsw` +1.8% (2026-12-18),
   `j5spd2` +3.4% (2026-12-19: forks set-wise, threats and `pieceSide` without branches; GHC's liberate-case pass copies
-  loops, a module-wide `-fno-liberate-case` alone cost 0.7% and was dropped). Perf reference 8978611 nodes (tests.fen,
-  depth 10, deterministic perf build; 8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`, 10251160
+  loops, a module-wide `-fno-liberate-case` alone cost 0.7% and was dropped). Perf reference with the HCE 8978611 nodes
+  (8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`, 10251160
   before R).
-- Frozen bases: newest `r100f` (rel100 1b5b926 = all of the above except `j5spd2`); the next base (`r100g`) is cut when a
-  run needs one (build table below).
+- Frozen bases: newest `r100f` (rel100 1b5b926 = the HCE engine without `j5spd2`); the next base (`r100g`) is cut when
+  a run needs one, it will have the search and eval of `ringb2` (build table below).
 - Strength: about 2730 CCRL Blitz for 0.9.0 (S77). The gain since 0.9.0 is not measured: the chain of adopted steps
   (R +6.1, `mcysf` +19.1 and `j5` +22.1 both early H1 stops, `chksm` +2.0, `qsdpromo` +2.2, about +13% nodes/s since `j5`)
-  sums to about +60 at 10+0.1; with the early stops and self-play inflation the estimate is +35 .. +50 (2026-12-19).
+  sums to about +60 at 10+0.1; with the early stops and self-play inflation the estimate is +35 .. +50 (2026-12-19), before the
+  ring eval (+46.0 +- 12.3 more in self-play, S114).
   A direct match of a new base against `r90e` (10+0.1, 4000 games; 60+1, 1000 games) and a gauntlet at 60+1 before the
   release: proposed, the user: not now (2026-12-19).
 - Direction (user, 2026-12-10): search work paused (several pruning and reduction forms that work in other engines lose
@@ -59,7 +63,7 @@ experience: negative history and squared bonuses lost Elo each time.
     the position (2026-12-19).
 - Ring eval, the main line of the eval work (user's direction since 2026-12-19; block "Ring eval",
   `Eval/RING-EVAL-DESIGN.md`, TUNING-HISTORY 86, 87): rings instead of the HCE terms; PST, specials and scale factors kept.
-  Local branches, nothing merged into `rel100`.
+  Merged into `rel100` on 2026-12-23 (`ringb2`, the user's decision after S114); the branches before it stay local.
   - Current base: **`ringb2`** 33fd9a1 (2026-12-23) = `ringspd` c2b51f2 (tables and an eval cache, exact, +16 .. +20% nodes/s
     on mini, not measured on MEMO; `PROFILING.md`) + the 7 new terms of `ringx` b720bb7 (safe checks, pins to the king,
     discovered checks) + the ring weights and PST of `ringmp3` a99e3ce + `ringScale` 64. Perf nodes 8247663 (tests.fen,
@@ -72,12 +76,10 @@ experience: negative history and squared bonuses lost Elo each time.
     Together: `ringb2` against `r100f` **+46.0 +- 12.3** (S114, 2000 games fixed).
   - Lesson of S108, S109: the held-out move choice ranked both right but promised less than they gave; a new ring term with
     a held-out gain under 1% is worth a match when it costs only a few % nodes/s.
-  - Next: `ringb2` passed its bar (above about +15, S114): the merge into `rel100` is put to the user (2026-12-23; no
-    conflicts, no code change on `rel100` since the fork; then also: the comment at `ringScale` in `Eval/Core.hs` still
-    explains 55). By the running match (reading in the block):
+  - Next, by the running match (reading in the block):
     scale 74: H1 = one step more, H0 = 64 stays. After the scale the search margins, which are tuned for the HCE
     (futility: the error tail at scale 64 is that of the HCE, no rescaling, S113; repeat it if the scale changes).
-  - Open, not decided by the user: the merge; lam above 3 (less promising after S106); `ringXs` were fitted on `ringmc3`,
+  - Open, not decided by the user: lam above 3 (less promising after S106); `ringXs` were fitted on `ringmc3`,
     not refitted on `ringmp3`; x-ray squares, knight forks and pins to the queen were left out for their speed (87); the
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
@@ -806,7 +808,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Ring eval (status: running, main line, base `ringb2`, S102 .. S111, S114; TUNING-HISTORY 86, 87, `Eval/RING-EVAL-DESIGN.md`)
+### Ring eval (status: adopted, `ringb2` merged 2026-12-23; main line, running, S102 .. S111, S114; TUNING-HISTORY 86, 87, `Eval/RING-EVAL-DESIGN.md`)
 The user's idea (2026-12-19): the HCE terms replaced by pieces and attacks on distance rings around the kings, the
 centre and by rank, plus passers, pawn cells, king products, bishop pair, threats and safe mobility (PST, specials and
 scales kept). Texel test loss of the pure ring eval against the compiled eval +1.26% (92% of the HCE's part). Branch
@@ -1001,6 +1003,8 @@ positions, perf nodes 8247663.
   (+11 .. +47). Against S107 (`ringmc3`, the same opponent and conditions) +44.8 +- 17.5, where the single steps S108 .. S110
   sum to +30 and the speed was expected to give about 12: so no sign of the usual loss when gains are added. How much is
   speed and how much is eval is not separated. Reading by the rule: clearly ahead, the merge is put to the user.
+  Merged into `rel100` 2026-12-23 (the user's decision): only the identity and the comment at `ringScale` differ from `ringb2`;
+  perf nodes 8247663 as `ringb2`, perft right on the 5 positions, no compiler warnings.
 - `ringb2s74-ringb2-tc10` (started 2026-12-23, the user's go; MEMO, the second slot): `ringb2s74` fast 268189e (`ringb2` with
   `ringScale` 74, the same step x1.16 as 55 -> 64) against `ringb2` fast 33fd9a1, 10+0.1, hash 16, SPRT [0, 5], openings
   random order. **Prediction** +1 +- 8, undecided or H0 more likely than H1. Basis: the parabola of S110 and S111 gives

@@ -428,7 +428,7 @@ later move-choice fits. New terms (safe checks, pins to the king, discovered che
 The ring scale 55 was too small: 64 is the new value (S110, S111).
 All steps together put the ring eval clearly ahead of the HCE (S114, a fixed match, so no early stop bias): the gains of ring
 against ring carry over. Part of it should be speed (eval cache and tables; `j5spd2`, +3.4%, is in `ringb2` and not in `r100f`), so it
-is hardly all eval quality. Only at 10+0.1, in self-play.
+is hardly all eval quality. Only at 10+0.1, in self-play. Merged into `rel100` 2026-12-23.
 Results in `C:\Learn\Data\results\memo\<run>`.
 
 **S112.** How much of a futility change the adaptive LMR takes back (2026-12-23; user's question, after reading Chilo's futility

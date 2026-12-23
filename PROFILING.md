@@ -507,4 +507,5 @@ useless: 2 copies of the base and 2 of the variant ran **at the same moment**, t
 Expected: less than 8% after the rewrite; wrong: the table of the squares between is not cheaper than the lookups, only
 fewer targets are. Checks of b720bb7: the parts equal Python on 132000 positions; whole eval against the model at most 1.04 cp
 off (rounding); colour flip identical on 33566 positions; perft right on the 5 positions; perf nodes 8756647 (depth 10).
-Timed since: `ringx` against `ringspd` +14.4 +- 8.7 (S109): the terms are worth their time; both are in the base `ringb2`.
+Timed since: `ringx` against `ringspd` +14.4 +- 8.7 (S109): the terms are worth their time; both are in the base `ringb2`,
+merged into `rel100` 2026-12-23.
