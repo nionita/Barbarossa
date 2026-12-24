@@ -470,3 +470,25 @@ Reading: the tails are about the same (d1 a little safer, d2 a little riskier, b
 rescale the futility margins. Says nothing about RFP, null move and QS delta (the other tail), and the risk does not predict
 matches (S80, S85). To repeat if the ring scale changes (75 s with 8 processes).
 Data and scripts in `C:\Learn\Data\measurements\search\futlmr` (`q`, `tail.py`).
+
+**S117.** RFP tail of the ring eval against the HCE (2026-12-24): the other tail, from the data of S113 (no new run). The value
+v_d of a root is the best of its quiet and other moves at depth d; a cut is wrong when static - v_d is over the margin (upper
+bound, beta must lie in the gap). Roots within 300, not in check, with a piece; own hanging pieces found in Python (close to
+`ownHanging`, not the same code).
+
+| | d1 | d2 | d3 | d4 |
+|---|---|---|---|---|
+| Nothing hanging (2244 roots): wrong at the current margins (35, 75, 150, 200), HCE | 9.05% | 2.45% | 0.62% | 0.40% |
+| the same, ring | 19.79% | 3.16% | 0.94% | 0.36% |
+| Difference (paired se) | +10.74 (0.80) | +0.71 (0.34) | +0.31 (0.20) | -0.04 (0.08) |
+| Own piece hanging (829 roots, margin + 100): difference | +0.12 (0.27) | +0.12 (0.12) | +0.12 (0.21) | +0.24 (0.17) |
+
+The ring eval needs 50 at d1 for the risk that 35 has with the HCE (9.0%). It is no offset of the static eval (mean difference
+ring - HCE -0.4 +- 0.9 cp for the mover) but the d1 value: the bulk of static - v1 lies higher (quantiles 50 / 75 / 90%: 8 / 28 / 48
+against 4 / 16 / 32), in all phases. d3 a little the same way, d2 and d4 hardly: an odd depth effect, so perhaps the moving bonus
+(`epMovingMid`, `epMovingEnd`, tuned for the HCE) is too large for the ring eval; not tested.
+Nodes on 250 real roots, depth 9, 10 groups (95% bootstrap): `epRFut1` 50 +3.7% [+1.0, +6.6]; futility 16, 32 -3.2% [-5.9, -0.6]
+(on tests.fen +3.4%, -7.0%: 50 positions are too few).
+Reading: the first margin with a measured reason to change under the ring eval; the risk did not predict matches before (S79 ..
+S81, S85), so games decide (register "Search margins for the ring eval").
+Scripts in `C:\Learn\Data\measurements\search\futlmr` (`rfptail.py`, `rfpshift.py`), nodes in `...\search\ringmarg`.
