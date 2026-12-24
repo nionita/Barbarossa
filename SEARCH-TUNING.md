@@ -522,3 +522,17 @@ Reading: the bonus moves the d1 and d3 values against the static eval, d2 hardly
 the HCE. The means of d1 and d2 meet at about 110, the smallest odd / even swing. That says how consistent the eval is
 between depths, not strength; games decide (register "Search margins for the ring eval").
 Data and script in `C:\Learn\Data\measurements\search\ringmarg` (`tq`, `tn`, `tempo.py`).
+
+**S120.** The moving bonus under the ring eval at 10k nodes (2026-12-24; after S119). SelfPlay `ringb2` 33fd9a1 (normal build), each
+against `tempo-off.cfg` (156, the compiled value), MEMO slots 1 and 2, 4 shards x 1600 pairs, openings 0-6399.
+
+| Form | `epMovingMid`, `epMovingEnd` | Nodes | Prediction | Result |
+|---|---|---|---|---|
+| T78 | 78 (9.8 cp) | -3.4% | +3 +- 5 | **+7.5 +- 5.0**, W/D/L 4532 / 4011 / 4257 |
+| T234 | 234 (29.2 cp) | +7.5% | -6 +- 5 | **-23.7 +- 5.1**, 4058 / 3813 / 4929 |
+
+Parabola through the three points: top at 81 (95% 19 .. 108), +7.5 there; 104 +6.8, 52 +6.4 (interpolated, not played).
+Reading: T78 within its prediction, T234 far below. The bonus of the HCE is too large for the ring eval; 78 is at the top of the
+curve, and the values around it are too close to separate. The loss of T234 is much larger than its nodes say. Above +5: SPRT at
+10+0.1 by the rule; a 10k gain under about +10 does not predict a timed one (S98, S100).
+Results in `C:\Learn\Data\results\memo\tempo-T78-10k`, `tempo-T234-10k`.
