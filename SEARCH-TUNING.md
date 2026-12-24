@@ -403,8 +403,8 @@ threat moves as often as the others, a rescued move fails high in 0.17%, +18% no
 pruning closed with D2 (covered by `epRFutT`, king pressure S86, S88). Branch `thrmv` stays local.
 Results in `C:\Learn\Data\results\memo\thrmv-d31-10k`, `thrmv-d32-10k`.
 
-**S102 .. S111, S114, S115.** Ring eval matches (2026-12-20 .. 23; eval, register block "Ring eval" with the full predictions and
-readings; TUNING-HISTORY 86). All on MEMO at 10+0.1, hash 16, fast builds; pentanomials in the register.
+**S102 .. S111, S114 .. S116.** Ring eval matches (2026-12-20 .. 24; eval, register block "Ring eval" with the full predictions and
+readings; TUNING-HISTORY 86). All on MEMO, fast builds, at 10+0.1, hash 16 (S116: 60+1, hash 64); pentanomials in the register.
 
 | No. | Match | Test, openings | Prediction | Result |
 |---|---|---|---|---|
@@ -420,6 +420,7 @@ readings; TUNING-HISTORY 86). All on MEMO at 10+0.1, hash 16, fast builds; penta
 | S111 | `ringmc3s47` 875617d against `ringmc3` (ring scale 47 against 55) | SPRT [0, 5], random order | -6 +- 10 | H0, 3072 games, LLR -2.95, **-10.0 +- 9.0**, right |
 | S114 | `ringb2` 33fd9a1 against `r100f` 70d731e | 2000 games, random order | +29 +- 18 | **+46.0 +- 12.3**, at the upper edge |
 | S115 | `ringb2s74` 268189e against `ringb2` 33fd9a1 (ring scale 74 against 64) | SPRT [0, 5], random order | +1 +- 8 | H0, 2294 games, LLR -2.98, **-12.0 +- 9.7**, below the range |
+| S116 | `ringb2` 33fd9a1 against `r100f` 70d731e, **60+1** | 1000 games, random order | +32 +- 18 | **+35.9 +- 16.2**, right |
 
 Reading: the pure ring eval with Texel weights is behind the HCE; fitting all its weights to Stockfish's move choice pays
 in play, more weight on it pays more (early H1 stops overstate both), from lam 1 to 3 only a little; a ridge against extreme
@@ -430,7 +431,8 @@ The ring scale 55 was too small: 64 is the new value (S110, S111); 74 loses
 to it (S115), the scale is closed.
 All steps together put the ring eval clearly ahead of the HCE (S114, a fixed match, so no early stop bias): the gains of ring
 against ring carry over. Part of it should be speed (eval cache and tables; `j5spd2`, +3.4%, is in `ringb2` and not in `r100f`), so it
-is hardly all eval quality. Only at 10+0.1, in self-play. Merged into `rel100` 2026-12-23.
+is hardly all eval quality. Merged into `rel100` 2026-12-23. The gain holds at 60+1 (S116); the difference to 10+0.1,
+-10 +- 20, is within the errors, so a shrinking with time is not shown. All in self-play, not yet against other engines.
 Results in `C:\Learn\Data\results\memo\<run>`.
 
 **S112.** How much of a futility change the adaptive LMR takes back (2026-12-23; user's question, after reading Chilo's futility

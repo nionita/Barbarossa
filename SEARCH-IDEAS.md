@@ -73,17 +73,21 @@ experience: negative history and squared bonuses lost Elo each time.
     (S106): `ringmc3`, level with the HCE, **+1.2 +- 12.5** against `r100f` (S107). A ridge is neutral (S105), keep it in later
     fits. Then against the version before: PST refitted in the same fit **+9.7 +- 6.8** (S108, the PST stays free in later
     fits), the 7 terms **+14.4 +- 8.7** (S109), scale 64 against 55 **+5.9 +- 4.7** (S110), 47 against 55 -10.0 +- 9.0 (S111),
-    74 against 64 -12.0 +- 9.7 (S115). Together: `ringb2` against `r100f` **+46.0 +- 12.3** (S114, 2000 games fixed).
+    74 against 64 -12.0 +- 9.7 (S115). Together: `ringb2` against `r100f` **+46.0 +- 12.3** (S114, 2000 games fixed),
+    at 60+1 **+35.9 +- 16.2** (S116, 1000 games fixed).
   - Lesson of S108, S109: the held-out move choice ranked both right but promised less than they gave; a new ring term with
     a held-out gain under 1% is worth a match when it costs only a few % nodes/s.
-  - The scale is closed: 64 stays (S115). Next: the match at 60+1 (below), a gauntlet of `ringb2` and `r100f` at 60+1
-    (proposed 2026-12-23), then the search margins, which are tuned for the HCE (futility: the error tail at scale 64 is that of the HCE, no rescaling, S113; repeat it if the scale changes).
+  - The scale is closed: 64 stays (S115). The gain is confirmed at 60+1 (S116). Next, proposed, not decided by the user: a
+    gauntlet of `ringb2` and `r100f` at 60+1 (how much of the gain remains against other engines), and the search margins,
+    which are tuned for the HCE (futility: the error tail at scale 64 is that of the HCE, no rescaling, S113; repeat it if
+    the scale changes).
   - Open, not decided by the user: lam above 3 (less promising after S106); `ringXs` were fitted on `ringmc3`,
     not refitted on `ringmp3`; x-ray squares, knight forks and pins to the queen were left out for their speed (87); the
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
     (2026-12-19): the fits that add HCE term groups back.
-- Running (2026-12-23): on MEMO `ringb2-r100f-tc60` (60+1, 1000 games, concurrency 8, prediction +32 +- 18). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`, `RUNS.md`).
+- Running (2026-12-24): nothing, both MEMO slots free. Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
+  `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
   release); the strength measurement against 0.9.0 before the release.
@@ -806,7 +810,7 @@ Result (2026-12-10, MEMO slot 1): **-6.0 +- 5.0** (12800 games, 49.1%, all 4 sha
 wrong (below its interval). Closed by the rule, no on-policy round; `evcomb` stays local. The -0.30% of the loss
 bought nothing: the third such case after `sctab` (56) and `bsw` (67).
 
-### Ring eval (status: adopted, `ringb2` merged 2026-12-23; main line, running, S102 .. S111, S114, S115; TUNING-HISTORY 86, 87, `Eval/RING-EVAL-DESIGN.md`)
+### Ring eval (status: adopted, `ringb2` merged 2026-12-23; main line, S102 .. S111, S114 .. S116; TUNING-HISTORY 86, 87, `Eval/RING-EVAL-DESIGN.md`)
 The user's idea (2026-12-19): the HCE terms replaced by pieces and attacks on distance rings around the kings, the
 centre and by rank, plus passers, pawn cells, king products, bishop pair, threats and safe mobility (PST, specials and
 scales kept). Texel test loss of the pure ring eval against the compiled eval +1.26% (92% of the HCE's part). Branch
@@ -1020,6 +1024,9 @@ positions, perf nodes 8247663.
   part should weigh less with longer time and more draws compress the scale; the eval part should hold. Error of the match
   about +-14. Reading: lower bound above 0 = the ring eval is confirmed at 60+1; not clear of 0 = the gain shrinks a lot
   with time, the gauntlet decides; below 0 = look for what goes wrong at depth before more ring work.
+  **Result** (2026-12-24, S116, MEMO): **+35.9 +- 16.2** (nElo +48.3 +- 21.5), LOS 100%, 55.15%, W/D/L 331 / 441 / 228,
+  pentanomial [27, 100, 169, 151, 53], 8.5 h; no time losses named. Prediction right. Reading by the rule: the ring eval
+  is confirmed at 60+1. Against S114 (+46.0 +- 12.3) the difference is -10 +- 20: no shrinking shown, none excluded.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
