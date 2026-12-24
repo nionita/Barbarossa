@@ -492,3 +492,17 @@ Nodes on 250 real roots, depth 9, 10 groups (95% bootstrap): `epRFut1` 50 +3.7% 
 Reading: the first margin with a measured reason to change under the ring eval; the risk did not predict matches before (S79 ..
 S81, S85), so games decide (register "Search margins for the ring eval").
 Scripts in `C:\Learn\Data\measurements\search\futlmr` (`rfptail.py`, `rfpshift.py`), nodes in `...\search\ringmarg`.
+
+**S118.** RFP and futility at d1, d2 under the ring eval, at 10k nodes (2026-12-24; after S117). SelfPlay `ringb2` 33fd9a1 (normal
+build), each against `rmarg-off.cfg` (compiled values), MEMO slots 1 and 2, 4 shards x 1600 pairs, openings 0-6399.
+
+| Form | Change | Nodes | Prediction | Result |
+|---|---|---|---|---|
+| R50 | `epRFut1` 50 (35) | +3.7% | -1 +- 5 | **-0.3 +- 5.0**, W/D/L 4431 / 3926 / 4443 |
+| F16 | `epFutil1`, `epFutil2` 16, 32 (24, 48) | -3.2% | +2 +- 5 | **-2.3 +- 5.0**, 4404 / 3906 / 4488 (12798 games, one pair short in shard 2) |
+
+Reading: no gain from either, both predictions right (within). Neither follows its nodes (about -4 and +3 by the rule of S79 ..
+S82), in the direction the risk says, but the errors do not exclude the node rule. The margins at d1, d2 are on a flat top for the
+ring eval too: the doubled d1 risk of S117 costs nothing visible. Closed by the rule (below +2); `epRFut1` 25 not played (its
+condition was R50 below -5).
+Results in `C:\Learn\Data\results\memo\rmarg-R50-10k`, `rmarg-F16-10k`.

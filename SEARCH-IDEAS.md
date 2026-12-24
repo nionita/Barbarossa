@@ -1027,7 +1027,7 @@ positions, perf nodes 8247663.
   pentanomial [27, 100, 169, 151, 53], 8.5 h; no time losses named. Prediction right. Reading by the rule: the ring eval
   is confirmed at 60+1. Against S114 (+46.0 +- 12.3) the difference is -10 +- 20: no shrinking shown, none excluded.
 
-### Search margins for the ring eval (status: running, S113, S117)
+### Search margins for the ring eval (status: open, RFP and futility at d1, d2 closed, S113, S117, S118)
 Now (2026-12-24, the user's choice as the next work): the margins compared with the static eval were tuned for the HCE. Their
 common level is settled: the ring scale matches (47, 55, 64, 74: S110, S111, S115) rescale the whole eval, which is the same as all
 margins together (except piece values in SEE and QS delta). Open is each margin against the others.
@@ -1043,8 +1043,11 @@ games each at 10k nodes, openings 0-6399 as S82 .. S90.
 F16: its nodes give about +3, S83 says less beside the narrow RFP.
 Rule: above +5 an SPRT [0, 5] at 10+0.1 against `ringb2`; +2 .. +5 the user decides; below +2 closed. If R50 loses clearly (below
 -5), the direction is the other one: `epRFut1` 25 next.
-Later, needs code (constants today): null move trigger (-60 cp), QS delta margin (100 cp), aspiration window (36). By config: the
-moving bonus (`epMovingMid`, `epMovingEnd`, 156), the possible cause of the d1 effect (an eval change: move-choice yardstick or 10k).
+**Result** (2026-12-24, S118): R50 **-0.3 +- 5.0**, F16 **-2.3 +- 5.0**; predictions right. Both closed, the compiled values stay.
+Open, needs code (constants today): null move trigger (-60 cp), QS delta margin (100 cp), aspiration window (36). By config: the
+moving bonus (`epMovingMid`, `epMovingEnd`, 156), the possible cause of the d1 effect
+(an eval change; the move-choice yardstick cannot see it, it is the same for all moves of a position, so no fit of the ring
+weights has touched it: only games or the Texel loss judge it).
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum
