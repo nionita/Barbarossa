@@ -1027,7 +1027,7 @@ positions, perf nodes 8247663.
   pentanomial [27, 100, 169, 151, 53], 8.5 h; no time losses named. Prediction right. Reading by the rule: the ring eval
   is confirmed at 60+1. Against S114 (+46.0 +- 12.3) the difference is -10 +- 20: no shrinking shown, none excluded.
 
-### Search margins for the ring eval (status: open, RFP and futility at d1, d2 closed, S113, S117, S118)
+### Search margins for the ring eval (status: running, RFP and futility at d1, d2 closed, S113, S117 .. S119)
 Now (2026-12-24, the user's choice as the next work): the margins compared with the static eval were tuned for the HCE. Their
 common level is settled: the ring scale matches (47, 55, 64, 74: S110, S111, S115) rescale the whole eval, which is the same as all
 margins together (except piece values in SEE and QS delta). Open is each margin against the others.
@@ -1045,9 +1045,17 @@ Rule: above +5 an SPRT [0, 5] at 10+0.1 against `ringb2`; +2 .. +5 the user deci
 -5), the direction is the other one: `epRFut1` 25 next.
 **Result** (2026-12-24, S118): R50 **-0.3 +- 5.0**, F16 **-2.3 +- 5.0**; predictions right. Both closed, the compiled values stay.
 Open, needs code (constants today): null move trigger (-60 cp), QS delta margin (100 cp), aspiration window (36). By config: the
-moving bonus (`epMovingMid`, `epMovingEnd`, 156), the possible cause of the d1 effect
-(an eval change; the move-choice yardstick cannot see it, it is the same for all moves of a position, so no fit of the ring
+moving bonus (`epMovingMid`, `epMovingEnd`, 156), the cause of the d1 effect (S119;
+an eval change; the move-choice yardstick cannot see it, it is the same for all moves of a position, so no fit of the ring
 weights has touched it: only games or the Texel loss judge it).
+10k screens `tempo-T78-10k`, `tempo-T234-10k` (prepared 2026-12-24, the user's go; MEMO slots 1 and 2): both bonuses at 78 and at
+234 (`tempo-T78.cfg`, `tempo-T234.cfg`) against `tempo-off.cfg` (156, the compiled value), SelfPlay `ringb2` 33fd9a1, 4 shards x
+1600 pairs = 12800 games each at 10k nodes, openings 0-6399.
+**Predictions** (before the start): T78 +3 +- 5, T234 -6 +- 5. Basis: nodes -3.4% and +7.5%, and the odd / even swing smaller and
+larger (S119); against T78: S118 says the d1 risk itself costs little.
+Rule: T78 above +5 an SPRT [0, 5] at 10+0.1 against `ringb2`; +2 .. +5 the user decides (104, with the fewest nodes, is the
+other candidate); below +2 closed, unless T234 is above +5: then the same rule for it. The parabola through the three points
+gives the value to play next.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum

@@ -506,3 +506,19 @@ S82), in the direction the risk says, but the errors do not exclude the node rul
 ring eval too: the doubled d1 risk of S117 costs nothing visible. Closed by the rule (below +2); `epRFut1` 25 not played (its
 condition was R50 below -5).
 Results in `C:\Learn\Data\results\memo\rmarg-R50-10k`, `rmarg-F16-10k`.
+
+**S119.** The moving bonus and the d1 effect of S117 (2026-12-24). `epMovingMid` = `epMovingEnd` = 156 is 19.5 cp for the side to
+move, a value from the HCE. `ringb2` perf build with both at 0, 78, 156, 234 (`-p`), 1568 of the roots of S113 (|static| <= 300 at
+156, not in check, with a piece; hanging pieces not taken out), static - v_d as in S117:
+
+| Bonus | 0 | 78 (9.8 cp) | 156 (19.5 cp) | 234 (29.2 cp) |
+|---|---|---|---|---|
+| Mean of static - v_d (cut at 60 cp), d1 / d2 / d3 | -18.8 / -8.0 / -10.4 | -8.5 / -6.1 / -1.7 | +1.5 / -4.1 / +6.6 | +10.8 / -1.8 / +14.2 |
+| Wrong at the RFP margin of d1 / d2 / d3 (35, 75, 150) | 5.9 / 3.3 / 0.6% | 10.6 / 3.8 / 0.8% | 19.0 / 4.2 / 1.0% | 30.0 / 4.7 / 1.6% |
+| Nodes, 250 real roots, depth 9 (95%) | | -3.4% [-7.0, +0.7] | 0 | +7.5% [+4.2, +10.8] |
+
+104 (13 cp): nodes -4.9% [-7.3, -2.9]; 208: +4.9% [+1.7, +8.3].
+Reading: the bonus moves the d1 and d3 values against the static eval, d2 hardly. Half of it brings the d1 risk to about that of
+the HCE. The means of d1 and d2 meet at about 110, the smallest odd / even swing. That says how consistent the eval is
+between depths, not strength; games decide (register "Search margins for the ring eval").
+Data and script in `C:\Learn\Data\measurements\search\ringmarg` (`tq`, `tn`, `tempo.py`).
