@@ -199,8 +199,9 @@ onlyPawns p = case popCount (pawns p) of
 -- Pieces (and maybe pawns) against the lone king; mywin: yours is the lone king
 againstKing :: Bool -> SpecialEval
 againstKing mywin p
-    | pawns p == 0 = kingAlone mywin p
-    | otherwise    = NotMatched
+    | pawns p == 0                                 = kingAlone mywin p
+    | kings p .|. pawns p .|. bishops p == occup p = wrongBishop mywin p
+    | otherwise                                    = NotMatched
 
 -- The score of a special eval, when one applies (then posEval returns it instead of the normal eval)
 evalSpecialScore :: MyPos -> Maybe Int
@@ -1739,6 +1740,39 @@ kpkEval p
 
 kpkWinScore :: Int
 kpkWinScore = 1000
+
+-- Bishops and rook pawns against the lone king, when no bishop controls the promotion corner: a draw if the
+-- king gets to the corner. mywin: yours is the lone king (and the side with the pawns moves)
+-- In the corner or next to it the king can never be driven out, whatever the number of pawns and bishops.
+-- From farther away (one bishop) it is a race: against the strong king to the square diagonal to the corner
+-- (b7 for a8), and the front pawn must not be too advanced (a pawn on the 2nd rank counts as on the 3rd).
+-- Compared with the exact solution for all sets of pawns on the file: no won position is called a draw; found
+-- are 52% of the draws with one pawn, 54% to 84% with more (the rest depends on the bishop's square or is a longer
+-- way of the king: left to the search)
+wrongBishop :: Bool -> SpecialEval
+wrongBishop mywin p
+    | pawns p .&. complement fileA == 0 = go 0
+    | pawns p .&. complement fileH == 0 = go 7
+    | otherwise                         = NotMatched
+    where go !file
+              | bishops p .&. cornerColor /= 0     = NotMatched
+              | dking <= 1                         = Score 0
+              | popCount (bishops p) == 1
+                && dking + 1 - tempo <= dstrong
+                && dking + max 3 rank <= 6 + tempo = Score 0
+              | otherwise                          = NotMatched
+              where !corner  = if white then 56 + file else file
+                    cornerColor | testBit lightSquares corner = lightSquares
+                                | otherwise                   = darkSquares
+                    !dking   = squareDistance weak corner
+                    !dstrong = squareDistance strong (corner `xor` 9)
+          white  = mywin == (moving p == White)         -- the color of the side with the pawns
+          tempo  = if mywin then 0 else 1 :: Int        -- the lone king moves
+          weak   = kingSquare (kings p) (if mywin then yo p else me p)
+          strong = kingSquare (kings p) (if mywin then me p else yo p)
+          -- Relative rank of the front pawn, 2 to 7
+          rank | white     = 8 - countLeadingZeros  (pawns p) `unsafeShiftR` 3
+               | otherwise = 8 - countTrailingZeros (pawns p) `unsafeShiftR` 3
 
 -- Pawn end games are treated specially
 -- We consider escaped passed pawns in 2 situations:
