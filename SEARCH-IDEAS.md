@@ -85,7 +85,7 @@ experience: negative history and squared bonuses lost Elo each time.
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
     (2026-12-19): the fits that add HCE term groups back.
-- Running or prepared: lab `RUNS.md`; next on MEMO `ringb2-t78-ringb2-tc10` (moving bonus 78, 2026-12-24). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
+- Running or prepared: lab `RUNS.md`; nothing planned on MEMO (2026-12-25). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
   `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
@@ -1027,7 +1027,7 @@ positions, perf nodes 8247663.
   pentanomial [27, 100, 169, 151, 53], 8.5 h; no time losses named. Prediction right. Reading by the rule: the ring eval
   is confirmed at 60+1. Against S114 (+46.0 +- 12.3) the difference is -10 +- 20: no shrinking shown, none excluded.
 
-### Search margins for the ring eval (status: running, RFP and futility at d1, d2 closed, moving bonus 78 in an SPRT, S113, S117 .. S120)
+### Search margins for the ring eval (status: running, RFP and futility at d1, d2 closed, moving bonus 78 adopted, S113, S117 .. S121)
 Now (2026-12-24, the user's choice as the next work): the margins compared with the static eval were tuned for the HCE. Their
 common level is settled: the ring scale matches (47, 55, 64, 74: S110, S111, S115) rescale the whole eval, which is the same as all
 margins together (except piece values in SEE and QS delta). Open is each margin against the others.
@@ -1064,6 +1064,9 @@ SPRT `ringb2-t78-ringb2-tc10` (prepared 2026-12-24, MEMO): `ringb2` fast 33fd9a1
 10+0.1); for it, no speed price and fewer nodes; the odd / even swing it damps matters less at depth 10 than at 6.6.
 Rule: H1 = adopted (an eval change, 10+0.1 decides): compiled in on a branch with its own identity, then merged on the user's
 request. H0 = the bonus stays 156, closed.
+**Result** (2026-12-25, S121): given up at 13800 games without a decision, **+2.2 +- 4.2** (LOS 85%); prediction right. Adopted by
+the user as an exception to the rule: probably about +2, not proven, no price in speed or code. Branch `ringb3` 7b54f15 (78
+compiled in, perf nodes 8385174), waits for the merge into `rel100`; then it is the base of the next margin screens.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum

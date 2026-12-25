@@ -536,3 +536,16 @@ Reading: T78 within its prediction, T234 far below. The bonus of the HCE is too 
 curve, and the values around it are too close to separate. The loss of T234 is much larger than its nodes say. Above +5: SPRT at
 10+0.1 by the rule; a 10k gain under about +10 does not predict a timed one (S98, S100).
 Results in `C:\Learn\Data\results\memo\tempo-T78-10k`, `tempo-T234-10k`.
+
+**S121.** The moving bonus 78 in timed games (2026-12-25; after S120). `ringb2-t78` (`ringb2` fast 33fd9a1 with
+`epMovingMid`, `epMovingEnd` 78) against `ringb2` (156), same binary, MEMO, 10+0.1, hash 16, SPRT [0, 5], openings random order.
+Given up at the interim of 13800 games, no decision: **+2.2 +- 4.2** (LOS 85%, LLR -0.34, W/D/L 3894 / 6099 / 3807).
+Prediction +3 +- 8 right.
+Reading: probably slightly better, not proven. About 75-80% of the continuations to the cap of 20000 games would have ended without
+a decision either.
+**Adopted by the user as an exception to the rule** (which knew only H1 and H0): no code, no speed price, a loss of more than 2 Elo
+unlikely (about 2%). No passed SPRT: do not count it as a proven gain. (The same games give an LLR of about +5.2 for [-5, 0], but
+that test was not set before the start.)
+Compiled in on branch `ringb3` (7b54f15, from `rel100` 2f8fc01, local): perf nodes 8385174 = `ringb2` with the two parameters.
+The HCE code shares the constants, so its eval changes too (not in use).
+Result in `C:\Learn\Data\results\memo\ringb2-t78-ringb2-tc10`.
