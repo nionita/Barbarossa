@@ -108,14 +108,14 @@ futMarginsOf ep = listArray (0, maxFutilDepth - 1)
 futMinVal :: Int
 futMinVal = 24
 
--- Search switches for the cuts which compare the static score against margins: futility pruning,
--- null move, QS delta cut. They were off for the eval tuning (branch nopr), so that the search does
--- not depend on the scale of the evaluation; for play they are on. LMR does not look at the evaluation.
 -- Mate distance pruning: no search where even the fastest mate possible from here cannot change the result
 -- (off: the plain distances; on: 80% fewer nodes in won positions at depth 10, the same mates)
 useMateDist :: Bool
 useMateDist = False
 
+-- Search switches for the cuts which compare the static score against margins: futility pruning,
+-- null move, QS delta cut. They were off for the eval tuning (branch nopr), so that the search does
+-- not depend on the scale of the evaluation; for play they are on. LMR does not look at the evaluation.
 useFutility, useNullMove, useQsDelta :: Bool
 useFutility = True
 useNullMove = True
