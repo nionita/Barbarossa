@@ -88,7 +88,7 @@ experience: negative history and squared bonuses lost Elo each time.
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
     (2026-12-19): the fits that add HCE term groups back.
-- Running or prepared: lab `RUNS.md`; on MEMO `ringb4-ringb3-tc10` (started 2026-12-25), next `ringb5-ringb4-tc10`. Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
+- Running or prepared: lab `RUNS.md`; on MEMO `ringb4-ringb3-tc10` and `ringb5-ringb4-tc10` (both started 2026-12-25). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
   `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
@@ -1039,7 +1039,7 @@ positions, perf nodes 8247663.
   pentanomial [27, 100, 169, 151, 53], 8.5 h; no time losses named. Prediction right. Reading by the rule: the ring eval
   is confirmed at 60+1. Against S114 (+46.0 +- 12.3) the difference is -10 +- 20: no shrinking shown, none excluded.
 
-### Next ring fit: data, limits, checks (status: 1, 2 and 4 done, candidate `ringb5` built, match prepared, S130 .. S132; the three checks done, S125)
+### Next ring fit: data, limits, checks (status: 1, 2 and 4 done, candidate `ringb5` built, match running, S130 .. S132; the three checks done, S125)
 Why: the fit left weights that were plainly wrong (passers against pawns only, two pawn cells), found by chance. Two different causes:
 - Too few rows: `r3OFw2_3` 21 rows, `r3OPh2_3` 35. More data helps.
 - The form: `r3Pm3_0` had 9299 rows and 14292 leaves. One mid weight, linear in the phase, had to fit one minor piece (owner scores 0.83) and
@@ -1088,7 +1088,7 @@ Done 2026-12-25 (S130): 1 (60k ending roots, all moves scored by Stockfish) and 
 rare attack weights are right as they are (shrunk, the choice among quiet moves gets 3% worse).
 4 done (S131): all 1.90M rows; with the move choice at weight 2.2 instead of 3 every held-out measure gains: results -0.66%, move choice -0.09 .. -0.29%,
 endings -0.72% against `ringb4`; a rough guess +3 .. +10 Elo. Between 1.5 and 3 the choice is about flat by the old matches.
-Built on the user's go: `ringb5` f957148 (from `ringb4`, local, S132). Match `ringb5-ringb4-tc10` (prepared 2026-12-25, MEMO, when a slot is free):
+Built on the user's go: `ringb5` f957148 (from `ringb4`, local, S132). Match `ringb5-ringb4-tc10` (started 2026-12-25, MEMO):
 `ringb5` fast f957148 against `ringb4` fast 498027b, 10+0.1, hash 16, SPRT [0, 5], openings random order.
 **Prediction** (before the start): +6 +- 8, H1 more likely than not. Basis: results -0.66%, move choice -0.2% (mean) held out, by the rates of
 S131 about +10, less for the several settings compared on the same data.
