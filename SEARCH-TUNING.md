@@ -549,3 +549,45 @@ that test was not set before the start.)
 Compiled in on branch `ringb3` (7b54f15, from `rel100` 2f8fc01, local): perf nodes 8385174 = `ringb2` with the two parameters.
 The HCE code shares the constants, so its eval changes too (not in use).
 Result in `C:\Learn\Data\results\memo\ringb2-t78-ringb2-tc10`.
+
+**S122.** Null move trigger and QS delta margin under the ring eval, risk and nodes, no games (2026-12-25). Branch `nqpar` c39e2d7
+(from `rel100` ec11c2b, local): the constants as parameters `epNulTrig` (-60: null move only with static >= beta - 60 cp) and
+`epQsDelta` (100); defaults identical, 8385174 nodes. HCE side: `r100f` with the same patch (8978611 nodes, as before).
+Null move: 3063 roots of S113 (|static| <= 300, not in check, with a piece); beta = static - x, the null move searched as the engine
+does (QS at d2 .. d4, 1 ply at d5, 2 at d6), "wrong" = it fails high but the full search of depth d stays below beta. Ring eval:
+
+| x = static - beta | -60 | -30 | -15 | 0 | 30 | 60 |
+|---|---|---|---|---|---|---|
+| Fails high, d2 .. d4 | 0.0% | 0.0% | 0.0% | 4.1% | 26.0% | 59.3% |
+| Fails high, d5 | 0.2% | 0.8% | 1.5% | 8.3% | 28.3% | 51.1% |
+| Fails high, d6 | 0.6% | 1.5% | 3.4% | 10.4% | 29.3% | 48.8% |
+| Wrong of these, d2 / d3 / d4 / d5 / d6 | - | - | - | 33 / 49 / 47 / 31 / 16% | 6 / 9 / 11 / 10 / 4% | 2 / 4 / 6 / 5 / 2% |
+
+The HCE is about the same. Below beta the null move at d2 .. d4 cannot work: the opponent stands pat in the QS, so its value is at
+most the static score (less the moving bonus on both sides). The trigger -60 buys there only a wasted search (and the threat
+killer), at d5, d6 a cut in 1 .. 3%.
+QS delta: 3643 positions behind a random legal reply (not in check, |static| <= 600): how often the QS value without the cut is over
+static + best capturable piece (as `qsDelta` counts it) + margin. Random replies are often blunders, so the levels are too high;
+the comparison counts:
+
+| Margin | 0 | 50 | 75 | 100 | 150 | 200 |
+|---|---|---|---|---|---|---|
+| HCE | 11.5% | 8.0% | 6.5% | 5.6% | 3.7% | 2.9% |
+| Ring | 10.3% | 7.1% | 5.9% | 4.7% | 3.4% | 2.5% |
+
+Nodes, 500 real roots, depth 9, 20 groups (95% bootstrap; compiled values = 0):
+
+| `epNulTrig` | -90 | -30 | 0 | +16 |
+|---|---|---|---|---|
+| Nodes | +1.0% [-0.2, +2.5] | -0.9% [-2.6, +0.5] | **-2.2% [-3.9, -0.7]** | +6.9% [+3.5, +10.7] |
+
+| `epQsDelta` | 50 | 75 | 150 | 200 |
+|---|---|---|---|---|
+| Nodes | -1.9% [-4.2, +0.2] | -0.9% [-2.1, +0.5] | +0.6% [-1.2, +2.3] | +1.6% [-0.6, +3.8] |
+
+Reading: neither margin is off because of the ring eval. The trigger is too low for either eval: 0 saves nodes and gives up almost
+no cuts; over 0 real cuts are lost. The delta margin is flat; about 80 would have the HCE's risk. Strength not measured.
+Aspiration window: the third margin named before does not exist in play, `useAspirWin` is False since 2013 (`Search/Core.hs`; S60,
+parked).
+Data and scripts in `C:\Learn\Data\measurements\search\ringmarg` (`nqin.py`, `nqrun.sh`, `nqrisk.py`, `nqnodes.sh`, `nqnodes.py`,
+`nq`, `nqn`, `nqexe`; the patch `nqpatch.py`).
