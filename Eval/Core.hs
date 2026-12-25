@@ -6,6 +6,7 @@
 {-# LANGUAGE TypeFamilies #-}
 
 module Eval.Core (
+    lkBase,
     initEvalState, addPawnTab,
     posEval, evalMax,
     posExactEval,
