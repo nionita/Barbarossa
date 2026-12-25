@@ -671,3 +671,30 @@ the whole ring sum. A ring build now writes two columns, `ewRingMid` (weights 1,
 Checks on 25003 positions after moves: ring sum = Python features x compiled weights (815 + 7) exactly in all; eval against the linear
 sum at most 1.02 cp; `ringmcy.py feat` runs unchanged (3000 rows, base = `const` within 1 cp, features equal); an HCE build of the same source
 gives the older HCE export's values in the 40 common columns, 0 differences. No engine code changed (`Eval.Core` exports two more names).
+
+**S126.** Which correction terms on top of the linear ring eval? (2026-12-25; the user's idea: terms which act only where the linear form
+is most distorted; no games, no engine change.) Base: `ringb4` with all terms, weights fixed. Data of the ring fits: 956502 Texel rows and 76269
+move-choice roots for the coefficients (results + 3 x move choice, as the fits), 634055 rows and 95674 roots of the validation part for the
+numbers below (loss change, negative = better; several forms looked at on it, so slightly favourable). 11 groups of terms (passers, own king, king attack, king
+products, mobility, pawn cells, threats, reach, safe checks and pins, bishop pair, material + PST), each times one of 18 regions (phase shapes,
+queens off, few pieces, rook / minor endings, one minor against pawns, pawn count, material lead) or cut off above 50 / 100 cp.
+
+| Correction | Results | Move choice SF / T1 / T3 |
+|---|---|---|
+| material + PST x 1.05 without queens (1 value) | -0.11% | -0.06 / -0.07 / -0.07% |
+| true exchanges, one value each (6 values) | -0.38% | -0.02 / -0.03 / -0.03% |
+| all imbalances (13 values) + queens off | -0.30% | -0.11 / -0.12 / -0.14% |
+| seven small ones together (rook endings: passers +10%, pawn cells +17%; safe checks and pins above 50 cp x 0.2; pawn cells above 50 cp x 0.8; one minor v pawns: passers +15%; ..) | -0.13% | -0.04 / -0.05 / -0.06% |
+| all of it (21 values) | -0.42% | -0.14 / -0.16 / -0.18% |
+| for comparison: factor on the whole score per material class (104 .. 1404 values) | -0.57 .. -1.07% | **+1.5 .. +2.6%** |
+
+Exchange values found: queen against one minor piece -103 cp, queen against rook -42 cp for the queen's side, queen against rook and minor +12 cp, against two
+rooks +22 cp, rook against one minor +11 cp, rook against two minors -15 cp. Queen against rook overrated: the same as finding 42 / 43 under
+the HCE (-77 cp, -0.23%).
+Ceiling: boosted trees on the results alone, from the score -0.36%, + phase and piece counts -1.60%, + all group sums -2.28%. So most of what
+a non-linear form can gain at this level depends on the material, little on the single groups; and most of the material part is a scale (how much a lead is worth),
+which spoils the move choice as the score jumps at every trade. (The scale of 1.0.0, finding 37, also looked bad in move choice and
+gave about +4 Elo: move choice is not a safe judge of scales.)
+Not useful alone, against the tendencies of S125: king attack, mobility and pawn cells with few pieces (0.00 .. 0.02%).
+Not covered: distortions inside a group (single weights, one side's king attack with or without its queen).
+Scripts: `C:\Learn\Tune\ringdata\corr` (`red.py`, `scr.py`, `joint2.py`, `ceil.py`, `mat.py`).

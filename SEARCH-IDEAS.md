@@ -1081,6 +1081,18 @@ least determined part after a move: supports idea 3 (positions from real search 
 Next: `TuneSGD -X` for ring builds is repaired and merged (0c29602, S125); 2 and 1 in the next fit, the checks again after it.
 Scripts so far: `C:\Learn\Tune\ringdata\tame` (`rare.py`, `push.py`, `cmp.py`), `C:\Learn\Data\measurements\search\ringmax` (`real.py`).
 
+### Correction terms for the linear ring eval (status: open, screened on the data 2026-12-25, S126)
+The user's idea: a linear form is too simple for most terms; correct it with terms which act only in the most distorted regions.
+Reading: at the level of the groups the distortion is mostly in the material, not in the single terms. Ranking:
+1. Exchange values: one value (mid = end) for each true exchange (queen v rook, queen v minor, queen v two rooks, queen v rook + minor, rook v
+   minor, rook v two minors), a table lookup by the piece differences. Results -0.38%, move choice level.
+2. Queens off: material and PST x 1.05 without queens. Results -0.11%, move choice -0.06%. Together with 1: -0.30% / -0.11 .. -0.14%.
+3. Rook endings: passers and pawn cells a little more; a cap on safe checks and pins. Small, only as riders.
+Not: a scale per material class (move choice +1.5% and more).
+Expected for 1 + 2: +1 .. +4 Elo (about 10 Elo per 1% move choice, 8 .. 15 per 1% results, both rough), nearly no time.
+Next, if wanted: branch with 1 + 2, values refitted together with the 2 x 5 material weights; symmetry and perf checks, 10k screen, then SPRT.
+Open: the same screen inside the groups (single weights; king attack by the attacker's queen).
+
 ### Search margins for the ring eval (status: running, RFP and futility at d1, d2 closed, moving bonus 78 adopted, null move trigger and QS delta measured, S113, S117 .. S122)
 Now (2026-12-24, the user's choice as the next work): the margins compared with the static eval were tuned for the HCE. Their
 common level is settled: the ring scale matches (47, 55, 64, 74: S110, S111, S115) rescale the whole eval, which is the same as all
