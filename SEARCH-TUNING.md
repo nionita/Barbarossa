@@ -797,3 +797,10 @@ tau 1, endings x 1. Held-out change against `ringb4`:
   unknowns: about 20 Elo per 1% move choice, 9 per 1% results, very rough. With it: weight 3 about +9, 2.2 +10, 1.5 +11, 6 +2: flat between
   1.5 and 3. 2.2 is the choice as every held-out measure gains. Several settings were compared on the same held-out data, so a little favourable.
 Weights: `w-s5.npz` (`lam2.2-t1-k1`), scripts `conv.py`, `s3.py` .. `s6.py` in `C:\Learn\Tune\ringdata\nfit`.
+
+**S132.** Branch `ringb5` f957148 (2026-12-25, from `ringb4` 498027b, local): the fit `lam2.2-t1-k1` of S131 compiled in, 1511 of 1644 ring weights and 721 of
+768 PST entries changed (mostly by little). Checks: the generator reproduces `ringb4`'s tables from the fit's start values; change of the static
+score as in the fit (40000 positions, 99.95% within 5 cp, max 17; the change itself 12.4 cp rms, max 104), colour flip 0 differences in
+20000, five perft counts right, perf nodes 8330337, nodes/s +0.7% +- 0.4 against `ringb4` (20 alternating pairs), safe passer pushes with a
+won piece as in `ringb4`, no warnings, 16 smoke games clean.
+Ring weights are compiled in, so there is no 10k screen from one binary; a timed SPRT with two builds, as for the candidates before.
