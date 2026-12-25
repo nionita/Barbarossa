@@ -661,6 +661,7 @@ both against it: `r3Pm3_1` (passer on the 6th / 7th, opponent with one kind of p
 share where it is over 40 cp (458 positions).
 Reading: small, spread over groups and mostly by number of pieces, which one mid / end pair per weight can hardly follow; nothing to
 repair by hand, input for the next fit.
-Tool defect found: `TuneSGD -X` of a ring build writes wrong `ew*` columns and "Term sum not linear in the weights" (eval, `dmid`, `dend` are
-right). The eval check of AGENTS.md (`eval` column) still works; feature exports for a fit need an HCE build (as the fit used) or a repair.
+Tool defect found: `TuneSGD -X` of a ring build writes wrong `ew*` columns and "Term sum not linear in the weights" (`dmid`, `dend` are
+right; `eval` is the ring eval of that build: against `ringb4`, with the old bonus and passer weights allowed for, median 2 cp, 99% 10 cp, max 19
+in 10000 positions; the rest not explained). The eval check of AGENTS.md (`eval` column) still works; feature exports for a fit need an HCE build (as the fit used) or a repair.
 Data and scripts in `C:\Learn\Tune\ringdata\checks` (`c1` .. `c6`, `common.py`).
