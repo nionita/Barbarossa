@@ -16,6 +16,7 @@ module Eval.Core (
     evalPstSum,
     evalSpecialScore,
     scaleKnowledge,
+    useRing, ringScale
 ) where
 
 import Data.Array.Base (unsafeAt)

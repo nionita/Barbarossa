@@ -366,6 +366,10 @@ relabelLine es scale hi ho _ (g, n) = do
 -- So: eval ~ sum_i f_i * (wmid_i * dmid + wend_i * dend) + const
 -- A new term with feature z and weights zmid, zend adds z * (zmid * dmid + zend * dend), in the same way
 -- as it would do in the term sum of the engine. The start weights are written to weights.csv
+-- Ring eval (Eval.Core.useRing): it does not use the weights of the config, so there are no columns for the HCE terms, but
+-- two for the whole ring sum: ewRingMid = its mid part with the weights (1, 0), ewRingEnd = its end part with (0, 1).
+-- The fits subtract and drop all ew* columns: what remains is const (moving bonus and PST). The single features of
+-- the ring eval come from hv_feat.py and ringx.py (BarbarossaTuning and the ring fits)
 exportFiles :: Options -> IO ()
 exportFiles opts = do
     when (null (optOutPath opts)) $ ioError $ userError "Export needs the output directory (-o)"
@@ -374,10 +378,13 @@ exportFiles opts = do
     files <- getFileList (optCsvPath opts) False (Just filteredCsv)
     createDirectoryIfMissing True (optOutPath opts)
     when (not $ null pst) $ putStrLn $ "Eval with the PST and eval parameters of the config (" ++ show (length pst) ++ " values)"
-    let nw     = optDims `div` 2
-        names  = map (drop 4) (take nw optSpaceNames)
-        wmid   = map round $ take nw (U.toList x0) :: [Int]
-        wend   = map round $ drop nw (U.toList x0) :: [Int]
+    let nh     = optDims `div` 2
+        (names, wmid, wend)
+            | useRing   = (["ewRingMid", "ewRingEnd"], [1, 0], [0, 1])
+            | otherwise = (map (drop 4) (take nh optSpaceNames),
+                           map round $ take nh (U.toList x0) :: [Int],
+                           map round $ drop nh (U.toList x0) :: [Int])
+        nw     = length names
         header = intercalate "," $ ["fen", "score", "result", "eval", "phase", "scale", "m50",
                                     "dmid", "dend", "const", "eflat", "eend", "special", "spscore",
                                     "sknow"] ++ names
@@ -431,7 +438,9 @@ featureProbes nw = [ (i, mj i, vecToEvalState (unitVec i (mj i))) | i <- [0 .. h
           unitVec i mj' = U.replicate (2 * nw) 0 U.// ((i, 1) : maybe [] (\j -> [(nw + j, 1)]) mj')
 
 positionFeatures :: Export -> MyPos -> U.Vector Int
-positionFeatures ex p = U.replicate (exNumW ex) 0 U.// concatMap one (exProbes ex)
+positionFeatures ex p
+    | useRing   = let MidEnd sm se = evalTermSum p (exHce ex) in U.fromList [sm, se]
+    | otherwise = U.replicate (exNumW ex) 0 U.// concatMap one (exProbes ex)
     where one (i, mj, es) = let MidEnd fi fj = evalTermSum p es
                             in (i, fi) : maybe [] (\j -> [(j, fj)]) mj
 
@@ -459,8 +468,10 @@ exportLine ex hi ho _ st@(ExportStats n bad nonlin maxd sumd) = do
                        lm    = sum (zipWith (*) (exWMid ex) fl)
                        le    = sum (zipWith (*) (exWEnd ex) fl)
                        f50   = fromIntegral tot / 2147483648 :: Double	-- 2 ^ (shift2Cp + 28)
-                       dmid  = fromIntegral gph * f50
-                       dend  = fromIntegral (sf * (256 - gph)) * f50 / 64
+                       rsc   | useRing   = fromIntegral ringScale / 64
+                             | otherwise = 1 :: Double
+                       dmid  = fromIntegral gph * f50 * rsc
+                       dend  = fromIntegral (sf * (256 - gph)) * f50 * rsc / 64
                        cst   = fromIntegral (epMovingMid (esEParams es) * gph
                                              + epMovingEnd (esEParams es) * (256 - gph)) * f50
                                + fromIntegral pm * dmid + fromIntegral pe * dend	-- compiled PST
