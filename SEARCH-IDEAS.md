@@ -13,12 +13,13 @@ History: the full register of 0.9.0 (forms, evidence tables, predictions, interp
 branches (before 0.8.0, e.g. `lmrfix`, `hlmr`, `slmr`, `ttlmr`, `hiss`, `mpru`) hold earlier tries, not reviewed. The user's
 experience: negative history and squared bonuses lost Elo each time.
 
-## Now (2026-12-23)
+## Now (2026-12-25)
 
 - 1.0.0 development since 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code). Feature branches fork from
   `rel100` and merge back when adopted; `rel090` stays frozen.
-- Engine on `rel100` = `ringb2` since 2026-12-23: the **ring eval** instead of the HCE terms (S114, +46.0 +- 12.3 against
-  `r100f`; below, "Ring eval"), perf reference **8247663** nodes (tests.fen, depth 10, deterministic perf build). The HCE
+- Engine on `rel100` = `ringb3` 7b54f15 since 2026-12-25 (`ringb2` with the moving bonus 78 instead of 156, S121): the **ring eval** instead of the HCE terms (S114, +46.0 +- 12.3 against
+  `r100f`; below, "Ring eval"), perf reference **8385174** nodes (tests.fen, depth 10, deterministic perf build;
+  8247663 with `ringb2`). The HCE
   terms are still in the source (`useRing` in `Eval/Core.hs`), but not evaluated: their weights in a config do nothing now.
   The search, unchanged by the merge, and the HCE as of `r100f`: the 0.9.0 search (LMR cap 15,
   floor 4, TT replacement fix, PV node type after a fail low, mate bound fixes, depth cap 40, pondering, hash 64 MB) + the UCI and time fixes `tmov`, `tlow`, `currm`, `bmrace` + RFP R
@@ -32,7 +33,7 @@ experience: negative history and squared bonuses lost Elo each time.
   (8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`, 10251160
   before R).
 - Frozen bases: newest `r100f` (rel100 1b5b926 = the HCE engine without `j5spd2`); the next base (`r100g`) is cut when
-  a run needs one, it will have the search and eval of `ringb2` (build table below).
+  a run needs one, it will have the search and eval of `ringb3` (build table below).
 - Strength: about 2730 CCRL Blitz for 0.9.0 (S77). The gain since 0.9.0 is not measured: the chain of adopted steps
   (R +6.1, `mcysf` +19.1 and `j5` +22.1 both early H1 stops, `chksm` +2.0, `qsdpromo` +2.2, about +13% nodes/s since `j5`)
   sums to about +60 at 10+0.1; with the early stops and self-play inflation the estimate is +35 .. +50 (2026-12-19), before the
@@ -64,7 +65,8 @@ experience: negative history and squared bonuses lost Elo each time.
 - Ring eval, the main line of the eval work (user's direction since 2026-12-19; block "Ring eval",
   `Eval/RING-EVAL-DESIGN.md`, TUNING-HISTORY 86, 87): rings instead of the HCE terms; PST, specials and scale factors kept.
   Merged into `rel100` on 2026-12-23 (`ringb2`, the user's decision after S114); the branches before it stay local.
-  - Current base: **`ringb2`** 33fd9a1 (2026-12-23) = `ringspd` c2b51f2 (tables and an eval cache, exact, +16 .. +20% nodes/s
+  - Current base: **`ringb3`** 7b54f15 (2026-12-25) = `ringb2` with the moving bonus 78 (S121, +2.2 +- 4.2, an exception; perf
+    nodes 8385174). `ringb2` 33fd9a1 (2026-12-23) = `ringspd` c2b51f2 (tables and an eval cache, exact, +16 .. +20% nodes/s
     on mini, not measured on MEMO; `PROFILING.md`) + the 7 new terms of `ringx` b720bb7 (safe checks, pins to the king,
     discovered checks) + the ring weights and PST of `ringmp3` a99e3ce + `ringScale` 64. Perf nodes 8247663 (tests.fen,
     depth 10). `ringb1` 4efe9c1 is the same with scale 55, not played.
@@ -1032,7 +1034,7 @@ Now (2026-12-24, the user's choice as the next work): the margins compared with 
 common level is settled: the ring scale matches (47, 55, 64, 74: S110, S111, S115) rescale the whole eval, which is the same as all
 margins together (except piece values in SEE and QS delta). Open is each margin against the others.
 Measured: futility tail as with the HCE (S113); RFP at d1 clearly riskier, 19.8% wrong against 9.1% (S117); d2 .. d4 about equal.
-Forms (configs, no code; base `ringb2` 33fd9a1 = `rel100`'s engine, perf nodes 8247663):
+Forms (configs, no code; base `ringb2` 33fd9a1 = `rel100`'s engine then, perf nodes 8247663):
 - R50: `epRFut1` 50 (now 35), the HCE's risk at d1; nodes +3.7%.
 - F16: `epFutil1` 16, `epFutil2` 32 (now 24, 48); nodes -3.2%. Under the HCE +3.0 +- 5.0 at 10k (S82), nothing on top of RFP R (S83).
 10k screens `rmarg-R50-10k`, `rmarg-F16-10k` (prepared 2026-12-24, MEMO slots 1 and 2): SelfPlay `ringb2` 33fd9a1 (normal build),
@@ -1066,7 +1068,7 @@ Rule: H1 = adopted (an eval change, 10+0.1 decides): compiled in on a branch wit
 request. H0 = the bonus stays 156, closed.
 **Result** (2026-12-25, S121): given up at 13800 games without a decision, **+2.2 +- 4.2** (LOS 85%); prediction right. Adopted by
 the user as an exception to the rule: probably about +2, not proven, no price in speed or code. Branch `ringb3` 7b54f15 (78
-compiled in, perf nodes 8385174), waits for the merge into `rel100`; then it is the base of the next margin screens.
+compiled in, perf nodes 8385174), merged into `rel100` on 2026-12-25; the base of the next margin screens.
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
 2026-12-10 (user's choice among the proposals of the method review of the same day: the eval seems at a local minimum

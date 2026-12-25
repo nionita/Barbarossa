@@ -10,8 +10,8 @@ import Struct.ParamsPre
 -- All parameters have type Int
 params :: [EvalParamSpec]
 params = [
-        ("epMovingMid",       156),
-        ("epMovingEnd",       156),
+        ("epMovingMid",        78),
+        ("epMovingEnd",        78),
         ("epMaterMinor",        1),
         ("epMaterRook",         4),
         ("epMaterQueen",       13),
