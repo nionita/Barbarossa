@@ -11,7 +11,8 @@ module Struct.Context (
     finishSearch, stopSearch, ctxLog, logging,
     getMyTime, formatMyTime, startSecond, currMilli,
     answer, bestMove, infos,
-    informGuiBM, informGuiCM, informGuiDraft, informGuiSt
+    informGuiBM, informGuiCM, informGuiDraft, informGuiSt,
+    mateScore, mateStep, mateAt
 ) where
 
 import Control.Concurrent.Chan
@@ -27,8 +28,20 @@ import System.IO (Handle)
 import Struct.Struct
 import Struct.Status
 
-mateScore :: Int
-mateScore = 20000
+-- Mate scores carry the distance: a mate given at ply p from the root of the search is worth
+-- mateScore - mateStep * p for the mating side (mateAt). A step is one grain of the scores (scoreGrain in
+-- Search.Core, granCoarse in Eval.Core), so that the zero windows separate neighbouring distances
+-- Plies over maxMatePly count as maxMatePly, so every mate score is at least minMate, over the static eval
+-- (evalMax in Eval.Core)
+mateScore, mateStep, maxMatePly, minMate :: Int
+mateScore  = 21024
+mateStep   = 4
+maxMatePly = 256
+minMate    = mateScore - mateStep * maxMatePly	-- 20000
+
+{-# INLINE mateAt #-}
+mateAt :: Int -> Int
+mateAt ply = mateScore - mateStep * min maxMatePly ply
 
 data LogLevel = DebugSearch | DebugUci | LogInfo | LogWarning | LogError | LogNever
     deriving (Eq, Ord)
@@ -241,17 +254,17 @@ formInfoBM sc depth seld time nodes path = "info"
     where nps' = case time of
                      0 -> ""
                      x -> " nps " ++ show (nodes `div` fromIntegral x * 1000)
-          esc = scoreToExtern sc (length path)
+          esc = scoreToExtern sc
 
 data ExternScore = Score Int | Mate Int
 
--- The internal score is weird for found mates (always mate)
--- Turn it to nicer score by considering path lenght to mate
-scoreToExtern :: Int -> Int -> ExternScore
-scoreToExtern sc le
-    | sc ==  mateScore = Mate $ (le + 1) `div` 2
-    | sc == -mateScore = Mate $ negate $ le `div` 2
-    | otherwise        = Score sc
+-- The distance to mate comes from the score (not from the path, which can end early at a TT cut), in moves
+scoreToExtern :: Int -> ExternScore
+scoreToExtern sc
+    | sc >=  minMate = Mate $ (plies + 1) `div` 2
+    | sc <= -minMate = Mate $ negate $ plies `div` 2
+    | otherwise      = Score sc
+    where plies = (mateScore - abs sc) `div` mateStep
 
 -- formInfoB :: InfoToGui -> String
 -- formInfoB itg = "info"
