@@ -772,3 +772,28 @@ Scripts: `C:\Learn\Tune\ringdata\lr` (`m1.py`, `m2.py`, `m3.py`, `ends.py`).
 Reading: about 1 .. 3 Elo by the usual rate (10 per 1% move choice), not worth a match of its own. The best ridge is the tightest one tried, so the
 fit is limited by data, not by the form of the limit.
 Scripts: `C:\Learn\Tune\ringdata\ends` (roots, labels, features), `C:\Learn\Tune\ringdata\nfit`.
+
+**S131.** The ring fit with all self-play positions, and the weight of the move choice again (2026-12-25; Python, no games). The unused 12 files of `ring1-a`,
+`ring1-b` added: 1895652 Texel rows instead of 956502 (conversion checked on a file done before: identical). Fit as S130, around `ringb4`, limit
+tau 1, endings x 1. Held-out change against `ringb4`:
+
+| Data, weight of the move choice | Results | Move choice SF / T1 / T3 | Endings |
+|---|---|---|---|
+| half 1 (S130), 3 | -0.10% | -0.17 / -0.29 / -0.36% | -0.68% |
+| half 2 alone, 3 | -0.06% | -0.23 / -0.32 / -0.44% | -0.72% |
+| both, 3 | -0.18% | -0.26 / -0.36 / -0.49% | -0.90% |
+| both, 6 | +1.12% | -0.52 / -0.52 / -0.81% | -1.26% |
+| **both, 2.2** | **-0.66%** | **-0.09 / -0.24 / -0.29%** | **-0.72%** |
+| both, 1.5 | -1.17% | +0.16 / -0.03 / +0.01% | -0.50% |
+| both, 0.75 | -1.78% | +0.66 / +0.46 / +0.66% | -0.09% |
+
+- The data pays: about twice the gain on results, a third more on the move choice.
+- The gain on results at a smaller weight is not a rescaling: the size of the eval stays (x 0.999) and -1.13% of -1.17% (-0.64 of -0.66%) remain with each eval
+  at its own best multiplier.
+- The open point of S130 (refits fit Stockfish's score worse with few pieces): the changes at weight 3 are about 10 cp per position and hardly
+  point towards Stockfish's score, so most of the loss is added scatter; with both halves it gets smaller, at weight 2.2 the total is +1.1, +0.4, -0.3, -4.0%
+  (0 .. 2, 3 .. 4, 5 .. 8, 9+ pieces). Quiet moves of the check positions: 2.2 -0.01%, 1.5 +0.33%, 0.75 +0.75%.
+- Which weight? The matches of finding 86: 0.3 -> 1 (results +0.3, move choice -1.35%) +27.5; 1 -> 3 (results +1.5, move choice -1.0%) +6.9 +- 7.0. Two steps, two
+  unknowns: about 20 Elo per 1% move choice, 9 per 1% results, very rough. With it: weight 3 about +9, 2.2 +10, 1.5 +11, 6 +2: flat between
+  1.5 and 3. 2.2 is the choice as every held-out measure gains. Several settings were compared on the same held-out data, so a little favourable.
+Weights: `w-s5.npz` (`lam2.2-t1-k1`), scripts `conv.py`, `s3.py` .. `s6.py` in `C:\Learn\Tune\ringdata\nfit`.
