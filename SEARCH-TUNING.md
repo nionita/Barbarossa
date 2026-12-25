@@ -724,3 +724,24 @@ c39e2d7, each config against `nqpar-off.cfg` = compiled -60, 100; 12800 games ea
 Both predictions right within their errors, both under +2: closed by the rule, the compiled values stay. The 2% fewer nodes of S122 did
 not show as strength (2% is worth less than these runs resolve). Of the search margins screened for the ring eval only the moving
 bonus moved anything (S120, S121): RFP and futility at d1, d2, null move trigger and QS delta are flat around the compiled values.
+
+**S129.** Left/right mirrored positions as extra training data? (2026-12-25, the user's question; Python, no games.) The ring features are the same for a
+position and its mirror image; only the PST sees the side (40000 positions without castling rights: the difference is the PST's within 4 cp
+in 99.4%, the rest not looked into). The eval of the two differs by 22.6 cp on average (median 16, 99% under 96), although without castling rights
+(98% of the self-play positions) they are worth exactly the same.
+Doubling the data by mirroring gives exactly a symmetric PST (convex loss), so no new information for the ring weights; it can be had by tying the
+weights. Held-out loss, PST refitted with the ring weights fixed (weak ridge, so the free refit is the control, itself a little overfitted):
+
+| PST | Results | Move choice SF / T1 / T3 |
+|---|---|---|
+| free refit (control) | +0.147% | -0.034 / +0.031 / -0.070% |
+| symmetric (= mirrored data) | +0.351% | +0.114 / +0.348 / -0.039% |
+| penalty on the left/right part 1e-5 | +0.112% | -0.042 / +0.039 / -0.110% |
+| penalty 1e-4 | +0.136% | -0.009 / +0.138 / -0.139% |
+| `ringb4`'s PST, left/right part x 0.75, no refit | -0.032% | 0.000 / +0.029 / -0.070% |
+
+So the left/right part is mostly signal: it stands in for something the rings do not see (not identified), and full symmetry loses. A quarter of it
+is noise at most; a soft penalty is worth about 0.03%, nothing to play for. Not tested: ring weights refitted with a symmetric PST.
+Seen on the way: of the 76269 move-choice training roots only about 1% have an |eval| over 400 (`mcy_roots.py --max-score 400`) and 6.5% have 0 or 1
+piece: won endings are practically missing there, which fits the passer fault of S123, S124.
+Scripts: `C:\Learn\Tune\ringdata\lr` (`m1.py`, `m2.py`, `m3.py`, `ends.py`).

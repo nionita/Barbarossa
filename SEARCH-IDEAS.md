@@ -1051,6 +1051,8 @@ the static eval at such nodes, too (futility, RFP, null move). More self-play da
 
 Ideas, in the expected order of use:
 1. Move-choice roots from won endings (Stockfish's move as the teacher): it still teaches where the result is always 1.
+   Today about 1% of the roots have an |eval| over 400 (S129). In won positions many moves are equally good: weigh the moves by
+   Stockfish's scores (MultiPV) instead of one best move, or keep only roots with a clear best move.
 2. A limit for rare weights: `--htau` bounds the RMS of a weight's contribution over all rows, so a rare weight is almost free. Bound
    its effect in the rows where it occurs (prior sd in cp per active row, tighter with fewer rows).
 3. Composed positions for the rare weights (the user's question): possible, by changing real positions rather than inventing them: move, add
@@ -1062,6 +1064,8 @@ Ideas, in the expected order of use:
    - for the attacks on pieces: positions after a capture or threat from real searches are natural and may be enough (sample the nodes
      where RFP, futility and null move ask the eval, instead of quiet leaves)
 4. More positions: `ring1-a`, `ring1-b` have 2.6M, the fit used 0.96M.
+   Mirrored positions (left/right) are no substitute: only the PST sees the side, and a symmetric PST is worse (S129); at most a soft
+   penalty on its left/right part as a rider in the next fit.
 5. The form: tiny hidden layers for passers and king safety (the user's idea of 2026-12-21) can hold "one minor piece" as a case
    of its own; there more data pays most.
 Check after every fit. The user: checks for single patterns (as the safe push of S124) get too specific, nobody can invent one for
