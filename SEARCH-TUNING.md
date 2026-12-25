@@ -665,7 +665,7 @@ Tool defect found: `TuneSGD -X` of a ring build writes wrong `ew*` columns and "
 right; `eval` is the ring eval of that build: against `ringb4`, with the old bonus and passer weights allowed for, median 2 cp, 99% 10 cp, max 19
 in 10000 positions; the rest not explained). The eval check of AGENTS.md (`eval` column) still works; feature exports for a fit need an HCE build (as the fit used) or a repair.
 Data and scripts in `C:\Learn\Tune\ringdata\checks` (`c1` .. `c6`, `common.py`).
-Repaired 2026-12-25 on branch `rexp` 2a22d7c (local, not merged): the probes set single HCE weights to 1, which the ring eval ignores, so every column got
+Repaired 2026-12-25 on branch `rexp` 2a22d7c, merged into `rel100` 0c29602 the same day (perf nodes 8385174 as before, perft right) and deployed: the probes set single HCE weights to 1, which the ring eval ignores, so every column got
 the whole ring sum. A ring build now writes two columns, `ewRingMid` (weights 1, 0) and `ewRingEnd` (0, 1): the fit tools subtract and drop
 `ew*`, so the base left over is the moving bonus and the PST (HCE builds: the PST of the HCE and its bonus), features from Python as before.
 Checks on 25003 positions after moves: ring sum = Python features x compiled weights (815 + 7) exactly in all; eval against the linear
