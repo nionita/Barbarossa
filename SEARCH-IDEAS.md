@@ -915,8 +915,10 @@ their own identity: `ringmr03` 0116a7c, `ringmr1` 730842b, `ringmr3` 3663d20 (f0
 `fit2/mcy-lam*.cfg`). Reading against `ringmc03-ring-tc10`: if the free fit wins, the ridge versions are the next
 candidates against it; if it loses, the extremes are the first suspect.
 2026-12-25 (S123): the extremes are still in `ringb3` (= `rel100`): with only pawns left for the opponent, a passer's step from the
-5th to the 6th rank costs 160 .. 360 cp (`ringPm`, no pieces, mid part). Open, not started: tame these few weights (ridge, or the
-mid values of that column set to the end game's), test against `rel100`.
+5th to the 6th rank costs 160 .. 360 cp (`ringPm`, no pieces, mid part). Tamed the same day on branch
+`ringb4` 498027b (local, S124): one value for all ranks; safe pushes 5th -> 6th with a rook or queen +52 cp instead of -210, held-out
+move choice level or better, Texel worse only for one minor piece against pawns. Not played. Test, proposed: against `ringb3` at
+10+0.1, non-regression [-5, 0] (acts only in won endings, hardly a measurable gain).
 PST refit in the move-choice fit (2026-12-22, `mcy_fit.py --pst-tau`, numbers in finding 86): from `ringmc1` (lam 1) and
 from `ringmc3` (lam 3) small gains, tau 5 cp enough. Branch `ringmp3` a99e3ce (from `ringmc3` 8c49157: `fit4` lam 3,
 tau 5, ring weights and PST corrections): SF -0.28, T1 -0.14, T3 -0.46 points against `ringmc3`, Texel test +0.08.

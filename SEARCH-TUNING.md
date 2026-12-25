@@ -605,3 +605,26 @@ gains about 30 (K+Q+R+Pd5 v K+P 980, d6 688, d7 736; HCE 1072, 1104, 1132): `rin
 -24929. The other way: pawns d7, e6, f7 +1920 cp (HCE +620), `ringPc` mid 29307. In 2999 real positions of the first kind 5 have
 HCE > 600 but ring < 300; no position has opposite signs with both over 200. Effect on play not measured.
 Data and scripts in `C:\Learn\Data\measurements\search\ringmax` (`gen.py`, `gen2.py`, `real.py`, `probe.py`).
+
+**S124.** The extreme passer weights tamed, `ringb4` 498027b (2026-12-25, after S123; from `rel100`, local; no games). Changed: `ringPm`, column
+"opponent without pieces", mid -7384 / -6199 / -2446 / -24929 (ranks 2-3, 4, 5, 6-7) -> -6000 for all; `ringPc` for two own pawns
+beside or one rank ahead of a pawn on rank 6-7: (-15294, 5755) -> (1264, 564), (29307, 5997) -> (7506, 7614), twice the single pawn's
+value (as the fit has it for the neighbour cells; 35 and 21 rows, no measurable loss).
+Where the penalty came from (the fit's data): the 6th / 7th rank passer of a side with ONE minor piece against pawns scores only
+0.826 (eval says 0.864 with the penalty, 0.906 without); with more pieces 0.99 .. 1.00. The mid part is linear in the phase, so the
+fit's answer to the minor piece grew with rooks and queens.
+Safe passer pushes on `ring1-a`, `ring1-b` positions, mean change of the static eval (share of pushes losing over 30 cp):
+
+| Push | Pieces | HCE | Before | `ringb4` |
+|---|---|---|---|---|
+| 5th -> 6th | with R or Q (4912) | +47 (1%) | **-210 (100%)** | **+52 (4%)** |
+| 5th -> 6th | one minor (2014) | +51 (1%) | -72 (78%) | +35 (11%) |
+| 4th -> 5th | with R or Q (2733) | +32 (3%) | +76 (1%) | +30 (5%) |
+
+Losses where the four weights act (se): held-out move choice SF -0.19% (0.06), T1 -0.36% (0.10), T3 +0.01% (0.07); Texel
+validation +5.8%, +5.0%, training +8.4% (the minor piece case; 5% of the rows). Other forms: no penalty at all Texel +5.1 .. +8.0%, T3
++0.14%; -10000 Texel +6.6 .. +10.2%, T3 -0.04%; free per rank = the old weights.
+Engine checks: 195506 positions, 8481 change, all but 8 pieces against pawns only, mean 49 cp, at most 764; colour flip 0
+differences; no warnings. Perf nodes 8385174 as `rel100`: `tests.fen` has at least 5 pieces per side in every position and cannot show
+the change; 60 endings pieces against pawns -0.8%, 60 small endings -2.0% nodes (depth 10).
+Data and scripts in `C:\Learn\Tune\ringdata\tame`.
