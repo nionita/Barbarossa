@@ -1038,6 +1038,44 @@ positions, perf nodes 8247663.
   pentanomial [27, 100, 169, 151, 53], 8.5 h; no time losses named. Prediction right. Reading by the rule: the ring eval
   is confirmed at 60+1. Against S114 (+46.0 +- 12.3) the difference is -10 +- 20: no shrinking shown, none excluded.
 
+### Next ring fit: data, limits, checks (status: open, ideas of 2026-12-25 after S123, S124)
+Why: the fit left weights that were plainly wrong (passers against pawns only, two pawn cells), found by chance. Two different causes:
+- Too few rows: `r3OFw2_3` 21 rows, `r3OPh2_3` 35. More data helps.
+- The form: `r3Pm3_0` had 9299 rows and 14292 leaves. One mid weight, linear in the phase, had to fit one minor piece (owner scores 0.83) and
+  rooks or queens (0.99 .. 1.00), and results near 1 say nothing about the size. More of the same data gives the same weight.
+Support of the 815 features in the fit's data (956502 Texel rows, 2203555 move-choice leaves; `rare.py`): 25 never occur, 49 have under
+1000 Texel rows. By a reading of the definitions the 25 are nearly all impossible, never evaluated (in check, e.g. the king attacks a
+queen) or reference cells; a real case is `r3OAh2_2` (a pawn on the 5th, two own ones ahead on its file). Of the 49, 26 are
+attacks on pieces (`r4T*`: e.g. mover's queen on an undefended queen 20 rows, knight on queen 52): the training positions are quiet, but the search asks
+the static eval at such nodes, too (futility, RFP, null move). More self-play data of the same kind will not bring them.
+
+Ideas, in the expected order of use:
+1. Move-choice roots from won endings (Stockfish's move as the teacher): it still teaches where the result is always 1.
+2. A limit for rare weights: `--htau` bounds the RMS of a weight's contribution over all rows, so a rare weight is almost free. Bound
+   its effect in the rows where it occurs (prior sd in cp per active row, tighter with fewer rows).
+3. Composed positions for the rare weights (the user's question): possible, by changing real positions rather than inventing them: move, add
+   or swap one piece until the feature is active; keep legal positions, not in check, |Stockfish score| under about 400. Label: Stockfish's
+   score and its move, or results of short play-outs from there; not the result of the game the position came from. Limits:
+   - only features the search can meet; for impossible ones fix the weight at 0 and leave the feature out of the fit
+   - vary everything else (many source games, both colours, phases), or the weight learns the common background of the composed set
+   - a small share, as a source of its own (own offset), with its own held-out part; the natural positions still set the common weights
+   - for the attacks on pieces: positions after a capture or threat from real searches are natural and may be enough (sample the nodes
+     where RFP, futility and null move ask the eval, instead of quiet leaves)
+4. More positions: `ring1-a`, `ring1-b` have 2.6M, the fit used 0.96M.
+5. The form: tiny hidden layers for passers and king safety (the user's idea of 2026-12-21) can hold "one minor piece" as a case
+   of its own; there more data pays most.
+Check after every fit. The user: checks for single patterns (as the safe push of S124) get too specific, nobody can invent one for
+everything that can go wrong. So general ones, which name the suspects themselves:
+- Support against effect: for every weight the rows behind it and its largest effect (cp) on real positions; few rows and a large effect =
+  suspect. No chess knowledge needed; it finds both pawn cells, but not `r3Pm3_0` (enough rows).
+- Disagreement: new eval against references (the eval before, the HCE, Stockfish) on some 100k varied positions, endings
+  included; sort by difference, and look which features are over-represented at the top. This is how S123 found the passers.
+- Moves: for the legal moves of real positions the change of the static eval against Stockfish's change; group the worst by the feature that
+  moved most. It would have found the 5th -> 6th push without anyone thinking of it.
+A found case can then become a fixed test (as the push test), so that it does not come back.
+Next: nothing started. The three checks first (no games, no new data), then 2 and 1 in the next fit.
+Scripts so far: `C:\Learn\Tune\ringdata\tame` (`rare.py`, `push.py`, `cmp.py`), `C:\Learn\Data\measurements\search\ringmax` (`real.py`).
+
 ### Search margins for the ring eval (status: running, RFP and futility at d1, d2 closed, moving bonus 78 adopted, null move trigger and QS delta measured, S113, S117 .. S122)
 Now (2026-12-24, the user's choice as the next work): the margins compared with the static eval were tuned for the HCE. Their
 common level is settled: the ring scale matches (47, 55, 64, 74: S110, S111, S115) rescale the whole eval, which is the same as all
