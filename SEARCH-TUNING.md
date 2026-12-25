@@ -628,3 +628,39 @@ Engine checks: 195506 positions, 8481 change, all but 8 pieces against pawns onl
 differences; no warnings. Perf nodes 8385174 as `rel100`: `tests.fen` has at least 5 pieces per side in every position and cannot show
 the change; 60 endings pieces against pawns -0.8%, 60 small endings -2.0% nodes (depth 10).
 Data and scripts in `C:\Learn\Tune\ringdata\tame`.
+
+**S125.** Three general checks of the ring eval (2026-12-25; `ringb4` 498027b, no games, nothing changed in the engine). Positions: 80000 from
+the validation files of `ring1-a`, `ring1-b` (not in the fit's training part), 10000 per class of 1, 2, 3, 4, 5-6, 7-8, 9-11, 12-14
+pieces (without pawns and kings); 7200 further roots with all their legal moves (200017 positions). Reference: Stockfish 18, depth
+8 (roots: MultiPV over all moves). The score rebuilt from features (815 + the 7 of `ringXs` + PST) is the engine's within 2 cp in 95%
+(the engine rounds to 4), so contributions of single weights can be read.
+**Result: no second gross fault like the passers of S123.** The largest errors against Stockfish are tactics (mates), not weights.
+1. Support against effect. Per weight it says little: many features are exact or nearly exact sums of others (`r3OAdj*_3` -2892 / -5785 against
+   `r3OSup*_3` 2868 / 5688 and `r3OFw*_3`: large, but the sums are ordinary). So per position: how far the fit's data (information
+   matrix of the Texel loss, prior 100 cp per feature) leave its score open: median 12 cp, 99% 47 cp, 99.9% 80 cp; after any legal
+   move median 15, 99% 97 cp. The most open ones: the two pawn cells and the column pieces against pawns of S124 (found again without
+   looking for them), and after moves the attacks of or on queens (`r4TmQQu` in 91% of the 0.2% most open).
+2. Disagreement. Each eval with its own best multiplier per class: ring closer to Stockfish than the HCE up to 8 pieces (rms win share e.g.
+   0.1477 against 0.1529 at 4), equal at 9 and more; against the game results better at 1 and 2 pieces, no clear difference elsewhere.
+   (Without the multipliers the ring looked worse with 9+ pieces: only scale.) Both evals are too large there against results: ring x0.84
+   at 9-11, x0.70 at 12-14 pieces, HCE x0.92, x0.76; near 1 below.
+3. Moves. Change of the static score of quiet moves (up to 400 cp worse than the best) against Stockfish's: correlation ring 0.24 .. 0.29,
+   HCE 0.10 .. 0.22, ring better in all 8 classes. Large jumps with a large error are attacks on pieces (a move that leaves a piece
+   attacked): work of the search.
+Factors of whole groups relative to material, PST and reach (1 = right), against Stockfish / against results (se 0.04 .. 0.22), and the change of the
+loss on the other half of the positions when all factors are applied:
+
+| Class | Tendency, both judges agree | Loss on the other half |
+|---|---|---|
+| 3 pieces | king attack 0.74 / 0.53, mobility 1.51 / 1.51 | -2.7% / -1.8% |
+| 5-6, 7-8, 9-11 | pawn cells 0.80 / 0.79, 0.80 / 0.77, 0.83 / 0.69 | -1.9% / -0.6%, -1.2% / -0.6%, -1.0% / -0.2% |
+| one minor piece against pawns | passers 1.95 / 1.84, own king 0.40 / 0.52 | -4.1% / **+5.2%**: not confirmed |
+
+The judges disagree on the attacks on pieces (`r4T*`): Stockfish 1.2 .. 1.3, results 0.64 .. 0.68 with 7 and more pieces. Single weight,
+both against it: `r3Pm3_1` (passer on the 6th / 7th, opponent with one kind of piece left) overrated by 0.053 (0.010) / 0.040 (0.010) win
+share where it is over 40 cp (458 positions).
+Reading: small, spread over groups and mostly by number of pieces, which one mid / end pair per weight can hardly follow; nothing to
+repair by hand, input for the next fit.
+Tool defect found: `TuneSGD -X` of a ring build writes wrong `ew*` columns and "Term sum not linear in the weights" (eval, `dmid`, `dend` are
+right). The eval check of AGENTS.md (`eval` column) still works; feature exports for a fit need an HCE build (as the fit used) or a repair.
+Data and scripts in `C:\Learn\Tune\ringdata\checks` (`c1` .. `c6`, `common.py`).

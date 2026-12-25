@@ -1038,7 +1038,7 @@ positions, perf nodes 8247663.
   pentanomial [27, 100, 169, 151, 53], 8.5 h; no time losses named. Prediction right. Reading by the rule: the ring eval
   is confirmed at 60+1. Against S114 (+46.0 +- 12.3) the difference is -10 +- 20: no shrinking shown, none excluded.
 
-### Next ring fit: data, limits, checks (status: open, ideas of 2026-12-25 after S123, S124)
+### Next ring fit: data, limits, checks (status: open, ideas of 2026-12-25 after S123, S124; the three checks done, S125)
 Why: the fit left weights that were plainly wrong (passers against pawns only, two pawn cells), found by chance. Two different causes:
 - Too few rows: `r3OFw2_3` 21 rows, `r3OPh2_3` 35. More data helps.
 - The form: `r3Pm3_0` had 9299 rows and 14292 leaves. One mid weight, linear in the phase, had to fit one minor piece (owner scores 0.83) and
@@ -1073,7 +1073,12 @@ everything that can go wrong. So general ones, which name the suspects themselve
 - Moves: for the legal moves of real positions the change of the static eval against Stockfish's change; group the worst by the feature that
   moved most. It would have found the 5th -> 6th push without anyone thinking of it.
 A found case can then become a fixed test (as the push test), so that it does not come back.
-Next: nothing started. The three checks first (no games, no new data), then 2 and 1 in the next fit.
+The three checks run on `ringb4` (2026-12-25, S125): no second gross fault. Small tendencies confirmed on other positions: king attack too
+strong and mobility too weak with 3 pieces on the board, pawn cells about 20% too large with 5 .. 11 pieces. How to use the checks: the
+support check per position, not per weight (features are sums of others); evals compared only with their own best multiplier; a
+tendency counts when Stockfish and the results agree and it holds on the other half. Attacks of and on queens are the
+least determined part after a move: supports idea 3 (positions from real search nodes).
+Next: the export of `TuneSGD -X` for ring builds repaired (S125), then 2 and 1 in the next fit, the checks again after it.
 Scripts so far: `C:\Learn\Tune\ringdata\tame` (`rare.py`, `push.py`, `cmp.py`), `C:\Learn\Data\measurements\search\ringmax` (`real.py`).
 
 ### Search margins for the ring eval (status: running, RFP and futility at d1, d2 closed, moving bonus 78 adopted, null move trigger and QS delta measured, S113, S117 .. S122)
