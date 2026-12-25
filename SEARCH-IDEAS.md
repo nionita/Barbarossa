@@ -87,7 +87,7 @@ experience: negative history and squared bonuses lost Elo each time.
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
     (2026-12-19): the fits that add HCE term groups back.
-- Running or prepared: lab `RUNS.md`; nothing planned on MEMO (2026-12-25). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
+- Running or prepared: lab `RUNS.md`; next on MEMO `nqpar-N0-10k`, `nqpar-Q50-10k` (2026-12-25). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
   `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
@@ -1072,7 +1072,13 @@ compiled in, perf nodes 8385174), merged into `rel100` on 2026-12-25; the base o
 Null move trigger and QS delta margin (2026-12-25, S122; branch `nqpar` c39e2d7, `epNulTrig` -60, `epQsDelta` 100, both without
 games): not the ring eval's problem, but the trigger -60 only wastes null moves (below beta they fail high in 0% at d2 .. d4, 1 ..
 3% at d5, d6). `epNulTrig` 0: nodes -2.2%. `epQsDelta` 50: nodes -1.9% (not significant), risk a little over the HCE's.
-Next, proposed: 10k screens of both against the compiled values. The aspiration window falls away: it is off in the code
+10k screens `nqpar-N0-10k` (`nqpar-N0.cfg`, `epNulTrig` 0) and `nqpar-Q50-10k` (`nqpar-Q50.cfg`, `epQsDelta` 50), prepared
+2026-12-25 on the user's go, MEMO slots 1 and 2, each against `nqpar-off.cfg` (compiled values), SelfPlay `nqpar` c39e2d7 (normal
+build), 4 shards x 1600 pairs = 12800 games each at 10k nodes, openings 0-6399.
+**Predictions** (before the start): N0 +3 +- 5, Q50 0 +- 5. Basis: N0 saves 2.2% nodes and gives up almost no cuts; against it the
+lost threat killer of the failed null moves. Q50: about 2% fewer nodes against a wrong cut in 7.1 instead of 4.7%.
+Rule, as for the other screens: above +5 an SPRT [0, 5] at 10+0.1; +2 .. +5 the user decides; below +2 closed.
+The aspiration window falls away: it is off in the code
 (`useAspirWin`, S60, block "Aspiration windows" of 0.9.0).
 
 ### Move-choice yardstick (status: open, the yardstick of the eval work; 72; SF shift merged 75 c; `chks` +11.6 76; `chksm` +2.0 at 10+0.1, 76 c; `j5` merged 77 d)
