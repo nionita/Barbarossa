@@ -20,6 +20,7 @@ import Search.CStateMonad
 import Search.AlbetaTypes
 import Struct.Struct
 import Struct.Context (mateScore, mateStep, mateAt)
+import Eval.Core (lkBase)
 import Moves.Core
 import Moves.Internal.Base
 import Moves.Internal.BaseTypes (Game)
@@ -1233,11 +1234,12 @@ qSearchLims !ply !qsa !qsb front = do
 
 -- The delta cut of the QS (switched by useQsDelta). At a mate bound alpha it answers from no search
 -- ("no shorter mate here"), a known inexactness; a guard cost about 5 Elo at 10+0.1 (SEARCH-TUNING S54, S55),
--- see nullMoveFailsHigh
-qsDeltaCut :: Int -> Search Bool
-qsDeltaCut a
-    | useQsDelta = lift $ qsDelta a
-    | otherwise  = return False
+-- see nullMoveFailsHigh. No cut when the static score is a known win of the opponent (lone king, Eval.Core): there a
+-- capture can be worth much more than a queen (KQK after a promotion next to our king: the capture is a draw)
+qsDeltaCut :: QSScore -> MyPos -> Search Bool
+qsDeltaCut !qsa pos
+    | useQsDelta && staticScore pos > - lkBase = lift $ qsDelta $ qsScore qsa - staticScore pos - qsDeltaMargin
+    | otherwise                                = return False
 
 qsInCheck :: Int -> QSScore -> QSScore -> MyPos -> Search QSScore
 qsInCheck !ply !qsa !qsb pos = do
@@ -1245,7 +1247,7 @@ qsInCheck !ply !qsa !qsb pos = do
     if noMove edges
        then return $ maxQSScore qsa (toQSScore $ - mateAt ply)	-- remain in limits (a could even be minBound!)
        else do
-          !dcut <- qsDeltaCut $ (qsScore qsa) - (staticScore pos) - qsDeltaMargin
+          !dcut <- qsDeltaCut qsa pos
           if dcut
              then do
                  when collectFens $ finWithNodes "DELT"
@@ -1260,7 +1262,7 @@ qsNormal !ply !qsa !qsb pos front
          when collectFens $ finWithNodes "BETA"
          return qsb
     | otherwise = do
-         !dcut <- qsDeltaCut $ (qsScore qsa) - (staticScore pos) - qsDeltaMargin
+         !dcut <- qsDeltaCut qsa pos
          if dcut
             then do
                 when collectFens $ finWithNodes "DELT"
