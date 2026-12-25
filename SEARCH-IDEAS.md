@@ -1038,7 +1038,7 @@ positions, perf nodes 8247663.
   pentanomial [27, 100, 169, 151, 53], 8.5 h; no time losses named. Prediction right. Reading by the rule: the ring eval
   is confirmed at 60+1. Against S114 (+46.0 +- 12.3) the difference is -10 +- 20: no shrinking shown, none excluded.
 
-### Next ring fit: data, limits, checks (status: open, ideas of 2026-12-25 after S123, S124; the three checks done, S125)
+### Next ring fit: data, limits, checks (status: 1 and 2 built, small gain held out, no candidate yet, S130; the three checks done, S125)
 Why: the fit left weights that were plainly wrong (passers against pawns only, two pawn cells), found by chance. Two different causes:
 - Too few rows: `r3OFw2_3` 21 rows, `r3OPh2_3` 35. More data helps.
 - The form: `r3Pm3_0` had 9299 rows and 14292 leaves. One mid weight, linear in the phase, had to fit one minor piece (owner scores 0.83) and
@@ -1082,7 +1082,11 @@ strong and mobility too weak with 3 pieces on the board, pawn cells about 20% to
 support check per position, not per weight (features are sums of others); evals compared only with their own best multiplier; a
 tendency counts when Stockfish and the results agree and it holds on the other half. Attacks of and on queens are the
 least determined part after a move: supports idea 3 (positions from real search nodes).
-Next: `TuneSGD -X` for ring builds is repaired and merged (0c29602, S125); 2 and 1 in the next fit, the checks again after it.
+Done 2026-12-25 (S130): 1 (60k ending roots, all moves scored by Stockfish) and 2 (ridge per active row), with a fit that takes minutes. Held out against
+`ringb4`: results -0.10%, move choice -0.17 .. -0.36%, endings -0.68%; about 1 .. 3 Elo, no match of its own. 3 is less urgent: the
+rare attack weights are right as they are (shrunk, the choice among quiet moves gets 3% worse).
+Next: 4 (all of `ring1-a`, `ring1-b`, twice the Texel rows; the fit is limited by data), then the final fit around the base that `ringb4-ringb3-tc10`
+and `rimb-10k` leave, with the exchange values as columns if `rimb` is adopted; open: why refits fit Stockfish's score worse with few pieces.
 Scripts so far: `C:\Learn\Tune\ringdata\tame` (`rare.py`, `push.py`, `cmp.py`), `C:\Learn\Data\measurements\search\ringmax` (`real.py`).
 
 ### Correction terms for the linear ring eval (status: 1 + 2 built, 10k screen running, S126, S127)

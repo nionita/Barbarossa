@@ -745,3 +745,30 @@ is noise at most; a soft penalty is worth about 0.03%, nothing to play for. Not 
 Seen on the way: of the 76269 move-choice training roots only about 1% have an |eval| over 400 (`mcy_roots.py --max-score 400`) and 6.5% have 0 or 1
 piece: won endings are practically missing there, which fits the passer fault of S123, S124.
 Scripts: `C:\Learn\Tune\ringdata\lr` (`m1.py`, `m2.py`, `m3.py`, `ends.py`).
+
+**S130.** Move-choice roots from endings and a limit for rare weights (2026-12-25, the user's go; Python, no games, no engine change).
+- Roots: 48889 (train) and 11793 (validation, other files) from `ring1-a`, `ring1-b`, 1 .. 7 pieces, 69% with |score| 400 .. 2000. Stockfish 18 scored
+  all legal moves (MultiPV, 100k nodes for train, 300k for validation; 21 min together on mini). In a 200-root sample at 2M nodes 5 moves (median)
+  are within 50 cp of the best, only 14% have a single best move. Target = softmax of the scores (400 asinh(cp / 400), T 50). Moves
+  the weights cannot change (mates, known wins, |v| > 5000) are left out: with them the loss was only about them.
+- Fit: `nf.py`, `solve.py`, second order around `ringb4`: 815 ring weights, the 7 `ringXs` and the PST together, loss, gradient and Hessian of every data
+  part once (about 3 min), then any mix and ridge in seconds (before: about 75 min per setting, `ringXs` apart). Eval equal to the earlier one,
+  gradient and quadratic model checked against numbers.
+- Limit: ridge on a weight's effect over the rows where it occurs (tau cp) instead of over all rows. Weights with under 1000 rows change by at
+  most 1 cp (tau 1, 2) instead of 59 (old ridge, htau 2), held-out losses equal or better.
+
+| Held-out change against `ringb4` | Results | Move choice SF / T1 / T3 | Endings | Static choice in endings |
+|---|---|---|---|---|
+| old ridge, htau 2, no endings | -0.12% | -0.12 / -0.22 / -0.34% | | |
+| limit tau 1, no endings | -0.14% | -0.13 / -0.26 / -0.33% | +0.01% | 0.0 cp |
+| limit tau 1, endings x 0.3 | -0.14% | -0.15 / -0.27 / -0.34% | -0.23% | -0.2 cp |
+| limit tau 1, endings x 1 | -0.10% | -0.17 / -0.29 / -0.36% | -0.68% | -1.2 +- 0.8 of 68.5 cp |
+| limit tau 1, endings x 3 | +0.12% | -0.16 / -0.23 / -0.29% | -1.55% | -2.2 +- 0.9 cp |
+
+- Against it: on the independent check positions (S125) the static score of every refit, also without the endings, fits Stockfish's depth 8 score about 2% worse with 1 .. 8
+  pieces (se 0.1 .. 0.2), while results there are level or better and quiet moves a little better (-0.1%). Not explained; it is not the passers alone nor the PST alone.
+- The rare weights are needed as they are: shrinking those under 1000 rows towards 0 (n / (n + 1000)) makes the choice among quiet moves 3.0% worse (se 0.1). So
+  the limit holds them at their present values, not at 0, and the attacks on queens (`r4T*Q*`) are no suspects.
+Reading: about 1 .. 3 Elo by the usual rate (10 per 1% move choice), not worth a match of its own. The best ridge is the tightest one tried, so the
+fit is limited by data, not by the form of the limit.
+Scripts: `C:\Learn\Tune\ringdata\ends` (roots, labels, features), `C:\Learn\Tune\ringdata\nfit`.
