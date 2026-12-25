@@ -591,3 +591,17 @@ Aspiration window: the third margin named before does not exist in play, `useAsp
 parked).
 Data and scripts in `C:\Learn\Data\measurements\search\ringmarg` (`nqin.py`, `nqrun.sh`, `nqrisk.py`, `nqnodes.sh`, `nqnodes.py`,
 `nq`, `nqn`, `nqexe`; the patch `nqpatch.py`).
+
+**S123.** Range of the ring eval against the mate scores (2026-12-25, the user's question: checked for the HCE, S47, S57; does it still
+hold?). It holds: `posEval` clamps every static score, ring, HCE and specials, to +-`evalMax` = 19744 < 20000, after all sums and
+scales. The packed sums cannot overflow either (mid and end 32 bits each, 2^31; the king products are at most about 151 x 360^2 =
+2 x 10^7, the largest single weight is 29307).
+Measured (`nqpar` c39e2d7 with compiled values = `rel100`): hill climb on the score over reachable material, up to 9 queens: exactly
+19744 reached with 6 and 7 queens, never more; up to 5 queens at most 19668 (HCE at the same places 10000 .. 17000). 308980 self-play
+positions of `ring1-a`, `ring1-b`: at most 3396 (HCE 3912), lone king specials at most 18780. So the clamp never acts in real games.
+Side finding: the extreme pawn weights of the free move-choice fit (register "Extreme weights in all lam > 0") are visible in won
+endings. A side with pieces against only pawns loses 170 .. 360 cp when its passed pawn goes from the 5th to the 6th rank, where the HCE
+gains about 30 (K+Q+R+Pd5 v K+P 980, d6 688, d7 736; HCE 1072, 1104, 1132): `ringPm`, column "no pieces", mid -7384, -6199, -2446,
+-24929. The other way: pawns d7, e6, f7 +1920 cp (HCE +620), `ringPc` mid 29307. In 2999 real positions of the first kind 5 have
+HCE > 600 but ring < 300; no position has opposite signs with both over 200. Effect on play not measured.
+Data and scripts in `C:\Learn\Data\measurements\search\ringmax` (`gen.py`, `gen2.py`, `real.py`, `probe.py`).

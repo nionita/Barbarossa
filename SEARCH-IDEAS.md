@@ -914,6 +914,9 @@ by material (`r3Pm` group RMS 28 .. 31 against 18) and the rare `r3OFw2_3` (abou
 their own identity: `ringmr03` 0116a7c, `ringmr1` 730842b, `ringmr3` 3663d20 (f05fc86 + `RingWeights.hs` from
 `fit2/mcy-lam*.cfg`). Reading against `ringmc03-ring-tc10`: if the free fit wins, the ridge versions are the next
 candidates against it; if it loses, the extremes are the first suspect.
+2026-12-25 (S123): the extremes are still in `ringb3` (= `rel100`): with only pawns left for the opponent, a passer's step from the
+5th to the 6th rank costs 170 .. 360 cp (`ringPm`, no pieces, mid part). Open, not started: tame these few weights (ridge, or the
+mid values of that column set to the end game's), test against `rel100`.
 PST refit in the move-choice fit (2026-12-22, `mcy_fit.py --pst-tau`, numbers in finding 86): from `ringmc1` (lam 1) and
 from `ringmc3` (lam 3) small gains, tau 5 cp enough. Branch `ringmp3` a99e3ce (from `ringmc3` 8c49157: `fit4` lam 3,
 tau 5, ring weights and PST corrections): SF -0.28, T1 -0.14, T3 -0.46 points against `ringmc3`, Texel test +0.08.
