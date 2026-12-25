@@ -712,3 +712,15 @@ piece values with them: results worse (-0.14% instead of -0.35%), left out.
 Checks: off 8385174 nodes and 0 of 40000 static scores different from `rel100`; on: 8059292 nodes, change of the static score as computed in Python (within
 5 cp in 99.98%, max 7; the engine rounds to 4), 0 changes in 16543 positions where no rule applies, 0 colour flip differences in 20000; time -0.1%
 +- 0.2 (26 alternating pairs); no warnings; 40 smoke games without errors.
+
+**S128.** Null move trigger 0 and QS delta margin 50 at 10k nodes (MEMO, 2026-12-25; runs `nqpar-N0-10k`, `nqpar-Q50-10k`, SelfPlay `nqpar`
+c39e2d7, each config against `nqpar-off.cfg` = compiled -60, 100; 12800 games each, openings 0-6399, 95% at game level):
+
+| Config | WDL | Elo | Predicted |
+|---|---|---|---|
+| `epNulTrig` 0 | 4392 / 3989 / 4419 | **-0.7 +- 5.0** | +3 +- 5 |
+| `epQsDelta` 50 | 4361 / 4084 / 4355 | **+0.2 +- 5.0** | 0 +- 5 |
+
+Both predictions right within their errors, both under +2: closed by the rule, the compiled values stay. The 2% fewer nodes of S122 did
+not show as strength (2% is worth less than these runs resolve). Of the search margins screened for the ring eval only the moving
+bonus moved anything (S120, S121): RFP and futility at d1, d2, null move trigger and QS delta are flat around the compiled values.

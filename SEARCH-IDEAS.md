@@ -80,14 +80,14 @@ experience: negative history and squared bonuses lost Elo each time.
   - Lesson of S108, S109: the held-out move choice ranked both right but promised less than they gave; a new ring term with
     a held-out gain under 1% is worth a match when it costs only a few % nodes/s.
   - The scale is closed: 64 stays (S115). The gain is confirmed at 60+1 (S116). Next (user, 2026-12-24): the search margins,
-    which are tuned for the HCE (block "Search margins for the ring eval"). After them, proposed: a gauntlet of `ringb2` and
+    which are tuned for the HCE (block "Search margins for the ring eval"; done 2026-12-25, S128). After them, proposed: a gauntlet of `ringb2` and
     `r100f` at 60+1 (how much of the gain remains against other engines).
   - Open, not decided by the user: lam above 3 (less promising after S106); `ringXs` were fitted on `ringmc3`,
     not refitted on `ringmp3`; x-ray squares, knight forks and pins to the queen were left out for their speed (87); the
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
     (2026-12-19): the fits that add HCE term groups back.
-- Running or prepared: lab `RUNS.md`; on MEMO `nqpar-N0-10k`, `nqpar-Q50-10k`, then `ringb4-ringb3-tc10` and `rimb-10k` (2026-12-25). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
+- Running or prepared: lab `RUNS.md`; on MEMO `rimb-10k` (started 2026-12-25), next `ringb4-ringb3-tc10`. Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
   `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
@@ -1081,7 +1081,7 @@ least determined part after a move: supports idea 3 (positions from real search 
 Next: `TuneSGD -X` for ring builds is repaired and merged (0c29602, S125); 2 and 1 in the next fit, the checks again after it.
 Scripts so far: `C:\Learn\Tune\ringdata\tame` (`rare.py`, `push.py`, `cmp.py`), `C:\Learn\Data\measurements\search\ringmax` (`real.py`).
 
-### Correction terms for the linear ring eval (status: 1 + 2 built, 10k screen prepared, S126, S127)
+### Correction terms for the linear ring eval (status: 1 + 2 built, 10k screen running, S126, S127)
 The user's idea: a linear form is too simple for most terms; correct it with terms which act only in the most distorted regions.
 Reading: at the level of the groups the distortion is mostly in the material, not in the single terms. Ranking:
 1. Exchange values: one value (mid = end) for each true exchange (queen v rook, queen v minor, queen v two rooks, queen v rook + minor, rook v
@@ -1095,7 +1095,7 @@ Built 2026-12-25 on the user's go: `rimb` 25d3e0c (local, S127), parameters `epN
 openings 0-6399. **Prediction** (before the start): +2 +- 5. Rule as always: above +5 SPRT [0, 5] at 10+0.1, +2 .. +5 the user decides, below +2 closed.
 Open: the same screen inside the groups (single weights; king attack by the attacker's queen).
 
-### Search margins for the ring eval (status: running, RFP and futility at d1, d2 closed, moving bonus 78 adopted, null move trigger and QS delta measured, S113, S117 .. S122)
+### Search margins for the ring eval (status: done, moving bonus 78 adopted, all others closed at the compiled values, S113, S117 .. S122, S128)
 Now (2026-12-24, the user's choice as the next work): the margins compared with the static eval were tuned for the HCE. Their
 common level is settled: the ring scale matches (47, 55, 64, 74: S110, S111, S115) rescale the whole eval, which is the same as all
 margins together (except piece values in SEE and QS delta). Open is each margin against the others.
@@ -1144,6 +1144,8 @@ build), 4 shards x 1600 pairs = 12800 games each at 10k nodes, openings 0-6399.
 **Predictions** (before the start): N0 +3 +- 5, Q50 0 +- 5. Basis: N0 saves 2.2% nodes and gives up almost no cuts; against it the
 lost threat killer of the failed null moves. Q50: about 2% fewer nodes against a wrong cut in 7.1 instead of 4.7%.
 Rule, as for the other screens: above +5 an SPRT [0, 5] at 10+0.1; +2 .. +5 the user decides; below +2 closed.
+**Result** (2026-12-25, S128): N0 **-0.7 +- 5.0**, Q50 **+0.2 +- 5.0**; predictions right. Both closed, the compiled values stay.
+With them the block is done. Review when: the eval changes its scale or its error near the horizon clearly.
 The aspiration window falls away: it is off in the code
 (`useAspirWin`, S60, block "Aspiration windows" of 0.9.0).
 
