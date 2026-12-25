@@ -127,7 +127,7 @@ pstTerm p (Just tab) = \acc -> MidEnd (mid acc + side 0) (end acc + side 384)
                  - sum [ unsafeAt tab (o + t * 64 + opp sq) | (t, bb) <- pcs, sq <- bbToSquares (bb .&. yo p) ]
 
 -- The static eval stays within +-evalMax: an eval score, never a mate score (nearmate in Moves.Internal.Base
--- starts above it); 20000 is mateScore there. A multiple of the grain, so the rounding keeps it (as the old
+-- starts above it), below minMate (20000, Struct.Context). A multiple of the grain, so the rounding keeps it (as the old
 -- clamp at 20000 - 255, which the rounding brought to the same value)
 evalMax :: Int
 evalMax = 20000 - 256

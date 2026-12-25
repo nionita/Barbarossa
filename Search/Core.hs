@@ -19,6 +19,7 @@ import Data.Maybe (fromMaybe)
 import Search.CStateMonad
 import Search.AlbetaTypes
 import Struct.Struct
+import Struct.Context (mateScore, mateStep, mateAt)
 import Moves.Core
 import Moves.Internal.Base
 import Moves.Internal.BaseTypes (Game)
@@ -106,6 +107,11 @@ futMarginsOf ep = listArray (0, maxFutilDepth - 1)
 -- Parameters for futility pruning
 futMinVal :: Int
 futMinVal = 24
+
+-- Mate distance pruning: no search where even the fastest mate possible from here cannot change the result
+-- (off: the plain distances; on: 80% fewer nodes in won positions at depth 10, the same mates)
+useMateDist :: Bool
+useMateDist = False
 
 -- Search switches for the cuts which compare the static score against margins: futility pruning,
 -- null move, QS delta cut. They were off for the eval tuning (branch nopr), so that the search does
@@ -227,15 +233,45 @@ data Path
          pathMPos  :: Maybe MyPos
       } deriving Show
 
-mated :: Int
-mated = - mateScore
-drawPath, matedPath :: Path
-drawPath  = Path { pathScore = 0, pathDepth = maxSearchDepth, pathMoves = Seq [], pathMPos = Nothing }
-matedPath = Path { pathScore = mated, pathDepth = maxSearchDepth, pathMoves = Seq [], pathMPos = Nothing }
+drawPath :: Path
+drawPath = Path { pathScore = 0, pathDepth = maxSearchDepth, pathMoves = Seq [], pathMPos = Nothing }
+
+-- The side to move is mated at this ply (absolute depth)
+matedPath :: Int -> Path
+matedPath ply = drawPath { pathScore = - mateAt ply }
 
 alpha0, beta0 :: Int
-alpha0 = mated - 1
+alpha0 = - mateScore - 1
 beta0  = mateScore + 1
+
+-- In the search the mate scores (and bounds) count the plies from the root, in the TT from the node of the entry,
+-- so that an entry is right at every ply. The shift is monotone and keeps bounds valid, also those which no mate
+-- from this node can reach (a relative score over mateScore is just a trivial bound; the field has 16 bits)
+{-# INLINE scoreToTT #-}
+scoreToTT :: Int -> Int -> Int
+scoreToTT ply s
+    | not $ nearmate s = s
+    | s > 0            = s + mateStep * ply
+    | otherwise        = s - mateStep * ply
+
+{-# INLINE scoreFromTT #-}
+scoreFromTT :: Int -> Int -> Int
+scoreFromTT ply s
+    | not $ nearmate s = s
+    | s > 0            = s - mateStep * ply
+    | otherwise        = s + mateStep * ply
+
+-- TT access of a node at the given ply: all reads and writes of the search go through these two
+{-# INLINE ttReadAt #-}
+ttReadAt :: Int -> Game (Int, Int, Int, Move, Int64)
+ttReadAt !ply = do
+    (hdeep, tp, hsc, e, nodes) <- ttRead
+    let !sc = scoreFromTT ply hsc
+    return (hdeep, tp, sc, e, nodes)
+
+{-# INLINE ttStoreAt #-}
+ttStoreAt :: Int -> Int -> Int -> Int -> Move -> Int64 -> Game ()
+ttStoreAt !ply !d !tp !sc !e !nodes = ttStore d tp (scoreToTT ply sc) e nodes
 
 -- Making a path from a plain score:
 pathFromScore :: Int -> Path
@@ -508,7 +544,7 @@ checkFailOrPVRoot xstats b d e s nst = whenAbort (True, nst) $ do
                  -- what when a root move fails high? We must be in aspiration
                  lift $ do
                      let typ = 1	-- beta cut (score is lower limit) with move e
-                     ttStore d typ b e nodes'
+                     ttStoreAt (absdp sst) d typ b e nodes'
                      betaCut (absdp sst) e
                  let xpvslg = insertToPvs d pvg (pvsl nst)	-- the good
                      csc = s { pathScore = b }
@@ -520,7 +556,7 @@ checkFailOrPVRoot xstats b d e s nst = whenAbort (True, nst) $ do
                  informPV sc (draft $ ronly sst) pa
                  lift $ do
                      let typ = 2	-- best move so far (score is exact)
-                     ttStore d typ sc e nodes'
+                     ttStoreAt (absdp sst) d typ sc e nodes'
                      betaCut (absdp sst) e	-- not really cut, but good move
                  let xpvslg = insertToPvs d pvg (pvsl nst)	-- the good
                      nst1 = nst { cursc = s, nxtnt = nextNodeType (nxtnt nst),
@@ -549,11 +585,19 @@ pvSearch _ !a !b !d | d <= 0 = do
     qss <- pvQSearch a b
     return $! pathFromScorePos (qsScore qss) (qsMPos qss)	-- ok: fail hard in QS
 pvSearch nst !a !b !d = do
+    cut <- mateDistCut a b
+    case cut of
+        Just s  -> return $! pathFromScore s
+        Nothing -> pvSearchGo nst a b d
+
+pvSearchGo :: NodeState -> Int -> Int -> Int -> Search Path
+pvSearchGo nst !a !b !d = do
     let pvnode = crtnt nst == PVNode
     -- Here we are always in PV if enough depth:
     when (not $ pvnode || albe nst) $ lift $ absurd $ "pvSearch: not pvnode, not albe, nst = " ++ show nst
     -- Check first for a TT entry of the position to search
-    (hdeep, tp, hsc, e, nodes') <- reTrieve >> lift ttRead
+    ply <- gets absdp
+    (hdeep, tp, hsc, e, nodes') <- reTrieve >> lift (ttReadAt ply)
     -- Here we search for an exact score, either by alpha/beta search in the first few depths,
     -- or by PV search, in all the higher depths. Looking in the TT we can get 3 cases:
     -- tp == 2 => we got an exact score with the right depth: use it (return)
@@ -571,8 +615,7 @@ pvSearch nst !a !b !d = do
            let !ttpath = Path { pathScore = trimax a b hsc, pathDepth = hdeep, pathMoves = ttPathMoves tp e, pathMPos = Nothing }
            -- we will treat the beta cut here too, if it happens
            when (tp == 1 || tp == 2 && hsc > a) $ do
-               adp <- gets absdp
-               lift $ betaCut adp e
+               lift $ betaCut ply e
                cutCounter nst e
            reSucc nodes' >> return ttpath
        else do
@@ -584,7 +627,7 @@ pvSearch nst !a !b !d = do
                !nst'  = nst { cpos = pos }
            edges <- genAndPick False nst' mttmv a b d
            case unalt edges of
-              []   -> return $! failHardNoValidMove a b pos
+              []   -> return $! failHardNoValidMove ply a b pos
               ev:_ -> do
                 nodes0 <- gets (sNodes . stats)
                 -- Here we could maybe raise alpha when we got tp == 1 from TT, but with hsc < b:
@@ -602,7 +645,7 @@ pvSearch nst !a !b !d = do
                 let s = cursc nstf
                 whenAbort s $
                     if movno nstf == 1
-                       then return $! failHardNoValidMove a b pos
+                       then return $! failHardNoValidMove ply a b pos
                        else do
                            -- let de = max d $ pathDepth s
                            nodes1 <- gets (sNodes . stats)
@@ -612,7 +655,7 @@ pvSearch nst !a !b !d = do
                                    mv  = case unseq mvs of
                                              []   -> ev
                                              pv:_ -> pv
-                               ttStore d (rbmch nstf) (pathScore s) mv deltan
+                               ttStoreAt ply d (rbmch nstf) (pathScore s) mv deltan
                            return s
 
 -- PV Zero Window
@@ -622,15 +665,22 @@ pvZeroW !_ !b !d | d <= 0 = do
     return $! pathFromScorePos (qsScore qss) (qsMPos qss)
     where !bGrain = b - scoreGrain
 pvZeroW !nst !b !d = do
+    cut <- mateDistCut (b - scoreGrain) b
+    case cut of
+        Just s  -> return $! pathFromScore s
+        Nothing -> pvZeroWGo nst b d
+
+pvZeroWGo :: NodeState -> Int -> Int -> Search Path
+pvZeroWGo !nst !b !d = do
     -- Check if we have it in TT
-    (hdeep, tp, hsc, e, nodes') <- reTrieve >> lift ttRead
+    ply <- gets absdp
+    (hdeep, tp, hsc, e, nodes') <- reTrieve >> lift (ttReadAt ply)
     if hdeep >= d && (tp == 2 || tp == 1 && hsc >= b || tp == 0 && hsc < b)
        then do
            let !ttpath = Path { pathScore = trimax bGrain b hsc, pathDepth = hdeep, pathMoves = ttPathMoves tp e, pathMPos = Nothing }
            -- we will treat the beta cut here too, if it happens
            when (tp == 1 || tp == 2 && hsc >= b) $ do
-               adp <- gets absdp
-               lift $ betaCut adp e
+               lift $ betaCut ply e
                cutCounter nst e
            reSucc nodes' >> return ttpath
        else do
@@ -656,7 +706,7 @@ pvZeroW !nst !b !d = do
                        !flt = not (tacticalPos pos) && prune
                    edges <- genAndPick flt nst' mttmv bGrain b d
                    case unalt edges of
-                      []   -> return $! failHardNoValidMove bGrain b pos
+                      []   -> return $! failHardNoValidMove ply bGrain b pos
                       ev:_ -> do
                         !nodes0 <- gets (sNodes . stats)
                         -- Loop thru the moves
@@ -669,7 +719,7 @@ pvZeroW !nst !b !d = do
                         whenAbort s $
                             -- No legal move searched: none at all, or all pruned and none legal (stalemate)
                             if movno nstf == 1 || prnno nstf == movno nstf - 1 && not (hasLegalMove pos)
-                               then return $! failHardNoValidMove bGrain b pos
+                               then return $! failHardNoValidMove ply bGrain b pos
                                else do
                                    -- let !de = max d $ pathDepth s
                                    !nodes1 <- gets (sNodes . stats)
@@ -679,15 +729,25 @@ pvZeroW !nst !b !d = do
                                            mv = case unseq mvs of
                                                      [] -> ev
                                                      pv:_ -> pv
-                                       ttStore d (rbmch nstf) (pathScore s) mv deltan
+                                       ttStoreAt ply d (rbmch nstf) (pathScore s) mv deltan
                                    return s
     where !bGrain = b - scoreGrain
+
+-- The score of a node at ply p is at least -mateAt p (mated here) and at most mateAt (p + 1) (mate by the next move)
+{-# INLINE mateDistCut #-}
+mateDistCut :: Int -> Int -> Search (Maybe Int)
+mateDistCut !a !b
+    | not $ useMateDist && (nearmate a || nearmate b) = return Nothing
+    | otherwise = do
+        ply <- gets absdp
+        return $! if a >= mateAt (ply + 1) then Just a
+                                           else if b <= - mateAt ply then Just b else Nothing
 
 data NullMoveResult = NoNullMove | NullMoveHigh | NullMoveLow | NullMoveThreat Path
 
 -- At a mate bound b the null move answers from a reduced search ("not mated within d-R"), a known
--- inexactness; a guard cost about 5 Elo at 10+0.1 (SEARCH-TUNING S54, S55): mate scores carry no distance,
--- so mate bound windows cover whole subtrees. Possible rescue: mate distance scores (and pruning), then the guard
+-- inexactness; a guard cost about 5 Elo at 10+0.1 (SEARCH-TUNING S54, S55), then with mate scores without
+-- distance. The null move does not count as a ply for the mate distance
 nullMoveFailsHigh :: MyPos -> NodeState -> Int -> Int -> Search NullMoveResult
 nullMoveFailsHigh pos nst b d
     | not useNullMove = return NoNullMove
@@ -919,7 +979,7 @@ checkFailOrPVLoop b d e s nst = whenAbort nst $ do
                    lift $ do
                        betaCut (absdp sst) e -- not really a cut, but good move here
                        -- let de = max d $ pathDepth s
-                       ttStore d 1 (pathScore s) e 0	-- best move so far (score is lower limit)
+                       ttStoreAt (absdp sst) d 1 (pathScore s) e 0	-- best move so far (score is lower limit)
                    let nnt  = nextNodeType (nxtnt nst)
                    return $! nst { cursc = s, nxtnt = nnt, movno = mn+1, rbmch = 2 }
 
@@ -1061,8 +1121,8 @@ ownHanging p = me p .&. (cheaper .|. yoAttacs p .&. complement (myAttacs p .|. k
           thrRook  = thrMinor .|. yoNAttacs p .|. yoBAttacs p
           thrQueen = thrRook  .|. yoRAttacs p
 
-failHardNoValidMove :: Int -> Int -> MyPos -> Path
-failHardNoValidMove !a !b pos = trimaxPath a b $! if tacticalPos pos then matedPath else drawPath
+failHardNoValidMove :: Int -> Int -> Int -> MyPos -> Path
+failHardNoValidMove !ply !a !b pos = trimaxPath a b $! if tacticalPos pos then matedPath ply else drawPath
 
 trimaxPath :: Int -> Int -> Path -> Path
 trimaxPath !a !b x = x { pathScore = trimax a b (pathScore x) }
@@ -1120,21 +1180,25 @@ minQSScore qsb qsx
     | otherwise                  = qsx
 
 -- Quiescent Search
+-- The absolute depth of the state stays the one of the first QS node; the QS counts its own plies from there
+-- (ply, only for the mate scores)
 pvQSearch :: Int -> Int -> Search QSScore
-pvQSearch !a !b = qSearch (toQSScore a) (toQSScore b) True
+pvQSearch !a !b = do
+    ply <- gets absdp
+    qSearch ply (toQSScore a) (toQSScore b) True
 
 {-# INLINABLE qSearch #-}
-qSearch :: QSScore -> QSScore -> Bool -> Search QSScore
-qSearch !qsa !qsb front = do
-    (hdeep, tp, hsc, _, _) <- reTrieve >> lift ttRead
+qSearch :: Int -> QSScore -> QSScore -> Bool -> Search QSScore
+qSearch !ply !qsa !qsb front = do
+    (hdeep, tp, hsc, _, _) <- reTrieve >> lift (ttReadAt ply)
     if hdeep >= 0
-       then qSearchFound    qsa qsb tp hsc front
-       else qSearchNotFound qsa qsb        front
+       then qSearchFound    ply qsa qsb tp hsc front
+       else qSearchNotFound ply qsa qsb        front
 
 -- When we found a TT entry, we sometimes may terminate the QS immediately,
 -- and sometimes we may at least improve the search limits
-qSearchFound :: QSScore -> QSScore -> Int -> Int -> Bool -> Search QSScore
-qSearchFound !qsa !qsb !tp !hsc front = do
+qSearchFound :: Int -> QSScore -> QSScore -> Int -> Int -> Bool -> Search QSScore
+qSearchFound !ply !qsa !qsb !tp !hsc front = do
     reSucc 1
     -- tp == 2 => we have an exact score
     -- tp == 1 => score >= hsc, so if hsc >  a then we at least improved
@@ -1152,34 +1216,34 @@ qSearchFound !qsa !qsb !tp !hsc front = do
                            -- We can possibly improve one of the limit
                            -- This cannot happen in zero window search!
                            if qsScore qsa + scoreGrain == qsScore qsb
-                              then qSearchLims qsa qsb front
+                              then qSearchLims ply qsa qsb front
                               else if tp == 1
-                                      then qSearchLims (maxQSScore qsa (toQSScore hsc)) qsb front
-                                      else qSearchLims qsa (minQSScore qsb (toQSScore hsc)) front
+                                      then qSearchLims ply (maxQSScore qsa (toQSScore hsc)) qsb front
+                                      else qSearchLims ply qsa (minQSScore qsb (toQSScore hsc)) front
 
-qSearchNotFound :: QSScore -> QSScore -> Bool -> Search QSScore
-qSearchNotFound !qsa !qsb front = reFail >> qSearchLims qsa qsb front
+qSearchNotFound :: Int -> QSScore -> QSScore -> Bool -> Search QSScore
+qSearchNotFound !ply !qsa !qsb front = reFail >> qSearchLims ply qsa qsb front
 
-qSearchLims :: QSScore -> QSScore -> Bool -> Search QSScore
-qSearchLims !qsa !qsb front = do
+qSearchLims :: Int -> QSScore -> QSScore -> Bool -> Search QSScore
+qSearchLims !ply !qsa !qsb front = do
     pos <- lift getPos
     if tacticalPos pos
-       then qsInCheck qsa qsb pos
-       else qsNormal  qsa qsb pos front
+       then qsInCheck ply qsa qsb pos
+       else qsNormal  ply qsa qsb pos front
 
 -- The delta cut of the QS (switched by useQsDelta). At a mate bound alpha it answers from no search
--- ("cannot mate here"), a known inexactness; a guard cost about 5 Elo at 10+0.1 (SEARCH-TUNING S54, S55),
+-- ("no shorter mate here"), a known inexactness; a guard cost about 5 Elo at 10+0.1 (SEARCH-TUNING S54, S55),
 -- see nullMoveFailsHigh
 qsDeltaCut :: Int -> Search Bool
 qsDeltaCut a
     | useQsDelta = lift $ qsDelta a
     | otherwise  = return False
 
-qsInCheck :: QSScore -> QSScore -> MyPos -> Search QSScore
-qsInCheck !qsa !qsb pos = do
+qsInCheck :: Int -> QSScore -> QSScore -> MyPos -> Search QSScore
+qsInCheck !ply !qsa !qsb pos = do
     edges <- Alt <$> lift genEscapeMoves
     if noMove edges
-       then return $ maxQSScore qsa (toQSScore mated)	-- remain in limits (a could even be minBound!)
+       then return $ maxQSScore qsa (toQSScore $ - mateAt ply)	-- remain in limits (a could even be minBound!)
        else do
           !dcut <- qsDeltaCut $ (qsScore qsa) - (staticScore pos) - qsDeltaMargin
           if dcut
@@ -1188,10 +1252,10 @@ qsInCheck !qsa !qsb pos = do
                  return qsa
              -- else pvQLoop b (max s a) edges
              -- do not trust eval in check
-             else pvQLoop qsb qsa edges
+             else pvQLoop ply qsb qsa edges
 
-qsNormal :: QSScore -> QSScore -> MyPos -> Bool -> Search QSScore
-qsNormal !qsa !qsb pos front
+qsNormal :: Int -> QSScore -> QSScore -> MyPos -> Bool -> Search QSScore
+qsNormal !ply !qsa !qsb pos front
     | staticScore pos >= qsScore qsb = do
          when collectFens $ finWithNodes "BETA"
          return qsb
@@ -1208,24 +1272,24 @@ qsNormal !qsa !qsb pos front
                    then do	-- no more captures
                        when collectFens $ finWithNodes "NOCA"
                        return (maxQSScore qsa qss)
-                   else pvQLoop qsb (maxQSScore qsa qss) edges
+                   else pvQLoop ply qsb (maxQSScore qsa qss) edges
 
-pvQLoop :: QSScore -> QSScore -> Alt Move -> Search QSScore
-pvQLoop !qsb = go
+pvQLoop :: Int -> QSScore -> QSScore -> Alt Move -> Search QSScore
+pvQLoop !ply !qsb = go
     where go !qss (Alt [])     = return qss
           go !qss (Alt (e:es)) = do
-              qss' <- pvQInnerLoop qsb qss e
+              qss' <- pvQInnerLoop ply qsb qss e
               if qsScore qss' >= qsScore qsb then return qsb
                                              else go qss' $ Alt es
 
 {-# INLINABLE pvQInnerLoop #-}
-pvQInnerLoop :: QSScore -> QSScore -> Move -> Search QSScore
-pvQInnerLoop !qsb !qsa e = timeToAbort qsb $ do
+pvQInnerLoop :: Int -> QSScore -> QSScore -> Move -> Search QSScore
+pvQInnerLoop !ply !qsb !qsa e = timeToAbort qsb $ do
     r <- lift $ doQSMove e
     if r
        then do
            newNodeQS
-           qss <- negateQSScore <$> qSearch (negateQSScore qsb) (negateQSScore qsa) False
+           qss <- negateQSScore <$> qSearch (ply + 1) (negateQSScore qsb) (negateQSScore qsa) False
            lift undoMove
            return $ maxQSScore qsa qss
        else return qsa

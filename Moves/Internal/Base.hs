@@ -8,7 +8,7 @@ module Moves.Internal.Base (
     genMoves, genMovesC, genTactMoves, genEscapeMoves, canPruneMove,
     tacticalPos, zugZwang, isMoveLegal, isKillCand, isTKillCand,
     betaCut, counterOf, counterCut, contCut, contOffset, ttRead, ttStore, curNodes, isTimeout, informCtx,
-    mateScore, qsDelta,
+    qsDelta,
     draftStats,
     finNode, countRepetitions,
     nearmate, isMating,
@@ -47,9 +47,6 @@ isMating i = i > evalMax
 -- Some options and parameters:
 printEvalInt :: Int64
 printEvalInt   = 2 `shiftL` 12 - 1	-- if /= 0: print eval info every so many nodes
-
-mateScore :: Int
-mateScore = 20000
 
 {-# INLINE curNodes #-}
 curNodes :: Int64 -> Game Int64

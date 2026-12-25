@@ -1390,7 +1390,7 @@ autoPlayToEnd d pos = do
                          []  -> do
                              ctxLog LogError $ "Empty path when playing"
                              return Nothing
-                         p:_ -> if sc == 19999  -- mate in 1
+                         p:_ -> if sc == mateAt 1  -- mate in 1
                                    then if tacticalPos p
                                            then do
                                                let r = if moving p == White then -1 else 1
@@ -1525,9 +1525,7 @@ playGame d maybeNodes nodeMarginPc mdo pos (ide1, eval1) (ide2, eval2) = do
                              case stack s1fin of
                                []  -> return $ GameAborted "Empty stack in s1fin"
                                p:_ -> do
-                                 -- Using length path here could be a problem
-                                 -- in case of a TT cut which is on path
-                                 if | sc == mateScore && length path == 1       -- mate in 1
+                                 if | sc == mateAt 1    -- mate in 1
                                       -> if tacticalPos p
                                             then do
                                                 ctxLog LogWarning $ "Mate (" ++ plName player1 ++ " wins)"
