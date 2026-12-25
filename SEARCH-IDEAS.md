@@ -1078,7 +1078,7 @@ strong and mobility too weak with 3 pieces on the board, pawn cells about 20% to
 support check per position, not per weight (features are sums of others); evals compared only with their own best multiplier; a
 tendency counts when Stockfish and the results agree and it holds on the other half. Attacks of and on queens are the
 least determined part after a move: supports idea 3 (positions from real search nodes).
-Next: the export of `TuneSGD -X` for ring builds repaired (S125), then 2 and 1 in the next fit, the checks again after it.
+Next: `TuneSGD -X` for ring builds is repaired on branch `rexp` 2a22d7c (S125, to be merged), then 2 and 1 in the next fit, the checks again after it.
 Scripts so far: `C:\Learn\Tune\ringdata\tame` (`rare.py`, `push.py`, `cmp.py`), `C:\Learn\Data\measurements\search\ringmax` (`real.py`).
 
 ### Search margins for the ring eval (status: running, RFP and futility at d1, d2 closed, moving bonus 78 adopted, null move trigger and QS delta measured, S113, S117 .. S122)
