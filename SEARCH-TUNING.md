@@ -825,3 +825,10 @@ Predicted +2 +- 5: the interval -9.6 .. +0.4 hardly touches it. Closed by the ru
 factor without queens (-0.11%, -0.06%) were tested together, so the parts are not separated. Reading: a gain in results of this size with level move choice did not
 become Elo, here rather the opposite; it lowers the trust in the rate "9 Elo per 1% results" of S131, which carries most of the
 prediction for `ringb5` (results -0.66%, move choice -0.2%). That prediction (+6 +- 8, S132) stays as written.
+
+**S135.** `qskw` 1cf8f1a merged into `rel100` on the user's request (2026-12-25), without a match: no QS delta cut when the static score is a known win of the
+opponent (at most -10000, `lkBase`). The cut assumes that a capture brings at most a queen; against the lone king it can turn a known win into a draw
+(promotion next to the king), so the drawing capture was never tried. Depth 12, positions from the Syzygy tables, 40 draws and 40 decided each:
+wrong bishop draws at exactly 0: 38 instead of 20 (the other 2 unchanged), all 40 wins kept; KRPvK, KRvKP, KPPvK, KNPvK, KPvKP, KQvKP about as before
+(one KRvKP win seen a depth later). Nodes on tests.fen the same (8394761), nodes/s +0.3% +- 0.3. Merged engine: perft right, scores as on the branch, no warnings.
+Not covered: alpha above a known win for the side to move (a capture of the last piece may reach it), the same assumption from the other side; not measured.

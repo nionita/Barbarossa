@@ -20,7 +20,7 @@ experience: negative history and squared bonuses lost Elo each time.
 - Engine on `rel100` = `ringb3` 7b54f15 since 2026-12-25 (`ringb2` with the moving bonus 78 instead of 156, S121): the **ring eval** instead of the HCE terms (S114, +46.0 +- 12.3 against
   `r100f`; below, "Ring eval"), perf reference **8394761** nodes (tests.fen, depth 10, deterministic perf build;
   8385174 before `mdist`, 8247663 with `ringb2`). Since 2026-12-25 also mate scores with the distance (`mdist`) and the wrong bishop draw with the
-  decision tree of the special evals (`kbpk`), S133. The HCE
+  decision tree of the special evals (`kbpk`), S133, and no QS delta cut against a known win (`qskw`, same nodes), S135. The HCE
   terms are still in the source (`useRing` in `Eval/Core.hs`), but not evaluated: their weights in a config do nothing now.
   The search, unchanged by the merge, and the HCE as of `r100f`: the 0.9.0 search (LMR cap 15,
   floor 4, TT replacement fix, PV node type after a fail low, mate bound fixes, depth cap 40, pondering, hash 64 MB) + the UCI and time fixes `tmov`, `tlow`, `currm`, `bmrace` + RFP R
