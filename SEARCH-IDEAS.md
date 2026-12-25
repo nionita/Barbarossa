@@ -87,7 +87,7 @@ experience: negative history and squared bonuses lost Elo each time.
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
     (2026-12-19): the fits that add HCE term groups back.
-- Running or prepared: lab `RUNS.md`; on MEMO `nqpar-N0-10k`, `nqpar-Q50-10k`, then `ringb4-ringb3-tc10` (2026-12-25). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
+- Running or prepared: lab `RUNS.md`; on MEMO `nqpar-N0-10k`, `nqpar-Q50-10k`, then `ringb4-ringb3-tc10` and `rimb-10k` (2026-12-25). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
   `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
@@ -1081,7 +1081,7 @@ least determined part after a move: supports idea 3 (positions from real search 
 Next: `TuneSGD -X` for ring builds is repaired and merged (0c29602, S125); 2 and 1 in the next fit, the checks again after it.
 Scripts so far: `C:\Learn\Tune\ringdata\tame` (`rare.py`, `push.py`, `cmp.py`), `C:\Learn\Data\measurements\search\ringmax` (`real.py`).
 
-### Correction terms for the linear ring eval (status: open, screened on the data 2026-12-25, S126)
+### Correction terms for the linear ring eval (status: 1 + 2 built, 10k screen prepared, S126, S127)
 The user's idea: a linear form is too simple for most terms; correct it with terms which act only in the most distorted regions.
 Reading: at the level of the groups the distortion is mostly in the material, not in the single terms. Ranking:
 1. Exchange values: one value (mid = end) for each true exchange (queen v rook, queen v minor, queen v two rooks, queen v rook + minor, rook v
@@ -1090,7 +1090,9 @@ Reading: at the level of the groups the distortion is mostly in the material, no
 3. Rook endings: passers and pawn cells a little more; a cap on safe checks and pins. Small, only as riders.
 Not: a scale per material class (move choice +1.5% and more).
 Expected for 1 + 2: +1 .. +4 Elo (about 10 Elo per 1% move choice, 8 .. 15 per 1% results, both rough), nearly no time.
-Next, if wanted: branch with 1 + 2, values refitted together with the 2 x 5 material weights; symmetry and perf checks, 10k screen, then SPRT.
+Built 2026-12-25 on the user's go: `rimb` 25d3e0c (local, S127), parameters `epNoQ`, `epX..`, piece values not refitted (worse).
+10k screen `rimb-10k` (prepared 2026-12-25, MEMO): `rimb-on.cfg` against `rimb-off.cfg` (= `rel100`), SelfPlay `rimb`, 12800 games at 10k nodes,
+openings 0-6399. **Prediction** (before the start): +2 +- 5. Rule as always: above +5 SPRT [0, 5] at 10+0.1, +2 .. +5 the user decides, below +2 closed.
 Open: the same screen inside the groups (single weights; king attack by the attacker's queen).
 
 ### Search margins for the ring eval (status: running, RFP and futility at d1, d2 closed, moving bonus 78 adopted, null move trigger and QS delta measured, S113, S117 .. S122)

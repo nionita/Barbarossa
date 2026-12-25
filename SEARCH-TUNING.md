@@ -698,3 +698,17 @@ gave about +4 Elo: move choice is not a safe judge of scales.)
 Not useful alone, against the tendencies of S125: king attack, mobility and pawn cells with few pieces (0.00 .. 0.02%).
 Not covered: distortions inside a group (single weights, one side's king attack with or without its queen).
 Scripts: `C:\Learn\Tune\ringdata\corr` (`red.py`, `scr.py`, `joint2.py`, `ceil.py`, `mat.py`).
+
+**S127.** Exchange values and the factor without queens built in as parameters, branch `rimb` 25d3e0c (2026-12-25, after S126; from `rel100`, local; no
+games yet). `epNoQ` = 11 (material + PST x 1 + 11/256 without queens), exchange values in cp for the side with the queen (or the rook), mid = end,
+only for exactly these piece differences: queen v rook `epXQR` -90, v one minor `epXQm` -150, v two rooks `epXQRR` 25, v rook + minor `epXQRm`
+13, rook v minor `epXRm` 14, v two minors `epXRmm` -18. Compiled 0 = off.
+Values: joint fit (results + 3 x move choice) -108, -278, 26, 13, 14, -18, +4.3%. (S126 took differences of 2 minors or more
+as 2 and gave cp after the drawishness scale, so other numbers there.) The queen values are large because most of these positions have few
+pawns, where the drawishness scale takes up to two thirds; seen from the results the queen's side is overrated by 40 .. 80 cp against a rook and 80 .. 130 against a
+minor piece while the eval says 0 .. +300 (e.g. queen v minor at +200 .. +300: 0.724 real, 0.878 predicted), not above +450. Rounded down to -90, -150 for
+positions with many pawns; a grid shows hardly a loss: held-out results -0.33 .. -0.35%, move choice -0.08 .. -0.10%. Refitting the
+piece values with them: results worse (-0.14% instead of -0.35%), left out.
+Checks: off 8385174 nodes and 0 of 40000 static scores different from `rel100`; on: 8059292 nodes, change of the static score as computed in Python (within
+5 cp in 99.98%, max 7; the engine rounds to 4), 0 changes in 16543 positions where no rule applies, 0 colour flip differences in 20000; time -0.1%
++- 0.2 (26 alternating pairs); no warnings; 40 smoke games without errors.
