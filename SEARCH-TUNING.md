@@ -600,7 +600,7 @@ Measured (`nqpar` c39e2d7 with compiled values = `rel100`): hill climb on the sc
 19744 reached with 6 and 7 queens, never more; up to 5 queens at most 19668 (HCE at the same places 10000 .. 17000). 308980 self-play
 positions of `ring1-a`, `ring1-b`: at most 3396 (HCE 3912), lone king specials at most 18780. So the clamp never acts in real games.
 Side finding: the extreme pawn weights of the free move-choice fit (register "Extreme weights in all lam > 0") are visible in won
-endings. A side with pieces against only pawns loses 170 .. 360 cp when its passed pawn goes from the 5th to the 6th rank, where the HCE
+endings. A side with pieces against only pawns loses 160 .. 360 cp when its passed pawn goes from the 5th to the 6th rank, where the HCE
 gains about 30 (K+Q+R+Pd5 v K+P 980, d6 688, d7 736; HCE 1072, 1104, 1132): `ringPm`, column "no pieces", mid -7384, -6199, -2446,
 -24929. The other way: pawns d7, e6, f7 +1920 cp (HCE +620), `ringPc` mid 29307. In 2999 real positions of the first kind 5 have
 HCE > 600 but ring < 300; no position has opposite signs with both over 200. Effect on play not measured.
