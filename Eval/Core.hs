@@ -163,36 +163,50 @@ type SpecialEval = MyPos -> SpecialResult
 
 evalDispatch :: MyPos -> EvalState -> Int
 evalDispatch p sti
-    = case trySpecials p (specialsOf p) of
+    = case specialEval p of
           Score s -> s
           sr      -> normalEval sr p sti
 
--- The special eval functions which apply to a position
-specialsOf :: MyPos -> [SpecialEval]
-specialsOf p = enp ++ peg
-    where -- No pawns at all
-          enp  | pawns p == 0 = [evalNoPawns]
-               | otherwise    = []
-          -- Pawns end game
-          -- KPK first: the bitbase is exact, the race is not
-          peg  | kings p .|. pawns p == occup p = [kpkEval | popCount (pawns p) == 1] ++ [pawnEndGame]
-               | otherwise    = []
+-- The special evals are the leaves of a decision tree: every node tests one cheap condition and passes the
+-- position to the evals (or nodes) which need it. The root is the only thing a normal position pays: both sides
+-- have pieces (beside king and pawns), then no special eval applies (in searches from middle game positions this
+-- is so for all but some 20 of a million evals). A new special eval for a side without pieces goes under
+-- noPiecesSide and costs nothing in normal play; one with pieces on both sides needs a test of its own at the root
+{-# INLINE specialEval #-}
+specialEval :: SpecialEval
+specialEval p
+    | pieces .&. me p /= 0 && pieces .&. yo p /= 0 = NotMatched
+    | otherwise                                    = noPiecesSide p
+    where !pieces = occup p `less` (kings p .|. pawns p)
+
+-- At least one side has only king and pawns
+{-# NOINLINE noPiecesSide #-}
+noPiecesSide :: SpecialEval
+noPiecesSide p
+    | kings p .|. pawns p == occup p = onlyPawns p
+    | yo p .&. kings p == yo p       = againstKing True  p
+    | me p .&. kings p == me p       = againstKing False p
+    | otherwise                      = NotMatched
+
+-- Kings and pawns (or nothing more than the kings)
+-- KPK first: the bitbase is exact, the race is not
+onlyPawns :: SpecialEval
+onlyPawns p = case popCount (pawns p) of
+                  0 -> Score 0
+                  1 -> kpkEval p
+                  _ -> pawnEndGame p
+
+-- Pieces (and maybe pawns) against the lone king; mywin: yours is the lone king
+againstKing :: Bool -> SpecialEval
+againstKing mywin p
+    | pawns p == 0 = kingAlone mywin p
+    | otherwise    = NotMatched
 
 -- The score of a special eval, when one applies (then posEval returns it instead of the normal eval)
 evalSpecialScore :: MyPos -> Maybe Int
-evalSpecialScore p = case trySpecials p (specialsOf p) of
+evalSpecialScore p = case specialEval p of
                          Score s -> Just s
                          _       -> Nothing
-
--- Try a list of special eval functions
--- The first match will be the result of the whole try
--- If matched, a special eval function can return a score or a scale
-trySpecials :: MyPos -> [SpecialEval] -> SpecialResult
-trySpecials p = go
-    where go []       = NotMatched
-          go (se:ses) = case se p of
-                            NotMatched -> go ses
-                            sr         -> sr
 
 -- In the normal evaluation (features & weights) the calculation is in
 -- units of 1/8 centipawns, so when we return the normal score (in centipawns)
@@ -498,28 +512,16 @@ oneQueen p winp losp
     | queens p .&. winp /= 0 = 37 + 3 * popCount (losp .&. (bishops p .|. knights p))
     | otherwise              = 37 + 3 * popCount (winp .&. (bishops p .|. knights p))
 
--- These evaluation function distiguishes between some known finals with no pawns
-evalNoPawns :: SpecialEval
-evalNoPawns p
-    | kings p == occup p = Score 0
-    | onealone           = trySpecials p [kingAlone kaloneyo]
-    | otherwise          = NotMatched
-    where onealone = kaloneme || kaloneyo
-          kaloneme = me p .&. kings p == me p
-          kaloneyo = yo p .&. kings p == yo p
-
+-- Pieces without pawns against the lone king; mywin: yours is the lone king
 kingAlone :: Bool -> SpecialEval
 kingAlone mywin p
-    | majorcnt >  0 = trySpecials p [mateKMajxK mywin]
-    | minorcnt == 2 = trySpecials p (knnk ++ kbbk ++ kbnk) -- the order is important here!
-    | minorcnt == 1 = Score 0
-    | otherwise     = NotMatched	-- here should be maybe same like KBBK
-    where knnk | bishops p == 0 = [const (Score 0)]
-               | otherwise      = []
-          kbbk | knights p == 0 = [mateKBBK mywin]
-               | otherwise      = []
-          kbnk = [mateKBNK mywin]
-          minorcnt = popCount $ bishops p .|. knights p
+    | majorcnt >  0  = mateKMajxK mywin p
+    | minorcnt == 1  = Score 0
+    | minorcnt /= 2  = NotMatched       -- here should be maybe same like KBBK
+    | bishops p == 0 = Score 0          -- KNNK
+    | knights p == 0 = mateKBBK mywin p
+    | otherwise      = mateKBNK mywin p
+    where minorcnt = popCount $ bishops p .|. knights p
           majorcnt = popCount $ queens  p .|. rooks   p
 
 -- Won endings against the lone king (scoreToMate): base, material compressed into [0, lkMatMax), progress
