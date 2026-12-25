@@ -87,7 +87,7 @@ experience: negative history and squared bonuses lost Elo each time.
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
     (2026-12-19): the fits that add HCE term groups back.
-- Running or prepared: lab `RUNS.md`; next on MEMO `nqpar-N0-10k`, `nqpar-Q50-10k` (2026-12-25). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
+- Running or prepared: lab `RUNS.md`; on MEMO `nqpar-N0-10k`, `nqpar-Q50-10k`, then `ringb4-ringb3-tc10` (2026-12-25). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
   `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
@@ -917,8 +917,12 @@ candidates against it; if it loses, the extremes are the first suspect.
 2026-12-25 (S123): the extremes are still in `ringb3` (= `rel100`): with only pawns left for the opponent, a passer's step from the
 5th to the 6th rank costs 160 .. 360 cp (`ringPm`, no pieces, mid part). Tamed the same day on branch
 `ringb4` 498027b (local, S124): one value for all ranks; safe pushes 5th -> 6th with a rook or queen +52 cp instead of -210, held-out
-move choice level or better, Texel worse only for one minor piece against pawns. Not played. Test, proposed: against `ringb3` at
-10+0.1, non-regression [-5, 0] (acts only in won endings, hardly a measurable gain).
+move choice level or better, Texel worse only for one minor piece against pawns. Match
+`ringb4-ringb3-tc10` (prepared 2026-12-25 on the user's go; MEMO, after the `nqpar` screens): `ringb4` fast 498027b against `ringb3`
+fast 7b54f15 (`rel100`'s engine), 10+0.1, hash 16, SPRT [-5, 0] (non-regression: acts only in won endings, hardly a measurable gain),
+openings random order. **Prediction** (before the start): +1 +- 4, H1 likely. Basis: about 4% of the self-play positions change, nearly
+all of them won; the safe pushes speak for it, the minor piece against pawns case against it.
+Rule: H1 = adopted (merged on the user's request); H0 = rejected, the old weights stay; no decision at 20000 games = the user decides.
 PST refit in the move-choice fit (2026-12-22, `mcy_fit.py --pst-tau`, numbers in finding 86): from `ringmc1` (lam 1) and
 from `ringmc3` (lam 3) small gains, tau 5 cp enough. Branch `ringmp3` a99e3ce (from `ringmc3` 8c49157: `fit4` lam 3,
 tau 5, ring weights and PST corrections): SF -0.28, T1 -0.14, T3 -0.46 points against `ringmc3`, Texel test +0.08.
