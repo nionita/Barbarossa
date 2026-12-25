@@ -18,8 +18,9 @@ experience: negative history and squared bonuses lost Elo each time.
 - 1.0.0 development since 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code). Feature branches fork from
   `rel100` and merge back when adopted; `rel090` stays frozen.
 - Engine on `rel100` = `ringb3` 7b54f15 since 2026-12-25 (`ringb2` with the moving bonus 78 instead of 156, S121): the **ring eval** instead of the HCE terms (S114, +46.0 +- 12.3 against
-  `r100f`; below, "Ring eval"), perf reference **8385174** nodes (tests.fen, depth 10, deterministic perf build;
-  8247663 with `ringb2`). The HCE
+  `r100f`; below, "Ring eval"), perf reference **8394761** nodes (tests.fen, depth 10, deterministic perf build;
+  8385174 before `mdist`, 8247663 with `ringb2`). Since 2026-12-25 also mate scores with the distance (`mdist`) and the wrong bishop draw with the
+  decision tree of the special evals (`kbpk`), S133. The HCE
   terms are still in the source (`useRing` in `Eval/Core.hs`), but not evaluated: their weights in a config do nothing now.
   The search, unchanged by the merge, and the HCE as of `r100f`: the 0.9.0 search (LMR cap 15,
   floor 4, TT replacement fix, PV node type after a fail low, mate bound fixes, depth cap 40, pondering, hash 64 MB) + the UCI and time fixes `tmov`, `tlow`, `currm`, `bmrace` + RFP R
@@ -87,7 +88,7 @@ experience: negative history and squared bonuses lost Elo each time.
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
     (2026-12-19): the fits that add HCE term groups back.
-- Running or prepared: lab `RUNS.md`; on MEMO `rimb-10k` and `ringb4-ringb3-tc10` (both started 2026-12-25), next `ringb5-ringb4-tc10`. Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
+- Running or prepared: lab `RUNS.md`; on MEMO `ringb4-ringb3-tc10` (started 2026-12-25), next `ringb5-ringb4-tc10`. Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
   `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
@@ -1095,7 +1096,7 @@ Rule: H1 = adopted (merged on the user's request; it contains `ringb4`'s weights
 together); H0 = rejected. Refit (minutes) if `rimb` changes the base.
 Scripts so far: `C:\Learn\Tune\ringdata\tame` (`rare.py`, `push.py`, `cmp.py`), `C:\Learn\Data\measurements\search\ringmax` (`real.py`).
 
-### Correction terms for the linear ring eval (status: 1 + 2 built, 10k screen running, S126, S127)
+### Correction terms for the linear ring eval (status: 1 + 2 rejected in this form, 10k -4.6 +- 5.0, S126, S127, S134)
 The user's idea: a linear form is too simple for most terms; correct it with terms which act only in the most distorted regions.
 Reading: at the level of the groups the distortion is mostly in the material, not in the single terms. Ranking:
 1. Exchange values: one value (mid = end) for each true exchange (queen v rook, queen v minor, queen v two rooks, queen v rook + minor, rook v
@@ -1107,7 +1108,9 @@ Expected for 1 + 2: +1 .. +4 Elo (about 10 Elo per 1% move choice, 8 .. 15 per 1
 Built 2026-12-25 on the user's go: `rimb` 25d3e0c (local, S127), parameters `epNoQ`, `epX..`, piece values not refitted (worse).
 10k screen `rimb-10k` (prepared 2026-12-25, MEMO): `rimb-on.cfg` against `rimb-off.cfg` (= `rel100`), SelfPlay `rimb`, 12800 games at 10k nodes,
 openings 0-6399. **Prediction** (before the start): +2 +- 5. Rule as always: above +5 SPRT [0, 5] at 10+0.1, +2 .. +5 the user decides, below +2 closed.
-Open: the same screen inside the groups (single weights; king attack by the attacker's queen).
+Result (2026-12-25, S134): -4.6 +- 5.0, closed. Better results with level move choice did not become Elo.
+Review when: a correction term gains clearly in move choice, not only in results. Open: the same screen inside the groups (single weights; king
+attack by the attacker's queen).
 
 ### Search margins for the ring eval (status: done, moving bonus 78 adopted, all others closed at the compiled values, S113, S117 .. S122, S128)
 Now (2026-12-24, the user's choice as the next work): the margins compared with the static eval were tuned for the HCE. Their
@@ -2189,7 +2192,7 @@ and beta, trained by reinforcement in games against the previous search with the
 | LMR cap, ramp | cap 15 decided (S72); cap 11, Lim at long time controls not played | the LMR changes | LMR cap depending on the size of the search |
 | Aspiration windows | no node gain with `epPvsNt=1` (S60) | game test of w 50/75 with growth 4, low priority | Aspiration windows |
 | RFP passer on rank 6/7 | P100 -0.4 +- 7.9 (S69) | RFP margins retuned, endgame losses to passers | RFP: no cut with an opponent passer on rank 6/7 |
-| Mate bound guards | `mbnd` -5.5 H0 (S54); fixes without guards merged (`mbsp`) | mate distance scores, or guards only in PV nodes | Null move and QS delta cut at a mate bound |
+| Mate bound guards | `mbnd` -5.5 H0 (S54); fixes without guards merged (`mbsp`) | mate distance scores (since 2026-12-25 in `rel100`, S133: can be tried again), or guards only in PV nodes | Null move and QS delta cut at a mate bound |
 | Late move pruning | -7.6 on `chcm` (S28), loses with depth | `improving` and history in the LMR are in | Late move pruning |
 | History malus | at the floor (S21) | another bonus scale, continuation history | History malus |
 | History bonus by depth | no effect (S18, S20) | timed games at depth cheap | History bonus by remaining depth |

@@ -804,3 +804,24 @@ score as in the fit (40000 positions, 99.95% within 5 cp, max 17; the change its
 20000, five perft counts right, perf nodes 8330337, nodes/s +0.7% +- 0.4 against `ringb4` (20 alternating pairs), safe passer pushes with a
 won piece as in `ringb4`, no warnings, 16 smoke games clean.
 Ring weights are compiled in, so there is no 10k screen from one binary; a timed SPRT with two builds, as for the candidates before.
+
+**S133.** Two engine fixes merged into `rel100` on the user's request (2026-12-25), without a match; perf reference now 8394761 (before 8385174).
+- `mdist` ca86756: mate scores with the distance (21024 - 4 per ply from the root, one step = one score grain, at least 20000; in the TT
+  relative to the node; the UCI distance from the score). Checked on 225 mates in 1 .. 5: never shorter than deep Stockfish, 5 longer at depth 11.
+  Play-outs at 20 ms, 60 random starts each, all won: KQK 21.6 -> 6.0 moves, KRK 9.0 -> 10.7 (+1.7 +- 0.3, cause not known, max 19). Nodes on
+  tests.fen +0.11%, all from mate scores (step 0 gives the old count); nodes/s +0.3% +- 0.2. Mate distance pruning is in the code, off (`useMateDist`):
+  80% fewer nodes in won positions at depth 10, but no fewer moves to mate (KRK +0.6 +- 0.3, KQK -0.2 +- 0.1).
+  Logs: a mate is now |score| >= 20000, not = 20000 (`log_roots.py`, `mate_time3.py` in BarbarossaTuning still test the old value).
+- `kbpk` 88be6ab: bishop(s) and rook pawn(s) with the wrong bishop against the lone king = 0, when the king is at the corner or wins the race to it.
+  60000 random positions against the Syzygy tables: 7917 of 15019 draws found, no won position scored 0; colour flip right. The special evals are now
+  selected by a decision tree (root: both sides have pieces -> none applies): same scores, not faster (the lists were already fused), but new ones
+  cost normal positions nothing. Nodes as before; nodes/s -0.9% +- 0.1 here, -0.0% +- 0.3 in the session's run (same tree: code layout).
+  Left: deep searches of these draws still show up to 76 cp, from the QS delta cut (a capture out of a "known win" is worth more than a queen);
+  own branch `qskw`.
+Merged engine: perft right, mates and static scores equal to the two branches, no warnings.
+
+**S134.** `rimb-10k` (MEMO, 2026-12-25; `rimb` 25d3e0c, `rimb-on.cfg` against `rimb-off.cfg`, 12800 games at 10k nodes): 4334 / 3962 / 4504, **-4.6 +- 5.0**.
+Predicted +2 +- 5: the interval -9.6 .. +0.4 hardly touches it. Closed by the rule (below +2). Exchange values (results -0.38%, move choice level) and the
+factor without queens (-0.11%, -0.06%) were tested together, so the parts are not separated. Reading: a gain in results of this size with level move choice did not
+become Elo, here rather the opposite; it lowers the trust in the rate "9 Elo per 1% results" of S131, which carries most of the
+prediction for `ringb5` (results -0.66%, move choice -0.2%). That prediction (+6 +- 8, S132) stays as written.
