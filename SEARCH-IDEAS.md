@@ -91,7 +91,7 @@ experience: negative history and squared bonuses lost Elo each time.
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
     (2026-12-19): the fits that add HCE term groups back.
-- Running or prepared: lab `RUNS.md`; on MEMO `ringb4-ringb3-tc10` (started 2026-12-25); `ringb5-ringb4-tc10` ended with H1, +11.8 +- 7.8 (S136), merged (S137). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
+- Running or prepared: lab `RUNS.md`; on MEMO `sngl-d8-r100g-tc10` (started 2026-12-26); `ringb4-ringb3-tc10` ended with H1, +0.6 +- 4.5 (S144); `ringb5-ringb4-tc10` ended with H1, +11.8 +- 7.8 (S136), merged (S137). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
   `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
@@ -1110,7 +1110,7 @@ S131 about +10, less for the several settings compared on the same data.
 Rule: H1 = adopted (merged on the user's request; it contains `ringb4`'s weights change, so if `ringb4` loses to `ringb3`, first a look at both
 together); H0 = rejected. Refit (minutes) if `rimb` changes the base.
 **Result** (2026-12-26, S136): H1 after 4102 games, +11.8 +- 7.8, LOS 99.85%; prediction right. Adopted by the rule, merged into
-`rel100` the same day (S137). `ringb4-ringb3-tc10` still runs.
+`rel100` the same day (S137). `ringb4-ringb3-tc10` ended the same day: H1, +0.6 +- 4.5 (S144), closed.
 Scripts so far: `C:\Learn\Tune\ringdata\tame` (`rare.py`, `push.py`, `cmp.py`), `C:\Learn\Data\measurements\search\ringmax` (`real.py`).
 
 ### Correction terms for the linear ring eval (status: 1 + 2 rejected in this form, 10k -4.6 +- 5.0, S126, S127, S134)

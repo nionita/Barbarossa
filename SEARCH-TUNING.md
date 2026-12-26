@@ -955,3 +955,8 @@ as S142, depth 10, nodes against off, typical with 2 standard errors:
 The cut is safe in this measure: of 7530 second-move cuts only 18 (0.24%) were in nodes which fail low in the full search (other not singular nodes 1.5% with the cut
 ones). It pays about for the test, not more, so without the extension it is no lever. No extension in check takes out part of the explosions of the real positions,
 not all. The main cost is the extension of ordinary singular moves: that is what a match must judge. Nodes only, no strength.
+
+**S144.** `ringb4` 498027b (tamed passer weights, S124) against `ringb3` 7b54f15 (2026-12-25/26): MEMO, 10+0.1, hash 16, SPRT [-5, 0]: **H1** after 10860 games
+(23.9 h), **+0.6 +- 4.5** (LOS 61%, LLR 2.97). Prediction +1 +- 4: right. Reading: the correction of the penalty on safe passer pushes costs nothing measurable and
+gains nothing measurable: positions where these weights act are rare in games at this time control. The change was already in `rel100` with `ringb5` (S137); the
+question is closed. Data: `C:\Learn\Data\results\memo\ringb4-ringb3-tc10`.
