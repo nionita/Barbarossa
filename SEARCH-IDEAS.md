@@ -229,6 +229,8 @@ rule). Clear minus (below -10): this form closed, one try with a larger margin (
 **Result** (2026-12-26, S145): H1 after 906 games, **+42.0 +- 15.4** (overstated by the early stop); prediction wrong, too low.
 Next run (MEMO, the same builds): `sngl-d8-r100g-tc60`, 60+1, hash 64, 1000 games fixed, read once at the end. Prediction (before the start):
 +30 +- 15; adopted with LOS >= 95%.
+Build for the user's GUI (2026-12-26): `sngl8` dce99c8 (local) = `sngl` with the three values compiled in, equal to `sngl-d8` by the perf nodes
+(9158623; 8330789 with `epSngD=0`); this is the branch to merge.
 Then a stop (user, 2026-12-26): when singular extensions are decided, with or without them, the resulting engine first plays in the
 user's UCI GUI; no new search improvement is implemented before that. The GUI passes no options: the decided values are compiled in.
 
