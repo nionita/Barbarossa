@@ -7,6 +7,7 @@ texts are unchanged except paths to other moved files. The current files cite th
 |---|---|---|
 | `SEARCH-TUNING-090.md` | `SEARCH-TUNING.md` | the search log of 0.9.0, findings S1-S77 (index in `SEARCH-TUNING.md`) |
 | `SEARCH-IDEAS-090.md` | `SEARCH-IDEAS.md` | the register of 0.9.0: forms, evidence, predictions per idea (summary in `SEARCH-IDEAS.md`) |
+| `SEARCH-IDEAS-100.md` | `SEARCH-IDEAS.md` | closed blocks of the 1.0.0 register, appended when an idea closes (from 2026-12-26) |
 | `SEARCH-REVIEW-BUGS.md` | `Search/` | search review of 2026-11-15, findings 1-9 (fixed, kept or decided) |
 | `LMR-CAP-REVIEW.md` | `Search/` | LMR cap review and plan (decided: cap 15) |
 | `LMR-DEPTH-BOUND.md` | `Search/` | LMR depth floor design (adopted, floor 4) |

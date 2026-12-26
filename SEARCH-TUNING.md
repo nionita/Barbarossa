@@ -879,3 +879,19 @@ middle game phase: f to h on ranks 1, 2 70%, rank 3+ 20%, d and e 6%, a to c 4%.
   brings about 0.07%. The noise of the move choice part is not in it (the same roots in both halves). So 1 to 2 Elo for the next doubling, less for each further one.
 Reading: closed in this form. Not tested: the enemy king, and pairs of king zones. More data pays little for the present form and does not rescue this one.
 Scripts: `C:\Learn\Tune\ringdata\kzone` (`kz.py`, `judge.py`, `cross.py`, `var.py`).
+
+**S140.** Quiet hash moves pruned by futility, a count without a change of the search (2026-12-26; `futtt` fc622f8, local, counters on `rel100`; perf nodes 8330789 as
+`rel100`). Depth 10, the first 250 roots of roots-500 and the first 120 of pos400, 50.5M nodes; zero window futility nodes not in check:
+
+| | roots-500 | pos400 |
+|---|---|---|
+| futility nodes | 2252773 | 1409449 |
+| with a hash move | 651130 | 381758 |
+| hash move quiet and prunable | 208224 | 79125 |
+| of these from an upper bound (fail low) | 205225 | 77525 |
+| bound or exact score below beta | 2954 | 1567 |
+| **lower bound or exact score >= beta** | **45** | **33** |
+
+78 of 3.66M futility nodes (0.002%), 62 of them returned a fail low. Reason: the margins grow with the depth and the static score is the same, so with the same window
+the move would have been pruned at the smaller depth too and could not have failed high there. The other hash moves come from fail lows and say nothing about the
+move. Chilo's exemption of the first move has nothing to act on here; no lever built, closed. Data: `C:\Learn\Data\measurements\search\futtt`.

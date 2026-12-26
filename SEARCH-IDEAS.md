@@ -1990,17 +1990,6 @@ S78, `rfpsq`). Prediction: F1 +1 +- 5.0, F2 +3 +- 5.0 (the risk moves from d1, d
 margins prune nothing; at a fixed node budget more pruning pays, S78; 35's small tests point the other way).
 Above +5: an SPRT [0, 5] at 10+0.1; F2 above F1: the d1, d2 margins stay, the flat rest is the gain.
 
-### Futility: a quiet TT move is not exempt (status: open)
-2026-12-23, from the comparison with Chilo's futility model (reply in `futility-notes-for-chilo.md`, sent to Chilo, not in the
-repository): Chilo never prunes the first move of a node. Here a zero window node prunes every move `canPruneMove` accepts,
-also the first (`pvInnerLoop`: `(zw || movno nst > 1) && pruneMove`), so also a quiet TT move, even one stored with a lower
-bound >= beta from a smaller depth. First step, a count without a change of the search: in futility nodes with a quiet prunable
-TT move, how often its entry is a lower bound >= beta, by depth, and how often the move fails high when searched. A lever
-(exempt such a TT move) only if it is frequent enough; margins at d3 and above are judged at 10+0.1 (S85).
-Also from the comparison: Chilo's local risk fit gives margins for a constant risk nearly flat from d2, as experiment 5 here.
-Hypothesis why the flat margins lose with depth (S85): with growing margins a pruned move is looked at again when the node
-comes back with a larger remaining depth, with flat ones it stays pruned. The adaptive LMR damps futility changes: S112.
-
 ### King pressure and futility: what the loss test of king terms misses (status: closed, S86, S88, king-attack set)
 The user (2026-12-06): king safety terms (mobility in the king zone, on the king files) were rejected by an almost zero
 loss gain (findings 44, 45). The loss weighs all positions alike against the result; it does not see the effect of a
@@ -2209,6 +2198,7 @@ and beta, trained by reinforcement in games against the previous search with the
 
 | Idea | Status | Result, reading | S |
 |---|---|---|---|
+| Futility: exempt a quiet hash move | closed, nothing to gain | such a move with a score >= beta in 78 of 3.66M futility nodes: with growing margins it is pruned at the smaller depth too | S140 |
 | PST by the own king's zone (mid only, blended or hard) | rejected in this form | Python: held-out results +0.02 .. +0.16%, move choice level; at most about 0.1% with endless data, the rings have it already | S139 |
 | Threatened pieces first | adopted | +10.8 +- 7.3; the control for ordering measurements | S5, S20 |
 | History prior from piece order and PST | adopted | +5.8 with the threat sort | S4, S7 |
