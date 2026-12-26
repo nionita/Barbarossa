@@ -965,3 +965,8 @@ question is closed. Data: `C:\Learn\Data\results\memo\ringb4-ringb3-tc10`.
 81c2424, MEMO, hash 16, SPRT [0, 5]: **H1** after 906 games (1.9 h), **+42.0 +- 15.4** (LOS 100%, pentanomial 20 / 64 / 194 / 137 / 38). Prediction 0 +- 10: wrong, far too
 low: the 20 to 30% more nodes per depth were priced at 15 to 25 Elo, the gain of the better moves was not seen from node counts. An early SPRT stop
 overstates the size; the sign is safe. Next: 60+1, 1000 fixed games. Data: `C:\Learn\Data\results\memo\sngl-d8-r100g-tc10`.
+
+**S146.** Singular extensions at 60+1 (2026-12-27): the players of S145 (`sngl-d8` = `sngl` 90a6fd6 with `epSngD=8,epSngC=1,epSngB=1`, against `r100g`
+81c2424), MEMO, hash 64, 1000 games fixed, concurrency 8, read once at the end: **+25.1 +- 13.5** (nElo +40.2 +- 21.5), LOS 99.99%, 53.60%,
+W/D/L 240 / 592 / 168, pentanomial 17 / 86 / 231 / 140 / 26, 7 h 19 min. Prediction +30 +- 15: right. The gain is confirmed at the long time
+control: adopted by the rule (LOS >= 95%); the compiled form is `sngl8` dce99c8, not merged yet. Data: `C:\Learn\Data\results\memo\sngl-d8-r100g-tc60`.

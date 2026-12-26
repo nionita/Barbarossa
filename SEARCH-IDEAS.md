@@ -91,9 +91,9 @@ experience: negative history and squared bonuses lost Elo each time.
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
     (2026-12-19): the fits that add HCE term groups back.
-- Running or prepared: lab `RUNS.md`; `sngl-d8-r100g-tc10` ended with H1, +42.0 +- 15.4 (S145), `sngl-d8-r100g-tc60` prepared for MEMO; `ringb4-ringb3-tc10` ended with H1, +0.6 +- 4.5 (S144); `ringb5-ringb4-tc10` ended with H1, +11.8 +- 7.8 (S136), merged (S137). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
+- Running or prepared: lab `RUNS.md`; `sngl-d8-r100g-tc10` ended with H1, +42.0 +- 15.4 (S145), `sngl-d8-r100g-tc60` ended, +25.1 +- 13.5 (S146), confirmed, `sngl8` waits for the merge; `ringb4-ringb3-tc10` ended with H1, +0.6 +- 4.5 (S144); `ringb5-ringb4-tc10` ended with H1, +11.8 +- 7.8 (S136), merged (S137). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
   `RUNS.md`).
-- Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
+- Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions (confirmed, to merge); Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
   release); the strength measurement against 0.9.0 before the release.
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
@@ -216,7 +216,7 @@ high). The futility form still runs (slot 1).
 Result futility form (S94, 2026-12-10): -4.1 +- 6.5 in 5362 games, H0 (prediction -1: right for the decision, a bit high).
 All three forms H0: `improving` closed; the branch `improving` stays (f69b39d, the flag for a later late move pruning try).
 
-### Singular extensions (status: promising, H1 at 10+0.1, 60+1 next)
+### Singular extensions (status: adopted by the rule, +25.1 at 60+1; `sngl8` to merge on the user's request)
 Built behind a switch (`sngl` 4676baa, local, off identical; `epSngD`, `epSngM`, `epSngX`), counted, not played (S142, 2026-12-26): 17% of the tested
 hash moves are singular, the test costs 3 to 9% nodes, but the extension 50 to 75% at depth 10 (D6 M2), with explosions up to x17 to x29 in real positions.
 2026-12-26 (S143, `sngl` 90a6fd6): no extension in check (`epSngC`) and a cut when a second move reaches beta in the test (`epSngB`, wrong in 0.24%) lower the cost
@@ -229,6 +229,7 @@ rule). Clear minus (below -10): this form closed, one try with a larger margin (
 **Result** (2026-12-26, S145): H1 after 906 games, **+42.0 +- 15.4** (overstated by the early stop); prediction wrong, too low.
 Next run (MEMO, the same builds): `sngl-d8-r100g-tc60`, 60+1, hash 64, 1000 games fixed, read once at the end. Prediction (before the start):
 +30 +- 15; adopted with LOS >= 95%.
+**Result** (2026-12-27, S146): **+25.1 +- 13.5**, LOS 99.99%, 1000 games; prediction right. Decided: with singular extensions.
 Build for the user's GUI (2026-12-26): `sngl8` dce99c8 (local) = `sngl` with the three values compiled in, equal to `sngl-d8` by the perf nodes
 (9158623; 8330789 with `epSngD=0`); this is the branch to merge.
 Then a stop (user, 2026-12-26): when singular extensions are decided, with or without them, the resulting engine first plays in the
