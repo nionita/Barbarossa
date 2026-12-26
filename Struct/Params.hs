@@ -94,6 +94,11 @@ params = [
         -- a PV node whose first move fails low (a PV re-search after a zero window fail high, or an aspiration window)
         -- searches its moves as PV nodes until one raises alpha (history/ASPIRATION.md on aspw)
         ("epPvsNt",             1),
+        -- singular extension (Search.Core.singularExt): minimum remaining depth (0 = off), margin below the hash score in cp
+        -- per remaining depth, extension of a singular hash move in plies (0 = only the verification search, to measure)
+        ("epSngD",              0),
+        ("epSngM",              2),
+        ("epSngX",              1),
         -- drawishness scale of the whole eval (Eval.Core.normalParts), instead of the heuristic rules of
         -- scaleFactor when epScaleNew = 1 (default: compiled in, scale-c-lin, TUNING-HISTORY finding 37;
         -- epScaleNew = 0 is the old scaling); factors in 1/64 (64 = 1), fitted by hv_scale.py --constrained
