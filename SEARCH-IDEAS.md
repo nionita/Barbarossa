@@ -13,13 +13,14 @@ History: the full register of 0.9.0 (forms, evidence tables, predictions, interp
 branches (before 0.8.0, e.g. `lmrfix`, `hlmr`, `slmr`, `ttlmr`, `hiss`, `mpru`) hold earlier tries, not reviewed. The user's
 experience: negative history and squared bonuses lost Elo each time.
 
-## Now (2026-12-25)
+## Now (2026-12-26)
 
 - 1.0.0 development since 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code). Feature branches fork from
   `rel100` and merge back when adopted; `rel090` stays frozen.
-- Engine on `rel100` = `ringb3` 7b54f15 since 2026-12-25 (`ringb2` with the moving bonus 78 instead of 156, S121): the **ring eval** instead of the HCE terms (S114, +46.0 +- 12.3 against
-  `r100f`; below, "Ring eval"), perf reference **8394761** nodes (tests.fen, depth 10, deterministic perf build;
-  8385174 before `mdist`, 8247663 with `ringb2`). Since 2026-12-25 also mate scores with the distance (`mdist`) and the wrong bishop draw with the
+- Engine on `rel100` = the weights of `ringb5` f957148 since 2026-12-26 (all ring weights and the PST refitted, S136, S137; before `ringb3` 7b54f15, the
+  moving bonus 78 instead of 156, S121): the **ring eval** instead of the HCE terms (S114, +46.0 +- 12.3 against
+  `r100f`; below, "Ring eval"), perf reference **8330789** nodes (tests.fen, depth 10, deterministic perf build;
+  8394761 before `ringb5`, 8385174 before `mdist`, 8247663 with `ringb2`). Since 2026-12-25 also mate scores with the distance (`mdist`) and the wrong bishop draw with the
   decision tree of the special evals (`kbpk`), S133, and no QS delta cut against a known win (`qskw`, same nodes), S135. The HCE
   terms are still in the source (`useRing` in `Eval/Core.hs`), but not evaluated: their weights in a config do nothing now.
   The search, unchanged by the merge, and the HCE as of `r100f`: the 0.9.0 search (LMR cap 15,
@@ -34,7 +35,7 @@ experience: negative history and squared bonuses lost Elo each time.
   (8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`, 10251160
   before R).
 - Frozen bases: newest `r100f` (rel100 1b5b926 = the HCE engine without `j5spd2`); the next base (`r100g`) is cut when
-  a run needs one, it will have the search and eval of `ringb3` (build table below).
+  a run needs one, it will have the eval of `ringb5` (build table below).
 - Strength: about 2730 CCRL Blitz for 0.9.0 (S77). The gain since 0.9.0 is not measured: the chain of adopted steps
   (R +6.1, `mcysf` +19.1 and `j5` +22.1 both early H1 stops, `chksm` +2.0, `qsdpromo` +2.2, about +13% nodes/s since `j5`)
   sums to about +60 at 10+0.1; with the early stops and self-play inflation the estimate is +35 .. +50 (2026-12-19), before the
@@ -66,7 +67,8 @@ experience: negative history and squared bonuses lost Elo each time.
 - Ring eval, the main line of the eval work (user's direction since 2026-12-19; block "Ring eval",
   `Eval/RING-EVAL-DESIGN.md`, TUNING-HISTORY 86, 87): rings instead of the HCE terms; PST, specials and scale factors kept.
   Merged into `rel100` on 2026-12-23 (`ringb2`, the user's decision after S114); the branches before it stay local.
-  - Current base: **`ringb3`** 7b54f15 (2026-12-25) = `ringb2` with the moving bonus 78 (S121, +2.2 +- 4.2, an exception; perf
+  - Current base: **`ringb5`** f957148 (2026-12-26, S136 +11.8 +- 7.8 against `ringb4`, S137) = `ringb4` 498027b (tamed passers, S124) with all ring
+    weights and the PST refitted. `ringb3` 7b54f15 (2026-12-25) = `ringb2` with the moving bonus 78 (S121, +2.2 +- 4.2, an exception; perf
     nodes 8385174). `ringb2` 33fd9a1 (2026-12-23) = `ringspd` c2b51f2 (tables and an eval cache, exact, +16 .. +20% nodes/s
     on mini, not measured on MEMO; `PROFILING.md`) + the 7 new terms of `ringx` b720bb7 (safe checks, pins to the king,
     discovered checks) + the ring weights and PST of `ringmp3` a99e3ce + `ringScale` 64. Perf nodes 8247663 (tests.fen,
@@ -88,7 +90,7 @@ experience: negative history and squared bonuses lost Elo each time.
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
     (2026-12-19): the fits that add HCE term groups back.
-- Running or prepared: lab `RUNS.md`; on MEMO `ringb4-ringb3-tc10` (started 2026-12-25); `ringb5-ringb4-tc10` ended with H1, +11.8 +- 7.8 (S136), merge on request. Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
+- Running or prepared: lab `RUNS.md`; on MEMO `ringb4-ringb3-tc10` (started 2026-12-25); `ringb5-ringb4-tc10` ended with H1, +11.8 +- 7.8 (S136), merged (S137). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
   `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
@@ -924,6 +926,7 @@ fast 7b54f15 (`rel100`'s engine), 10+0.1, hash 16, SPRT [-5, 0] (non-regression:
 openings random order. **Prediction** (before the start): +1 +- 4, H1 likely. Basis: about 4% of the self-play positions change, nearly
 all of them won; the safe pushes speak for it, the minor piece against pawns case against it.
 Rule: H1 = adopted (merged on the user's request); H0 = rejected, the old weights stay; no decision at 20000 games = the user decides.
+2026-12-26: `ringb5`, which contains this change, is merged (S137). H0 here now means: look at the passer weights again on top of `ringb5`.
 PST refit in the move-choice fit (2026-12-22, `mcy_fit.py --pst-tau`, numbers in finding 86): from `ringmc1` (lam 1) and
 from `ringmc3` (lam 3) small gains, tau 5 cp enough. Branch `ringmp3` a99e3ce (from `ringmc3` 8c49157: `fit4` lam 3,
 tau 5, ring weights and PST corrections): SF -0.28, T1 -0.14, T3 -0.46 points against `ringmc3`, Texel test +0.08.
@@ -1039,7 +1042,7 @@ positions, perf nodes 8247663.
   pentanomial [27, 100, 169, 151, 53], 8.5 h; no time losses named. Prediction right. Reading by the rule: the ring eval
   is confirmed at 60+1. Against S114 (+46.0 +- 12.3) the difference is -10 +- 20: no shrinking shown, none excluded.
 
-### Next ring fit: data, limits, checks (status: 1, 2 and 4 done, candidate `ringb5` won its match, merge on request, S130 .. S132, S136; the three checks done, S125)
+### Next ring fit: data, limits, checks (status: 1, 2 and 4 done, `ringb5` adopted and merged, S130 .. S132, S136, S137; the three checks done, S125)
 Why: the fit left weights that were plainly wrong (passers against pawns only, two pawn cells), found by chance. Two different causes:
 - Too few rows: `r3OFw2_3` 21 rows, `r3OPh2_3` 35. More data helps.
 - The form: `r3Pm3_0` had 9299 rows and 14292 leaves. One mid weight, linear in the phase, had to fit one minor piece (owner scores 0.83) and
@@ -1094,8 +1097,8 @@ Built on the user's go: `ringb5` f957148 (from `ringb4`, local, S132). Match `ri
 S131 about +10, less for the several settings compared on the same data.
 Rule: H1 = adopted (merged on the user's request; it contains `ringb4`'s weights change, so if `ringb4` loses to `ringb3`, first a look at both
 together); H0 = rejected. Refit (minutes) if `rimb` changes the base.
-**Result** (2026-12-26, S136): H1 after 4102 games, +11.8 +- 7.8, LOS 99.85%; prediction right. Adopted by the rule, merge on the user's request;
-`ringb4-ringb3-tc10` still runs.
+**Result** (2026-12-26, S136): H1 after 4102 games, +11.8 +- 7.8, LOS 99.85%; prediction right. Adopted by the rule, merged into
+`rel100` the same day (S137). `ringb4-ringb3-tc10` still runs.
 Scripts so far: `C:\Learn\Tune\ringdata\tame` (`rare.py`, `push.py`, `cmp.py`), `C:\Learn\Data\measurements\search\ringmax` (`real.py`).
 
 ### Correction terms for the linear ring eval (status: 1 + 2 rejected in this form, 10k -4.6 +- 5.0, S126, S127, S134)

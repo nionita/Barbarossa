@@ -839,3 +839,11 @@ than not: right. The size is probably too high, as always when an SPRT stops ear
 request. It contains the weight changes of `ringb4`, whose own match (`ringb4-ringb3-tc10`, SPRT [-5, 0]) still runs. Reading: the refit with
 all 1.90M rows, the ending roots and the move choice at weight 2.2 is a gain together; the parts are not separated. About as S131's rates said (+10), so
 the doubt raised by `rimb` (S134) is not confirmed for a refit of all weights; two cases do not settle the rate.
+
+**S137.** `ringb5` f957148 merged into `rel100` on the user's request (2026-12-26), before the end of `ringb4-ringb3-tc10`: for `ringb5` to be weaker than the
+`ringb3` weights, `ringb4` would have to lose about as much as `ringb5` gained (12 measured). If `ringb4` loses, the passer weights are looked at again on
+top of `ringb5`. Perf reference now **8330789** nodes (`ringb5` alone 8330337, `rel100` before 8394761). Checks of the merged engine: the code difference
+to `ringb5` is exactly the changes made on `rel100` since the fork (`mdist`, `kbpk`, `qskw` and the older ones), weight files as on the branch; perft right on
+5 positions; 18794 positions against `ringb5`: static score different in 23, all wrong bishop draws now 0; at depth 1 419 differ, 389 of them mate
+scores, 30 endings with 4 to 6 men; all 2643 zero scores in 20000 ending positions of the `kbpk` test still 0; no warnings. Not
+measured again: speed (`ringb5` against `ringb4` +0.7% +- 0.4, S132).
