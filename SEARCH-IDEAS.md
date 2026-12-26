@@ -35,8 +35,8 @@ experience: negative history and squared bonuses lost Elo each time.
   loops, a module-wide `-fno-liberate-case` alone cost 0.7% and was dropped). Perf reference with the HCE 8978611 nodes
   (8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`, 10251160
   before R).
-- Frozen bases: newest `r100f` (rel100 1b5b926 = the HCE engine without `j5spd2`); the next base (`r100g`) is cut when
-  a run needs one, it will have the eval of `ringb5` (build table below).
+- Frozen bases: newest `r100g` (rel100 1b3c0e8, 2026-12-26, the ring eval of `ringb5`); before `r100f` (rel100 1b5b926 = the
+  HCE engine without `j5spd2`) (build table below).
 - Strength: about 2730 CCRL Blitz for 0.9.0 (S77). The gain since 0.9.0 is not measured: the chain of adopted steps
   (R +6.1, `mcysf` +19.1 and `j5` +22.1 both early H1 stops, `chksm` +2.0, `qsdpromo` +2.2, about +13% nodes/s since `j5`)
   sums to about +60 at 10+0.1; with the early stops and self-play inflation the estimate is +35 .. +50 (2026-12-19), before the
@@ -154,6 +154,7 @@ Names `r<version><letters>`: `r100a`, `r100b`, ... for 1.0.0; the newest base is
 | `r100d` | `rel100` cf63ee3 | 2ac9172 | `r100c` + the Stockfish move-choice shift (`mcysf`, 75), the safe checks and the 36 j5 terms (`mcj5c`, 77), the speed folds `pcfold`, `ppfold`, `kpfold`, the pawn hash `pawnh`, `evalfrc` (all exact); base of the `simp9` SPRT | 8945795 |
 | `r100e` | `rel100` c32456e | 9fff9e8 | `r100d` + `qsdpromo` (no QS delta cut when the side to move can promote, S97); base of the `katkb` SPRT | 8978611 |
 | `r100f` | `rel100` 1b5b926 | 70d731e | `r100e` + `pawnsw` (pawn attacks set-wise, exact, +1.8% nodes/s); same search and eval; base of the `cke` SPRT | 8978611 |
+| `r100g` | `rel100` 1b3c0e8 | 81c2424 | `r100f` with the ring eval of `ringb5` instead of the HCE, mate distance scores (`mdist`), wrong bishop and rook pawn draws (`kbpk`, `rookp`), `qskw`; same pruning and LMR; base of the `sngl` SPRT | 8330789 |
 
 Earlier bases `r080`, `r90a` ... `r90d` and the player comparisons of 0.9.0: 0.9.0: "Match builds and players".
 
@@ -220,7 +221,11 @@ Built behind a switch (`sngl` 4676baa, local, off identical; `epSngD`, `epSngM`,
 hash moves are singular, the test costs 3 to 9% nodes, but the extension 50 to 75% at depth 10 (D6 M2), with explosions up to x17 to x29 in real positions.
 2026-12-26 (S143, `sngl` 90a6fd6): no extension in check (`epSngC`) and a cut when a second move reaches beta in the test (`epSngB`, wrong in 0.24%) lower the cost
 to +21% / +28% nodes in the cheapest form, D8 C1 B1 (`epSngD=8,epSngC=1,epSngB=1`), worst x8.9.
-Next: that form as SPRT [0, 5] at 10+0.1, decided at 60+1. 10k node games are no screen: they rarely reach a remaining depth of 8.
+Run (prepared 2026-12-26 for the free MEMO slot): `sngl-d8-r100g-tc10`, player `sngl-d8` = `sngl` 90a6fd6 with `epSngD=8,epSngC=1,epSngB=1`
+against `r100g` 81c2424, 10+0.1, hash 16, SPRT [0, 5]. Smoke 16 games clean. Prediction: 0 +- 10; the 20 to 30% more nodes per depth cost an
+estimated 15 to 25 Elo, which the better moves must win back. 10k node games are no screen: they rarely reach a remaining depth of 8.
+After it: H1 or a clear plus: 60+1, fixed games. About 0: 60+1 can still decide for it (the extension acts more in deep searches; user's
+rule). Clear minus (below -10): this form closed, one try with a larger margin (`epSngM`) at most.
 
 ### Check extension without a limit (status: open; form D k=3 rejected in this form)
 Every check is extended, no limit; in queen endings this made the explosions of high LMR levels (S42, S44). Form D (extend only
