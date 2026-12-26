@@ -2209,6 +2209,7 @@ and beta, trained by reinforcement in games against the previous search with the
 
 | Idea | Status | Result, reading | S |
 |---|---|---|---|
+| PST by the own king's zone (mid only, blended or hard) | rejected in this form | Python: held-out results +0.02 .. +0.16%, move choice level; at most about 0.1% with endless data, the rings have it already | S139 |
 | Threatened pieces first | adopted | +10.8 +- 7.3; the control for ordering measurements | S5, S20 |
 | History prior from piece order and PST | adopted | +5.8 with the threat sort | S4, S7 |
 | Counter moves | adopted | real cut gain, Elo small alone; kept for continuation history | S19, S26 |

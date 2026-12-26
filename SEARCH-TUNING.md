@@ -856,3 +856,26 @@ reach it. Exact solution for all 63 pawn sets on the file (0 of 30000 different 
 positions of both colors and files: as the rule in every one; 19992 other pawn endings unchanged. Depth 12: of 300 draws 299 at exactly 0 instead of 166, 300
 wins kept. Nodes on tests.fen the same (8330789), perft right, no warnings in the modules rebuilt, nodes/s -0.6% +- 0.4 (20 alternating pairs; the tree is the same, so
 this is layout or noise). No match: too rare to measure. Scripts: `C:\Learn\Data\measurements\search\rookp`.
+
+**S139.** A PST that depends on the own king, middle game part only (the user's idea, 2026-12-26; Python, no games, no engine change). Differences from the common
+PST for the pieces beside the king, on top of `ringb5`: blend (the user's form: two differences, queenside and rank 3+, mixed by the king's square; 608
+weights) and hard zones (queenside, centre, rank 3+; 912). Data and fit as S131 (move choice at 2.2, endings x 1), old weights refitted with them; control = the same
+refit without zones. Features equal to python-chess in 3000 positions, gradient and curvature equal to numeric ones. The own king in these data, weighted by the
+middle game phase: f to h on ranks 1, 2 70%, rank 3+ 20%, d and e 6%, a to c 4%.
+
+| Held-out change against `ringb5` | Results | Move choice SF / T1 / T3 | Endings |
+|---|---|---|---|
+| control, no zones | -0.01% | -0.00 / -0.01 / -0.02% | -0.22% |
+| blend, limit 1 cp | +0.02% | -0.03 / -0.02 / -0.04% | -0.23% |
+| blend, limit 10 cp | +0.13% | +0.02 / +0.09 / +0.03% | -0.23% |
+| hard, limit 1 cp | +0.01% | -0.06 / -0.04 / -0.08% | -0.21% |
+| hard, limit 10 cp | +0.16% | -0.01 / +0.11 / -0.00% | -0.21% |
+
+- Each half of the self-play data as the test of the other (0.95M rows each), zones against the refit without them, limit 10: fitted half -0.34%, other half +0.16% (blend);
+  -0.47%, +0.22% (hard). So the noise costs more than the zones bring; half the difference is the gain with endless data: about 0.09% (blend), 0.12%
+  (hard), some 1 Elo by the rate of S131. The rings, which hold the places of the pieces relative to both kings, already have nearly all of it.
+- Blend or hard zones: no difference that matters; the jumps of the eval were not measured, there is nothing to smooth.
+- Noise of today's weights, the same way (fits on disjoint halves, limit 1 cp): 0.15% of the results loss is left in a fit on all 1.90M rows, another doubling
+  brings about 0.07%. The noise of the move choice part is not in it (the same roots in both halves). So 1 to 2 Elo for the next doubling, less for each further one.
+Reading: closed in this form. Not tested: the enemy king, and pairs of king zones. More data pays little for the present form and does not rescue this one.
+Scripts: `C:\Learn\Tune\ringdata\kzone` (`kz.py`, `judge.py`, `cross.py`, `var.py`).
