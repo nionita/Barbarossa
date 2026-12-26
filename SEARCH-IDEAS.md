@@ -218,8 +218,9 @@ All three forms H0: `improving` closed; the branch `improving` stays (f69b39d, t
 ### Singular extensions (status: running)
 Built behind a switch (`sngl` 4676baa, local, off identical; `epSngD`, `epSngM`, `epSngX`), counted, not played (S142, 2026-12-26): 17% of the tested
 hash moves are singular, the test costs 3 to 9% nodes, but the extension 50 to 75% at depth 10 (D6 M2), with explosions up to x17 to x29 in real positions.
-Next: two forms, separately: no extension in check nodes (41% of the singular ones), a cut when another move reaches beta at half
-depth (16% of the tested nodes); then the cheapest sound form against `rel100` as SPRT [0, 5] at 10+0.1, decided at 60+1.
+2026-12-26 (S143, `sngl` 90a6fd6): no extension in check (`epSngC`) and a cut when a second move reaches beta in the test (`epSngB`, wrong in 0.24%) lower the cost
+to +21% / +28% nodes in the cheapest form, D8 C1 B1 (`epSngD=8,epSngC=1,epSngB=1`), worst x8.9.
+Next: that form as SPRT [0, 5] at 10+0.1, decided at 60+1. 10k node games are no screen: they rarely reach a remaining depth of 8.
 
 ### Check extension without a limit (status: open; form D k=3 rejected in this form)
 Every check is extended, no limit; in queen endings this made the explosions of high LMR levels (S42, S44). Form D (extend only

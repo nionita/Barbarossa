@@ -936,3 +936,22 @@ Reading: the test itself is cheap and picks nodes where the hash move matters mo
 shown: the evasions (their line was extended for the check already) and the missing cut in the multicut case. Next forms: no singular extension in check; a cut
 in the multicut case. Nodes only, no strength.
 Data and scripts: `C:\Learn\Data\measurements\search\sngl` (`count.py`, `an.py`).
+
+**S143.** Singular extensions, two forms against the cost (2026-12-26; `sngl` 90a6fd6, local; counters `snglc` c2e1d12). `epSngC` 1 = not in check nodes; `epSngB` 1 = a
+zero window node fails high when a second move reaches beta in the test (both off: identical, 8330789; both 0 with D6: 11150426 as in S142). Same 200 positions
+as S142, depth 10, nodes against off, typical with 2 standard errors:
+
+| Form | openings | worst | real games | worst | 3x and more |
+|---|---|---|---|---|---|
+| D6 M2 (S142) | +51% (41 .. 62) | x4.3 | +74% (55 .. 94) | x17.1 | 12 of 100 |
+| D6 C1 | +47% (38 .. 57) | x4.3 | +54% (40 .. 70) | x10.2 | 7 |
+| D6 B1 | +47% (37 .. 58) | x4.7 | +69% (51 .. 89) | x17.1 | 10 |
+| D6 C1 B1 | +43% (33 .. 52) | x4.6 | +48% (34 .. 63) | x11.8 | 6 |
+| D6 C1 B1 M4 | +29% (22 .. 37) | x4.6 | +38% (26 .. 50) | x7.1 | 5 |
+| D8 M2 (S142) | +24% (17 .. 30) | x4.7 | +37% (26 .. 51) | x10.5 | 5 |
+| **D8 C1 B1** | **+21% (15 .. 28)** | x4.6 | **+28% (17 .. 39)** | x8.9 | 4 |
+| D6 B1, no extension (X0) | -1% (-3 .. 2) | x1.5 | +4% (-1 .. 8) | x1.9 | 0 |
+
+The cut is safe in this measure: of 7530 second-move cuts only 18 (0.24%) were in nodes which fail low in the full search (other not singular nodes 1.5% with the cut
+ones). It pays about for the test, not more, so without the extension it is no lever. No extension in check takes out part of the explosions of the real positions,
+not all. The main cost is the extension of ordinary singular moves: that is what a match must judge. Nodes only, no strength.
