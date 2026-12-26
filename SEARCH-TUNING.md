@@ -912,3 +912,27 @@ no move; 3 = 2 without the internal search for a node whose entry has no move. `
 (cuts in percentage points, +- one standard error.) The control shows as before (S20: +0.115, +0.121), so the scan sees ordering; all forms are inside the noise.
 Form 1 has more nodes on both sets, no better cuts: no reason to try it. Probable reason (not measured): the stored move is the first of our own ordering, so
 without it mostly the same move comes first. No games, closed. Data: `C:\Learn\Data\measurements\search\ttfl`.
+
+**S142.** Singular extensions, the count (2026-12-26; `sngl` 4676baa, local, from `rel100`; counters on `snglc` 79b7aa7). Switch `epSngD` (minimum remaining
+depth, 0 = off: identical, 8330789 perf nodes), `epSngM` (margin in cp per remaining depth, 2), `epSngX` (plies, 1; 0 = only the check). Condition: hash move not
+from a fail low, entry at most 3 plies shallower, no mate score, no futility in the node, ply below twice the draft; the other moves are searched in the node itself
+with zero window below hash score - margin at depth (d - 1) / 2; all fail low = singular. 100 openings and 100 real positions, one process each, adaptive LMR.
+
+Nodes against off (typical = geometric mean per position):
+
+| Form | Depth | openings: typical, sum, worst | real games: typical, sum, worst, 3x and more |
+|---|---|---|---|
+| D6, check only (X0) | 10 | +3%, +3%, x1.5 | +9%, +7%, x1.9, 0 of 100 |
+| D6 M2 | 10 | +51%, +46%, x4.3 | +74%, +88%, x17.1, 12 of 100 |
+| D6 M1 | 10 | +61%, +55%, x5.4 | +88%, +101%, x28.9, 15 of 100 |
+| D6 M4 | 10 | +35%, +32%, x4.6 | +57%, +68%, x22.5, 9 of 100 |
+| D8 M2 | 10 | +24%, +20%, x4.7 | +37%, +32%, x10.5, 5 of 100 |
+| D6 M2 | 12 | +40%, +43%, x2.4 (25 pos.) | +51%, +74%, x5.1, 4 of 25 |
+
+Counts of X0 at depth 10, zero window nodes with remaining depth >= 6 in both sets: condition met 46041, singular 7905 (17%; 794 with no other legal move), other move at
+or above beta already at half depth ("multicut") 7530 (16%), singular in check 3204 (41% of the singular). The node failed low in the end in 4.3% of the singular and 1.5%
+of the other nodes.
+Reading: the test itself is cheap and picks nodes where the hash move matters more; the extension is dear, with explosions in some real positions. Suspects, not yet
+shown: the evasions (their line was extended for the check already) and the missing cut in the multicut case. Next forms: no singular extension in check; a cut
+in the multicut case. Nodes only, no strength.
+Data and scripts: `C:\Learn\Data\measurements\search\sngl` (`count.py`, `an.py`).

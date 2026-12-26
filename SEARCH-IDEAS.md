@@ -215,8 +215,11 @@ high). The futility form still runs (slot 1).
 Result futility form (S94, 2026-12-10): -4.1 +- 6.5 in 5362 games, H0 (prediction -1: right for the decision, a bit high).
 All three forms H0: `improving` closed; the branch `improving` stays (f69b39d, the flag for a later late move pruning try).
 
-### Singular extensions (status: open)
-Not built; needs good ordering and TT (both done in 0.9.0).
+### Singular extensions (status: running)
+Built behind a switch (`sngl` 4676baa, local, off identical; `epSngD`, `epSngM`, `epSngX`), counted, not played (S142, 2026-12-26): 17% of the tested
+hash moves are singular, the test costs 3 to 9% nodes, but the extension 50 to 75% at depth 10 (D6 M2), with explosions up to x17 to x29 in real positions.
+Next: two forms, separately: no extension in check nodes (41% of the singular ones), a cut when another move reaches beta at half
+depth (16% of the tested nodes); then the cheapest sound form against `rel100` as SPRT [0, 5] at 10+0.1, decided at 60+1.
 
 ### Check extension without a limit (status: open; form D k=3 rejected in this form)
 Every check is extended, no limit; in queen endings this made the explosions of high LMR levels (S42, S44). Form D (extend only
