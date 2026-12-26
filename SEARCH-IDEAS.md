@@ -2173,6 +2173,31 @@ User's ideas, 2026-12-03, not yet designed:
   depend on its history (not deterministic across positions); the measurement alone is the first step and
   answers how wrong the current margins are where the engine really prunes.
 
+### Two evals: a cheap one everywhere, the full one near the limit (status: idea, for later; design only)
+The user (2026-12-26): expensive eval terms bring strength but cost too much time; use two evals in the search, the cheap one at every
+node, the expensive one (including the first) where a position needs more thought; criteria to choose; maybe mark the TT entries.
+Design (2026-12-26, nothing measured or built):
+- Known relatives (from memory, not looked up): lazy evaluation; Stockfish's small and big network, chosen by the size of the score,
+  the big one also when the small one's result is close.
+- Criterion: the distance to the limit. The search asks the static eval mostly for a comparison (QS stand pat and delta cut, RFP,
+  futility, null move trigger). Cheap eval E1; if it is farther from the limit than a margin M, decide with E1, else compute the full
+  E2. Where |E2 - E1| <= M holds, every decision is that of E2 everywhere: the same search, faster; so no mark in the TT. The search
+  is fail-hard: outside the window the exact value is dropped. The eval cache (`Hash.EvalTab`) needs a flag "E1 only / full".
+  To check: places which use the value itself (QS score inside the window, the futility and RFP margins with E1).
+- Other criteria, weaker: remaining depth (almost free, but higher in the tree the eval only steers pruning, and a pruning eval of the
+  same terms cut no safer, TUNING-HISTORY 65; new terms untested, Y4); kind of position (the score jumps when the kind changes).
+- E1 is fitted to predict E2, not E2 with terms left out: a small, unbiased rest makes M small.
+Uses, expected:
+- The attack terms of family B: not rescued. -12.8% nodes/s and -15.7 +- 10.9 at 10+0.1 (S98), the speed read as about 12 Elo: even
+  free about -4 +- 11.
+- Today's ring eval as E2, material + PST (incremental) as E1: a pure speed gain. The full eval takes about 1 us (PROFILING.md, ringspd),
+  perhaps a quarter of the node time; 30% skipped would be about +7% nodes/s (the 30% is a guess).
+- A hidden layer on the ring sums (later eval work): the best use, the expensive part may then cost much more.
+Risk: M. If the rest can move the score by several pawns, few nodes skip the full eval.
+First step (a count, search unchanged): the distribution of E2 - E1 (after a fit of E1) and, per use, the distance of E1 to the limit; from
+both the share of evals saved against the share of wrong decisions. Below about 20% saved: dropped for today's eval; 40% or more:
+build it, first as a speed gain. Not before the user's GUI games after the singular extension decision.
+
 ### A learned search policy (status: idea, long term)
 The user (2026-12-17): NNUE unified the eval (learned from a loss over many positions), the search is still hand-made
 (reductions, extensions, pruning shaped by hand and tuned ad hoc). A small net could choose the action at a node or
