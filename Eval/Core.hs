@@ -195,7 +195,8 @@ onlyPawns :: SpecialEval
 onlyPawns p = case popCount (pawns p) of
                   0 -> Score 0
                   1 -> kpkEval p
-                  _ -> pawnEndGame p
+                  _ | rookPawnsDraw p -> Score 0
+                    | otherwise       -> pawnEndGame p
 
 -- Pieces (and maybe pawns) against the lone king; mywin: yours is the lone king
 againstKing :: Bool -> SpecialEval
@@ -1741,6 +1742,26 @@ kpkEval p
 
 kpkWinScore :: Int
 kpkWinScore = 1000
+
+-- More pawns of one side, all on the same rook file, against the lone king: a draw, when the front pawn alone draws
+-- (bitbase) and the lone king is on the file of the pawns or next to it. From farther away a pawn behind the front one
+-- can guard the square the king needs. Compared with the exact solution for all sets of pawns on the file: no won
+-- position is called a draw; found are 52% of the draws (without the condition for the king all, but also 1% of the
+-- won positions: the rest is left to the search)
+rookPawnsDraw :: MyPos -> Bool
+rookPawnsDraw p
+    | pawns p .&. complement fileA == 0 = oneSide && kfile <= 1 && frontDraws
+    | pawns p .&. complement fileH == 0 = oneSide && kfile >= 6 && frontDraws
+    | otherwise                         = False
+    where mine       = pawns p .&. yo p == 0              -- the side with the pawns moves
+          oneSide    = mine || pawns p .&. me p == 0
+          white      = mine == (moving p == White)        -- the color of the pawns
+          strong     = kingSquare (kings p) (if mine then me p else yo p)
+          weak       = kingSquare (kings p) (if mine then yo p else me p)
+          kfile      = weak .&. 7
+          front | white     = 63 - countLeadingZeros (pawns p)
+                | otherwise = countTrailingZeros (pawns p)
+          frontDraws = not $ kpkProbe white mine strong weak front
 
 -- Bishops and rook pawns against the lone king, when no bishop controls the promotion corner: a draw if the
 -- king gets to the corner. mywin: yours is the lone king (and the side with the pawns moves)
