@@ -88,7 +88,7 @@ experience: negative history and squared bonuses lost Elo each time.
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
     (2026-12-19): the fits that add HCE term groups back.
-- Running or prepared: lab `RUNS.md`; on MEMO `ringb4-ringb3-tc10` and `ringb5-ringb4-tc10` (both started 2026-12-25). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
+- Running or prepared: lab `RUNS.md`; on MEMO `ringb4-ringb3-tc10` (started 2026-12-25); `ringb5-ringb4-tc10` ended with H1, +11.8 +- 7.8 (S136), merge on request. Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
   `RUNS.md`).
 - Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
@@ -1039,7 +1039,7 @@ positions, perf nodes 8247663.
   pentanomial [27, 100, 169, 151, 53], 8.5 h; no time losses named. Prediction right. Reading by the rule: the ring eval
   is confirmed at 60+1. Against S114 (+46.0 +- 12.3) the difference is -10 +- 20: no shrinking shown, none excluded.
 
-### Next ring fit: data, limits, checks (status: 1, 2 and 4 done, candidate `ringb5` built, match running, S130 .. S132; the three checks done, S125)
+### Next ring fit: data, limits, checks (status: 1, 2 and 4 done, candidate `ringb5` won its match, merge on request, S130 .. S132, S136; the three checks done, S125)
 Why: the fit left weights that were plainly wrong (passers against pawns only, two pawn cells), found by chance. Two different causes:
 - Too few rows: `r3OFw2_3` 21 rows, `r3OPh2_3` 35. More data helps.
 - The form: `r3Pm3_0` had 9299 rows and 14292 leaves. One mid weight, linear in the phase, had to fit one minor piece (owner scores 0.83) and
@@ -1094,6 +1094,8 @@ Built on the user's go: `ringb5` f957148 (from `ringb4`, local, S132). Match `ri
 S131 about +10, less for the several settings compared on the same data.
 Rule: H1 = adopted (merged on the user's request; it contains `ringb4`'s weights change, so if `ringb4` loses to `ringb3`, first a look at both
 together); H0 = rejected. Refit (minutes) if `rimb` changes the base.
+**Result** (2026-12-26, S136): H1 after 4102 games, +11.8 +- 7.8, LOS 99.85%; prediction right. Adopted by the rule, merge on the user's request;
+`ringb4-ringb3-tc10` still runs.
 Scripts so far: `C:\Learn\Tune\ringdata\tame` (`rare.py`, `push.py`, `cmp.py`), `C:\Learn\Data\measurements\search\ringmax` (`real.py`).
 
 ### Correction terms for the linear ring eval (status: 1 + 2 rejected in this form, 10k -4.6 +- 5.0, S126, S127, S134)

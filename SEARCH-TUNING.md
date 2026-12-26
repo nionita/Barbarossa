@@ -832,3 +832,10 @@ opponent (at most -10000, `lkBase`). The cut assumes that a capture brings at mo
 wrong bishop draws at exactly 0: 38 instead of 20 (the other 2 unchanged), all 40 wins kept; KRPvK, KRvKP, KPPvK, KNPvK, KPvKP, KQvKP about as before
 (one KRvKP win seen a depth later). Nodes on tests.fen the same (8394761), nodes/s +0.3% +- 0.3. Merged engine: perft right, scores as on the branch, no warnings.
 Not covered: alpha above a known win for the side to move (a capture of the last piece may reach it), the same assumption from the other side; not measured.
+
+**S136.** `ringb5-ringb4-tc10` (MEMO, 2026-12-26; `ringb5` fast f957148 against `ringb4` fast 498027b, 10+0.1, hash 16, SPRT [0, 5]): H1 after 4102
+games, **+11.8 +- 7.8** (nElo +16.1 +- 10.6, LOS 99.85%, W/D/L 1229 / 1783 / 1090, pairs 126 / 471 / 770 / 506 / 178, 9.2 h). Predicted +6 +- 8, H1 more likely
+than not: right. The size is probably too high, as always when an SPRT stops early at H1. By the rule `ringb5` is adopted; the merge waits for the user's
+request. It contains the weight changes of `ringb4`, whose own match (`ringb4-ringb3-tc10`, SPRT [-5, 0]) still runs. Reading: the refit with
+all 1.90M rows, the ending roots and the move choice at weight 2.2 is a gain together; the parts are not separated. About as S131's rates said (+10), so
+the doubt raised by `rimb` (S134) is not confirmed for a refit of all weights; two cases do not settle the rate.
