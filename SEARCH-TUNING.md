@@ -847,3 +847,12 @@ to `ringb5` is exactly the changes made on `rel100` since the fork (`mdist`, `kb
 5 positions; 18794 positions against `ringb5`: static score different in 23, all wrong bishop draws now 0; at depth 1 419 differ, 389 of them mate
 scores, 30 endings with 4 to 6 men; all 2643 zero scores in 20000 ending positions of the `kbpk` test still 0; no warnings. Not
 measured again: speed (`ringb5` against `ringb4` +0.7% +- 0.4, S132).
+
+**S138.** `rookp` 8dfb21c (local, from `rel100` 644710f, 2026-12-26; not merged yet): two or more pawns of one side on the same rook file against the lone king are a
+draw, when the front pawn alone draws (the KPK bitbase) and the lone king is on the pawns' file or the next one. Found while checking the wrong bishop
+draw (S133): with two rook pawns the search gave the bishop away for a pawn ending scored about +250. A leaf under `onlyPawns`, normal positions do not
+reach it. Exact solution for all 63 pawn sets on the file (0 of 30000 different from Syzygy): no false draw in 306464 won positions, 52% of the
+52805 draws; without the condition for the king all draws, but also 1% of the wins (a pawn behind guards the square the king needs). Engine, 40000
+positions of both colors and files: as the rule in every one; 19992 other pawn endings unchanged. Depth 12: of 300 draws 299 at exactly 0 instead of 166, 300
+wins kept. Nodes on tests.fen the same (8330789), perft right, no warnings in the modules rebuilt, nodes/s -0.6% +- 0.4 (20 alternating pairs; the tree is the same, so
+this is layout or noise). No match: too rare to measure. Scripts: `C:\Learn\Data\measurements\search\rookp`.
