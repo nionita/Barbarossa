@@ -99,6 +99,10 @@ params = [
         ("epSngD",              0),
         ("epSngM",              2),
         ("epSngX",              1),
+        -- singular extension: 1 = not when in check (the check was extended already), 0 = also then
+        ("epSngC",              0),
+        -- singular extension: 1 = a zero window node fails high when a second move reaches beta in the verification search
+        ("epSngB",              0),
         -- drawishness scale of the whole eval (Eval.Core.normalParts), instead of the heuristic rules of
         -- scaleFactor when epScaleNew = 1 (default: compiled in, scale-c-lin, TUNING-HISTORY finding 37;
         -- epScaleNew = 0 is the old scaling); factors in 1/64 (64 = 1), fitted by hv_scale.py --constrained

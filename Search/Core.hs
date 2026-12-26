@@ -170,6 +170,8 @@ data PVStRO
           sngd   :: !Int,	-- singular extension: minimum remaining depth (0 = off)
           sngm   :: !Int,	-- singular extension: margin per remaining depth
           sngx   :: !Int,	-- singular extension: plies
+          sngc   :: !Bool,	-- singular extension: not when in check
+          sngb   :: !Bool,	-- singular extension: cut when a second move reaches beta
           lmrtb  :: !(UArray (Int, Int) Int),	-- late move reduction: reductions by level and move number
           lmrpn  :: !(UArray Int Int),	-- late move reduction: re-search penalty by depth (0 .. 63)
           lmrnd  :: !Int,	-- late move reduction: none up to this depth
@@ -341,7 +343,7 @@ resetNSt !sc kill nst = nst { cursc = sc, movno = 1, prnno = 0, spcno = 1, kille
 
 pvro00 :: PVStRO
 pvro00 = PVStRO { draft = 0, tuning = False, abpol = NoAbort, cmfrom = 0, futmar = defaultFutMargins,
-                  cmv = False, chp = 0, chw = 4, lmrfx = -1, lmrpv = 0, sngd = 0, sngm = 0, sngx = 0,
+                  cmv = False, chp = 0, chw = 4, lmrfx = -1, lmrpv = 0, sngd = 0, sngm = 0, sngx = 0, sngc = False, sngb = False,
                   lmrtb = lmrTable 120, lmrpn = lmrPenTable 20, lmrnd = 1,
                   lmrmx = lmrLevDef, lmrfl = 0, rfutd = 0, rfutmr = rfutMarginsOf 0 0 0 [], rfutt = 0,
                   pvsnt = False }
@@ -361,6 +363,7 @@ alphaBeta abc = do
                             chp = epCHist (esEParams est), chw = epCHistW (esEParams est),
                             lmrfx = lmrFixLevel (epLmrFix (esEParams est)), lmrpv = epLmrPV (esEParams est),
                             sngd = epSngD (esEParams est), sngm = epSngM (esEParams est), sngx = epSngX (esEParams est),
+                            sngc = epSngC (esEParams est) /= 0, sngb = epSngB (esEParams est) /= 0,
                             lmrtb = lmrTable (epLmrGrw (esEParams est)),
                             lmrpn = lmrPenTable (epLmrPen (esEParams est)),
                             lmrnd = max 1 $ epLmrNoD (esEParams est),	-- 0 would reduce d1 = 0 to 1
@@ -646,7 +649,7 @@ pvSearchGo nst !a !b !d = do
                            | otherwise   = False
                     !nsti  = resetNSt (pathFromScore a) (Killer []) nst'
                 -- Loop thru the moves
-                !ext  <- singularExt nsti d hdeep tp hsc prune edges
+                !ext  <- singularExt maxBound nsti d hdeep tp hsc prune edges
                 !nstf <- pvSLoopExt ext b d False prune nsti edges
                 let s = cursc nstf
                 whenAbort s $
@@ -720,10 +723,12 @@ pvZeroWGo !nst !b !d = do
                                         NullMoveThreat s -> newTKiller pos d s
                                         _                -> Killer []
                             !nsti = resetNSt (pathFromScore bGrain) kill1 nst'
-                        !ext  <- singularExt nsti d hdeep tp hsc prune edges
-                        !nstf <- pvSLoopExt ext b d True prune nsti edges
+                        !ext  <- singularExt b nsti d hdeep tp hsc prune edges
+                        !nstf <- if ext < 0
+                                    then return nsti { cursc = pathFromScore b, movno = 2 }
+                                    else pvSLoopExt ext b d True prune nsti edges
                         let s = cursc nstf
-                        whenAbort s $
+                        whenAbort s $ if ext < 0 then return s else
                             -- No legal move searched: none at all, or all pruned and none legal (stalemate)
                             if movno nstf == 1 || prnno nstf == movno nstf - 1 && not (hasLegalMove pos)
                                then return $! failHardNoValidMove ply bGrain b pos
@@ -822,12 +827,14 @@ pvSLoopExt _ b d zw p s es = pvSLoop b d zw p s es
 -- Singular extension: the hash move (first of the moves) failed high or is exact at nearly the same depth, and all
 -- other moves fail low against a bound below its score, searched with zero window and half the depth. They are searched
 -- in this node, without its own hash entry. Not when futility prunes here (the quiet moves can be missing), not near mate,
--- and only up to twice the depth of the draft. Returns the plies to extend the hash move
-singularExt :: NodeState -> Int -> Int -> Int -> Int -> Bool -> Alt Move -> Search Int
-singularExt !nst !d !hdeep !tp !hsc prune (Alt es) = do
+-- and only up to twice the depth of the draft. Returns the plies to extend the hash move,
+-- or -1 (epSngB): another move reaches beta too, the node can fail high (b: beta of a zero window node, else maxBound)
+singularExt :: Int -> NodeState -> Int -> Int -> Int -> Int -> Bool -> Alt Move -> Search Int
+singularExt !b !nst !d !hdeep !tp !hsc prune (Alt es) = do
     ro  <- gets ronly
     adp <- gets absdp
-    if sngd ro <= 0 || d < sngd ro || tp == 0 || hdeep < max 1 (d - 3) || nearmate hsc || adp >= 2 * draft ro || prune
+    if sngd ro <= 0 || d < sngd ro || tp == 0 || hdeep < max 1 (d - 3) || nearmate hsc || adp >= 2 * draft ro
+         || sngc ro && tacticalPos (cpos nst) || prune
        then return 0
        else do
            let !sb  = (hsc - sngm ro * d) .&. complement (scoreGrain - 1)
@@ -835,7 +842,7 @@ singularExt !nst !d !hdeep !tp !hsc prune (Alt es) = do
                !nsv = (resetNSt (pathFromScore (sb - scoreGrain)) (Killer []) nst)
                           { crtnt = nt, nxtnt = deepNodeType nt }
            !nsf <- pvSLoop sb ((d - 1) `unsafeShiftR` 1) True False nsv $ Alt $ drop 1 es
-           whenAbort 0 $ return $! if isCut sb nsf then 0 else sngx ro
+           whenAbort 0 $ return $! if not (isCut sb nsf) then sngx ro else if sngb ro && sb >= b then -1 else 0
 
 -- This is the unified inner loop of the PV & ZW search, executed at every level (except root)
 -- once per possible move
