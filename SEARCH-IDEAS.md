@@ -13,18 +13,21 @@ History: the full register of 0.9.0 (forms, evidence tables, predictions, interp
 branches (before 0.8.0, e.g. `lmrfix`, `hlmr`, `slmr`, `ttlmr`, `hiss`, `mpru`) hold earlier tries, not reviewed. The user's
 experience: negative history and squared bonuses lost Elo each time.
 
-## Now (2026-12-26)
+## Now (2026-12-27)
 
+- **Stop before new search work** (user, 2026-12-26): the engine with singular extensions first plays in the user's UCI GUI
+  (`sngl8` = `rel100` since 2026-12-27); no new search improvement is implemented before that.
 - 1.0.0 development since 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code). Feature branches fork from
   `rel100` and merge back when adopted; `rel090` stays frozen.
 - Engine on `rel100` = the weights of `ringb5` f957148 since 2026-12-26 (all ring weights and the PST refitted, S136, S137; before `ringb3` 7b54f15, the
   moving bonus 78 instead of 156, S121): the **ring eval** instead of the HCE terms (S114, +46.0 +- 12.3 against
-  `r100f`; below, "Ring eval"), perf reference **8330789** nodes (tests.fen, depth 10, deterministic perf build;
-  8394761 before `ringb5`, 8385174 before `mdist`, 8247663 with `ringb2`). Since 2026-12-25 also mate scores with the distance (`mdist`) and the wrong bishop draw with the
+  `r100f`; below, "Ring eval"), perf reference **9158623** nodes (tests.fen, depth 10, deterministic perf build;
+  8330789 before the singular extensions, also now with `epSngD=0`; 8394761 before `ringb5`, 8385174 before `mdist`, 8247663 with `ringb2`). Since 2026-12-25 also mate scores with the distance (`mdist`) and the wrong bishop draw with the
   decision tree of the special evals (`kbpk`), S133, and no QS delta cut against a known win (`qskw`, same nodes), S135;
   since 2026-12-26 the draw with rook pawns on one file against the lone king (`rookp`, same nodes), S138. The HCE
   terms are still in the source (`useRing` in `Eval/Core.hs`), but not evaluated: their weights in a config do nothing now.
-  The search, unchanged by the merge, and the HCE as of `r100f`: the 0.9.0 search (LMR cap 15,
+  Since 2026-12-27 **singular extensions** (`sngl8`, +25.1 +- 13.5 at 60+1, S146, S147; parameters `epSng*`).
+  The rest of the search, and the HCE as of `r100f`: the 0.9.0 search (LMR cap 15,
   floor 4, TT replacement fix, PV node type after a fail low, mate bound fixes, depth cap 40, pondering, hash 64 MB) + the UCI and time fixes `tmov`, `tlow`, `currm`, `bmrace` + RFP R
   (`rfptab`, merged 2026-12-08: margins 35, 75 at d1, d2; S89) + `qsdpromo` (no QS delta cut when the mover can promote,
   merged 2026-12-17, S97); eval: the HCE weights with the Stockfish move-choice shift (`mcysf`, merged 2026-12-11, finding
@@ -91,9 +94,9 @@ experience: negative history and squared bonuses lost Elo each time.
     eval cache for the HCE. The user's ideas of 2026-12-22, not started: more directions or rings, and zones instead of
     single weights. Later: tiny hidden layers only for king safety, passers and low / high mobility. Declined for now
     (2026-12-19): the fits that add HCE term groups back.
-- Running or prepared: lab `RUNS.md`; `sngl-d8-r100g-tc10` ended with H1, +42.0 +- 15.4 (S145), `sngl-d8-r100g-tc60` ended, +25.1 +- 13.5 (S146), confirmed, `sngl8` waits for the merge; `ringb4-ringb3-tc10` ended with H1, +0.6 +- 4.5 (S144); `ringb5-ringb4-tc10` ended with H1, +11.8 +- 7.8 (S136), merged (S137). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
+- Running or prepared: lab `RUNS.md`; `sngl-d8-r100g-tc10` ended with H1, +42.0 +- 15.4 (S145), `sngl-d8-r100g-tc60` ended, +25.1 +- 13.5 (S146), `sngl8` merged (S147); `ringb4-ringb3-tc10` ended with H1, +0.6 +- 4.5 (S144); `ringb5-ringb4-tc10` ended with H1, +11.8 +- 7.8 (S136), merged (S137). Boxes m3a, m3b off since 2026-11-21 (lab `AVAILABILITY.md`,
   `RUNS.md`).
-- Candidates for 1.0.0 (open): time management changes A, D, B; singular extensions (confirmed, to merge); Syzygy; the trace
+- Candidates for 1.0.0 (open): time management changes A, D, B; Syzygy; the trace
   probe for lost games; LMR mate escape and slow-down at mates and draws; speed (mutable search state; before the
   release); the strength measurement against 0.9.0 before the release.
 - Hash by time control (user, 2026-11-19): 16 MB at 10+0.1, 64 MB at 60+1, 256 MB at 5m+1s.
@@ -215,25 +218,6 @@ Result LMR form (S93, 2026-12-10): -19.4 +- 11.9 in 1648 games, H0 (prediction -
 high). The futility form still runs (slot 1).
 Result futility form (S94, 2026-12-10): -4.1 +- 6.5 in 5362 games, H0 (prediction -1: right for the decision, a bit high).
 All three forms H0: `improving` closed; the branch `improving` stays (f69b39d, the flag for a later late move pruning try).
-
-### Singular extensions (status: adopted by the rule, +25.1 at 60+1; `sngl8` to merge on the user's request)
-Built behind a switch (`sngl` 4676baa, local, off identical; `epSngD`, `epSngM`, `epSngX`), counted, not played (S142, 2026-12-26): 17% of the tested
-hash moves are singular, the test costs 3 to 9% nodes, but the extension 50 to 75% at depth 10 (D6 M2), with explosions up to x17 to x29 in real positions.
-2026-12-26 (S143, `sngl` 90a6fd6): no extension in check (`epSngC`) and a cut when a second move reaches beta in the test (`epSngB`, wrong in 0.24%) lower the cost
-to +21% / +28% nodes in the cheapest form, D8 C1 B1 (`epSngD=8,epSngC=1,epSngB=1`), worst x8.9.
-Run (prepared 2026-12-26 for the free MEMO slot): `sngl-d8-r100g-tc10`, player `sngl-d8` = `sngl` 90a6fd6 with `epSngD=8,epSngC=1,epSngB=1`
-against `r100g` 81c2424, 10+0.1, hash 16, SPRT [0, 5]. Smoke 16 games clean. Prediction: 0 +- 10; the 20 to 30% more nodes per depth cost an
-estimated 15 to 25 Elo, which the better moves must win back. 10k node games are no screen: they rarely reach a remaining depth of 8.
-After it: H1 or a clear plus: 60+1, fixed games. About 0: 60+1 can still decide for it (the extension acts more in deep searches; user's
-rule). Clear minus (below -10): this form closed, one try with a larger margin (`epSngM`) at most.
-**Result** (2026-12-26, S145): H1 after 906 games, **+42.0 +- 15.4** (overstated by the early stop); prediction wrong, too low.
-Next run (MEMO, the same builds): `sngl-d8-r100g-tc60`, 60+1, hash 64, 1000 games fixed, read once at the end. Prediction (before the start):
-+30 +- 15; adopted with LOS >= 95%.
-**Result** (2026-12-27, S146): **+25.1 +- 13.5**, LOS 99.99%, 1000 games; prediction right. Decided: with singular extensions.
-Build for the user's GUI (2026-12-26): `sngl8` dce99c8 (local) = `sngl` with the three values compiled in, equal to `sngl-d8` by the perf nodes
-(9158623; 8330789 with `epSngD=0`); this is the branch to merge.
-Then a stop (user, 2026-12-26): when singular extensions are decided, with or without them, the resulting engine first plays in the
-user's UCI GUI; no new search improvement is implemented before that. The GUI passes no options: the decided values are compiled in.
 
 ### Check extension without a limit (status: open; form D k=3 rejected in this form)
 Every check is extended, no limit; in queen endings this made the explosions of high LMR levels (S42, S44). Form D (extend only
@@ -2240,6 +2224,7 @@ and beta, trained by reinforcement in games against the previous search with the
 
 | Idea | Status | Result, reading | S |
 |---|---|---|---|
+| Singular extensions (D8, margin 2 cp per depth, not in check, second move cut; `sngl8`) | adopted (merged 2026-12-27) | +42.0 +- 15.4 at 10+0.1, **+25.1 +- 13.5 at 60+1**; +21 to 28% nodes per depth. Not played: other depths, margins, double extension | S142, S143, S145 .. S147 |
 | No hash move from a fail low (`ttfl`, `epTTLow` 1-3) | closed, no effect | cuts at move 4+ within +-0.021 at fixed LMR, control +0.10 to +0.13; the stored move is the first of our ordering anyway | S141 |
 | Futility: exempt a quiet hash move | closed, nothing to gain | such a move with a score >= beta in 78 of 3.66M futility nodes: with growing margins it is pruned at the smaller depth too | S140 |
 | PST by the own king's zone (mid only, blended or hard) | rejected in this form | Python: held-out results +0.02 .. +0.16%, move choice level; at most about 0.1% with endless data, the rings have it already | S139 |

@@ -970,3 +970,7 @@ overstates the size; the sign is safe. Next: 60+1, 1000 fixed games. Data: `C:\L
 81c2424), MEMO, hash 64, 1000 games fixed, concurrency 8, read once at the end: **+25.1 +- 13.5** (nElo +40.2 +- 21.5), LOS 99.99%, 53.60%,
 W/D/L 240 / 592 / 168, pentanomial 17 / 86 / 231 / 140 / 26, 7 h 19 min. Prediction +30 +- 15: right. The gain is confirmed at the long time
 control: adopted by the rule (LOS >= 95%); the compiled form is `sngl8` dce99c8, not merged yet. Data: `C:\Learn\Data\results\memo\sngl-d8-r100g-tc60`.
+
+**S147.** `sngl8` dce99c8 merged into `rel100` (2026-12-27, on the user's request): singular extensions with `epSngD=8,epSngM=2,epSngX=1,epSngC=1,epSngB=1`
+compiled in. The merged code differs from `sngl8` only by the identity. Perf reference now **9158623** nodes (as `sngl8`; before 8330789).
+Perft right on the five standard positions, no warnings, the normal build plays over UCI.
