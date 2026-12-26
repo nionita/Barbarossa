@@ -226,6 +226,8 @@ against `r100g` 81c2424, 10+0.1, hash 16, SPRT [0, 5]. Smoke 16 games clean. Pre
 estimated 15 to 25 Elo, which the better moves must win back. 10k node games are no screen: they rarely reach a remaining depth of 8.
 After it: H1 or a clear plus: 60+1, fixed games. About 0: 60+1 can still decide for it (the extension acts more in deep searches; user's
 rule). Clear minus (below -10): this form closed, one try with a larger margin (`epSngM`) at most.
+Then a stop (user, 2026-12-26): when singular extensions are decided, with or without them, the resulting engine first plays in the
+user's UCI GUI; no new search improvement is implemented before that. The GUI passes no options: the decided values are compiled in.
 
 ### Check extension without a limit (status: open; form D k=3 rejected in this form)
 Every check is extended, no limit; in queen endings this made the explosions of high LMR levels (S42, S44). Form D (extend only
