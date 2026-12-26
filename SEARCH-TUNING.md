@@ -960,3 +960,8 @@ not all. The main cost is the extension of ordinary singular moves: that is what
 (23.9 h), **+0.6 +- 4.5** (LOS 61%, LLR 2.97). Prediction +1 +- 4: right. Reading: the correction of the penalty on safe passer pushes costs nothing measurable and
 gains nothing measurable: positions where these weights act are rare in games at this time control. The change was already in `rel100` with `ringb5` (S137); the
 question is closed. Data: `C:\Learn\Data\results\memo\ringb4-ringb3-tc10`.
+
+**S145.** Singular extensions at 10+0.1 (2026-12-26): `sngl` 90a6fd6 with `epSngD=8,epSngC=1,epSngB=1` (D8, not in check, second move cut; S143) against `r100g`
+81c2424, MEMO, hash 16, SPRT [0, 5]: **H1** after 906 games (1.9 h), **+42.0 +- 15.4** (LOS 100%, pentanomial 20 / 64 / 194 / 137 / 38). Prediction 0 +- 10: wrong, far too
+low: the 20 to 30% more nodes per depth were priced at 15 to 25 Elo, the gain of the better moves was not seen from node counts. An early SPRT stop
+overstates the size; the sign is safe. Next: 60+1, 1000 fixed games. Data: `C:\Learn\Data\results\memo\sngl-d8-r100g-tc10`.
