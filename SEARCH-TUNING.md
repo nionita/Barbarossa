@@ -895,3 +895,20 @@ Scripts: `C:\Learn\Tune\ringdata\kzone` (`kz.py`, `judge.py`, `cross.py`, `var.p
 78 of 3.66M futility nodes (0.002%), 62 of them returned a fail low. Reason: the margins grow with the depth and the static score is the same, so with the same window
 the move would have been pruned at the smaller depth too and could not have failed high there. The other hash moves come from fail lows and say nothing about the
 move. Chilo's exemption of the first move has nothing to act on here; no lever built, closed. Data: `C:\Learn\Data\measurements\search\futtt`.
+
+**S141.** The hash move of a fail low, ordering scan (2026-12-26; `ttfl` 6220ef7, local, from `rel100`; parameter `epTTLow`, off identical, 8330789 perf nodes). S140
+showed that nearly all quiet hash moves in futility nodes come from fail lows; a fail low stores the first move of the node, which was not found better than any
+other. Forms: 1 = such a move is not used as hash move; 2 = stored only when it was already the hash move or comes from the internal search, else the entry has
+no move; 3 = 2 without the internal search for a node whose entry has no move. `hist_scan.py`, fixed LMR level 11, depth 10, against off:
+
+| Form | openings: cuts at move 4+ | late cuts | nodes | real games: cuts at move 4+ | late cuts | nodes |
+|---|---|---|---|---|---|---|
+| 1 | +0.007 | +0.076 | +3.8 +- 1.7% | +0.021 | +0.055 | +6.0 +- 2.6% |
+| 2 | -0.003 | +0.006 | -0.3 +- 1.3% | -0.006 | +0.024 | -1.5 +- 1.7% |
+| 3 | -0.006 | -0.003 | +0.3 +- 1.3% | +0.003 | +0.076 | +0.3 +- 1.8% |
+| control: no threat sort | +0.127 | -0.047 | -0.5 +- 1.2% | +0.097 | +0.059 | -1.2 +- 3.0% |
+| noise floor (S21) | +-0.03 | +-0.10 | 6% spread | +-0.065 | +-0.17 | 6% spread |
+
+(cuts in percentage points, +- one standard error.) The control shows as before (S20: +0.115, +0.121), so the scan sees ordering; all forms are inside the noise.
+Form 1 has more nodes on both sets, no better cuts: no reason to try it. Probable reason (not measured): the stored move is the first of our own ordering, so
+without it mostly the same move comes first. No games, closed. Data: `C:\Learn\Data\measurements\search\ttfl`.

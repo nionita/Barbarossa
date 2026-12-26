@@ -2198,6 +2198,7 @@ and beta, trained by reinforcement in games against the previous search with the
 
 | Idea | Status | Result, reading | S |
 |---|---|---|---|
+| No hash move from a fail low (`ttfl`, `epTTLow` 1-3) | closed, no effect | cuts at move 4+ within +-0.021 at fixed LMR, control +0.10 to +0.13; the stored move is the first of our ordering anyway | S141 |
 | Futility: exempt a quiet hash move | closed, nothing to gain | such a move with a score >= beta in 78 of 3.66M futility nodes: with growing margins it is pruned at the smaller depth too | S140 |
 | PST by the own king's zone (mid only, blended or hard) | rejected in this form | Python: held-out results +0.02 .. +0.16%, move choice level; at most about 0.1% with endless data, the rings have it already | S139 |
 | Threatened pieces first | adopted | +10.8 +- 7.3; the control for ordering measurements | S5, S20 |
