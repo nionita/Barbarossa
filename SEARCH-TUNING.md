@@ -848,7 +848,7 @@ to `ringb5` is exactly the changes made on `rel100` since the fork (`mdist`, `kb
 scores, 30 endings with 4 to 6 men; all 2643 zero scores in 20000 ending positions of the `kbpk` test still 0; no warnings. Not
 measured again: speed (`ringb5` against `ringb4` +0.7% +- 0.4, S132).
 
-**S138.** `rookp` 8dfb21c (local, from `rel100` 644710f, 2026-12-26; not merged yet): two or more pawns of one side on the same rook file against the lone king are a
+**S138.** `rookp` 8dfb21c (local, from `rel100` 644710f, 2026-12-26; merged into `rel100` the same day on the user's request): two or more pawns of one side on the same rook file against the lone king are a
 draw, when the front pawn alone draws (the KPK bitbase) and the lone king is on the pawns' file or the next one. Found while checking the wrong bishop
 draw (S133): with two rook pawns the search gave the bishop away for a pawn ending scored about +250. A leaf under `onlyPawns`, normal positions do not
 reach it. Exact solution for all 63 pawn sets on the file (0 of 30000 different from Syzygy): no false draw in 306464 won positions, 52% of the
