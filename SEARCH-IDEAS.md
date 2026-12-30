@@ -1779,6 +1779,17 @@ If H0: the idea is closed, the overflow stays (S29). If H1: a fixed match at 60+
 Result (2026-12-11): -0.3 +- 4.3 (12582 games), H0 after 27.6 h (S95). Prediction right. Closed: the root overflow
 stays (S29); a stability bias at the root, if real, is below what an SPRT at 10+0.1 sees.
 
+### Correction history (status: count running, 2026-12-30)
+Proposed 2026-12-30 (standard in strong engines, from memory): tables learn during the search how far results lie from the static eval, by a key of the
+position (pawn structure, minor pieces, the other pieces of a side, the last move), and correct the static eval where the search uses it (null move, RFP, futility, QS).
+Link to S148: an eval too large in closed positions is such an error by pawn structure.
+First step, a count without a change of the search (branch `corhc`, local): the tables are filled as they would be (nodes not in check, best move no
+capture, the bound contradicts the static score, weight by depth), read at the start of a node and not used. The search is fail-hard, a zero window node only says
+"at least b" or "below b": so the measure is how well static score - b predicts that, log loss of a logistic model, held-out positions, without and with each
+correction. Controls: one constant correction by side to move; the same tables with zero updates where static score and result agree.
+Expected (before the run): constant 0.3%, pawn key 2%, all keys 4% less log loss. Rule: the pawn key or all keys together at least 1% beyond the constant: build it, SPRT [0, 5] at
+10+0.1 after the check of nodes and speed; less: closed for this search.
+
 ### LMR: mate escape (status: open)
 Less or no LMR where alpha is a being-mated score. Measure on a mate-escape test set, then SPRT [-3, 2]. 0.9.0: "LMR: mate escape".
 
