@@ -1024,3 +1024,14 @@ side wrong. 120 stretches of 12 own moves in a row from `bsw-g1`, depth 10, tabl
 - The gain is at remaining depth 3 and more: null move and the deeper RFP, less the futility at depth 1 and 2.
 Limits: nodes cut by RFP are not seen (the search never learns their result); "all" weights depths over 3 eight times more than they occur; a better prediction is not
 Elo. Data and scripts: `C:\Learn\Data\measurements\search\corh` (`games.py`, `run2.py`, `an2.py`, `pair.py`).
+
+**S150.** Correction history in the engine, first games (2026-12-30; `corh` 837103f, `epCorr` off = 9158623 nodes as `rel100`, five perft counts right). C1 `epCorr=1,epCorrM=192`: one
+constant by side to move; C2 `epCorr=2,epCorrM=64`: the sum of constant, pawns, pieces of each side, last move; at most 60 cp, used by null move, RFP and futility.
+
+| Form | Speed, same tree (5 rounds) | Nodes, depth 9, 120 game stretches | 10k nodes, 1000 games against the compiled engine (openings 9000-9499) |
+|---|---|---|---|
+| C1 | -2.0 +- 0.9% | +1.1 +- 0.9% | 336 / 321 / 343, -2.4 +- 17 |
+| C2 | -2.6 +- 1.1% | +1.5 +- 0.9% | 333 / 343 / 324, +3.1 +- 17 |
+
+Both forms on the same openings. The games only exclude a large loss; at 10k nodes the searches are shallow, where S149 found the least gain. Other settings, nodes only:
+C1 with weight 1 +1.5%, C2 with weight 1.5 +2.1%, C2 with cap 120 cp +3.0% (each about +-1%).

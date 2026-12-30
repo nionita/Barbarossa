@@ -38,7 +38,7 @@ experience: negative history and squared bonuses lost Elo each time.
   loops, a module-wide `-fno-liberate-case` alone cost 0.7% and was dropped). Perf reference with the HCE 8978611 nodes
   (8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`, 10251160
   before R).
-- Frozen bases: newest `r100g` (rel100 1b3c0e8, 2026-12-26, the ring eval of `ringb5`); before `r100f` (rel100 1b5b926 = the
+- Frozen bases: newest `r100h` (rel100 9790f46, 2026-12-30, singular extensions); before `r100g` (rel100 1b3c0e8, 2026-12-26, the ring eval of `ringb5`); before `r100f` (rel100 1b5b926 = the
   HCE engine without `j5spd2`) (build table below).
 - Strength: about 2730 CCRL Blitz for 0.9.0 (S77). The gain since 0.9.0 is not measured: the chain of adopted steps
   (R +6.1, `mcysf` +19.1 and `j5` +22.1 both early H1 stops, `chksm` +2.0, `qsdpromo` +2.2, about +13% nodes/s since `j5`)
@@ -158,6 +158,7 @@ Names `r<version><letters>`: `r100a`, `r100b`, ... for 1.0.0; the newest base is
 | `r100e` | `rel100` c32456e | 9fff9e8 | `r100d` + `qsdpromo` (no QS delta cut when the side to move can promote, S97); base of the `katkb` SPRT | 8978611 |
 | `r100f` | `rel100` 1b5b926 | 70d731e | `r100e` + `pawnsw` (pawn attacks set-wise, exact, +1.8% nodes/s); same search and eval; base of the `cke` SPRT | 8978611 |
 | `r100g` | `rel100` 1b3c0e8 | 81c2424 | `r100f` with the ring eval of `ringb5` instead of the HCE, mate distance scores (`mdist`), wrong bishop and rook pawn draws (`kbpk`, `rookp`), `qskw`; same pruning and LMR; base of the `sngl` SPRT | 8330789 |
+| `r100h` | `rel100` 9790f46 | 269a573 | `r100g` + singular extensions (`sngl8`: D8, not in check, second move cut; = player `sngl-d8` of S145, S146); base of the `corh` SPRTs | 9158623 |
 
 Earlier bases `r080`, `r90a` ... `r90d` and the player comparisons of 0.9.0: 0.9.0: "Match builds and players".
 
@@ -1779,7 +1780,7 @@ If H0: the idea is closed, the overflow stays (S29). If H1: a fixed match at 60+
 Result (2026-12-11): -0.3 +- 4.3 (12582 games), H0 after 27.6 h (S95). Prediction right. Closed: the root overflow
 stays (S29); a stability bias at the root, if real, is below what an SPRT at 10+0.1 sees.
 
-### Correction history (status: built, before the games)
+### Correction history (status: SPRTs of both forms prepared for MEMO, 2026-12-30)
 Proposed 2026-12-30 (standard in strong engines, from memory): tables learn during the search how far results lie from the static eval, by a key of the
 position (pawn structure, minor pieces, the other pieces of a side, the last move), and correct the static eval where the search uses it (null move, RFP, futility, QS).
 Link to S148: an eval too large in closed positions is such an error by pawn structure.
@@ -1799,6 +1800,8 @@ static score for null move, RFP and futility (not QS). Not in check. Tables live
 Forms: C1 `epCorr=1,epCorrM=192` (constant by side to move, weight 3 from the count's fit), C2 `epCorr=2,epCorrM=64` (constant, pawns, pieces of each side, last move, weight 1).
 Cost (same tree, weight 0): C1 -2.0 +- 0.9%, C2 -2.6 +- 1.1% nodes/s; nodes at depth 9 over 120 game stretches +1.1 +- 0.9% and +1.5 +- 0.9%: no change worth a word.
 Expected (before any game): at 10k nodes (1000 games each here, +-17, only to catch a large loss) C1 +3, C2 +6; a form at -20 or worse is not sent. 10+0.1 on MEMO, SPRT [0, 5]: C1 +2, C2 +8.
+10k nodes (S150): C1 -2.4, C2 +3.1, each +-17: no large loss, nothing more. Prepared for MEMO: `corh-c1-r100h-tc10` and `corh-c2-r100h-tc10` (`corh` 837103f with the
+parameters of C1 / C2 against `r100h`, hash 16, SPRT [0, 5]). A form with H1 goes to 60+1 (1000 games); with both H1 the better one, C1 when they are within the error (simpler).
 
 ### LMR: mate escape (status: open)
 Less or no LMR where alpha is a being-mated score. Measure on a mate-escape test set, then SPRT [-3, 2]. 0.9.0: "LMR: mate escape".
