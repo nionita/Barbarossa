@@ -15,8 +15,8 @@ experience: negative history and squared bonuses lost Elo each time.
 
 ## Now (2026-12-27)
 
-- **Stop before new search work** (user, 2026-12-26): the engine with singular extensions first plays in the user's UCI GUI
-  (`sngl8` = `rel100` since 2026-12-27); no new search improvement is implemented before that.
+- GUI games of the engine with singular extensions seen by the user (2026-12-30: "plays very nice"): the stop before new
+  search work of 2026-12-26 is over.
 - 1.0.0 development since 2026-11-30: `rel100` from `rel090` a8260ad (the released 0.9.0 code). Feature branches fork from
   `rel100` and merge back when adopted; `rel090` stays frozen.
 - Engine on `rel100` = the weights of `ringb5` f957148 since 2026-12-26 (all ring weights and the PST refitted, S136, S137; before `ringb3` 7b54f15, the
@@ -2186,7 +2186,7 @@ Uses, expected:
 Risk: M. If the rest can move the score by several pawns, few nodes skip the full eval.
 First step (a count, search unchanged): the distribution of E2 - E1 (after a fit of E1) and, per use, the distance of E1 to the limit; from
 both the share of evals saved against the share of wrong decisions. Below about 20% saved: dropped for today's eval; 40% or more:
-build it, first as a speed gain. Not before the user's GUI games after the singular extension decision.
+build it, first as a speed gain.
 
 ### A learned search policy (status: idea, long term)
 The user (2026-12-17): NNUE unified the eval (learned from a loss over many positions), the search is still hand-made
