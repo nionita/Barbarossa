@@ -1779,7 +1779,7 @@ If H0: the idea is closed, the overflow stays (S29). If H1: a fixed match at 60+
 Result (2026-12-11): -0.3 +- 4.3 (12582 games), H0 after 27.6 h (S95). Prediction right. Closed: the root overflow
 stays (S29); a stability bias at the root, if real, is below what an SPRT at 10+0.1 sees.
 
-### Correction history (status: promising by the count, S149; not built)
+### Correction history (status: built, before the games)
 Proposed 2026-12-30 (standard in strong engines, from memory): tables learn during the search how far results lie from the static eval, by a key of the
 position (pawn structure, minor pieces, the other pieces of a side, the last move), and correct the static eval where the search uses it (null move, RFP, futility, QS).
 Link to S148: an eval too large in closed positions is such an error by pawn structure.
@@ -1794,6 +1794,11 @@ static score alone): passes. The pawn key alone does not (-0.24 +- 0.21% beyond 
 together much stronger than expected. Best small set: pawns + the pieces of each side + last move (-2.11%); zero updates belong in, the faster rate is better.
 Next: the engine form on a branch, that set, behind a parameter (0 = off, identical), the correction added to the static score for null move, RFP and
 futility; then nodes, speed, SPRT [0, 5] at 10+0.1, 60+1 as for every search change. A second form, the constant alone (two numbers, no cost), as the cheap control.
+**Built** (2026-12-30, branch `corh` 837103f, `Hash/CorrTab.hs`, off = identical, 9158623): correction = sum of the entries * `epCorrM` / 64, at most `epCorrL` = 60 cp, added to the
+static score for null move, RFP and futility (not QS). Not in check. Tables live over the moves of a game, cleared at `ucinewgame`.
+Forms: C1 `epCorr=1,epCorrM=192` (constant by side to move, weight 3 from the count's fit), C2 `epCorr=2,epCorrM=64` (constant, pawns, pieces of each side, last move, weight 1).
+Cost (same tree, weight 0): C1 -2.0 +- 0.9%, C2 -2.6 +- 1.1% nodes/s; nodes at depth 9 over 120 game stretches +1.1 +- 0.9% and +1.5 +- 0.9%: no change worth a word.
+Expected (before any game): at 10k nodes (1000 games each here, +-17, only to catch a large loss) C1 +3, C2 +6; a form at -20 or worse is not sent. 10+0.1 on MEMO, SPRT [0, 5]: C1 +2, C2 +8.
 
 ### LMR: mate escape (status: open)
 Less or no LMR where alpha is a being-mated score. Measure on a mate-escape test set, then SPRT [-3, 2]. 0.9.0: "LMR: mate escape".
