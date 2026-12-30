@@ -1779,7 +1779,7 @@ If H0: the idea is closed, the overflow stays (S29). If H1: a fixed match at 60+
 Result (2026-12-11): -0.3 +- 4.3 (12582 games), H0 after 27.6 h (S95). Prediction right. Closed: the root overflow
 stays (S29); a stability bias at the root, if real, is below what an SPRT at 10+0.1 sees.
 
-### Correction history (status: count running, 2026-12-30)
+### Correction history (status: promising by the count, S149; not built)
 Proposed 2026-12-30 (standard in strong engines, from memory): tables learn during the search how far results lie from the static eval, by a key of the
 position (pawn structure, minor pieces, the other pieces of a side, the last move), and correct the static eval where the search uses it (null move, RFP, futility, QS).
 Link to S148: an eval too large in closed positions is such an error by pawn structure.
@@ -1789,6 +1789,11 @@ capture, the bound contradicts the static score, weight by depth), read at the s
 correction. Controls: one constant correction by side to move; the same tables with zero updates where static score and result agree.
 Expected (before the run): constant 0.3%, pawn key 2%, all keys 4% less log loss. Rule: the pawn key or all keys together at least 1% beyond the constant: build it, SPRT [0, 5] at
 10+0.1 after the check of nodes and speed; less: closed for this search.
+**Result** (2026-12-30, S149, 120 stretches of 12 moves from real games, tables kept): all keys -2.15 +- 0.39% beyond the constant (-6.0 +- 1.1% against the
+static score alone): passes. The pawn key alone does not (-0.24 +- 0.21% beyond the constant): the expectation "pawns carry it" was wrong, the constant and the keys
+together much stronger than expected. Best small set: pawns + the pieces of each side + last move (-2.11%); zero updates belong in, the faster rate is better.
+Next: the engine form on a branch, that set, behind a parameter (0 = off, identical), the correction added to the static score for null move, RFP and
+futility; then nodes, speed, SPRT [0, 5] at 10+0.1, 60+1 as for every search change. A second form, the constant alone (two numbers, no cost), as the cheap control.
 
 ### LMR: mate escape (status: open)
 Less or no LMR where alpha is a being-mated score. Measure on a mate-escape test set, then SPRT [-3, 2]. 0.9.0: "LMR: mate escape".

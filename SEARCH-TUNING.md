@@ -1001,3 +1001,26 @@ Held-out change against `ringb5` (standard errors about 0.01 results, 0.02 T1 / 
 Limits: self-play leaves hold few closed positions (3+ pairs 3.4%); finding 81 (nine small terms gone, -10.9 at 10k, unseen by the fits) says that such a screen
 does not exclude a few Elo. Reading: mobility, rings and pawn cells already hold most of these features. Scripts: `C:\Learn\Tune\ringdata\pstruc`
 (`pf.py`, `chk.py`, `cache.py`, `fit.py`, `ctl.py`, `sub.py`, `scl.py`).
+
+**S149.** Correction history, a count without a change of the search (2026-12-30; `corhc` 3d9bdaa, local, from `rel100`; perf nodes 9158623 as `rel100`). Tables by side to
+move and key learn min or max(0, bound - static score) of every searched node (not in check, best move no capture, not near mate), weight min(16, d + 1) / 256, "fast" 4 times
+that; "zeros" = also updated with 0 where the static score agrees. Read at the start of a node, not used. Measure: logistic model of "the node reaches b" from static
+score - b (level and scale per depth) plus the corrections with a fitted multiplier, fitted on half of the games, log loss on the others; "wrong side" = predicted
+side wrong. 120 stretches of 12 own moves in a row from `bsw-g1`, depth 10, tables kept over the 12 (193M nodes, 0.89M of them written).
+
+| Correction | Log loss, all | d 1 | d 2 | d 3-4 | d 5+ | Wrong side, d 5+ |
+|---|---|---|---|---|---|---|
+| constant by side to move | -3.9 +- 0.8% | -0.9% | -1.8% | -5.6% | -8.2% | -10% |
+| pawns, fast | -4.2 +- 0.8% | -1.0% | -1.8% | -5.5% | -8.2% | -10% |
+| pawns, fast, no zeros | -2.4 +- 0.6% | -0.3% | -0.9% | -3.0% | -5.9% | -8% |
+| pieces of each side | -4.8 +- 0.9% | -0.7% | -2.0% | -6.5% | -10.2% | -11% |
+| last move | -4.3 +- 0.8% | -0.8% | -2.1% | -6.1% | -9.4% | -10% |
+| all keys | -6.0 +- 1.1% | -1.2% | -2.5% | -8.2% | -12.7% | -13% |
+| all keys beyond the constant (paired by game) | -2.15 +- 0.39% | -0.3% | -0.6% | -2.7% | -5.0% | -3.5% |
+
+- About two thirds of the gain is one number per side to move: the static scores of a whole search tree are off in the same direction. The pawn key alone adds
+  nothing to it (-0.24 +- 0.21%), pawns + pieces + last move -2.11 +- 0.39%.
+- With empty tables and one search per position (200 positions, 33M nodes, slow rate) the keys were no better than the constant: they need time to fill.
+- The gain is at remaining depth 3 and more: null move and the deeper RFP, less the futility at depth 1 and 2.
+Limits: nodes cut by RFP are not seen (the search never learns their result); "all" weights depths over 3 eight times more than they occur; a better prediction is not
+Elo. Data and scripts: `C:\Learn\Data\measurements\search\corh` (`games.py`, `run2.py`, `an2.py`, `pair.py`).
