@@ -53,6 +53,7 @@ import Struct.Status
 import Struct.Context
 import Struct.Config
 import Hash.TransTab
+import Hash.CorrTab (clearCorrTab)
 import Search.AlbetaTypes (DoResult(..), SStats(..), ssts0, addStats)
 import Moves.Core
 import Moves.Internal.Base
@@ -1446,6 +1447,8 @@ playGame d maybeNodes nodeMarginPc mdo pos (ide1, eval1) (ide2, eval2) = do
     ctx <- ask
     chg <- readChanging
     (hash1, hash2, hist1, hist2) <- liftIO $ do
+        mapM_ clearCorrTab $ esCorrTab eval1
+        mapM_ clearCorrTab $ esCorrTab eval2
         (,,,) <$> newCache 1 <*> newCache 1 <*> newHist <*> newHist
     let state1 = posToState pos hash1 hist1 eval1
         state2 = posToState pos hash2 hist2 eval2

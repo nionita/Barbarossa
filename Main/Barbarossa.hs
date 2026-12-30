@@ -26,6 +26,7 @@ import Struct.Status
 import Struct.Context
 import Struct.Config
 import Hash.TransTab
+import Hash.CorrTab (clearCorrTab)
 import Uci.UCI
 import Uci.UciGlue
 import Moves.Core (movesInit, posFromFen, initPos)
@@ -42,7 +43,7 @@ progName, progVersion, progVerSuff, progAuthor :: String
 progName    = "Barbarossa"
 progAuthor  = "Nicu Ionita"
 progVersion = "1.0.0"
-progVerSuff = "rel100"
+progVerSuff = "corh"
 
 data Options = Options {
         optConfFile :: Maybe String,    -- config file
@@ -371,6 +372,8 @@ doUciNewGame :: CtxIO ()
 doUciNewGame = do
     ctxLog LogInfo "New game"
     writeData "N"
+    chg <- readChanging
+    unless (working chg) $ liftIO $ mapM_ clearCorrTab $ esCorrTab $ evalst $ crtStatus chg
     modifyChanging $ \c -> c { totBmCh = 0, lastChDr = 0, lmvScore = Nothing }
 
 doPosition :: Pos -> [Move] -> CtxIO ()

@@ -103,6 +103,11 @@ params = [
         ("epSngC",              1),
         -- singular extension: 1 = a zero window node fails high when a second move reaches beta in the verification search
         ("epSngB",              1),
+        -- correction history (Hash.CorrTab): 0 = off, 1 = one constant by side to move, 2 = also by pawns, pieces of each side
+        -- and last move; the correction of the static score is the sum of the entries times epCorrM / 64, at most epCorrL
+        ("epCorr",              0),
+        ("epCorrM",            64),
+        ("epCorrL",            60),
         -- drawishness scale of the whole eval (Eval.Core.normalParts), instead of the heuristic rules of
         -- scaleFactor when epScaleNew = 1 (default: compiled in, scale-c-lin, TUNING-HISTORY finding 37;
         -- epScaleNew = 0 is the old scaling); factors in 1/64 (64 = 1), fitted by hv_scale.py --constrained

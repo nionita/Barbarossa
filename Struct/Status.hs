@@ -18,6 +18,7 @@ import Moves.History
 import Hash.TransTab
 import Hash.PawnTab (PawnTab)
 import Hash.EvalTab (EvalTab)
+import Hash.CorrTab (CorrTab)
 import Search.AlbetaTypes
 
 -- Here we generate the data types EvalParams and EvalWeights with instances for CollectParams
@@ -41,5 +42,6 @@ data EvalState = EvalState {
         esPstOn     :: Bool,			-- use the compiled PST (incremental in MyPos), see Eval.Core
         esM50       :: UArray Int Int,		-- 50 moves scale of the new scaling (1/1024), see Eval.Core
         esPawnTab   :: Maybe PawnTab,		-- pawn hash for the pawn only terms (searches), see Eval.Core
-        esEvalTab   :: Maybe EvalTab		-- eval cache (searches), see Eval.Core
+        esEvalTab   :: Maybe EvalTab,		-- eval cache (searches), see Eval.Core
+        esCorrTab   :: Maybe CorrTab		-- correction history (searches), see Hash.CorrTab
     } deriving Show

@@ -40,6 +40,7 @@ import Eval.KPK (kpkProbe)
 import Eval.Ring (ringTerm, ringPawnTerms)
 import Hash.PawnTab
 import Hash.EvalTab
+import Hash.CorrTab (newCorrTab)
 
 ------------------------------------------------------------------
 -- Parameters of this module ------------
@@ -58,17 +59,19 @@ initEvalState sds = EvalState {
         esPstOn    = all (\(n, v) -> n /= "pst.off" || v == 0) sds,
         esM50      = m50Table (epSc50Pow ep) (epSc50Knee ep) (epSc50KneeH ep),
         esPawnTab  = Nothing,
-        esEvalTab  = Nothing
+        esEvalTab  = Nothing,
+        esCorrTab  = Nothing
     }
     where ep = npSetParm (colParams sds :: CollectFor EvalParams)
 
--- An eval state with its own pawn hash and eval cache (for the searches of one engine: the cached values depend
+-- An eval state with its own pawn hash, eval cache and correction history (for the searches of one engine: the cached values depend
 -- on the weights); pure users (tuning) keep the state without
 addPawnTab :: EvalState -> IO EvalState
 addPawnTab est = do
     t <- newPawnTab
     v <- newEvalTab
-    return est { esPawnTab = Just t, esEvalTab = Just v }
+    c <- newCorrTab
+    return est { esPawnTab = Just t, esEvalTab = Just v, esCorrTab = Just c }
 
 -- The 50 moves scale of the new scaling in 1/1024, for m50 = 0 .. 100: with a knee kn > 0 two linear
 -- segments (0, 1024) -> (kn, kh) -> (100, 0); else (1 - m50 / 100) ^ (pw / 100), pw < 0: the old linear
