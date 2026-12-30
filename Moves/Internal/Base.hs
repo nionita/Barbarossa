@@ -7,7 +7,7 @@ module Moves.Internal.Base (
     doRealMove, doMove, doQSMove, doNullMove, undoMove,
     genMoves, genMovesC, genTactMoves, genEscapeMoves, canPruneMove,
     tacticalPos, zugZwang, isMoveLegal, isKillCand, isTKillCand,
-    betaCut, counterOf, counterCut, contCut, contOffset, ttRead, ttStore, curNodes, isTimeout, informCtx,
+    betaCut, counterOf, counterCut, contCut, contOffset, ttRead, ttStore, curNodes, isTimeout, publishNodes, informCtx,
     qsDelta,
     draftStats,
     finNode, countRepetitions,
@@ -17,9 +17,10 @@ module Moves.Internal.Base (
 
 import Data.Bits
 import Data.Int
+import Data.IORef
 import Data.List (nub, partition)
 import Control.Monad.State
-import Control.Monad.Reader (ask)
+import Control.Monad.Reader (ask, asks)
 import Control.Monad (when)
 
 import Moves.Internal.BaseTypes
@@ -448,6 +449,15 @@ isTimeout :: Int -> Game Bool
 isTimeout msx = do
     curr <- lift timeFromContext
     return $! msx < curr
+
+-- A helper thread: its nodes of the search so far (those of the finished drafts are in the state)
+publishNodes :: Int64 -> Game ()
+publishNodes n = do
+    s <- get
+    mr <- lift $ asks helperNds
+    case mr of
+        Just r  -> liftIO $ writeIORef r $! sNodes (mstats s) + n
+        Nothing -> return ()
 
 showStack :: Int -> [MyPos] -> String
 showStack n = concatMap showMyPos . take n

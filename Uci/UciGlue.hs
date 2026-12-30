@@ -9,6 +9,8 @@ module Uci.UciGlue (
 -- import Control.Monad.State.Lazy
 import Control.Monad (when)
 import Control.Monad.IO.Class (liftIO)
+import Control.Monad.Reader (asks)
+import Data.Maybe (isJust)
 
 import Moves.History (initHist, clearCont)
 import Search.CStateMonad (runCState)
@@ -38,8 +40,12 @@ bestMoveCont tune mbNodes draft sttime1 sttime stati lastsc lpv rmvs = do
         []  -> return ()
     informGuiDraft draft
     ctxLog LogInfo $ "start search for depth " ++ show draft
-    cmms <- if tune then return 0 else (+ currMoveAfterMs) . srchStrtMs <$> readChanging
-    let abortPol | tune      = maybe NoAbort AbortByNodes mbNodes
+    chg <- readChanging
+    helper <- asks (isJust . helperNds)
+    let cmms | tune || helper = 0
+             | otherwise      = currMoveAfterMs + srchStrtMs chg
+        abortPol | helper    = NoAbortCount
+                 | tune      = maybe NoAbort AbortByNodes mbNodes
                  | otherwise = AbortByTime { firstMoveMs = sttime1, laterMovesMs = sttime }
         abc = ABC {
                 maxdepth = draft,
@@ -49,7 +55,8 @@ bestMoveCont tune mbNodes draft sttime1 sttime stati lastsc lpv rmvs = do
                 window    = aspirWindow,
                 intuning  = tune,
                 abortPolicy = abortPol,
-                currMoveMs = cmms
+                currMoveMs = cmms,
+                rootBound = nThreads chg > 1
               }
     ((sc, path, rmvsf, timint, ch, seldepth), statf) <- runCState (alphaBeta abc) stati
     let n = sNodes $ mstats statf

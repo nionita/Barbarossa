@@ -3,7 +3,7 @@ module Struct.Context (
     Context(..),
     CtxIO,
     LogLevel(..),
-    Changing(..), PonderInfo(..), moveOverheadDefault,
+    Changing(..), PonderInfo(..), Helper(..), activeHelpers, moveOverheadDefault,
     UciData(..), UciSink(..),
     IterResult,
     readChanging, modifyChanging,
@@ -21,12 +21,15 @@ import Control.Monad.State.Strict
 import Control.Monad.Reader
 import Control.Monad (when)
 import Data.Int
+import Data.IORef
+import Data.Maybe (isNothing)
 import Data.Time.Clock (UTCTime(..), getCurrentTime, diffUTCTime)
 import Data.Time.Format (formatTime, defaultTimeLocale)
 import System.IO (Handle)
 
 import Struct.Struct
 import Struct.Status
+import Moves.History (History)
 
 -- Mate scores carry the distance: a mate given at ply p from the root of the search is worth
 -- mateScore - mateStep * p for the mating side (mateAt). A step is one grain of the scores (scoreGrain in
@@ -64,8 +67,22 @@ data Context = Ctx {
         loglev :: LogLevel,             -- loglevel, only higher messages will be logged
         evpid  :: String,		-- identifier for the eval parameter config
         change :: MVar Changing,        -- the changing context
-        ucidata :: Maybe (MVar UciData)	-- data collection in UCI mode (option -d)
+        ucidata :: Maybe (MVar UciData),	-- data collection in UCI mode (option -d)
+        helperNds :: Maybe (IORef Int64)	-- context of a helper thread: it sends nothing, its nodes go here
     }
+
+-- A helper thread of the search (UCI option Threads): searches the same position with its own mutable tables, the
+-- transposition table is the only thing it shares (THREADED-SEARCH.md)
+data Helper = Helper {
+        hpHist  :: History,		-- own history
+        hpEval  :: EvalState,		-- the eval parameters with own eval cache and pawn hash
+        hpNodes :: IORef Int64,		-- nodes of the current search, updated every few thousand nodes
+        hpBest  :: IORef (Maybe (Int, Int, [Move]))	-- draft, score and path of its last finished iteration
+    }
+
+-- The helpers used with the current option Threads
+activeHelpers :: Changing -> [Helper]
+activeHelpers c = take (nThreads c - 1) (helperPool c)
 
 -- Data collection in UCI mode: the output file (opened at the first write) and the start position
 -- and the ply of the next move of the last position command
@@ -93,7 +110,10 @@ data Changing = Chg {
         ponderOpt  :: Bool,		-- UCI option Ponder: bestmove carries a ponder move
         moveOverhead :: Int,		-- UCI option Move Overhead: ms per move reserved for the communication
         pondering  :: Maybe PonderInfo,	-- the search ponders (go ponder, no ponderhit yet)
-        lastIter   :: Maybe (Int, Int)	-- draft and score of the last finished iteration of the search
+        lastIter   :: Maybe (Int, Int),	-- draft and score of the last finished iteration of the search
+        nThreads   :: Int,		-- UCI option Threads: search threads, the main one included
+        helperPool :: [Helper],		-- all helpers created so far, see activeHelpers
+        helperThrs :: [ThreadId]	-- the helper threads of the latest search (they may have ended)
     }
 
 -- A ponder search runs without time limit; at ponderhit the time management starts with the clock
@@ -216,7 +236,8 @@ informGuiBM sc depth seld nds path = do
     chg <- readChanging
     currt <- lift $ currMilli $ strttm ctx
     let infoTime = currt - srchStrtMs chg
-    answer $ formInfoBM sc depth seld infoTime nds path
+    hns <- liftIO $ mapM (readIORef . hpNodes) $ activeHelpers chg
+    answer $ formInfoBM sc depth seld infoTime (nds + sum hns) path
 
 -- Communicate the current move
 informGuiCM :: Move -> Int -> CtxIO ()
@@ -229,11 +250,11 @@ informGuiDraft = answer . formInfoDraft
 informGuiSt :: String -> CtxIO ()
 informGuiSt = answer . infos
 
--- Helper: Answers the GUI with a string
+-- Answers the GUI with a string (a helper thread is silent)
 answer :: String -> CtxIO ()
 answer s = do
     ctx <- ask
-    liftIO $ writeChan (writer ctx) s
+    when (isNothing $ helperNds ctx) $ liftIO $ writeChan (writer ctx) s
 
 -- Functions to format the UCI answers to GUI
 bestMove :: Move -> Maybe Move -> String

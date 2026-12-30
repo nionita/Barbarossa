@@ -27,6 +27,7 @@ data AbortPolicy
           nodeBudget :: Int
       }
     | NoAbort
+    | NoAbortCount	-- helper thread: runs until it is killed, publishes its nodes
     deriving Show
 
 data ABControl = ABC {
@@ -37,7 +38,8 @@ data ABControl = ABC {
         window    :: Int,
         intuning  :: Bool,
         abortPolicy :: AbortPolicy,
-        currMoveMs :: Int	-- inform the current root move from this time on (absolute ms, 0 = never)
+        currMoveMs :: Int,	-- inform the current root move from this time on (absolute ms, 0 = never)
+        rootBound :: Bool	-- several threads: see Search.Core.rootb
     } deriving Show
 
 data DoResult = Exten !Int !Bool !Bool	-- return mit extension, iscapt & canlmr
