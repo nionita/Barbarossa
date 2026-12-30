@@ -974,3 +974,30 @@ control: adopted by the rule (LOS >= 95%); the compiled form is `sngl8` dce99c8,
 **S147.** `sngl8` dce99c8 merged into `rel100` (2026-12-27, on the user's request): singular extensions with `epSngD=8,epSngM=2,epSngX=1,epSngC=1,epSngB=1`
 compiled in. The merged code differs from `sngl8` only by the identity. Perf reference now **9158623** nodes (as `sngl8`; before 8330789).
 Perft right on the five standard positions, no warnings, the normal build plays over UCI.
+
+**S148.** Pawn structure and pieces on top of the ring eval, Python screen (2026-12-30, the user's question about bad bishops, open and closed positions, backward pawns and
+chains; no games, no engine change). 28 features in 5 groups, only their weights free (mid, end, from 0) on top of `ringb5`, data and mix of S131, ridge 10 cp
+per active row. Checks: backward pawns and locked pairs equal to the engine's columns in 80935 rows, all features equal to a slow python-chess version in 3000.
+Held-out change against `ringb5` (standard errors about 0.01 results, 0.02 T1 / T3):
+
+| Fit | Results | Move choice SF / T1 / T3 | Endings |
+|---|---|---|---|
+| all | -0.16% | -0.05 / +0.02 / +0.04% | -0.07% |
+| bad bishop (own and enemy pawns on its colour, fixed ones, blocked centre) | +0.02% | -0.03 / -0.00 / +0.03% | +0.00% |
+| closedness (locked pairs, open files, pawns times pieces) | -0.08% | +0.00 / +0.02 / +0.02% | -0.05% |
+| own or enemy piece before a pawn | -0.04% | -0.02 / -0.02 / -0.01% | -0.00% |
+| backward and isolated on a half-open file, space | -0.06% | -0.01 / +0.01 / +0.02% | -0.01% |
+| chains (base, head, direction to the enemy king) | -0.02% | -0.00 / -0.00 / +0.02% | +0.00% |
+| all, move choice x 5 instead of 2.2 | +0.04% | -0.11 / -0.04 / -0.04% | -0.04% |
+| control: the 7 terms of `ringx` (+14.4 timed, S109) taken out and fitted back | +0.16% | -1.02 / -1.09 / -1.00% | -1.29% |
+
+- No group passes the rule written before (-0.05% on the mean of T1 and T3); expected were -0.35 / -0.20% for all. The control shows that the method would see
+  terms worth something in the move choice.
+- Many weights differ between the two halves of the data (backward on a half-open file +1.6 and -17.9 cp).
+- Where it matters: by locked pawn pairs the new terms change the results loss by -0.17, -0.11, -0.06, -0.20, -1.74% (0, 1, 2, 3, 4+ pairs; the last 0.8% of the rows, error
+  0.8 by game). The move choice does not follow (-0.11 +- 0.11%).
+- The eval is too large in closed positions: best multiplier of `ringb5`'s eval 0.98, 0.97, 0.93, 0.88, 0.83 with 0, 1, 2, 3, 4+ pairs on the training rows, 0.97, 1.00, 0.91, 0.88, 0.84
+  on the held-out ones. As a factor held out -0.16 +- 0.06% (2 pairs), -0.31 +- 0.18% (3), -0.44 +- 0.68% (4+): under 0.05% over all positions.
+Limits: self-play leaves hold few closed positions (3+ pairs 3.4%); finding 81 (nine small terms gone, -10.9 at 10k, unseen by the fits) says that such a screen
+does not exclude a few Elo. Reading: mobility, rings and pawn cells already hold most of these features. Scripts: `C:\Learn\Tune\ringdata\pstruc`
+(`pf.py`, `chk.py`, `cache.py`, `fit.py`, `ctl.py`, `sub.py`, `scl.py`).
