@@ -398,6 +398,11 @@ First games (expectation written before): `smp` 683c3cf, 3+0.03, hash 64, 100 ga
 **Result** (S152): +66.8 +- 51.2 and +111.4 +- 53.7: threads help clearly; the difference of the two forms (45 +- 74) is open, and the second one contains the effect of the fixed level itself.
 **LMR level traced** (S153): the level is lower with threads mainly because its ramp restarts every iteration and gets fewer own nodes, not because reductions are refuted more often; a shorter ramp gains little. 4 threads need x1.56 fewer own nodes to a depth;
 this PC loses that gain by slower cores under load. Open: fixed against adaptive level with threads on both sides, on MEMO.
+**Prepared for MEMO** (2026-12-30, predictions before the start), `smp` 683c3cf:
+- `smp-r100h-tc10`: one thread (option not set) against `r100h`, 10+0.1, hash 16, SPRT [-5, 0], concurrency 4. Same nodes, so only the speed counts (-3% on mini, not separated from code layout). Prediction -2 +- 4, H1 more likely than not. H1: the thread support may go into `rel100` (user);
+  H0: find the speed loss first (safe TT, S151).
+- `smp-t4lv11-smp-t4-tc10`: `epLmrFix=11` against the adaptive level, 4 threads on both sides, 10+0.1, hash 64 (four times the nodes of the 16 MB runs), SPRT [0, 10], concurrency 2 on the whole machine (8 threads). Prediction +4 +- 12: the fixed level lost -8.6 with one thread (`lmfx`),
+  and with 4 threads it saves x1.86 instead of x1.56 own nodes (S153). H1: a level rule for several threads, checked again at 60+1, where the adaptive level reaches its cap sooner in relation. H0: the adaptive level stays for all threads.
 Threads in one process reach 92 .. 98% of the speed of separate processes (probe `smpp` baad9ad), so the Haskell runtime is no obstacle. Must change: TT entries (read once,
 mixed XOR), own history and eval tables per thread, one common end of the search. The root's TT entry must not be "exact" before the end (user). Open: the best move rule. Older note:
 After the lower fruits (user). Per-thread state arrays would fit.
