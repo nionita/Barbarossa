@@ -1042,3 +1042,22 @@ table, 1 and 2 of 19M with the plain xor (predicted: its uncompared bits), 0 of 
 Speed, one thread, `t25.fen` depth 9, 14 blocks a b b a: -1.1% (median, 95% -1.2 .. -0.3) against `r100h`. A first form which built its result on the heap (+3.7% allocation) was replaced.
 Method: a placebo first. The probe build `smpp` has the engine code of `r100h` and only other code in `Main/SelfPlay.hs`, and ran 6.7 +- 1.3% faster: against it the new table seemed to cost 6.5 .. 8%. So speed differences of a few %
 between two builds can be code layout; compare against more than one build of the base, and judge on MEMO.
+
+**S152.** UCI option `Threads` (2026-12-30; `smp` 683c3cf, local, on top of `smptt`). One main thread as before, helpers with own history, eval cache and pawn hash, ended before `bestmove`; the main thread's move is played.
+One thread: perf nodes 9158623. Stress over UCI (stop, ponderhit, resize, thread changes, quit; 1 to 8 threads): 1422 searches, no fault, idle after `bestmove`, stop answered in 1 ms (median).
+Nodes per second (5 positions, interleaved): 489k with 1 thread, 1646k with 4 (x3.4), 2898k with 8 (x5.9); `r100h` 504k: -3% for one thread, not separated from code layout (S151). GC settings again without effect.
+
+| Threads | Time to depth 13, adaptive LMR (24 positions) | Time to depth 12, `epLmrFix=11` |
+|---|---|---|
+| 2 | x0.91 (0.79 .. 1.05) | |
+| 4 | x1.02 (0.90 .. 1.15) | x1.38 (1.18 .. 1.62) |
+| 8 | x1.06 (0.97 .. 1.17) | x1.64 (1.38 .. 1.96) |
+
+So the adaptive level uses up the gain in depth (probably: deeper entries of other threads refute reduced searches, the level falls, the trees get wider; not traced yet).
+
+| 100 games, 3+0.03, hash 64, mini, concurrency 2 | Elo | W / D / L |
+|---|---|---|
+| 4 threads against 1, adaptive | +66.8 +- 51.2 | 41 / 37 / 22 |
+| 4 threads with `epLmrFix=11` against 1 thread adaptive | +111.4 +- 53.7 | 48 / 35 / 17 |
+
+Expected +60 and +80. One time loss, of the 1 thread side (4 ms over, at 0.03 s increment). Data and scripts: `C:\Learn\Data\measurements\search\smp`.

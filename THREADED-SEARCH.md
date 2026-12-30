@@ -1,6 +1,6 @@
 # Threaded search: audit and design
 
-Status 2026-12-30: audit of `rel100` (9790f46), runtime measured; safe TT built on `smptt` (step 1, S151), not merged. Wish of the user: the threads communicate only over the transposition table (TT).
+Status 2026-12-30: audit of `rel100` (9790f46), runtime measured; safe TT built on `smptt` (step 1, S151), option `Threads` on `smp` (step 2, S152), not merged. Wish of the user: the threads communicate only over the transposition table (TT).
 Matches, SelfPlay and tuning stay with one thread; `Threads = 1` must search the same nodes as before.
 
 ## 1. What the runtime costs (measured)
@@ -83,6 +83,7 @@ Races left and harmless: two threads replace the same slot, one entry is lost.
 ## 5. Making the threads search different trees
 
 - Already different by itself: the history starts with small random values per thread, and the timing of the TT differs.
+- Built as `epSmpAhd` = 1 (off): the odd helpers stay at least one draft ahead of the main thread (only starting deeper is made up within milliseconds). Time to depth against off: +13 +- 13% (2 threads), -1 +- 7% (4), +5 +- 9% (8): open.
 - Start depth: half of the helpers start one iteration deeper (the user's proposal; Stockfish had tables of skipped depths, later removed, from memory). To be measured against "all the same".
 - Measure: time to depth at 1, 2, 4, 8 threads on a set of positions, and the share of iterations a helper finishes first.
 
@@ -100,7 +101,8 @@ comparison if it is clearly better. With B and C the last info line must be the 
 ## 7. Steps
 
 1. Done (`smptt`): TT safe for several threads (section 3). Merged only with the rest.
-2. Option `Threads` (default 1), helpers, common end, the root entry; rule A. Checks: `Threads = 1` same nodes; stop, ponderhit, quit, resize under load; no torn entries in a stress test.
+2. Done (`smp` 683c3cf, S152): option `Threads` (default 1, up to 64), helpers, common end, the root entry; rule A. The last result of every helper is logged (level info) for step 5.
+   Open: the adaptive LMR with several threads (S152). Checks: `Threads = 1` same nodes; stop, ponderhit, quit, resize under load; no torn entries in a stress test.
 3. Time to depth and nodes per second at 2, 4, 8 threads; start depths (section 5).
 4. Matches `Threads = 2` and `4` against 1, concurrency so that threads x games fit the cores of the machine.
 5. The best move rules (section 6), then sharing the correction history, if it is adopted.
