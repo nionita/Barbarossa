@@ -378,9 +378,7 @@ ttRead :: Game (Int, Int, Int, Move, Int64)
 ttRead = do
     s <- get
     p <- getPos
-    mhr <- liftIO $ do
-        let ptr = retrieveEntry (hash s) (zobkey p)
-        readCache ptr
+    mhr <- liftIO $ readCache (hash s) (zobkey p)
     case mhr of
         Nothing -> return empRez
         Just t@(_, _, _, m, _) ->
