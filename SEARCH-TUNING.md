@@ -1054,6 +1054,7 @@ Nodes per second (5 positions, interleaved): 489k with 1 thread, 1646k with 4 (x
 | 8 | x1.06 (0.97 .. 1.17) | x1.64 (1.38 .. 1.96) |
 
 So the adaptive level uses up the gain in depth (probably: deeper entries of other threads refute reduced searches, the level falls, the trees get wider; not traced yet).
+Correction (S153): not so. The threads do save nodes (x1.56 with 4), the time gain was lost to the slower cores of this PC under load, and the level is lower mainly because its ramp gets fewer nodes.
 
 | 100 games, 3+0.03, hash 64, mini, concurrency 2 | Elo | W / D / L |
 |---|---|---|
@@ -1061,3 +1062,26 @@ So the adaptive level uses up the gain in depth (probably: deeper entries of oth
 | 4 threads with `epLmrFix=11` against 1 thread adaptive | +111.4 +- 53.7 | 48 / 35 / 17 |
 
 Expected +60 and +80. One time loss, of the 1 thread side (4 ms over, at 0.03 s increment). Data and scripts: `C:\Learn\Data\measurements\search\smp`.
+
+**S153.** The adaptive LMR level with several threads, traced (2026-12-30; `smp` 683c3cf with search counters on, log of the main thread, 24 game positions, `go depth`, this PC).
+The level restarts at `epLmrIni` = 8 in every iteration and climbs a step per `epLmrLim` = 8500 net successes. With helpers the main thread needs fewer own nodes per iteration, so it gets less far:
+
+| Draft 13 | Own nodes | Mean level | Last level | Re-searches of reduced |
+|---|---|---|---|---|
+| 1 thread | 151k | 12.48 | 14.38 | 0.51% |
+| 4 threads | 96k | 11.68 | 13.79 | 0.39% |
+| 8 threads | 77k | 11.12 | 13.58 | 0.40% |
+
+At equal own nodes (20k, 50k, 100k) the level is the same: -0.21 +- 0.48 at most with 4 threads. In a second run at draft 12: equal at 20k and 50k, -0.8 +- 0.6 at 100k and 150k. So the ramp explains most of it; the explanation of S152
+(entries of other threads refute reductions) is refuted as the main cause (fewer re-searches, not more), a small part is not excluded.
+
+| Depth 12, 4 threads against 1 | Own nodes fewer | Time shorter |
+|---|---|---|
+| adaptive, as now | x1.56 (1.44 .. 1.68) | x1.03 (0.95 .. 1.11) |
+| `epLmrLim=5400` on both sides | x1.43 (1.29 .. 1.58) | x0.96 (0.86 .. 1.08) |
+| `epLmrFix=11` on both sides | x1.86 (1.62 .. 2.12) | x1.26 (1.14 .. 1.40) |
+
+The shorter ramp with 4 threads: mean level 13.11 instead of 12.43 (1 thread 13.36), own nodes x1.06 fewer (0.98 .. 1.14): little to gain. With 1 thread it saves x1.15 (1.08 .. 1.23) nodes to the depth, which says nothing about strength.
+Why the time does not follow: the main thread ran at 358 kn/s with 4 threads against 545 alone. Control: one engine next to three separate one-thread processes keeps 0.67 +- 0.04 of its speed, a thread of four 0.61 +- 0.02; a warm engine is
+the same. So most of the loss is this PC under load (it was 0.84 in the fast spell of S152), about 8% the shared process. Time to depth on this PC is no measure for threads: use own nodes to depth, and the speed on MEMO.
+Data: `C:\Learn\Data\measurements\search\smp\tr`.

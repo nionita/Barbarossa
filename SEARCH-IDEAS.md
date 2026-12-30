@@ -396,6 +396,8 @@ A match needs the tables on every match machine.
 First games (expectation written before): `smp` 683c3cf, 3+0.03, hash 64, 100 games each on mini, concurrency 2: 4 threads against 1 thread +60 Elo with the adaptive LMR, +80 with `epLmrFix=11` on the 4 threads side
 (the fixed level reaches a depth 1.4 times sooner with 4 threads, the adaptive one not at all). About +-55 each: only whether threads help clearly.
 **Result** (S152): +66.8 +- 51.2 and +111.4 +- 53.7: threads help clearly; the difference of the two forms (45 +- 74) is open, and the second one contains the effect of the fixed level itself.
+**LMR level traced** (S153): the level is lower with threads mainly because its ramp restarts every iteration and gets fewer own nodes, not because reductions are refuted more often; a shorter ramp gains little. 4 threads need x1.56 fewer own nodes to a depth;
+this PC loses that gain by slower cores under load. Open: fixed against adaptive level with threads on both sides, on MEMO.
 Threads in one process reach 92 .. 98% of the speed of separate processes (probe `smpp` baad9ad), so the Haskell runtime is no obstacle. Must change: TT entries (read once,
 mixed XOR), own history and eval tables per thread, one common end of the search. The root's TT entry must not be "exact" before the end (user). Open: the best move rule. Older note:
 After the lower fruits (user). Per-thread state arrays would fit.

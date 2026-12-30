@@ -102,7 +102,7 @@ comparison if it is clearly better. With B and C the last info line must be the 
 
 1. Done (`smptt`): TT safe for several threads (section 3). Merged only with the rest.
 2. Done (`smp` 683c3cf, S152): option `Threads` (default 1, up to 64), helpers, common end, the root entry; rule A. The last result of every helper is logged (level info) for step 5.
-   Open: the adaptive LMR with several threads (S152). Checks: `Threads = 1` same nodes; stop, ponderhit, quit, resize under load; no torn entries in a stress test.
+   The adaptive LMR with several threads: S153 (ramp restarts per iteration; own nodes to depth are the measure on mini, not time). Checks: `Threads = 1` same nodes; stop, ponderhit, quit, resize under load; no torn entries in a stress test.
 3. Time to depth and nodes per second at 2, 4, 8 threads; start depths (section 5).
 4. Matches `Threads = 2` and `4` against 1, concurrency so that threads x games fit the cores of the machine.
 5. The best move rules (section 6), then sharing the correction history, if it is adopted.
