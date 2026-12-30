@@ -1,6 +1,6 @@
 # Threaded search: audit and design
 
-Status 2026-12-30: audit of `rel100` (9790f46), runtime measured, nothing built. Wish of the user: the threads communicate only over the transposition table (TT).
+Status 2026-12-30: audit of `rel100` (9790f46), runtime measured; safe TT built on `smptt` (step 1, S151), not merged. Wish of the user: the threads communicate only over the transposition table (TT).
 Matches, SelfPlay and tuning stay with one thread; `Threads = 1` must search the same nodes as before.
 
 ## 1. What the runtime costs (measured)
@@ -53,7 +53,17 @@ Two problems with a second writer:
 Usual remedy: store the first word XOR the second; a mix then fails the key check. **With our layout this is not enough**: the bits of the first word that carry the score (and the unused ones) are not compared, and
 these are the bits over the move and the low node bits of the second word. When two threads store the same position at the same time (the common case here), a wrong score passes. Simulated (200000 torn pairs of the
 same position, accepted with a wrong score): without protection 99.8%, plain XOR 1.4% at 16 MB, 3.9% at 64 MB, 13% at 1 GB; with the second word multiplied by an odd constant before the XOR 0 of 200000.
-So: first word XOR (second word * constant). Cost: a multiplication per compared entry, up to 4 per probe; to be measured (expected under 1%).
+So: first word XOR (second word * constant).
+
+**Built** (`smptt` bc9b3cc, S151): same nodes with one thread; 8 threads on 32 positions in 4 cells, wrong entries returned: old table 1.5% of the hits, plain XOR 3 in 37 million, this form 0 in 47 million. Speed with one
+thread -1.1% (95% -1.2 .. -0.3) against `r100h`, but code layout alone moved a build with the same engine code by 6.7%, so the cause is open.
+
+### The entry of the root position (remark of the user)
+
+`checkFailOrPVRoot` stores the best root move so far as **exact** (type 2) although later root moves can still be better. (The other PV nodes store "at least", type 1, a true statement for every thread.) It is read
+during the search: 159 reads in 9.2M (`tests.fen` depth 10), 326 in 4.1M (game positions), 176 in 1.5M (endgames), every one a hit and exact; the root comes back over null moves and in the QS, where repetitions are not checked.
+With one thread this is right in effect: the value read is the alpha of the running root search, "not better than what we have". Another thread can be at a move with a lower alpha, for it the value is a wrong exact score.
+With several threads therefore: "at least" (type 1) while root moves are left, exact only when the root loop is finished and not aborted. With one thread as now, so that the nodes stay the same.
 
 Races left and harmless: two threads replace the same slot, one entry is lost.
 
@@ -61,6 +71,8 @@ Races left and harmless: two threads replace the same slot, one entry is lost.
 
 ## 4. Start, stop, end of a search
 
+- **One thread must not lose speed or strength** (user): with `Threads = 1` no helper, one capability, same nodes. If the safe TT costs measurable speed, the plain entries stay for one thread and the protected ones are used only with more.
+  Judged once for the finished build: speed on MEMO, then SPRT [-5, 0] of `Threads = 1` against the frozen base (this PC is too noisy).
 - One main search thread, as now: iterations, time management, info lines, bestmove. n - 1 helpers: the same iterations without time control (`NoAbort`), without output.
 - After each finished iteration a helper leaves (depth, score, path) in its own variable. So it can be killed at any time, as `stop` does with the search today; no stop flag in the search needed.
 - **The helpers must be ended at every end of a search**, before `bestmove`: `giveBestMove`, `endStopped` (stop, ponderhit answer, watchdog), the exception handler of `startSearchThread`, `quit`. Today each handles the one
@@ -87,8 +99,8 @@ comparison if it is clearly better. With B and C the last info line must be the 
 
 ## 7. Steps
 
-1. TT safe for several threads (section 3), one thread: same nodes, speed measured. Useful on its own branch, merged only with the rest.
-2. Option `Threads` (default 1), helpers, common end; rule A. Checks: `Threads = 1` same nodes; stop, ponderhit, quit, resize under load; no torn entries in a stress test.
+1. Done (`smptt`): TT safe for several threads (section 3). Merged only with the rest.
+2. Option `Threads` (default 1), helpers, common end, the root entry; rule A. Checks: `Threads = 1` same nodes; stop, ponderhit, quit, resize under load; no torn entries in a stress test.
 3. Time to depth and nodes per second at 2, 4, 8 threads; start depths (section 5).
 4. Matches `Threads = 2` and `4` against 1, concurrency so that threads x games fit the cores of the machine.
 5. The best move rules (section 6), then sharing the correction history, if it is adopted.

@@ -1035,3 +1035,10 @@ constant by side to move; C2 `epCorr=2,epCorrM=64`: the sum of constant, pawns, 
 
 Both forms on the same openings. The games only exclude a large loss; at 10k nodes the searches are shallow, where S149 found the least gain. Other settings, nodes only:
 C1 with weight 1 +1.5%, C2 with weight 1.5 +2.1%, C2 with cap 120 cp +3.0% (each about +-1%).
+
+**S151.** A transposition table for several threads (2026-12-30; `smptt` bc9b3cc, local, from `rel100`; design `THREADED-SEARCH.md`). An entry is read once and then checked; its first word is stored xor (second word * odd constant).
+One thread: perf nodes 9158623 as `rel100`, five perft counts right. Stress (8 threads, 32 positions in 4 cells, every entry's content follows from its key and nodes): wrong entries returned 357241 and 358660 of 24M hits with the old
+table, 1 and 2 of 19M with the plain xor (predicted: its uncompared bits), 0 of 47M (3 runs) with the final form.
+Speed, one thread, `t25.fen` depth 9, 14 blocks a b b a: -1.1% (median, 95% -1.2 .. -0.3) against `r100h`. A first form which built its result on the heap (+3.7% allocation) was replaced.
+Method: a placebo first. The probe build `smpp` has the engine code of `r100h` and only other code in `Main/SelfPlay.hs`, and ran 6.7 +- 1.3% faster: against it the new table seemed to cost 6.5 .. 8%. So speed differences of a few %
+between two builds can be code layout; compare against more than one build of the base, and judge on MEMO.
