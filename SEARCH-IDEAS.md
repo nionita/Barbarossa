@@ -1792,7 +1792,7 @@ If H0: the idea is closed, the overflow stays (S29). If H1: a fixed match at 60+
 Result (2026-12-11): -0.3 +- 4.3 (12582 games), H0 after 27.6 h (S95). Prediction right. Closed: the root overflow
 stays (S29); a stability bias at the root, if real, is below what an SPRT at 10+0.1 sees.
 
-### Correction history (status: SPRTs of both forms prepared for MEMO, 2026-12-30)
+### Correction history (status: C1 rejected at 10+0.1, C2 playing on MEMO, 2026-12-31)
 Proposed 2026-12-30 (standard in strong engines, from memory): tables learn during the search how far results lie from the static eval, by a key of the
 position (pawn structure, minor pieces, the other pieces of a side, the last move), and correct the static eval where the search uses it (null move, RFP, futility, QS).
 Link to S148: an eval too large in closed positions is such an error by pawn structure.
@@ -1814,6 +1814,8 @@ Cost (same tree, weight 0): C1 -2.0 +- 0.9%, C2 -2.6 +- 1.1% nodes/s; nodes at d
 Expected (before any game): at 10k nodes (1000 games each here, +-17, only to catch a large loss) C1 +3, C2 +6; a form at -20 or worse is not sent. 10+0.1 on MEMO, SPRT [0, 5]: C1 +2, C2 +8.
 10k nodes (S150): C1 -2.4, C2 +3.1, each +-17: no large loss, nothing more. Prepared for MEMO: `corh-c1-r100h-tc10` and `corh-c2-r100h-tc10` (`corh` 837103f with the
 parameters of C1 / C2 against `r100h`, hash 16, SPRT [0, 5]). A form with H1 goes to 60+1 (1000 games); with both H1 the better one, C1 when they are within the error (simpler).
+**Result C1** (2026-12-31, S154, `corh-c1-r100h-tc10`): H0 after 3160 games, -8.6 +- 8.5. Expected +2: too high. The constant alone is rejected with weight 3. Its large gain in the count (-3.9% log loss, S149) did not become strength; about 2% speed cost is a part of
+the loss only. C2 still plays; it holds the same constant with weight 1. If C2 fails too, the count is no guide for this idea. If C2 passes, a C2 without the constant is a candidate.
 
 ### LMR: mate escape (status: open)
 Less or no LMR where alpha is a being-mated score. Measure on a mate-escape test set, then SPRT [-3, 2]. 0.9.0: "LMR: mate escape".

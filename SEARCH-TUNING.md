@@ -1085,3 +1085,7 @@ The shorter ramp with 4 threads: mean level 13.11 instead of 12.43 (1 thread 13.
 Why the time does not follow: the main thread ran at 358 kn/s with 4 threads against 545 alone. Control: one engine next to three separate one-thread processes keeps 0.67 +- 0.04 of its speed, a thread of four 0.61 +- 0.02; a warm engine is
 the same. So most of the loss is this PC under load (it was 0.84 in the fast spell of S152), about 8% the shared process. Time to depth on this PC is no measure for threads: use own nodes to depth, and the speed on MEMO.
 Data: `C:\Learn\Data\measurements\search\smp\tr`.
+
+**S154.** Correction history, form C1 (one constant by side to move, weight 3), SPRT on MEMO (2026-12-30/31): `corh-c1` = `corh` 837103f with `epCorr=1,epCorrM=192` against `r100h` 269a573, 10+0.1, hash 16, SPRT [0, 5], concurrency 4, openings random order.
+H0 after 3160 games (786 / 1510 / 864), **-8.6 +- 8.5** (LOS 2.4%, LLR -2.96), 6 h 46 min. Prediction +2: too high. C1 is rejected. A stopped SPRT overstates the size of the loss a little; about 2% of speed (S150) explains only a part.
+The count of S149 gave this constant -3.9% log loss against the static score: a better forecast of "at least b" did not make the pruning stronger. `corh-c2-r100h-tc10` still plays.
