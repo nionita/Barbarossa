@@ -392,7 +392,9 @@ Review when: the delta margins change, or the QS gets quiet checks or pushes to 
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
 A match needs the tables on every match machine.
 
-### Threaded search (status: open)
+### Threaded search (status: audit done, design in `THREADED-SEARCH.md`, 2026-12-30; nothing built)
+Threads in one process reach 92 .. 98% of the speed of separate processes (probe `smpp` baad9ad), so the Haskell runtime is no obstacle. Must change: TT entries (read once,
+mixed XOR), own history and eval tables per thread, one common end of the search. Open: the best move rule. Older note:
 After the lower fruits (user). Per-thread state arrays would fit.
 
 ### Speed (status: open)
