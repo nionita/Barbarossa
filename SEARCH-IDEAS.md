@@ -1103,6 +1103,19 @@ together); H0 = rejected. Refit (minutes) if `rimb` changes the base.
 `rel100` the same day (S137). `ringb4-ringb3-tc10` ended the same day: H1, +0.6 +- 4.5 (S144), closed.
 Scripts so far: `C:\Learn\Tune\ringdata\tame` (`rare.py`, `push.py`, `cmp.py`), `C:\Learn\Data\measurements\search\ringmax` (`real.py`).
 
+### Pawn structure and pieces on top of the ring eval (status: Python screen running, 2026-12-30)
+The user (2026-12-30): what does the ring eval miss of bad bishop, open / closed positions, backward pawns, pawn chains? Reading of the code: the pawn cells
+hold most of the pawn structure (backward, defended, blocked by a pawn, contact), but as a sum; the relation of pawns and pieces is missing: nothing knows the
+colour of the pawns next to a bishop, nor how closed the position is. The HCE had bad bishop, backward on an open file and own piece before a pawn; each
+alone was worth nothing in the fits, but nine small terms with these three gone cost -10.9 +- 8.2 at 10k (finding 81).
+Screen: 28 features in 5 groups (`C:\Learn\Tune\ringdata\pstruc`, `pf.py`), only their weights free, from 0, on top of `ringb5`, data and mix of S131
+(results 1.90M rows, move choice x 2.2 with endings), judged on the held-out sets.
+Expected (before the fit; mean of T1 and T3 / results): bad bishop -0.10 / -0.05%, closedness -0.10 / -0.10%, own or enemy piece before a pawn -0.08 / -0.03%, backward or
+isolated on a half-open file and space -0.10 / -0.05%, chains (base, head, direction) -0.04 / -0.02%, all -0.35 / -0.20%.
+Rule: a group stays with at least -0.05% on the mean of T1 and T3 and results not worse than +0.05%; all kept groups together at least -0.20%: a branch and a
+match at 10+0.1 on the user's go (for scale: 7 terms with -0.75% gave +14.4 at 3.5% fewer nodes/s, S109). Less: the user decides, as finding 81
+shows that the fits can miss such terms.
+
 ### Correction terms for the linear ring eval (status: 1 + 2 rejected in this form, 10k -4.6 +- 5.0, S126, S127, S134)
 The user's idea: a linear form is too simple for most terms; correct it with terms which act only in the most distorted regions.
 Reading: at the level of the groups the distortion is mostly in the material, not in the single terms. Ranking:
