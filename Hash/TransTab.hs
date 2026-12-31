@@ -1,9 +1,7 @@
 {-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE EmptyDataDecls #-}
-{-# LANGUAGE MagicHash #-}
-{-# LANGUAGE CPP #-}
 module Hash.TransTab (
-    Cache, newCache, freeCache, resizeCache, retrieveEntry, readCache, writeCache, newGener, setReplRule,
+    Cache, newCache, freeCache, resizeCache, readCache, writeCache, newGener, setReplRule,
     -- checkProp
     ) where
 
@@ -15,10 +13,7 @@ import Foreign.Marshal.Array
 import Foreign.Marshal.Alloc (free)
 import Foreign.Storable
 import Foreign.Ptr
-import Data.Text.Unsafe (inlinePerformIO)
 -- import Test.QuickCheck hiding ((.&.))
-
-import GHC.Exts
 
 import Struct.Struct
 
@@ -57,14 +52,25 @@ instance Storable PCacheEn where
     alignment _ = alignment  (undefined :: Word64)
     {-# INLINE peek #-}
     peek p = let !q = castPtr p
-             in do wh <- peek  q	-- high (with zkey) first
+             in do wh <- peek  q
                    wl <- peek (q `plusPtr` 8)
-                   return PCacheEn { lo = wl, hi = wh }
+                   return PCacheEn { lo = wl, hi = wh `xor` mixLow wl }
     {-# INLINE poke #-}
     poke p (PCacheEn { lo = wl, hi = wh })
            = let !q = castPtr p
-             in do poke  q              wh
+             in do poke  q             (wh `xor` mixLow wl)
                    poke (q `plusPtr` 8) wl
+
+-- The table is shared by the search threads without locks. The 2 words of an entry are written one after the other, so
+-- a reader can get the words of 2 different writes: a right key with the score of one and the depth and type of
+-- the other. Therefore the high word is stored xor a mix of the low word: then the key of such a pair is wrong (but
+-- for a chance of 2^-44 or less). The low word alone, without the multiplication, would not do: its move and
+-- nodes bits lie over the bits of the high word which are not compared (score, unused), and 2 writes of the same
+-- position, which often differ only there, would pass with a wrong score (THREADED-SEARCH.md, 3)
+-- An empty entry (0, 0) stays (0, 0)
+mixLow :: Word64 -> Word64
+mixLow w = w * 0x9E3779B97F4A7C15
+{-# INLINE mixLow #-}
 
 {--
 A packed cache entry consists of 2 Word64 parts (the order of the bit fields is fixed):
@@ -173,44 +179,39 @@ zKeyToCell tt zkey = base
     where idx = fromIntegral $ zkey .&. lomask tt
           !base = mem tt `plusPtr` ((idx `unsafeShiftR` 2) `unsafeShiftL` 6)
 
--- Faster check if we have the same key under the pointer
--- When we come to check this, we went through zKeyToCell with the sought key
--- Which means, we are already in the correct cell, so the mid part of the key
--- (which in TT is overwritten by the score) will be all time the same (zkey .&. lomask tt)
--- In this case we can mask the mid part of the sought key once we start the search
--- and in the search itself (up to 4 times) we have just to mask that part too,
--- and compare the result with the precomputed sought key
--- So we don't need to reconstruct the original key (which would be more expensive)
-isSameKey :: Word64 -> Word64 -> Ptr Word64 -> Bool
-isSameKey !mmask !mzkey !ptr =
-    let w = inlinePerformIO $ peek ptr
-    in w .&. mmask == mzkey
-
 -- Search a position in table based on ZKey
 -- The position ZKey determines the cell where the TT entry should be, and there we do a linear search
 -- (i.e. 4 comparisons in case of a miss)
-readCache :: Addr# -> IO (Maybe (Int, Int, Int, Move, Int64))
-#if __GLASGOW_HASKELL__ >= 708
-readCache addr = if isTrue# (eqAddr# addr nullAddr#)
-#else
-readCache addr = if         (eqAddr# addr nullAddr#)
-#endif
-                    then return Nothing
-                    else Just . cacheEnToQuint <$> peek (castPtr (Ptr addr))
+-- We are already in the correct cell, so the mid part of the key (which in TT is overwritten by the score) is
+-- always the same (zkey .&. lomask tt): we mask it in the sought key once and in every entry, and don't need
+-- to reconstruct the original key
+-- An entry is read once and what was checked is returned: another thread can replace it at any time
+readCache :: Cache -> ZKey -> IO (Maybe (Int, Int, Int, Move, Int64))
+readCache tt zkey = do
+    en <- findEntry tt zkey
+    return $! if lo en == missLow then Nothing else Just (cacheEnToQuint en)
+{-# INLINE readCache #-}
 
-retrieveEntry :: Cache -> ZKey -> Addr#
-retrieveEntry tt zkey =
-    let bas   = zKeyToCell tt zkey
-        mkey  = zkey .&. zemask tt
-        lasta = bas `plusPtr` lastaAmount
-    in retrieve (zemask tt) mkey lasta bas
-    where retrieve mmask mkey lasta = go
-              where go !crt0@(Ptr a)
-                        = if isSameKey mmask mkey crt0
-                             then a
-                             else if crt0 >= lasta
-                                     then nullAddr#
-                                     else go $ crt0 `plusPtr` pCacheEnSize
+-- The low word returned by findEntry when the key is not in the table: node type 3 does not exist
+missLow :: Word64
+missLow = 0xFFFFFFFFFFFFFFFF
+
+-- Not inlined, the result is returned in registers: a Maybe built here, on the heap at every probe, cost 8% of the speed
+findEntry :: Cache -> ZKey -> IO PCacheEn
+findEntry !tt !zkey = go bas
+    where !bas   = zKeyToCell tt zkey
+          !mmask = zemask tt
+          !mkey  = zkey .&. mmask
+          !lasta = bas `plusPtr` lastaAmount
+          go :: Ptr Word64 -> IO PCacheEn
+          go !crt = do
+              en <- peek (castPtr crt)
+              if hi en .&. mmask == mkey
+                 then return en
+                 else if crt >= lasta
+                         then return $! PCacheEn { hi = 0, lo = missLow }
+                         else go $ crt `plusPtr` pCacheEnSize
+{-# NOINLINE findEntry #-}
 
 -- Write the position in the table
 -- We want to keep table entries that:
@@ -233,12 +234,12 @@ writeCache !tt !zkey !depth !tp !score !move !nodes = do
         1 -> store scoreReplaceLow1 gen (zemask tt) mkey pCE lasta bas bas maxBound
         _ -> store scoreReplaceLow2 gen (zemask tt) mkey pCE lasta bas bas maxBound
     where store srl !gen !mmask !mkey !pCE !lasta = go
-              where go !crt0 !rep0 !sco0
-                       = if isSameKey mmask mkey crt0
+              where go !crt0 !rep0 !sco0 = do
+                         en <- peek (castPtr crt0)
+                         if hi en .&. mmask == mkey
                             then poke (castPtr crt0) pCE	 -- here we found the same entry: just update (but depth?)
-                            else do
-                                lowc <- peek (crt0 `plusPtr` 8)	-- take the low word
-                                srl gen lowc crt0 rep0 sco0
+                            else
+                                srl gen (lo en) crt0 rep0 sco0
                                     (\r -> poke (castPtr r) pCE)
                                     (\r s -> if crt0 >= lasta
                                                 then poke (castPtr r) pCE
@@ -356,8 +357,7 @@ testIt = do
     putStrLn "Write: 5 2 124 (Move 364) 123456"
     writeCache tt z 5 2 124 (Move 364) 123456
     putStrLn "Read:"
-    let ptr = retrieveEntry tt z
-    mr <- readCache ptr
+    mr <- readCache tt z
     putStrLn $ show mr
     return tt
 

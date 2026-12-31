@@ -10,6 +10,7 @@ import Control.Monad.Reader
 import Control.Concurrent
 import Control.Exception
 import Data.Array.Unboxed
+import Data.IORef
 -- import Data.Foldable (foldrM)
 import Data.List (intercalate, intersperse)
 import Data.Maybe
@@ -33,7 +34,8 @@ import Moves.Internal.Base
 import Moves.Notation (posToFen)
 import Moves.History
 import Search.CStateMonad (execCState)
-import Search.AlbetaTypes (formatStats, SStats(..), maxSearchDepth)
+import Search.AlbetaTypes (formatStats, SStats(..), ssts0, maxSearchDepth)
+import Eval.Core (addPawnTab)
 import Eval.FileParams (makeEvalState)
 import Eval.KPK (kpkInit)
 
@@ -147,7 +149,8 @@ initContext opts = do
             srchStrtMs = 0,
             myColor = White,
             totBmCh = 0, lastChDr = 0, lmvScore = Nothing,
-            ponderOpt = False, moveOverhead = moveOverheadDefault, pondering = Nothing, lastIter = Nothing
+            ponderOpt = False, moveOverhead = moveOverheadDefault, pondering = Nothing, lastIter = Nothing,
+            nThreads = 1, helperPool = [], helperThrs = []
          }
     ctxVar <- newMVar chg
     mud <- if optData opts
@@ -160,7 +163,8 @@ initContext opts = do
             change = ctxVar,
             loglev = llev,
             evpid  = parc,
-            ucidata = mud
+            ucidata = mud,
+            helperNds = Nothing
          }
     return context
 
@@ -299,6 +303,7 @@ doQuit = do
     case mchg >>= compThread of
         Just tid -> liftIO $ killThread tid
         Nothing  -> return ()
+    maybe (return ()) (endHelpers . helperThrs) mchg
     ctxLog LogInfo "Normal exit"
     let ms = 500   -- sleep 0.5 second to let the channels time to process
     liftIO $ threadDelay $ ms * 1000
@@ -333,6 +338,7 @@ doSetOption opt = do
                     modifyChanging $ \c -> c { ponderOpt = ov == "true" }
                     ctxLog LogInfo $ "Ponder: " ++ ov
                 "Move Overhead" -> setOptionOverhead ov
+                "Threads" -> setOptionThreads ov
                 _      -> ctxLog LogWarning
                               $ "Unknown option from engine: " ++ on ++ " with value " ++ ov
 
@@ -360,6 +366,23 @@ setOptionOverhead sval =
             modifyChanging $ \c -> c { moveOverhead = val }
             ctxLog LogInfo $ "Move Overhead was set on " ++ sval ++ " ms"
         _ -> ctxLog LogError $ "GUI: wrong value for option Move Overhead: " ++ sval
+
+maxThreads :: Int
+maxThreads = 64
+
+-- Every search thread runs on its own capability (newSearchThread, startHelpers), with one thread as before. The helpers
+-- once created are kept
+setOptionThreads :: String -> CtxIO ()
+setOptionThreads sval =
+    case reads sval of
+        [(val, "")] | val >= 1 && val <= maxThreads -> do
+            chg <- readChanging
+            new <- liftIO $ forM [length (helperPool chg) + 1 .. val - 1] $ \_ ->
+                       Helper <$> newHist <*> addPawnTab (evalst $ crtStatus chg) <*> newIORef 0 <*> newIORef Nothing
+            liftIO $ setNumCapabilities val
+            modifyChanging $ \c -> c { nThreads = val, helperPool = helperPool c ++ new }
+            ctxLog LogInfo $ "Threads was set on " ++ sval
+        _ -> ctxLog LogError $ "GUI: wrong value for option Threads: " ++ sval
 
 ignore :: CtxIO ()
 ignore = notImplemented "ignored"
@@ -549,6 +572,56 @@ newThread a = do
     ctx <- ask
     liftIO $ forkIO $ runReaderT a ctx
 
+-- The main search thread: always on the first capability, the helpers have the others
+newSearchThread :: CtxIO () -> CtxIO ThreadId
+newSearchThread a = do
+    ctx <- ask
+    liftIO $ forkOn 0 $ runReaderT a ctx
+
+-- Start the helpers of the search (option Threads), called by the main search thread with exceptions masked: when it
+-- is killed here, or the search was taken out of work meanwhile, no helper stays alive
+startHelpers :: Int -> CtxIO [ThreadId]
+startHelpers tok = do
+    ctx <- ask
+    chg <- readChanging
+    liftIO $ do
+        tidv <- newIORef []
+        let killAll = readIORef tidv >>= mapM_ killThread
+        flip onException killAll $ do
+            forM_ (zip [1..] $ activeHelpers chg) $ \(i, h) -> do
+                writeIORef (hpNodes h) 0
+                writeIORef (hpBest h) Nothing
+                let st = (crtStatus chg) { hist = hpHist h, evalst = hpEval h, mstats = ssts0 }
+                var <- newMVar chg { crtStatus = st }
+                let hctx = ctx { change = var, loglev = LogNever, ucidata = Nothing, helperNds = Just (hpNodes h) }
+                tid <- forkOnWithUnmask i $ \unmask ->
+                           handle helperEnd $ unmask $ runReaderT (helperSearch (change ctx) i h st) hctx
+                modifyIORef tidv (tid :)
+            tids <- readIORef tidv
+            ok <- modifyMVar (change ctx) $ \c -> return $
+                      if working c && searchToken c == tok then (c { helperThrs = tids }, True) else (c, False)
+            if ok then return tids else killAll >> return []
+    where helperEnd :: SomeException -> IO ()
+          helperEnd e = case fromException e of
+                            Just ThreadKilled -> return ()
+                            _                 -> collectError $ SomeException $ SearchException $ "helper: " ++ show e
+
+-- End the helpers of a search; when it returns, they do not search any more
+endHelpers :: [ThreadId] -> CtxIO ()
+endHelpers = liftIO . mapM_ killThread
+
+-- The iterations of helper i: no time limit, no output, it runs until it is killed. The result of every finished iteration
+-- is kept in the helper. With epSmpAhd = 1 the odd helpers search at least one draft deeper than the main thread
+-- (the main thread's context var: its last finished iteration)
+helperSearch :: MVar Changing -> Int -> Helper -> MyState -> CtxIO ()
+helperSearch mainVar i h st0 = go 1 st0 Nothing [] []
+    where ahead = odd i && epSmpAhd (esEParams $ evalst st0) /= 0
+          go draft st lsc lpv rmvs = when (draft <= maxSearchDepth) $ do
+              (path, sc, rmvsf, _, st', _) <- bestMoveCont False Nothing draft 0 0 st lsc lpv rmvs
+              liftIO $ writeIORef (hpBest h) $ Just (draft, sc, path)
+              mli <- if ahead then lastIter <$> liftIO (readMVar mainVar) else return Nothing
+              go (max (draft + 1) $ maybe 0 ((+ 2) . fst) mli) st' (Just sc) path rmvsf
+
 -- With ponder the search runs without time limit until ponderhit or stop; the clock values are kept
 -- for the time management after ponderhit
 startWorking :: Bool -> Int -> Int -> Int -> Int -> Int -> Int -> CtxIO ()
@@ -574,14 +647,17 @@ startWorking pond tim tpm mtg mvt dpt rept = do
     -- it in reportBestMove, before bestmove was sent); the kill is only for a search taken out of work
     -- before the attach, whose thread still waits at the gate
     gate <- liftIO newEmptyMVar
-    tid <- newThread $ liftIO (takeMVar gate) >> startSearchThread tok tim tpm mtg mvt dpt rept
+    tid <- newSearchThread $ liftIO (takeMVar gate) >> startSearchThread tok tim tpm mtg mvt dpt rept
     ok <- attachSearchThread tok tid
     liftIO $ if ok then putMVar gate () else killThread tid
 
 startSearchThread :: Int -> Int -> Int -> Int -> Int -> Int -> Int -> CtxIO ()
-startSearchThread tok tim tpm mtg mvt dpt rept =
-    ctxCatch (void $ searchTheTree tok 1 dpt 0 0 tim tpm mtg mvt rept Nothing [] [])
+startSearchThread tok tim tpm mtg mvt dpt rept = do
+    ctx <- ask
+    liftIO $ bracket (runReaderT (startHelpers tok) ctx) (\tids -> runReaderT (endHelpers tids) ctx) $ \tids ->
+      flip runReaderT ctx $ ctxCatch (void $ searchTheTree tok 1 dpt 0 0 tim tpm mtg mvt rept Nothing [] [])
         $ \e -> do
+            endHelpers tids
             chg <- readChanging
             if searchToken chg /= tok || not (working chg)
                then ctxLog DebugUci "search thread stopped"
@@ -786,11 +862,24 @@ reportBestMove wdata mstt msc mvs = do
             mapM_ (ctxLog LogInfo) $ formatStats $ mstats st
         Nothing -> return ()
 
+-- The last finished iterations of all threads, to compare rules for the best move (THREADED-SEARCH.md, 6)
+logHelpers :: Changing -> CtxIO ()
+logHelpers chg = unless (null hs) $ do
+    ctxLog LogInfo $ "Threads: main " ++ show (lastIter chg) ++ " " ++ show (take 1 <$> forGui chg)
+    forM_ (zip [1 :: Int ..] hs) $ \(i, h) -> do
+        b <- liftIO $ readIORef $ hpBest h
+        n <- liftIO $ readIORef $ hpNodes h
+        ctxLog LogInfo $ "Threads: helper " ++ show i ++ " " ++ show ((\(d, sc, p) -> (d, sc, take 1 p)) <$> b) ++ " nodes " ++ show n
+    where hs = activeHelpers chg
+
 giveBestMove :: Int -> Int -> [Move] -> CtxIO ()
 giveBestMove tok sc mvs = do
     msnap <- finishSearch tok
     case msnap of
-        Just snap -> reportBestMove True (Just $ crtStatus snap) (Just sc) mvs
+        Just snap -> do
+            endHelpers $ helperThrs snap
+            logHelpers snap
+            reportBestMove True (Just $ crtStatus snap) (Just sc) mvs
         Nothing   -> return ()
 
 -- A ponder search reached its end (maximal draft): bestmove waits for ponderhit or stop, unless
@@ -908,6 +997,8 @@ endStopped wdata hit chg = do
     case compThread chg of
         Just tid -> liftIO $ killThread tid
         Nothing  -> return ()
+    endHelpers $ helperThrs chg
+    logHelpers chg
     case forGui chg of
         Just ms -> do
             let mli = if hit then lastIter chg else Nothing
@@ -990,6 +1081,7 @@ data UciGUIOptionType = UGOTRange String String
 guiUciOptions :: [(String, String, String, UciGUIOptionType)]
 guiUciOptions = [
         ("Hash", "spin", "64", UGOTRange "4" "1024"),   -- hash size in MB (start: newCache 64)
+        ("Threads", "spin", "1", UGOTRange "1" (show maxThreads)),
         ("Ponder", "check", "false", UGOTNone),
         ("Move Overhead", "spin", show moveOverheadDefault,
             UGOTRange (show moveOverheadMin) (show moveOverheadMax))  -- ms per move for the communication

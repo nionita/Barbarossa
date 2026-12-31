@@ -630,7 +630,8 @@ initContext opts = do
             srchStrtMs = 0,
             myColor = White,
             totBmCh = 0, lastChDr = 0, lmvScore = Nothing,
-            ponderOpt = False, moveOverhead = moveOverheadDefault, pondering = Nothing, lastIter = Nothing
+            ponderOpt = False, moveOverhead = moveOverheadDefault, pondering = Nothing, lastIter = Nothing,
+            nThreads = 1, helperPool = [], helperThrs = []
          }
     ctxVar <- newMVar chg
     let context = Ctx {
@@ -640,7 +641,8 @@ initContext opts = do
             change = ctxVar,
             loglev = if debug then DebugSearch else optLogLev opts,
             evpid  = parc,
-            ucidata = Nothing
+            ucidata = Nothing,
+            helperNds = Nothing
          }
     return context
 

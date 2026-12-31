@@ -159,6 +159,7 @@ data PVStRO
           draft  :: !Int,	-- root search depth
           tuning :: !Bool,	-- in tuning we do not prune nor reduce (self play)
           abpol  :: !AbortPolicy,	-- search abort policy (time, nodes or none)
+          rootb  :: !Bool,	-- several threads: no exact root entry in the TT before all root moves are searched
           cmfrom :: !Int,	-- inform the current root move from this time on (absolute ms, 0 = never)
           futmar :: !(UArray Int Int),	-- futility margins of the depths 1 .. maxFutilDepth (index d - 1)
           cmv    :: !Bool,	-- use counter moves
@@ -342,7 +343,7 @@ resetNSt :: Path -> Killer -> NodeState -> NodeState
 resetNSt !sc kill nst = nst { cursc = sc, movno = 1, prnno = 0, spcno = 1, killer = kill, rbmch = 0 }
 
 pvro00 :: PVStRO
-pvro00 = PVStRO { draft = 0, tuning = False, abpol = NoAbort, cmfrom = 0, futmar = defaultFutMargins,
+pvro00 = PVStRO { draft = 0, tuning = False, abpol = NoAbort, rootb = False, cmfrom = 0, futmar = defaultFutMargins,
                   cmv = False, chp = 0, chw = 4, lmrfx = -1, lmrpv = 0, sngd = 0, sngm = 0, sngx = 0, sngc = False, sngb = False,
                   lmrtb = lmrTable 120, lmrpn = lmrPenTable 20, lmrnd = 1,
                   lmrmx = lmrLevDef, lmrfl = 0, rfutd = 0, rfutmr = rfutMarginsOf 0 0 0 [], rfutt = 0,
@@ -358,7 +359,7 @@ alphaBeta abc = do
         searchFull    lp  = pvRootSearch alpha0 beta0 d lp  rmvs False
     est <- gets evalst
     let pvro = PVStRO { draft = d, tuning = intuning abc,
-                            abpol = abortPolicy abc, cmfrom = currMoveMs abc, futmar = futMarginsOf (esEParams est),
+                            abpol = abortPolicy abc, rootb = rootBound abc, cmfrom = currMoveMs abc, futmar = futMarginsOf (esEParams est),
                             cmv = epCMov (esEParams est) /= 0,
                             chp = epCHist (esEParams est), chw = epCHistW (esEParams est),
                             lmrfx = lmrFixLevel (epLmrFix (esEParams est)), lmrpv = epLmrPV (esEParams est),
@@ -445,6 +446,7 @@ pvRootSearch a b d lastpath rmvs aspir = do
             | d == 1 -> lift $ logmes $ "NoEval |" ++ posToFen pos ++ "|" ++ show d
             | otherwise -> return ()
     abrt <- gets abort
+    rbd <- gets (rootb . ronly)
     reportStats
     let (sc, pm) | d > 1             = (pathScore (cursc nstf), pathMoves (cursc nstf))
                  | ms:_ <- pvsl nstf = (pathScore $ pvPath ms,  pathMoves (pvPath ms))
@@ -457,6 +459,12 @@ pvRootSearch a b d lastpath rmvs aspir = do
            return (a, emptySeq, edges, rbmch nstf)	-- just to permit aspiration to retry
          else do
             -- lift $ mapM_ (\m -> informStr $ "Root move: " ++ show m) (pvsl nstf)
+            case p of		-- all root moves are searched: now the score is exact
+                m:_ | rbd && not abrt && sc < b -> do
+                    adp <- gets absdp
+                    let nds = maybe 1 pvNodes $ find ((== sc) . pathScore . pvPath) $ pvsl nstf
+                    lift $ ttStoreAt adp d 2 sc m nds
+                _   -> return ()
             let allrmvs = if sc >= b then unalt edges else map pvslToMove (pvsl nstf)
                 xrmvs | (best':_) <- p = Alt $ best' : delete best' allrmvs	-- best on top
                       | otherwise      = Alt allrmvs
@@ -563,7 +571,10 @@ checkFailOrPVRoot xstats b d e s nst = whenAbort (True, nst) $ do
                      pa = unseq $ pathMoves s
                  informPV sc (draft $ ronly sst) pa
                  lift $ do
-                     let typ = 2	-- best move so far (score is exact)
+                     -- Best move so far: the score is exact only when no later root move is better. The root position is read
+                     -- below the root now and then (over null moves, in the QS): one thread reads its own alpha,
+                     -- right in effect, for another thread it would be a wrong exact score (pvRootSearch)
+                     let typ = if rootb (ronly sst) then 1 else 2
                      ttStoreAt (absdp sst) d typ sc e nodes'
                      betaCut (absdp sst) e	-- not really cut, but good move
                  let xpvslg = insertToPvs d pvg (pvsl nst)	-- the good
@@ -1367,35 +1378,41 @@ timeToAbort a act = do
     s <- get
     if abort s
        then return a
-       else do
-           let ro = ronly s
-           if draft ro <= 1
-              then act
-              else case abpol ro of
-                       AbortByTime t1 ti ->
-                           if ti > 0
-                              then if timeNodes .&. sNodes (stats s) /= 0
-                                      then act
-                                      else do
-                                          rmn <- lift getRootMoveNumber
-                                          !abrt <- lift $ isTimeout $ if rmn > 1 then ti else t1
-                                          if abrt
-                                             then do
-                                                 let msg = if rmn > 1 then "Time abort" else "Time abort in move 1"
-                                                 lift $ informStr msg
-                                                 put s { abort = True }
-                                                 return a
-                                             else act
-                              else act
-                       AbortByNodes nmax ->
-                           if nmax > 0 && sNodes (stats s) >= fromIntegral nmax
-                              then do
-                                  lift $ informStr "Nodes abort"
-                                  put s { abort = True }
-                                  return a
-                              else act
-                       NoAbort -> act
-    where timeNodes = 4 * 1024 - 1	-- check time every so many nodes
+       else if (4 * 1024 - 1) .&. sNodes (stats s) /= 0 && not (byNodes (abpol (ronly s)))
+               then act
+               else do
+                   !abrt <- checkAbort
+                   if abrt then return a else act
+    where byNodes (AbortByNodes _) = True
+          byNodes _                = False
+
+-- The abort checks, every so many nodes (with a node budget at every call); not inlined: timeToAbort is in all inner loops
+{-# NOINLINE checkAbort #-}
+checkAbort :: Search Bool
+checkAbort = do
+    s <- get
+    let ro = ronly s
+        stop :: String -> Search Bool
+        stop msg = do
+            lift $ informStr msg
+            put s { abort = True }
+            return True
+    if draft ro <= 1
+       then return False
+       else case abpol ro of
+                AbortByTime t1 ti
+                    | ti > 0 -> do
+                        rmn <- lift getRootMoveNumber
+                        !abrt <- lift $ isTimeout $ if rmn > 1 then ti else t1
+                        if abrt
+                           then stop $ if rmn > 1 then "Time abort" else "Time abort in move 1"
+                           else return False
+                    | otherwise -> return False
+                AbortByNodes nmax
+                    | nmax > 0 && sNodes (stats s) >= fromIntegral nmax -> stop "Nodes abort"
+                    | otherwise -> return False
+                NoAbort -> return False
+                NoAbortCount -> lift (publishNodes (sNodes (stats s))) >> return False
 
 {-# INLINE whenAbort #-}
 whenAbort :: a -> Search a -> Search a

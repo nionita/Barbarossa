@@ -7,7 +7,7 @@ module Moves.Internal.Base (
     doRealMove, doMove, doQSMove, doNullMove, undoMove,
     genMoves, genMovesC, genTactMoves, genEscapeMoves, canPruneMove,
     tacticalPos, zugZwang, isMoveLegal, isKillCand, isTKillCand,
-    betaCut, counterOf, counterCut, contCut, contOffset, ttRead, ttStore, curNodes, isTimeout, informCtx,
+    betaCut, counterOf, counterCut, contCut, contOffset, ttRead, ttStore, curNodes, isTimeout, publishNodes, informCtx,
     qsDelta,
     draftStats,
     finNode, countRepetitions,
@@ -17,9 +17,10 @@ module Moves.Internal.Base (
 
 import Data.Bits
 import Data.Int
+import Data.IORef
 import Data.List (nub, partition)
 import Control.Monad.State
-import Control.Monad.Reader (ask)
+import Control.Monad.Reader (ask, asks)
 import Control.Monad (when)
 
 import Moves.Internal.BaseTypes
@@ -378,14 +379,20 @@ ttRead :: Game (Int, Int, Int, Move, Int64)
 ttRead = do
     s <- get
     p <- getPos
-    mhr <- liftIO $ do
-        let ptr = retrieveEntry (hash s) (zobkey p)
-        readCache ptr
-    case mhr of
-        Nothing -> return empRez
-        Just t@(_, _, _, m, _) ->
-            if legalMove p m then return t else return empRez	-- we should count...
-    where empRez = (-1, 0, 0, Move 0, 0)
+    TTRes d t sc m n <- liftIO $ ttProbe (hash s) p
+    return (d, t, sc, m, n)
+
+data TTRes = TTRes !Int !Int !Int !Move !Int64
+
+-- The whole read with the check of the move, not inlined, the result in registers: inlined in the search functions, the
+-- read of the table for several threads cost about 2% of the speed there (SEARCH-TUNING S156, S157)
+{-# NOINLINE ttProbe #-}
+ttProbe :: Cache -> MyPos -> IO TTRes
+ttProbe !tt !p = do
+    mhr <- readCache tt (zobkey p)
+    return $! case mhr of
+        Just (d, t, sc, m, n) | legalMove p m -> TTRes d t sc m n	-- we should count...
+        _                                     -> TTRes (-1) 0 0 (Move 0) 0
 
 {-# INLINE ttStore #-}
 ttStore :: Int -> Int -> Int -> Move -> Int64 -> Game ()
@@ -450,6 +457,15 @@ isTimeout :: Int -> Game Bool
 isTimeout msx = do
     curr <- lift timeFromContext
     return $! msx < curr
+
+-- A helper thread: its nodes of the search so far (those of the finished drafts are in the state)
+publishNodes :: Int64 -> Game ()
+publishNodes n = do
+    s <- get
+    mr <- lift $ asks helperNds
+    case mr of
+        Just r  -> liftIO $ writeIORef r $! sNodes (mstats s) + n
+        Nothing -> return ()
 
 showStack :: Int -> [MyPos] -> String
 showStack n = concatMap showMyPos . take n

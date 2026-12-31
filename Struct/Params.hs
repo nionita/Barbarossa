@@ -103,6 +103,8 @@ params = [
         ("epSngC",              1),
         -- singular extension: 1 = a zero window node fails high when a second move reaches beta in the verification search
         ("epSngB",              1),
+        -- several search threads (UCI option Threads): 1 = the odd helpers search at least one draft deeper than the main thread
+        ("epSmpAhd",            0),
         -- drawishness scale of the whole eval (Eval.Core.normalParts), instead of the heuristic rules of
         -- scaleFactor when epScaleNew = 1 (default: compiled in, scale-c-lin, TUNING-HISTORY finding 37;
         -- epScaleNew = 0 is the old scaling); factors in 1/64 (64 = 1), fitted by hv_scale.py --constrained
