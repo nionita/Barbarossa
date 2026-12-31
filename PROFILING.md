@@ -509,3 +509,6 @@ fewer targets are. Checks of b720bb7: the parts equal Python on 132000 positions
 off (rounding); colour flip identical on 33566 positions; perft right on the 5 positions; perf nodes 8756647 (depth 10).
 Timed since: `ringx` against `ringspd` +14.4 +- 8.7 (S109): the terms are worth their time; both are in the base `ringb2`,
 merged into `rel100` 2026-12-23.
+
+Speed for a match (2026-12-31, S156, S157): measure the match binaries (fast flavour, UCI), not only the deterministic perf build, which hid a loss of 2.6%; a new process for every search, the order of the binaries rotated (the speed
+differs from process to process; script `fresh.py`). Code inlined into the large search functions can cost 1 to 3% there without doing more work: a probe with NOINLINE is cheap.
