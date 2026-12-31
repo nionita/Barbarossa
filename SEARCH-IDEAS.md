@@ -1821,6 +1821,8 @@ C1 and C2 differ by the position keys and by the weight of the constant (3 again
 Next: 60+1, `corh-c2-r100h-tc60`, same builds and parameters, hash 64, fixed games read once at the end, adopted at LOS >= 95% (the rule for search changes).
 Expected (before the run): +5 +- 8 as the true value. Power: 1000 games have an error of about +-13.5 and need about +11 to pass, so a true +5 passes in only about 1 of 5 cases; 2000 games (+-9.5, needs +8) in about 1 of 4.
 A result between 0 and the bar is therefore inconclusive, not a refutation.
+**Rule for this match** (user, 2026-12-31, before the start; replaces LOS >= 95% here only): 2000 games fixed, read once at the end, C2 is adopted if the result is above 0, otherwise not.
+Reason: the SPRT at 10+0.1 has shown the gain, 60+1 only has to show that it does not vanish in longer games. A true +5 passes in about 85% of the cases, a true 0 in 50% (accepted).
 Later candidate: C2 without the constant, on its own branch or parameter value, after the decision at 60+1.
 
 ### LMR: mate escape (status: open)
