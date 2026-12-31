@@ -38,6 +38,7 @@ experience: negative history and squared bonuses lost Elo each time.
   loops, a module-wide `-fno-liberate-case` alone cost 0.7% and was dropped). Perf reference with the HCE 8978611 nodes
   (8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`, 10251160
   before R).
+- Since `r100h`: UCI option `Threads` (`smpf`, merged 2026-12-31, 657c837; default 1, same nodes with one thread, S151 .. S158).
 - Frozen bases: newest `r100h` (rel100 9790f46, 2026-12-30, singular extensions); before `r100g` (rel100 1b3c0e8, 2026-12-26, the ring eval of `ringb5`); before `r100f` (rel100 1b5b926 = the
   HCE engine without `j5spd2`) (build table below).
 - Strength: about 2730 CCRL Blitz for 0.9.0 (S77). The gain since 0.9.0 is not measured: the chain of adopted steps
@@ -392,7 +393,7 @@ Review when: the delta margins change, or the QS gets quiet checks or pushes to 
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
 A match needs the tables on every match machine.
 
-### Threaded search (status: UCI option `Threads` built, one thread passed as `smpf`, 2026-12-31, not merged; design in `THREADED-SEARCH.md`)
+### Threaded search (status: UCI option `Threads` built, one thread passed as `smpf` and merged into `rel100`, 2026-12-31; design in `THREADED-SEARCH.md`)
 First games (expectation written before): `smp` 683c3cf, 3+0.03, hash 64, 100 games each on mini, concurrency 2: 4 threads against 1 thread +60 Elo with the adaptive LMR, +80 with `epLmrFix=11` on the 4 threads side
 (the fixed level reaches a depth 1.4 times sooner with 4 threads, the adaptive one not at all). About +-55 each: only whether threads help clearly.
 **Result** (S152): +66.8 +- 51.2 and +111.4 +- 53.7: threads help clearly; the difference of the two forms (45 +- 74) is open, and the second one contains the effect of the fixed level itself.
@@ -413,7 +414,8 @@ Expected (before the run): 0 +- 4, H1 more likely (75 : 25); a true 0 passes [-5
 Started 2026-12-31; `smp-r100h-tc10` was stopped by hand without a decision (last interim -10.3 +- 7.6 at 3998 games, LLR -2.64), `smp` is replaced by `smpf`.
 If `smpf` loses clearly too, speed was not the cause and something in the play with one thread differs: then compare depth and time per move in the games.
 **Result** (2026-12-31, S158, `smpf-r100h-tc10`): H1 after 1814 games, +15.9 +- 10.9. One thread does not lose; the value itself is mostly chance (same tree, +0.6% speed), not a gain to count on.
-Next: `smpf` may be merged into `rel100` (user decides); then the LMR level with 4 threads (`smp-t4lv11-smp-t4-tc10`), when both MEMO slots are free.
+**Merged** into `rel100` (657c837, 2026-12-31, the user), default 1 thread: perf nodes 9158623 unchanged, perft right, UCI stress 411 searches with 1 to 8 threads without a fault.
+Next: the LMR level with 4 threads (`smp-t4lv11-smp-t4-tc10`), when both MEMO slots are free.
 **User's points for several threads** (2026-12-31): memory allocated by another thread may be slow, 2 threads may gain nothing; read-only tables which are used much could be made local to the thread, if not too big.
 Now: the histories, eval caches and pawn hashes of the helpers are own tables, but created by the main thread; read-only tables are shared. Expected: little on one processor (every core has its own copy of read-only lines in L1 and L2; more copies would fill the
 shared L3); a real danger are cache lines written by one thread and used by another. Test: tables allocated in the helper itself, copies of the read-only ones; nodes/s with 2 and 4 threads against now, on MEMO; 2 threads against 1 in games.
