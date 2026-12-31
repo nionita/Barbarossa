@@ -1113,3 +1113,8 @@ Match binaries as in S156, 49 positions x 3, new process for every search: `smpf
 Cause of the TT part, by probes (49 positions x 1 each, errors 0.5 .. 2%): the safety itself costs nothing (without the xor and the multiplication -0.4 +- 0.6%); `smpf` with the old table and the old call +2.0 +- 0.5%; the table is aligned to cache lines, allocation equal. It is the code around the read, inlined three times in the large search functions.
 No use: the lookup inlined (-0.6 +- 1.3%), a plain comparison for "not found" (-0.6 +- 1.9%), functions aligned to 64 bytes (`-fproc-alignment=64`: `r100h` +0.1 +- 1.3%, `smpf` -1.2 +- 0.5%).
 Checks: perf nodes 9158623, five perft counts right, `Hash/TransTab.hs` unchanged since its stress (S151), UCI stress 1231 searches with 1 to 8 threads without a fault, stop answered in 1 ms (median), smoke 16 games normal, no warnings.
+
+**S158.** One thread of the thread support does not lose, SPRT on MEMO (2026-12-31): `smpf` a89d252 (option `Threads` not set) against `r100h` 269a573, 10+0.1, hash 16, SPRT [-5, 0], concurrency 4, openings random order.
+H1 after 1814 games (512 / 873 / 429), **+15.9 +- 10.9** (LOS 99.8%, LLR 2.96), 3 h 52 min. Prediction 0 +- 4, H1 75 : 25: the decision right, the value far above it.
+The +15.9 is not a gain to count on: the search tree with one thread is the same and the speed +0.6% (S157), worth about 1 Elo; a run stopped early by H1 overstates. The result says "not worse by 5", no more.
+Likewise the distance to `smp` (-10.3 +- 7.6, stopped by hand) is about 26 +- 13 Elo, while 3.3% of speed explain about 4: chance in both runs is the likely reading, not proved.
