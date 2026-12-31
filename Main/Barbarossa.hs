@@ -44,7 +44,7 @@ progName, progVersion, progVerSuff, progAuthor :: String
 progName    = "Barbarossa"
 progAuthor  = "Nicu Ionita"
 progVersion = "1.0.0"
-progVerSuff = "smp"
+progVerSuff = "smpf"
 
 data Options = Options {
         optConfFile :: Maybe String,    -- config file

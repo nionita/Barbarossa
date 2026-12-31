@@ -1378,38 +1378,41 @@ timeToAbort a act = do
     s <- get
     if abort s
        then return a
-       else do
-           let ro = ronly s
-           if draft ro <= 1
-              then act
-              else case abpol ro of
-                       AbortByTime t1 ti ->
-                           if ti > 0
-                              then if timeNodes .&. sNodes (stats s) /= 0
-                                      then act
-                                      else do
-                                          rmn <- lift getRootMoveNumber
-                                          !abrt <- lift $ isTimeout $ if rmn > 1 then ti else t1
-                                          if abrt
-                                             then do
-                                                 let msg = if rmn > 1 then "Time abort" else "Time abort in move 1"
-                                                 lift $ informStr msg
-                                                 put s { abort = True }
-                                                 return a
-                                             else act
-                              else act
-                       AbortByNodes nmax ->
-                           if nmax > 0 && sNodes (stats s) >= fromIntegral nmax
-                              then do
-                                  lift $ informStr "Nodes abort"
-                                  put s { abort = True }
-                                  return a
-                              else act
-                       NoAbort -> act
-                       NoAbortCount
-                           | timeNodes .&. sNodes (stats s) /= 0 -> act
-                           | otherwise                           -> lift (publishNodes (sNodes (stats s))) >> act
-    where timeNodes = 4 * 1024 - 1	-- check time every so many nodes
+       else if (4 * 1024 - 1) .&. sNodes (stats s) /= 0 && not (byNodes (abpol (ronly s)))
+               then act
+               else do
+                   !abrt <- checkAbort
+                   if abrt then return a else act
+    where byNodes (AbortByNodes _) = True
+          byNodes _                = False
+
+-- The abort checks, every so many nodes (with a node budget at every call); not inlined: timeToAbort is in all inner loops
+{-# NOINLINE checkAbort #-}
+checkAbort :: Search Bool
+checkAbort = do
+    s <- get
+    let ro = ronly s
+        stop :: String -> Search Bool
+        stop msg = do
+            lift $ informStr msg
+            put s { abort = True }
+            return True
+    if draft ro <= 1
+       then return False
+       else case abpol ro of
+                AbortByTime t1 ti
+                    | ti > 0 -> do
+                        rmn <- lift getRootMoveNumber
+                        !abrt <- lift $ isTimeout $ if rmn > 1 then ti else t1
+                        if abrt
+                           then stop $ if rmn > 1 then "Time abort" else "Time abort in move 1"
+                           else return False
+                    | otherwise -> return False
+                AbortByNodes nmax
+                    | nmax > 0 && sNodes (stats s) >= fromIntegral nmax -> stop "Nodes abort"
+                    | otherwise -> return False
+                NoAbort -> return False
+                NoAbortCount -> lift (publishNodes (sNodes (stats s))) >> return False
 
 {-# INLINE whenAbort #-}
 whenAbort :: a -> Search a -> Search a
