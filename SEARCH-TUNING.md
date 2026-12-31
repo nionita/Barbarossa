@@ -1093,3 +1093,17 @@ The count of S149 gave this constant -3.9% log loss against the static score: a 
 **S155.** Correction history, form C2 (constant, pawns, pieces of each side, last move, weight 1), SPRT on MEMO (2026-12-30/31): `corh-c2` = `corh` 837103f with `epCorr=2,epCorrM=64` against `r100h` 269a573, 10+0.1, hash 16, SPRT [0, 5], concurrency 4, openings random order.
 H1 after 6618 games (1799 / 3166 / 1653), **+7.7 +- 5.8** (LOS 99.5%, LLR 2.96), 14 h 9 min. Prediction +8: right; the estimate of a stopped SPRT is somewhat too high. Goes to 60+1 with fixed games (`corh-c2-r100h-tc60`).
 Smoke of that setup on mini (hash 64, 16 games): all terminations normal.
+
+**S156.** Where one thread of `smp` loses speed (2026-12-31, during `smp-r100h-tc10`, interim -10.3 +- 7.6 at 3998 games; the user suspected the TT). The search tree with one thread is the same as in `r100h` (helpers and root rule off), so only speed can differ.
+Binaries of the match flavour (fast, UCI, hash 16, one thread), 49 positions x 3, `go movetime 500`, a new process for every search, order rotated, 4 at a time on mini:
+
+| Binary | Against `r100h` | Against `smptt` |
+|---|---|---|
+| `smptt` bc9b3cc (only the safe TT) | -1.9 +- 0.3% | |
+| `smp` 683c3cf (the match binary) | -2.6 +- 0.4% | -0.7 +- 0.3% |
+| `smp`, abort check in one function which is not inlined (probe, not committed) | -1.9 +- 0.4% | 0.0 +- 0.3% |
+
+So the TT is the larger part (the user was right), the case of the helpers in `timeToAbort`, inlined in all inner loops, the smaller one, and that is repaired by the probe.
+The deterministic perf build does not show it: `smp` -0.3 +- 0.8%, `smptt` -1.0 +- 0.6% against `r100h`, and the placebo `smpp` +5.1%. Speed for a match has to be measured on the match binaries.
+Method: with one long lived process per engine `smp` against `smptt` gave -3.0% and -1.8% in two runs, each with an error of 0.8%: the speed differs from process to process, so a new process for every search.
+2.6% of speed is worth about 3 Elo: the middle of the interim is worse than that, its upper end fits. Code layout is still a part of all these numbers. Scripts: `fresh.py`, `fastcore.py`, `four.py`, patch `smpb-abortcheck.patch` in `C:\Learn\Data\measurements\search\smp`.

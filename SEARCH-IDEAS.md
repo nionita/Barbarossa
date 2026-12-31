@@ -406,6 +406,8 @@ this PC loses that gain by slower cores under load. Open: fixed against adaptive
 Threads in one process reach 92 .. 98% of the speed of separate processes (probe `smpp` baad9ad), so the Haskell runtime is no obstacle. Must change: TT entries (read once,
 mixed XOR), own history and eval tables per thread, one common end of the search. The root's TT entry must not be "exact" before the end (user). Open: the best move rule. Older note:
 After the lower fruits (user). Per-thread state arrays would fit.
+**Speed of one thread** (2026-12-31, S156; interim of `smp-r100h-tc10` -10.3 +- 7.6 at 3998 games, near H0): the match binary is 2.6 +- 0.4% slower than `r100h`: safe TT 1.9%, abort check with the helpers' case 0.7% (a probe repairs the second).
+Next: the abort check into `smp`, a cheaper TT read and write, measured with `fresh.py` on match binaries; then a new non-regression match. `smp` as it is does not get merged after an H0.
 
 ### Speed (status: open)
 Open candidates: search state in mutable arrays by depth (half of the allocation is in the search), lazy selection in `dirSort`,
