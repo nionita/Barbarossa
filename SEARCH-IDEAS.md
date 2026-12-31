@@ -410,6 +410,7 @@ After the lower fruits (user). Per-thread state arrays would fit.
 Next: the abort check into `smp`, a cheaper TT read and write, measured with `fresh.py` on match binaries; then a new non-regression match. `smp` as it is does not get merged after an H0.
 **Repaired** (2026-12-31, S157): `smpf` a89d252, one thread +0.6 +- 0.4% against `r100h` on mini. Next: `smpf-r100h-tc10` on MEMO, 10+0.1, hash 16, SPRT [-5, 0].
 Expected (before the run): 0 +- 4, H1 more likely (75 : 25); a true 0 passes [-5, 0] nearly always, a true -3 in about half of the cases or less.
+Started 2026-12-31; `smp-r100h-tc10` was stopped by hand without a decision (last interim -10.3 +- 7.6 at 3998 games, LLR -2.64), `smp` is replaced by `smpf`.
 If `smpf` loses clearly too, speed was not the cause and something in the play with one thread differs: then compare depth and time per move in the games.
 **User's points for several threads** (2026-12-31): memory allocated by another thread may be slow, 2 threads may gain nothing; read-only tables which are used much could be made local to the thread, if not too big.
 Now: the histories, eval caches and pawn hashes of the helpers are own tables, but created by the main thread; read-only tables are shared. Expected: little on one processor (every core has its own copy of read-only lines in L1 and L2; more copies would fill the
