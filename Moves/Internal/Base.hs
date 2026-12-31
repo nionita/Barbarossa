@@ -379,12 +379,20 @@ ttRead :: Game (Int, Int, Int, Move, Int64)
 ttRead = do
     s <- get
     p <- getPos
-    mhr <- liftIO $ readCache (hash s) (zobkey p)
-    case mhr of
-        Nothing -> return empRez
-        Just t@(_, _, _, m, _) ->
-            if legalMove p m then return t else return empRez	-- we should count...
-    where empRez = (-1, 0, 0, Move 0, 0)
+    TTRes d t sc m n <- liftIO $ ttProbe (hash s) p
+    return (d, t, sc, m, n)
+
+data TTRes = TTRes !Int !Int !Int !Move !Int64
+
+-- The whole read with the check of the move, not inlined, the result in registers: inlined in the search functions, the
+-- read of the table for several threads cost about 2% of the speed there (SEARCH-TUNING S156, S157)
+{-# NOINLINE ttProbe #-}
+ttProbe :: Cache -> MyPos -> IO TTRes
+ttProbe !tt !p = do
+    mhr <- readCache tt (zobkey p)
+    return $! case mhr of
+        Just (d, t, sc, m, n) | legalMove p m -> TTRes d t sc m n	-- we should count...
+        _                                     -> TTRes (-1) 0 0 (Move 0) 0
 
 {-# INLINE ttStore #-}
 ttStore :: Int -> Int -> Int -> Move -> Int64 -> Game ()
