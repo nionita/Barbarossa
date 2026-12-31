@@ -1792,7 +1792,7 @@ If H0: the idea is closed, the overflow stays (S29). If H1: a fixed match at 60+
 Result (2026-12-11): -0.3 +- 4.3 (12582 games), H0 after 27.6 h (S95). Prediction right. Closed: the root overflow
 stays (S29); a stability bias at the root, if real, is below what an SPRT at 10+0.1 sees.
 
-### Correction history (status: C1 rejected at 10+0.1, C2 playing on MEMO, 2026-12-31)
+### Correction history (status: C2 passed at 10+0.1, to be decided at 60+1; C1 rejected, 2026-12-31)
 Proposed 2026-12-30 (standard in strong engines, from memory): tables learn during the search how far results lie from the static eval, by a key of the
 position (pawn structure, minor pieces, the other pieces of a side, the last move), and correct the static eval where the search uses it (null move, RFP, futility, QS).
 Link to S148: an eval too large in closed positions is such an error by pawn structure.
@@ -1816,6 +1816,12 @@ Expected (before any game): at 10k nodes (1000 games each here, +-17, only to ca
 parameters of C1 / C2 against `r100h`, hash 16, SPRT [0, 5]). A form with H1 goes to 60+1 (1000 games); with both H1 the better one, C1 when they are within the error (simpler).
 **Result C1** (2026-12-31, S154, `corh-c1-r100h-tc10`): H0 after 3160 games, -8.6 +- 8.5. Expected +2: too high. The constant alone is rejected with weight 3. Its large gain in the count (-3.9% log loss, S149) did not become strength; about 2% speed cost is a part of
 the loss only. C2 still plays; it holds the same constant with weight 1. If C2 fails too, the count is no guide for this idea. If C2 passes, a C2 without the constant is a candidate.
+**Result C2** (2026-12-31, S155, `corh-c2-r100h-tc10`): H1 after 6618 games, +7.7 +- 5.8 (LOS 99.5%). Expected +8: right, but a stopped SPRT with H1 overstates the gain, the true one is probably nearer +5.
+C1 and C2 differ by the position keys and by the weight of the constant (3 against 1): the gain comes with the keys, or the constant only hurts at weight 3; not separated.
+Next: 60+1, `corh-c2-r100h-tc60`, same builds and parameters, hash 64, fixed games read once at the end, adopted at LOS >= 95% (the rule for search changes).
+Expected (before the run): +5 +- 8 as the true value. Power: 1000 games have an error of about +-13.5 and need about +11 to pass, so a true +5 passes in only about 1 of 5 cases; 2000 games (+-9.5, needs +8) in about 1 of 4.
+A result between 0 and the bar is therefore inconclusive, not a refutation.
+Later candidate: C2 without the constant, on its own branch or parameter value, after the decision at 60+1.
 
 ### LMR: mate escape (status: open)
 Less or no LMR where alpha is a being-mated score. Measure on a mate-escape test set, then SPRT [-3, 2]. 0.9.0: "LMR: mate escape".

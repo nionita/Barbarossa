@@ -1089,3 +1089,7 @@ Data: `C:\Learn\Data\measurements\search\smp\tr`.
 **S154.** Correction history, form C1 (one constant by side to move, weight 3), SPRT on MEMO (2026-12-30/31): `corh-c1` = `corh` 837103f with `epCorr=1,epCorrM=192` against `r100h` 269a573, 10+0.1, hash 16, SPRT [0, 5], concurrency 4, openings random order.
 H0 after 3160 games (786 / 1510 / 864), **-8.6 +- 8.5** (LOS 2.4%, LLR -2.96), 6 h 46 min. Prediction +2: too high. C1 is rejected. A stopped SPRT overstates the size of the loss a little; about 2% of speed (S150) explains only a part.
 The count of S149 gave this constant -3.9% log loss against the static score: a better forecast of "at least b" did not make the pruning stronger. `corh-c2-r100h-tc10` still plays.
+
+**S155.** Correction history, form C2 (constant, pawns, pieces of each side, last move, weight 1), SPRT on MEMO (2026-12-30/31): `corh-c2` = `corh` 837103f with `epCorr=2,epCorrM=64` against `r100h` 269a573, 10+0.1, hash 16, SPRT [0, 5], concurrency 4, openings random order.
+H1 after 6618 games (1799 / 3166 / 1653), **+7.7 +- 5.8** (LOS 99.5%, LLR 2.96), 14 h 9 min. Prediction +8: right; the estimate of a stopped SPRT is somewhat too high. Goes to 60+1 with fixed games (`corh-c2-r100h-tc60`).
+Smoke of that setup on mini (hash 64, 16 games): all terminations normal.
