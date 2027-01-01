@@ -1204,3 +1204,25 @@ One thread: perf nodes 9161607 as `rel100`. Smoke of form 9 against form 0 with 
 
 **S168.** 8 threads against 1, MEMO (2027-01-01): `smpf` a89d252 on both sides, 10+0.1, hash 64, 200 games fixed, concurrency 1, openings random order.
 78 / 101 / 21, **+101.8 +- 29.4**, 1 h 41 min. Expected +80 +- 40: inside. With 2 threads +92.8 +- 15.3 and 4 threads +73.3 +- 19.7 (S160, S164): from 2 to 8 threads no clear gain with helpers that all search the same drafts (`epSmpAhd=0`), as S166 explains.
+
+**S169.** Which move is played at the end with several threads (2027-01-01, mini, no games): `smps` c23452f, start form 9, one random position from each of 1500 games of S160 and S164, 320 ms per search, hash 64 (8 threads: the first 600).
+Rules: A = the main thread's move (now); B = the move of the deepest finished iteration of any thread (the main thread's at equal depth); C = vote, every thread's last finished iteration with weight (score - lowest score + 10 cp) * depth.
+
+| | 4 threads | 8 threads |
+|---|---|---|
+| All threads agree with A | 70.5% | 55.3% |
+| A helper finished a deeper iteration than the main thread | 3.9% | 11.2% |
+| B differs from A | 1.2% | 2.2% |
+| C differs from A | 9.1% | 13.0% |
+
+Both moves of every differing position searched with 4 threads for 2.5 s (8 times longer) from the position after the move; expected score in points of 100 (cp scale 300):
+
+| Rule against A | Positions | Better / worse / equal (10 cp) | Expected score of the other move |
+|---|---|---|---|
+| B, 4 threads | 18 | 3 / 8 / 7 | -1.6 +- 1.4 |
+| B, 8 threads | 13 | 5 / 4 / 4 | +0.4 +- 2.8 |
+| C, 4 threads | 136 | 43 / 59 / 34 | -1.6 +- 1.6 |
+| C, 8 threads | 78 | 27 / 27 / 24 | -0.8 +- 1.7 |
+
+B is too rare to matter, C is rather worse (together -1.3 +- 1.2): **rule A stays**. A reason: the main thread's move contains its last, unfinished iteration, the votes do not. The judge is the same engine, so errors common to both searches stay unseen; other weights of the vote were not tried.
+Scripts and data: `C:\Learn\Data\measurements\search\smp\bm`.

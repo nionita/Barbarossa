@@ -1,6 +1,6 @@
 # Threaded search: audit and design
 
-Merged into `rel100` 2026-12-31 (657c837) as `smpf` (one thread without speed loss, S157, S158); open: best move rule, LMR level with several threads, tables local to the thread (register "Threaded search").
+Merged into `rel100` 2026-12-31 (657c837) as `smpf` (one thread without speed loss, S157, S158); best move rule decided (section 6), tables local to the thread not worth it (S161), start form of the helpers in test (S167); open: LMR level with several threads (register "Threaded search").
 
 Status 2026-12-30: audit of `rel100` (9790f46), runtime measured; safe TT built on `smptt` (step 1, S151), option `Threads` on `smp` (step 2, S152), not merged. Wish of the user: the threads communicate only over the transposition table (TT).
 Matches, SelfPlay and tuning stay with one thread; `Threads = 1` must search the same nodes as before.
@@ -89,7 +89,9 @@ Races left and harmless: two threads replace the same slot, one entry is lost.
 - Start depth: half of the helpers start one iteration deeper (the user's proposal; Stockfish had tables of skipped depths, later removed, from memory). To be measured against "all the same".
 - Measure: time to depth at 1, 2, 4, 8 threads on a set of positions, and the share of iterations a helper finishes first.
 
-## 6. The best move at the end (open decision)
+## 6. The best move at the end
+
+**Decided** 2027-01-01 (S169): rule A, the main thread's move. Counted on 1500 game positions; B hardly ever differs, C is rather worse.
 
 | Rule | For | Against |
 |---|---|---|
