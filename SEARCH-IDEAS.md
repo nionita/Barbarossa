@@ -21,7 +21,7 @@ experience: negative history and squared bonuses lost Elo each time.
   `rel100` and merge back when adopted; `rel090` stays frozen.
 - Engine on `rel100` = the weights of `ringb5` f957148 since 2026-12-26 (all ring weights and the PST refitted, S136, S137; before `ringb3` 7b54f15, the
   moving bonus 78 instead of 156, S121): the **ring eval** instead of the HCE terms (S114, +46.0 +- 12.3 against
-  `r100f`; below, "Ring eval"), perf reference **9158623** nodes (tests.fen, depth 10, deterministic perf build;
+  `r100f`; below, "Ring eval"), perf reference **9161607** nodes since 2027-01-01 (9158623 before `corh`; tests.fen, depth 10, deterministic perf build;
   8330789 before the singular extensions, also now with `epSngD=0`; 8394761 before `ringb5`, 8385174 before `mdist`, 8247663 with `ringb2`). Since 2026-12-25 also mate scores with the distance (`mdist`) and the wrong bishop draw with the
   decision tree of the special evals (`kbpk`), S133, and no QS delta cut against a known win (`qskw`, same nodes), S135;
   since 2026-12-26 the draw with rook pawns on one file against the lone king (`rookp`, same nodes), S138. The HCE
