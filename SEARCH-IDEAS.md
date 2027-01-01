@@ -415,7 +415,13 @@ Started 2026-12-31; `smp-r100h-tc10` was stopped by hand without a decision (las
 If `smpf` loses clearly too, speed was not the cause and something in the play with one thread differs: then compare depth and time per move in the games.
 **Result** (2026-12-31, S158, `smpf-r100h-tc10`): H1 after 1814 games, +15.9 +- 10.9. One thread does not lose; the value itself is mostly chance (same tree, +0.6% speed), not a gain to count on.
 **Merged** into `rel100` (657c837, 2026-12-31, the user), default 1 thread: perf nodes 9158623 unchanged, perft right, UCI stress 411 searches with 1 to 8 threads without a fault.
-Next: the LMR level with 4 threads (`smp-t4lv11-smp-t4-tc10`), when both MEMO slots are free.
+**Plan for MEMO** (2027-01-01, agreed with the user; 60+1 with 4 threads would need about 60 h for 2000 games, so thread changes are decided at 10+0.1 and only effects of about 10 Elo or more are played for). All with `smpf` a89d252 on both sides, hash 64, openings random order:
+1. `smpf-t2-smpf-t1-tc10`: 2 threads against 1, 1000 games fixed, concurrency 2, next to `corh-c2-r100h-tc60` (4 + 4 threads). Expected (before the run): +30 +- 20; the user expects about 0. Clearly above 0: 2 threads are of use; near 0: look for the cause (speed per thread, tables) before the LMR match.
+2. Nodes/s with 1, 2, 4, 8 threads against as many separate processes, machine otherwise idle: decides whether tables local to the thread are worth building.
+3. `smpf-t4-smpf-t1-tc10`: 4 threads against 1, 500 games fixed, concurrency 2. Expected: +80 +- 30.
+4. `smpf-t4lv11-smpf-t4-tc10`: replaces `smp-t4lv11-smp-t4-tc10` (same conditions, bounds and prediction), when 1 and 3 show that threads gain.
+Step 1 runs while the other slot plays, steps 2 .. 4 need the whole machine. The result of 10+0.1 need not hold in long games (the LMR ramp depends on the time control).
+Not for MEMO: the best move rules; first count here how often they choose different moves.
 **User's points for several threads** (2026-12-31): memory allocated by another thread may be slow, 2 threads may gain nothing; read-only tables which are used much could be made local to the thread, if not too big.
 Now: the histories, eval caches and pawn hashes of the helpers are own tables, but created by the main thread; read-only tables are shared. Expected: little on one processor (every core has its own copy of read-only lines in L1 and L2; more copies would fill the
 shared L3); a real danger are cache lines written by one thread and used by another. Test: tables allocated in the helper itself, copies of the read-only ones; nodes/s with 2 and 4 threads against now, on MEMO; 2 threads against 1 in games.
