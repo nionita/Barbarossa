@@ -419,8 +419,10 @@ If `smpf` loses clearly too, speed was not the cause and something in the play w
 1. `smpf-t2-smpf-t1-tc10`: 2 threads against 1, 1000 games fixed, concurrency 2, next to `corh-c2-r100h-tc60` (4 + 4 threads). Expected (before the run): +30 +- 20; the user expects about 0. Clearly above 0: 2 threads are of use; near 0: look for the cause (speed per thread, tables) before the LMR match.
 2. Nodes/s with 1, 2, 4, 8 threads against as many separate processes, machine otherwise idle: decides whether tables local to the thread are worth building.
 3. `smpf-t4-smpf-t1-tc10`: 4 threads against 1, 500 games fixed, concurrency 2. Expected: +80 +- 30.
+   Changed before the run (2027-01-01, after step 1): +150 +- 30.
 4. `smpf-t4lv11-smpf-t4-tc10`: replaces `smp-t4lv11-smp-t4-tc10` (same conditions, bounds and prediction), when 1 and 3 show that threads gain.
 Step 1 runs while the other slot plays, steps 2 .. 4 need the whole machine. The result of 10+0.1 need not hold in long games (the LMR ramp depends on the time control).
+**Result of step 1** (2027-01-01, S160): +92.8 +- 15.3, far more than expected by both of us: 2 threads are of great use. Time to depth on mini misled.
 Not for MEMO: the best move rules; first count here how often they choose different moves.
 **User's points for several threads** (2026-12-31): memory allocated by another thread may be slow, 2 threads may gain nothing; read-only tables which are used much could be made local to the thread, if not too big.
 Now: the histories, eval caches and pawn hashes of the helpers are own tables, but created by the main thread; read-only tables are shared. Expected: little on one processor (every core has its own copy of read-only lines in L1 and L2; more copies would fill the
@@ -1842,6 +1844,7 @@ Expected (before the run): +5 +- 8 as the true value. Power: 1000 games have an 
 A result between 0 and the bar is therefore inconclusive, not a refutation.
 **Rule for this match** (user, 2026-12-31, before the start; replaces LOS >= 95% here only): 2000 games fixed, read once at the end, C2 is adopted if the result is above 0, otherwise not.
 Reason: the SPRT at 10+0.1 has shown the gain, 60+1 only has to show that it does not vanish in longer games. A true +5 passes in about 85% of the cases, a true 0 in 50% (accepted).
+**Result at 60+1** (2027-01-01, S159, `corh-c2-r100h-tc60`): +12.7 +- 9.4 after 2000 games (LOS 99.6%): **C2 adopted** by the rule (and by the usual one). Next: merge `corh` with `epCorr` 2 compiled in (on the user's word); every helper thread needs its own table.
 Later candidate: C2 without the constant, on its own branch or parameter value, after the decision at 60+1.
 
 ### LMR: mate escape (status: open)

@@ -1118,3 +1118,12 @@ Checks: perf nodes 9158623, five perft counts right, `Hash/TransTab.hs` unchange
 H1 after 1814 games (512 / 873 / 429), **+15.9 +- 10.9** (LOS 99.8%, LLR 2.96), 3 h 52 min. Prediction 0 +- 4, H1 75 : 25: the decision right, the value far above it.
 The +15.9 is not a gain to count on: the search tree with one thread is the same and the speed +0.6% (S157), worth about 1 Elo; a run stopped early by H1 overstates. The result says "not worse by 5", no more.
 Likewise the distance to `smp` (-10.3 +- 7.6, stopped by hand) is about 26 +- 13 Elo, while 3.3% of speed explain about 4: chance in both runs is the likely reading, not proved.
+
+**S159.** Correction history, form C2, at the long time control on MEMO (2026-12-31 .. 2027-01-01): `corh-c2` = `corh` 837103f with `epCorr=2,epCorrM=64` against `r100h` 269a573, 60+1, hash 64, 2000 games fixed, concurrency 4, openings random order, read once at the end.
+431 / 1211 / 358, **+12.7 +- 9.4** (LOS 99.6%), 29 h 15 min; one time loss of `r100h` (at most one point of 2000, no influence on the decision). Rule fixed before the start (above 0): **adopted**; it passes the usual rule (LOS >= 95%) too.
+Expected +5 +- 8: inside. With +7.7 +- 5.8 at 10+0.1 (S155) the gain does not shrink in longer games; that it grows is not shown (difference 5 +- 11).
+
+**S160.** 2 threads against 1, MEMO (2027-01-01): `smpf` a89d252 on both sides, 10+0.1, hash 64, 1000 games fixed, concurrency 2, next to S159, openings random order.
+401 / 459 / 140, **+92.8 +- 15.3**, 4 h 14 min, no time losses. Expected +30 +- 20 (the user about 0): both far too low. Two threads are of great use in games.
+My estimate rested on the time to depth on mini (x0.91 for 2 threads), which S153 had already called no measure for threads: now seen in games. Memory created by another thread is therefore no obstacle that matters at 2 threads; the speed table on MEMO will show the rest.
+Smoke of 4 threads against 1 on mini: 16 games normal.
