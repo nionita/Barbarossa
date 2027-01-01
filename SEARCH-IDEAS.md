@@ -38,7 +38,7 @@ experience: negative history and squared bonuses lost Elo each time.
   loops, a module-wide `-fno-liberate-case` alone cost 0.7% and was dropped). Perf reference with the HCE 8978611 nodes
   (8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`, 10251160
   before R).
-- **Plan to the 1.0.0 release** (user, 2027-01-01): (1) speed of `corhf` against `r100i` and `r100h` on MEMO (`speed_builds.ps1`, pinned); done: +0.8 +- 0.6%, merged (S165); (2) the user plays the merged version in the GUI against a few opponents; (3) 8 threads against 1, short;
+- **Plan to the 1.0.0 release** (user, 2027-01-01): (1) speed of `corhf` against `r100i` and `r100h` on MEMO (`speed_builds.ps1`, pinned); done: +0.8 +- 0.6%, merged (S165); (2) first decide for several threads how every thread starts (start depths) and how the final move is chosen; then cut a frozen base with these decisions (`r100j`, a good motive) and the user plays that one in the GUI against a few opponents, never a build with the moving identity `rel100` (user, 2027-01-01); (3) 8 threads against 1, short;
   (4) then decide whether more goes into this release, and cut 1.0.0 later. No new frozen base without a good motive (2 Elo is none): `r100i` stays the newest.
 - Since `r100h`: correction history C2 (`corh`, merged 2027-01-01, 4a9fa73, +7.7 +- 5.8 at 10+0.1, +12.7 +- 9.4 at 60+1, S155, S159; **perf reference 9161607**).
 - Since `r100h`: UCI option `Threads` (`smpf`, merged 2026-12-31, 657c837; default 1, same nodes with one thread, S151 .. S158).
