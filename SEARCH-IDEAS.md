@@ -428,7 +428,9 @@ If `smpf` loses clearly too, speed was not the cause and something in the play w
 Step 1 runs while the other slot plays, steps 2 .. 4 need the whole machine. The result of 10+0.1 need not hold in long games (the LMR ramp depends on the time control).
 **Result of step 1** (2027-01-01, S160): +92.8 +- 15.3, far more than expected by both of us: 2 threads are of great use. Time to depth on mini misled.
 **Result of step 2** (2027-01-01, S161): threads in one process reach 0.96 .. 0.98 of separate processes: tables local to the thread are not worth building now. Step 3 (4 threads against 1) started 2027-01-01.
+   **Result** (2027-01-01, S164): +73.3 +- 19.7, no better than 2 threads (+92.8 +- 15.3). The gain stops at 2 threads; cause open (repeated work of the helpers, LMR level, full machine). Step 4 waits for it.
 3b. `smpf-t8-smpf-t1-tc10` (user, 2027-01-01): 8 threads against 1, 200 games fixed, concurrency 1, hash 64, a check that the gain goes on as expected, not a measurement. Expected (before the run, with step 3 still open): +190 +- 40; an error of about +-35. Below about +120 something is wrong with many threads.
+   Changed before the run, after step 3 (2027-01-01): +80 +- 40, about as 2 and 4 threads.
 Not for MEMO: the best move rules; first count here how often they choose different moves.
 **User's points for several threads** (2026-12-31): memory allocated by another thread may be slow, 2 threads may gain nothing; read-only tables which are used much could be made local to the thread, if not too big.
 Now: the histories, eval caches and pawn hashes of the helpers are own tables, but created by the main thread; read-only tables are shared. Expected: little on one processor (every core has its own copy of read-only lines in L1 and L2; more copies would fill the

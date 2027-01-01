@@ -1158,3 +1158,9 @@ Without use: the values for the learning kept with the keys (0.0 +- 1.1%), a pre
 On the same tree the repair showed less of this: its two forms (C2 on and off) were both about 1% faster than the probe build, so part of the gain is code layout. What is left against `r100h` is mostly there with C2 off as well.
 Method: pinning every engine to its own core (and high priority for the perf runs) makes the error 3 to 5 times smaller; unpinned runs of the same binaries gave -3.6, -1.1 and -0.6%, and one called this repair worse (-2.2 +- 1.5%). Errors computed from unpinned runs are too small to trust.
 Checks: perf nodes 9161607, with `epCorr=0` 9158623, five perft counts right, no warnings, UCI stress 677 searches with 1 to 8 threads without a fault.
+
+**S164.** 4 threads against 1, MEMO (2027-01-01): `smpf` a89d252 on both sides, 10+0.1, hash 64, 500 games fixed, concurrency 2 (whole machine), openings random order.
+168 / 268 / 64, **+73.3 +- 19.7**, 2 h 3 min. Expected +150 +- 30: far too high. 2 threads gave +92.8 +- 15.3 (S160) against the same opponent: 4 threads are no better than 2 (difference -20 +- 25), although they search 3.34 against 1.88 times the nodes/s (S161).
+It agrees with the 100 games at 3+0.03 on mini (+66.8 +- 51.2, S152). Something takes away the gain of threads 3 and 4; not explained yet.
+First look, depth per move in the smokes on mini (16 games each, plies 1 .. 60, `pgndepth.py`): 2 threads +0.15 +- 0.18, 4 threads +0.37 +- 0.14, 8 threads +0.52 +- 0.19 plies deeper than 1 thread, equal time per move, no time losses. So no fault in the time use there, but little depth for the added nodes.
+Open explanations: the helpers search the same iterations as the main thread and repeat its work (`epSmpAhd` = 0); the lower LMR level with helpers (S153); in games on MEMO 2 x 4 threads fill all 8 cores, and a thread taken off its core holds up the others. Next: the same look at the games of S160 and S164.
