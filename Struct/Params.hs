@@ -103,7 +103,7 @@ params = [
         ("epSngC",              1),
         -- singular extension: 1 = a zero window node fails high when a second move reaches beta in the verification search
         ("epSngB",              1),
-        -- several search threads (UCI option Threads): 1 = the odd helpers search at least one draft deeper than the main thread
+        -- several search threads (UCI option Threads): which drafts the helpers search, see Main.Barbarossa.helperSearch
         ("epSmpAhd",            0),
         -- correction history (Hash.CorrTab): 0 = off, 1 = one constant by side to move, 2 = also by pawns, pieces of each side
         -- and last move; the correction of the static score is the sum of the entries times epCorrM / 64, at most epCorrL
