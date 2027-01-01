@@ -1201,3 +1201,6 @@ Nodes per thread to depth 11 fewer than with form 0 at the same number of thread
 A first screening with 4 threads (49 positions, seven forms) had 9 on top (x1.18), 11, 12 and 22 (all helpers ahead) at x1.06 .. 1.09; the table is from fresh runs. Time to depth gains a little less (speed per thread x0.94 .. 0.99).
 Form 9 is taken: never worse, best with many threads, and the helpers need not look at the main thread. With 2 and 4 threads the forms are not separated.
 One thread: perf nodes 9161607 as `rel100`. Smoke of form 9 against form 0 with 4 threads: 16 games normal.
+
+**S168.** 8 threads against 1, MEMO (2027-01-01): `smpf` a89d252 on both sides, 10+0.1, hash 64, 200 games fixed, concurrency 1, openings random order.
+78 / 101 / 21, **+101.8 +- 29.4**, 1 h 41 min. Expected +80 +- 40: inside. With 2 threads +92.8 +- 15.3 and 4 threads +73.3 +- 19.7 (S160, S164): from 2 to 8 threads no clear gain with helpers that all search the same drafts (`epSmpAhd=0`), as S166 explains.
