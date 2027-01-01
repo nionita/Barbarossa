@@ -616,16 +616,29 @@ endHelpers :: [ThreadId] -> CtxIO ()
 endHelpers = liftIO . mapM_ killThread
 
 -- The iterations of helper i: no time limit, no output, it runs until it is killed. The result of every finished iteration
--- is kept in the helper. With epSmpAhd = 1 the odd helpers search at least one draft deeper than the main thread
--- (the main thread's context var: its last finished iteration)
+-- is kept in the helper. epSmpAhd says which drafts the helpers search (main: the main thread's context var, its last
+-- finished iteration):
+--    0: all drafts, as the main thread (the first form; 9 is the default since S170)
+--    1: the odd helpers stay at least one draft ahead of the main thread, the even ones as with 0
+--    9: no helper looks at the main thread, each leaves out drafts in a pattern of its own (blocks of 1, 1, 2, 2, 2, 2,
+--       3 .. drafts searched and left out in turn)
+-- >= 10: the decimal digits are the drafts ahead of the helpers 1, 2, .. (again from the first digit after the last)
 helperSearch :: MVar Changing -> Int -> Helper -> MyState -> CtxIO ()
 helperSearch mainVar i h st0 = go 1 st0 Nothing [] []
-    where ahead = odd i && epSmpAhd (esEParams $ evalst st0) /= 0
+    where form  = epSmpAhd (esEParams $ evalst st0)
+          ahead | form == 0 || form == 9 = 0
+                | form < 10              = if odd i then form else 0
+                | otherwise              = let ds = show form in fromEnum (ds !! ((i - 1) `mod` length ds)) - fromEnum '0'
+          -- pattern of form 9: block size and phase of the helper
+          (size, phase) = patterns !! ((i - 1) `mod` length patterns)
+          patterns = [ (n, p) | n <- [1 .. 4], p <- [0 .. 2 * n - 1] ] :: [(Int, Int)]
+          nxt d  | form == 9 && d < maxSearchDepth && odd ((d + phase) `div` size) = nxt (d + 1)
+                 | otherwise = d
           go draft st lsc lpv rmvs = when (draft <= maxSearchDepth) $ do
               (path, sc, rmvsf, _, st', _) <- bestMoveCont False Nothing draft 0 0 st lsc lpv rmvs
               liftIO $ writeIORef (hpBest h) $ Just (draft, sc, path)
-              mli <- if ahead then lastIter <$> liftIO (readMVar mainVar) else return Nothing
-              go (max (draft + 1) $ maybe 0 ((+ 2) . fst) mli) st' (Just sc) path rmvsf
+              mli <- if ahead > 0 then lastIter <$> liftIO (readMVar mainVar) else return Nothing
+              go (nxt $ max (draft + 1) $ maybe 0 ((+ (1 + ahead)) . fst) mli) st' (Just sc) path rmvsf
 
 -- With ponder the search runs without time limit until ponderhit or stop; the clock values are kept
 -- for the time management after ponderhit
