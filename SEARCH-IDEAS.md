@@ -1850,7 +1850,7 @@ Reason: the SPRT at 10+0.1 has shown the gain, 60+1 only has to show that it doe
 **Result at 60+1** (2027-01-01, S159, `corh-c2-r100h-tc60`): +12.7 +- 9.4 after 2000 games (LOS 99.6%): **C2 adopted** by the rule (and by the usual one). Next: merge `corh` with `epCorr` 2 compiled in (on the user's word); every helper thread needs its own table.
 **Merged** into `rel100` (4a9fa73, 2027-01-01, the user) with `epCorr` 2 compiled in: perf nodes **9161607**, the same as the match player `corh-c2`; with `epCorr=0` 9158623 as before; perft right; UCI stress 820 searches with 1 to 8 threads without a fault.
 Every helper thread has its own table; all are cleared at `ucinewgame`. Speed of the merged code (S162, `r100i`): as `corh-c2` (+0.4 +- 0.3%), 3.6% below `r100h`: C2 costs about 4% nodes/s.
-Later candidate: a cheaper form of C2 with the same nodes.
+**Cheaper form** (2027-01-01, S163): `corhf` 059b128, the same nodes, +1.8 +- 0.3% nodes/s against `r100i` on match binaries; not merged yet. Smaller tables (0.6% cache misses) would change the nodes and need a match: not worth it alone.
 Later candidate: C2 without the constant, on its own branch or parameter value, after the decision at 60+1.
 
 ### LMR: mate escape (status: open)

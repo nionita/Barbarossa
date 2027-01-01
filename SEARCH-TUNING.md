@@ -1142,3 +1142,19 @@ Sharing one process costs 2 .. 4%: that is the most which tables local to the th
 **S162.** Frozen base `r100i` ce189cb (`rel100` cc5e7aa: thread support + correction history C2) and its speed (mini, match binaries as in S156, one thread, hash 16, 49 positions x 3, 500 ms, new process for every search; `freshp.py`):
 `r100i` against `corh-c2` (the match player) **+0.4 +- 0.3%**: the merge of the two branches costs no speed. Against `r100h`: `corh-c2` -3.9 +- 0.5%, `r100i` -3.6 +- 0.4%.
 So C2 pays about 4% nodes/s (the search tree differs too, so a part can be other positions), more than the about 2% noted in S150; the gains of S155 and S159 contain this cost. A cheaper form could win back a few Elo.
+
+**S163.** Speed of the correction history C2 (2027-01-01, mini, no games): half of the loss repaired in `corhf` 059b128 (local, from `rel100` cc5e7aa), the same search.
+Match binaries, one thread, 49 positions x 3, 400 ms, new process for every search, pinned to cores (`cfgspeed.py`):
+
+| Binary | Against `r100h` | Against `r100i` |
+|---|---|---|
+| `r100i` (C2 as played) | -3.2 +- 0.5% | |
+| `r100i` with `epCorr=0` | -1.9 +- 0.4% | +1.4 +- 0.4% |
+| `corhf` | **-1.5 +- 0.4%** | **+1.8 +- 0.3%** |
+
+The repair: reading and learning as two functions which are not inlined and take the position as one pointer (`OPAQUE`), as with the TT read in S157.
+Where C2 costs, same tree inside one binary (weight 0, perf build, depth 7, 997723 nodes in every mode): in all -2.3 +- 0.3%; the learning step with its guards about 1.1%, cache misses of the 512 KB tables about 0.6%, the reading path about 0.3%, the keys nothing; allocation only +0.3%.
+Without use: the values for the learning kept with the keys (0.0 +- 1.1%), a prefetch of the entries before the TT read (-1.4 +- 0.6%); patches `corhf-repair2.patch`, `corhf-repair3.patch`, probe modes `corh-probe-modes.py`.
+On the same tree the repair showed less of this: its two forms (C2 on and off) were both about 1% faster than the probe build, so part of the gain is code layout. What is left against `r100h` is mostly there with C2 off as well.
+Method: pinning every engine to its own core (and high priority for the perf runs) makes the error 3 to 5 times smaller; unpinned runs of the same binaries gave -3.6, -1.1 and -0.6%, and one called this repair worse (-2.2 +- 1.5%). Errors computed from unpinned runs are too small to trust.
+Checks: perf nodes 9161607, with `epCorr=0` 9158623, five perft counts right, no warnings, UCI stress 677 searches with 1 to 8 threads without a fault.

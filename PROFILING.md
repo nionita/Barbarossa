@@ -512,3 +512,4 @@ merged into `rel100` 2026-12-23.
 
 Speed for a match (2026-12-31, S156, S157): measure the match binaries (fast flavour, UCI), not only the deterministic perf build, which hid a loss of 2.6%; a new process for every search, the order of the binaries rotated (the speed
 differs from process to process; script `fresh.py`). Code inlined into the large search functions can cost 1 to 3% there without doing more work: a probe with NOINLINE is cheap.
+Pin every engine process to its own core (2027-01-01, S163; `cfgspeed.py` for match binaries, `perfcfg.py` for perf runs of several parameter sets inside one binary on the same tree): errors 3 to 5 times smaller; unpinned results of 1 .. 3% contradicted each other.
