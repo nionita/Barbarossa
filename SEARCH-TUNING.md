@@ -1188,3 +1188,16 @@ Reading: the main cause is repeated work: 4 threads save the main thread only 16
 The one-thread player was half a ply deeper in the second match (10.86 against 10.35): the load of the other slot costs every engine speed. L3, clock and memory are not separated.
 Not explained: the products are small for the +0.43 plies and +93 Elo of 2 threads; the games gain more than searches from an empty table show.
 `epSmpAhd=1` (every second helper at least one depth ahead) saves 7% (2 threads) and 10% (4 threads) more nodes: the first candidate.
+
+**S167.** Which drafts the helper threads search (2027-01-01, mini, no games): `smps` c23452f (local, from `rel100`), `epSmpAhd` with more forms: 0 = all drafts like the main thread (now); 1 = every second helper at least one ahead; digits = drafts ahead per helper (102: 1, 0, 2); 9 = skip patterns, every helper leaves out drafts in blocks of its own.
+Nodes per thread to depth 11 fewer than with form 0 at the same number of threads (49 positions x 2, hash 64, `ownnodes.py`):
+
+| Form | 2 threads | 4 threads | 8 threads |
+|---|---|---|---|
+| 1 | x1.07 (1.03 .. 1.11) | x1.10 (1.06 .. 1.14) | x1.11 (1.05 .. 1.16) |
+| 102 (2 threads: 20) | x1.08 (1.03 .. 1.13) | x1.13 (1.07 .. 1.20) | x1.20 (1.14 .. 1.26) |
+| 9 | x1.06 (1.02 .. 1.11) | x1.14 (1.08 .. 1.20) | **x1.26 (1.18 .. 1.34)** |
+
+A first screening with 4 threads (49 positions, seven forms) had 9 on top (x1.18), 11, 12 and 22 (all helpers ahead) at x1.06 .. 1.09; the table is from fresh runs. Time to depth gains a little less (speed per thread x0.94 .. 0.99).
+Form 9 is taken: never worse, best with many threads, and the helpers need not look at the main thread. With 2 and 4 threads the forms are not separated.
+One thread: perf nodes 9161607 as `rel100`. Smoke of form 9 against form 0 with 4 threads: 16 games normal.
