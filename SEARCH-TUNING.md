@@ -1164,3 +1164,27 @@ Checks: perf nodes 9161607, with `epCorr=0` 9158623, five perft counts right, no
 It agrees with the 100 games at 3+0.03 on mini (+66.8 +- 51.2, S152). Something takes away the gain of threads 3 and 4; not explained yet.
 First look, depth per move in the smokes on mini (16 games each, plies 1 .. 60, `pgndepth.py`): 2 threads +0.15 +- 0.18, 4 threads +0.37 +- 0.14, 8 threads +0.52 +- 0.19 plies deeper than 1 thread, equal time per move, no time losses. So no fault in the time use there, but little depth for the added nodes.
 Open explanations: the helpers search the same iterations as the main thread and repeat its work (`epSmpAhd` = 0); the lower LMR level with helpers (S153); in games on MEMO 2 x 4 threads fill all 8 cores, and a thread taken off its core holds up the others. Next: the same look at the games of S160 and S164.
+
+**S165.** Speed of `corhf` on MEMO (2027-01-01, idle, `speed_builds.ps1`: one thread, 24 positions x 2 x 3 cores, 500 ms, pinned): against `r100h` `r100i` -4.1 +- 0.6%, `corhf` -3.4 +- 0.7%; `corhf` against `r100i` **+0.8 +- 0.6%** (mini: +1.8 +- 0.3%, and +1.6 +- 0.6% with this script).
+Faster on both machines with the same nodes: merged into `rel100` (cd5252f). Perf nodes 9161607, five perft counts right, no warnings, UCI stress 392 searches with 1 to 8 threads without a fault.
+
+**S166.** Why 4 threads are no better than 2 (2027-01-01). Depth per move in the games of S160 and S164 (MEMO, plies 1 .. 60, `pgndepth.py`; no time losses, threads use 4 .. 5% less time):
+
+| Match | 1 thread | n threads | Difference |
+|---|---|---|---|
+| 2 against 1 (next to `corh-c2-r100h-tc60`) | 10.35 | 10.78 | +0.43 +- 0.02 |
+| 4 against 1 (machine for itself) | 10.86 | 11.22 | +0.36 +- 0.04 |
+
+So the depth says the same as the Elo. Nodes per thread to depth 11 (mini, `smpf`, hash 64, 49 positions x 2, `ownnodes.py`; independent of the speed):
+
+| Threads | Nodes per thread fewer | Speed per thread, mini | Speed per thread, MEMO idle (S161) | Product with MEMO |
+|---|---|---|---|---|
+| 2 | x1.15 (1.12 .. 1.19) | 0.85 | 0.94 | 1.08 |
+| 2, `epSmpAhd=1` | x1.23 (1.18 .. 1.28) | 0.83 | | 1.16 |
+| 4 | x1.33 (1.28 .. 1.38) | 0.80 | 0.84 | 1.11 |
+| 4, `epSmpAhd=1` | x1.46 (1.40 .. 1.53) | 0.78 | | 1.22 |
+
+Reading: the main cause is repeated work: 4 threads save the main thread only 16% more nodes than 2. The lower speed per thread (the user's point: shared L3, also clock and memory) takes 11% of that back, so almost nothing is left: 1.11 against 1.08.
+The one-thread player was half a ply deeper in the second match (10.86 against 10.35): the load of the other slot costs every engine speed. L3, clock and memory are not separated.
+Not explained: the products are small for the +0.43 plies and +93 Elo of 2 threads; the games gain more than searches from an empty table show.
+`epSmpAhd=1` (every second helper at least one depth ahead) saves 7% (2 threads) and 10% (4 threads) more nodes: the first candidate.

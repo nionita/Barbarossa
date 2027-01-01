@@ -38,7 +38,7 @@ experience: negative history and squared bonuses lost Elo each time.
   loops, a module-wide `-fno-liberate-case` alone cost 0.7% and was dropped). Perf reference with the HCE 8978611 nodes
   (8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`, 10251160
   before R).
-- **Plan to the 1.0.0 release** (user, 2027-01-01): (1) speed of `corhf` against `r100i` and `r100h` on MEMO (`speed_builds.ps1`, pinned); if it is faster there too, merge it; (2) the user plays the merged version in the GUI against a few opponents; (3) 8 threads against 1, short;
+- **Plan to the 1.0.0 release** (user, 2027-01-01): (1) speed of `corhf` against `r100i` and `r100h` on MEMO (`speed_builds.ps1`, pinned); done: +0.8 +- 0.6%, merged (S165); (2) the user plays the merged version in the GUI against a few opponents; (3) 8 threads against 1, short;
   (4) then decide whether more goes into this release, and cut 1.0.0 later. No new frozen base without a good motive (2 Elo is none): `r100i` stays the newest.
 - Since `r100h`: correction history C2 (`corh`, merged 2027-01-01, 4a9fa73, +7.7 +- 5.8 at 10+0.1, +12.7 +- 9.4 at 60+1, S155, S159; **perf reference 9161607**).
 - Since `r100h`: UCI option `Threads` (`smpf`, merged 2026-12-31, 657c837; default 1, same nodes with one thread, S151 .. S158).
@@ -428,7 +428,8 @@ If `smpf` loses clearly too, speed was not the cause and something in the play w
 Step 1 runs while the other slot plays, steps 2 .. 4 need the whole machine. The result of 10+0.1 need not hold in long games (the LMR ramp depends on the time control).
 **Result of step 1** (2027-01-01, S160): +92.8 +- 15.3, far more than expected by both of us: 2 threads are of great use. Time to depth on mini misled.
 **Result of step 2** (2027-01-01, S161): threads in one process reach 0.96 .. 0.98 of separate processes: tables local to the thread are not worth building now. Step 3 (4 threads against 1) started 2027-01-01.
-   **Result** (2027-01-01, S164): +73.3 +- 19.7, no better than 2 threads (+92.8 +- 15.3). The gain stops at 2 threads; cause open (repeated work of the helpers, LMR level, full machine). Step 4 waits for it.
+   **Result** (2027-01-01, S164): +73.3 +- 19.7, no better than 2 threads (+92.8 +- 15.3). Cause (S166): mainly repeated work of the helpers (4 threads save only 16% more nodes than 2), and the lower speed per thread takes most of that back. Step 4 waits.
+   Next candidate: `epSmpAhd=1` with 4 threads on both sides, `smpf-t4ahd-smpf-t4-tc10`, 10+0.1, hash 64, SPRT [0, 10], concurrency 2, whole machine. Expected (before the run): +12 +- 12. H1: adopt for several threads (one thread unchanged); H0: try other ways to spread the helpers.
 3b. `smpf-t8-smpf-t1-tc10` (user, 2027-01-01): 8 threads against 1, 200 games fixed, concurrency 1, hash 64, a check that the gain goes on as expected, not a measurement. Expected (before the run, with step 3 still open): +190 +- 40; an error of about +-35. Below about +120 something is wrong with many threads.
    Changed before the run, after step 3 (2027-01-01): +80 +- 40, about as 2 and 4 threads.
 Not for MEMO: the best move rules; first count here how often they choose different moves.
@@ -1855,7 +1856,7 @@ Reason: the SPRT at 10+0.1 has shown the gain, 60+1 only has to show that it doe
 **Result at 60+1** (2027-01-01, S159, `corh-c2-r100h-tc60`): +12.7 +- 9.4 after 2000 games (LOS 99.6%): **C2 adopted** by the rule (and by the usual one). Next: merge `corh` with `epCorr` 2 compiled in (on the user's word); every helper thread needs its own table.
 **Merged** into `rel100` (4a9fa73, 2027-01-01, the user) with `epCorr` 2 compiled in: perf nodes **9161607**, the same as the match player `corh-c2`; with `epCorr=0` 9158623 as before; perft right; UCI stress 820 searches with 1 to 8 threads without a fault.
 Every helper thread has its own table; all are cleared at `ucinewgame`. Speed of the merged code (S162, `r100i`): as `corh-c2` (+0.4 +- 0.3%), 3.6% below `r100h`: C2 costs about 4% nodes/s.
-**Cheaper form** (2027-01-01, S163): `corhf` 059b128, the same nodes, +1.8 +- 0.3% nodes/s against `r100i` on match binaries; not merged yet. Smaller tables (0.6% cache misses) would change the nodes and need a match: not worth it alone.
+**Cheaper form** (2027-01-01, S163): `corhf` 059b128, the same nodes, +1.8 +- 0.3% nodes/s against `r100i` on match binaries (MEMO +0.8 +- 0.6%, S165); merged into `rel100` (cd5252f, 2027-01-01, the user). Smaller tables (0.6% cache misses) would change the nodes and need a match: not worth it alone.
 Later candidate: C2 without the constant, on its own branch or parameter value, after the decision at 60+1.
 
 ### LMR: mate escape (status: open)
