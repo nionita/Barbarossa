@@ -26,6 +26,7 @@ import Moves.Internal.Base
 import Moves.Internal.BaseTypes (Game)
 import Struct.Status (MyState(..), EvalState(..), EvalParams(..))
 import Moves.Notation
+import Hash.CorrTab
 
 -- This is a specialized monad transformer for state
 absurd :: String -> Game ()
@@ -173,6 +174,10 @@ data PVStRO
           sngx   :: !Int,	-- singular extension: plies
           sngc   :: !Bool,	-- singular extension: not when in check
           sngb   :: !Bool,	-- singular extension: cut when a second move reaches beta
+          corm   :: !Int,	-- correction history: mode (0 = off)
+          corw   :: !Int,	-- correction history: weight in 1/64
+          corl   :: !Int,	-- correction history: largest correction
+          cort   :: !(Maybe CorrTab),	-- correction history: the tables
           lmrtb  :: !(UArray (Int, Int) Int),	-- late move reduction: reductions by level and move number
           lmrpn  :: !(UArray Int Int),	-- late move reduction: re-search penalty by depth (0 .. 63)
           lmrnd  :: !Int,	-- late move reduction: none up to this depth
@@ -345,6 +350,7 @@ resetNSt !sc kill nst = nst { cursc = sc, movno = 1, prnno = 0, spcno = 1, kille
 pvro00 :: PVStRO
 pvro00 = PVStRO { draft = 0, tuning = False, abpol = NoAbort, rootb = False, cmfrom = 0, futmar = defaultFutMargins,
                   cmv = False, chp = 0, chw = 4, lmrfx = -1, lmrpv = 0, sngd = 0, sngm = 0, sngx = 0, sngc = False, sngb = False,
+                  corm = 0, corw = 0, corl = 0, cort = Nothing,
                   lmrtb = lmrTable 120, lmrpn = lmrPenTable 20, lmrnd = 1,
                   lmrmx = lmrLevDef, lmrfl = 0, rfutd = 0, rfutmr = rfutMarginsOf 0 0 0 [], rfutt = 0,
                   pvsnt = False }
@@ -365,6 +371,8 @@ alphaBeta abc = do
                             lmrfx = lmrFixLevel (epLmrFix (esEParams est)), lmrpv = epLmrPV (esEParams est),
                             sngd = epSngD (esEParams est), sngm = epSngM (esEParams est), sngx = epSngX (esEParams est),
                             sngc = epSngC (esEParams est) /= 0, sngb = epSngB (esEParams est) /= 0,
+                            corm = maybe 0 (const $ epCorr $ esEParams est) (esCorrTab est),
+                            corw = epCorrM (esEParams est), corl = epCorrL (esEParams est), cort = esCorrTab est,
                             lmrtb = lmrTable (epLmrGrw (esEParams est)),
                             lmrpn = lmrPenTable (epLmrPen (esEParams est)),
                             lmrnd = max 1 $ epLmrNoD (esEParams est),	-- 0 would reduce d1 = 0 to 1
@@ -644,6 +652,7 @@ pvSearchGo nst !a !b !d = do
            -- Use the found TT move as best move
            let mttmv = if hdeep > 0 then Just e else Nothing
                !nst'  = nst { cpos = pos }
+           ck    <- corrOf pos (prvmv nst)
            edges <- genAndPick False nst' mttmv a b d
            case unalt edges of
               []   -> return $! failHardNoValidMove ply a b pos
@@ -656,7 +665,7 @@ pvSearchGo nst !a !b !d = do
                 -- And if yes: what to do in that case?
                 -- Futility pruning:
                 fm <- gets (futmar . ronly)
-                let !prune | useFutility = isPruneFutil fm True d a (staticScore pos)
+                let !prune | useFutility = isPruneFutil fm True d a (staticScore pos + corVal ck)
                            | otherwise   = False
                     !nsti  = resetNSt (pathFromScore a) (Killer []) nst'
                 -- Loop thru the moves
@@ -676,6 +685,7 @@ pvSearchGo nst !a !b !d = do
                                              []   -> ev
                                              pv:_ -> pv
                                ttStoreAt ply d (rbmch nstf) (pathScore s) mv deltan
+                           corrLearn ck pos d a b s
                            return s
 
 -- PV Zero Window
@@ -707,9 +717,10 @@ pvZeroWGo !nst !b !d = do
            when (hdeep < 0) reFail
            pos <- lift getPos
            ro <- gets ronly
-           !nmhigh <- if useFutility && isRevFutil ro pos b d
+           ck <- corrOf pos (prvmv nst)
+           !nmhigh <- if useFutility && isRevFutil ro pos (corVal ck) b d
                          then return NullMoveHigh	-- fails high like after a null move
-                         else nullMoveFailsHigh pos nst b d
+                         else nullMoveFailsHigh pos nst (corVal ck) b d
            whenAbort (pathFromScore b) $ do
                case nmhigh of
                  NullMoveHigh -> return $ pathFromScore b
@@ -721,7 +732,7 @@ pvZeroWGo !nst !b !d = do
                    -- (no filter) and pvInnerLoop asks it only for a prunable evasion: without one the
                    -- static eval is not needed (72% of these nodes)
                    fm <- gets (futmar . ronly)
-                   let prune | useFutility = isPruneFutil fm False d bGrain (staticScore pos)
+                   let prune | useFutility = isPruneFutil fm False d bGrain (staticScore pos + corVal ck)
                              | otherwise   = False
                        !flt = not (tacticalPos pos) && prune
                    edges <- genAndPick flt nst' mttmv bGrain b d
@@ -753,6 +764,7 @@ pvZeroWGo !nst !b !d = do
                                                      [] -> ev
                                                      pv:_ -> pv
                                        ttStoreAt ply d (rbmch nstf) (pathScore s) mv deltan
+                                   corrLearn ck pos d bGrain b s
                                    return s
     where !bGrain = b - scoreGrain
 
@@ -766,18 +778,50 @@ mateDistCut !a !b
         return $! if a >= mateAt (ply + 1) then Just a
                                            else if b <= - mateAt ply then Just b else Nothing
 
+-- Correction history: the entries of the node and the correction of its static score (none in check)
+data Corr = Corr { corKeys :: !CorrKeys, corVal :: !Int }
+
+corrOf :: MyPos -> Move -> Search Corr
+corrOf pos pm = do
+    ro <- gets ronly
+    case cort ro of
+        Just t | corm ro /= 0 && not (tacticalPos pos) -> do
+            let !k = corrKeys (corm ro) pos pm
+            v <- lift $ lift $ liftIO $ readCorr t k
+            return $! Corr k $ max (- corl ro) $ min (corl ro) $ (v * corw ro) `unsafeShiftR` 14
+        _ -> return $! Corr noCorrKeys 0
+
+-- A searched node with window (a, b) and score s: what it says about the static score. The search is fail hard: a bound
+-- is an error only when it contradicts the static score. Nothing is learned in check, near mate, or when the best move
+-- of a node over a is a capture (then the static score was not asked for a quiet position)
+corrLearn :: Corr -> MyPos -> Int -> Int -> Int -> Path -> Search ()
+corrLearn ck pos d a b path = do
+    ro <- gets ronly
+    case cort ro of
+        Just t | corm ro /= 0 && not (tacticalPos pos || nearmate a || nearmate b || nearmate s) && quiet
+            -> lift $ lift $ liftIO $ updCorr t (corKeys ck) d err
+        _   -> return ()
+    where s = pathScore path
+          v = staticScore pos
+          err | s >= b    = max 0 (b - v)
+              | s <= a    = min 0 (a - v)
+              | otherwise = s - v
+          quiet = s <= a || case unseq (pathMoves path) of
+                                m:_ -> not $ moveIsCapture pos m
+                                _   -> True
+
 data NullMoveResult = NoNullMove | NullMoveHigh | NullMoveLow | NullMoveThreat Path
 
 -- At a mate bound b the null move answers from a reduced search ("not mated within d-R"), a known
 -- inexactness; a guard cost about 5 Elo at 10+0.1 (SEARCH-TUNING S54, S55), then with mate scores without
 -- distance. The null move does not count as a ply for the mate distance
-nullMoveFailsHigh :: MyPos -> NodeState -> Int -> Int -> Search NullMoveResult
-nullMoveFailsHigh pos nst b d
+nullMoveFailsHigh :: MyPos -> NodeState -> Int -> Int -> Int -> Search NullMoveResult
+nullMoveFailsHigh pos nst corr b d
     | not useNullMove = return NoNullMove
     | d < 2 || tacticalPos pos || zugZwang pos		-- no null move at d < 2
       || crtnt nst == AllNode = return NoNullMove	-- no null move in all nodes
     | otherwise = do
-        let v = staticScore pos
+        let v = staticScore pos + corr
         if v < b + nulTrig * scoreGrain
            then return NoNullMove
            else do
@@ -1148,11 +1192,11 @@ isPruneFutil fm pv d a v
 -- high without search when the static score is over beta by the margin of the depth (rfutmr), plus rfutt when
 -- own pieces hang (the static score does not see the threat); not in check, not near mate and not with only
 -- king and pawns (zugzwang, as for the null move)
-isRevFutil :: PVStRO -> MyPos -> Int -> Int -> Bool
-isRevFutil ro pos b d
+isRevFutil :: PVStRO -> MyPos -> Int -> Int -> Int -> Bool
+isRevFutil ro pos corr b d
     | d > rfutd ro || nearmate b || tacticalPos pos || zugZwang pos = False
     | otherwise = v >= b && (rfutt ro == 0 || v - rfutt ro >= b || ownHanging pos == 0)
-    where v = staticScore pos - rfutmr ro `unsafeAt` (d - 1)
+    where v = staticScore pos + corr - rfutmr ro `unsafeAt` (d - 1)
 
 -- Reverse futility margins of the depths 1 .. max 6 maxd (index d - 1): the table value of the depth when > 0,
 -- else the linear form a + m * d (depths over the table always linear)

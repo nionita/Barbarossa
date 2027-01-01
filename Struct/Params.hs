@@ -105,6 +105,11 @@ params = [
         ("epSngB",              1),
         -- several search threads (UCI option Threads): 1 = the odd helpers search at least one draft deeper than the main thread
         ("epSmpAhd",            0),
+        -- correction history (Hash.CorrTab): 0 = off, 1 = one constant by side to move, 2 = also by pawns, pieces of each side
+        -- and last move; the correction of the static score is the sum of the entries times epCorrM / 64, at most epCorrL
+        ("epCorr",              2),
+        ("epCorrM",            64),
+        ("epCorrL",            60),
         -- drawishness scale of the whole eval (Eval.Core.normalParts), instead of the heuristic rules of
         -- scaleFactor when epScaleNew = 1 (default: compiled in, scale-c-lin, TUNING-HISTORY finding 37;
         -- epScaleNew = 0 is the old scaling); factors in 1/64 (64 = 1), fitted by hv_scale.py --constrained

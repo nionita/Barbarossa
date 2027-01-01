@@ -27,6 +27,7 @@ import Struct.Status
 import Struct.Context
 import Struct.Config
 import Hash.TransTab
+import Hash.CorrTab (clearCorrTab)
 import Uci.UCI
 import Uci.UciGlue
 import Moves.Core (movesInit, posFromFen, initPos)
@@ -394,6 +395,10 @@ doUciNewGame :: CtxIO ()
 doUciNewGame = do
     ctxLog LogInfo "New game"
     writeData "N"
+    chg <- readChanging
+    -- the correction histories of the main thread and of the helpers
+    unless (working chg) $ liftIO $
+        forM_ (evalst (crtStatus chg) : map hpEval (helperPool chg)) $ mapM_ clearCorrTab . esCorrTab
     modifyChanging $ \c -> c { totBmCh = 0, lastChDr = 0, lmvScore = Nothing }
 
 doPosition :: Pos -> [Move] -> CtxIO ()
