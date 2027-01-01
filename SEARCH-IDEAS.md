@@ -38,6 +38,7 @@ experience: negative history and squared bonuses lost Elo each time.
   loops, a module-wide `-fno-liberate-case` alone cost 0.7% and was dropped). Perf reference with the HCE 8978611 nodes
   (8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`, 10251160
   before R).
+- Since `r100h`: correction history C2 (`corh`, merged 2027-01-01, 4a9fa73, +7.7 +- 5.8 at 10+0.1, +12.7 +- 9.4 at 60+1, S155, S159; **perf reference 9161607**).
 - Since `r100h`: UCI option `Threads` (`smpf`, merged 2026-12-31, 657c837; default 1, same nodes with one thread, S151 .. S158).
 - Frozen bases: newest `r100h` (rel100 9790f46, 2026-12-30, singular extensions); before `r100g` (rel100 1b3c0e8, 2026-12-26, the ring eval of `ringb5`); before `r100f` (rel100 1b5b926 = the
   HCE engine without `j5spd2`) (build table below).
@@ -1813,7 +1814,7 @@ If H0: the idea is closed, the overflow stays (S29). If H1: a fixed match at 60+
 Result (2026-12-11): -0.3 +- 4.3 (12582 games), H0 after 27.6 h (S95). Prediction right. Closed: the root overflow
 stays (S29); a stability bias at the root, if real, is below what an SPRT at 10+0.1 sees.
 
-### Correction history (status: C2 adopted at 60+1, 2027-01-01, not merged yet; C1 rejected)
+### Correction history (status: C2 adopted at 60+1 and merged, 2027-01-01; C1 rejected)
 Proposed 2026-12-30 (standard in strong engines, from memory): tables learn during the search how far results lie from the static eval, by a key of the
 position (pawn structure, minor pieces, the other pieces of a side, the last move), and correct the static eval where the search uses it (null move, RFP, futility, QS).
 Link to S148: an eval too large in closed positions is such an error by pawn structure.
@@ -1845,6 +1846,8 @@ A result between 0 and the bar is therefore inconclusive, not a refutation.
 **Rule for this match** (user, 2026-12-31, before the start; replaces LOS >= 95% here only): 2000 games fixed, read once at the end, C2 is adopted if the result is above 0, otherwise not.
 Reason: the SPRT at 10+0.1 has shown the gain, 60+1 only has to show that it does not vanish in longer games. A true +5 passes in about 85% of the cases, a true 0 in 50% (accepted).
 **Result at 60+1** (2027-01-01, S159, `corh-c2-r100h-tc60`): +12.7 +- 9.4 after 2000 games (LOS 99.6%): **C2 adopted** by the rule (and by the usual one). Next: merge `corh` with `epCorr` 2 compiled in (on the user's word); every helper thread needs its own table.
+**Merged** into `rel100` (4a9fa73, 2027-01-01, the user) with `epCorr` 2 compiled in: perf nodes **9161607**, the same as the match player `corh-c2`; with `epCorr=0` 9158623 as before; perft right; UCI stress 820 searches with 1 to 8 threads without a fault.
+Every helper thread has its own table; all are cleared at `ucinewgame`. The speed of the merged code (with the thread support) is not measured yet on match binaries: at the next frozen base.
 Later candidate: C2 without the constant, on its own branch or parameter value, after the decision at 60+1.
 
 ### LMR: mate escape (status: open)
