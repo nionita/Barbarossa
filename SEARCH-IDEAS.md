@@ -40,7 +40,7 @@ experience: negative history and squared bonuses lost Elo each time.
   before R).
 - Since `r100h`: correction history C2 (`corh`, merged 2027-01-01, 4a9fa73, +7.7 +- 5.8 at 10+0.1, +12.7 +- 9.4 at 60+1, S155, S159; **perf reference 9161607**).
 - Since `r100h`: UCI option `Threads` (`smpf`, merged 2026-12-31, 657c837; default 1, same nodes with one thread, S151 .. S158).
-- Frozen bases: newest `r100h` (rel100 9790f46, 2026-12-30, singular extensions); before `r100g` (rel100 1b3c0e8, 2026-12-26, the ring eval of `ringb5`); before `r100f` (rel100 1b5b926 = the
+- Frozen bases: newest `r100i` (rel100 cc5e7aa, 2027-01-01, threads and correction history C2); before `r100h` (rel100 9790f46, 2026-12-30, singular extensions); before `r100g` (rel100 1b3c0e8, 2026-12-26, the ring eval of `ringb5`); before `r100f` (rel100 1b5b926 = the
   HCE engine without `j5spd2`) (build table below).
 - Strength: about 2730 CCRL Blitz for 0.9.0 (S77). The gain since 0.9.0 is not measured: the chain of adopted steps
   (R +6.1, `mcysf` +19.1 and `j5` +22.1 both early H1 stops, `chksm` +2.0, `qsdpromo` +2.2, about +13% nodes/s since `j5`)
@@ -161,6 +161,7 @@ Names `r<version><letters>`: `r100a`, `r100b`, ... for 1.0.0; the newest base is
 | `r100f` | `rel100` 1b5b926 | 70d731e | `r100e` + `pawnsw` (pawn attacks set-wise, exact, +1.8% nodes/s); same search and eval; base of the `cke` SPRT | 8978611 |
 | `r100g` | `rel100` 1b3c0e8 | 81c2424 | `r100f` with the ring eval of `ringb5` instead of the HCE, mate distance scores (`mdist`), wrong bishop and rook pawn draws (`kbpk`, `rookp`), `qskw`; same pruning and LMR; base of the `sngl` SPRT | 8330789 |
 | `r100h` | `rel100` 9790f46 | 269a573 | `r100g` + singular extensions (`sngl8`: D8, not in check, second move cut; = player `sngl-d8` of S145, S146); base of the `corh` SPRTs | 9158623 |
+| `r100i` | `rel100` cc5e7aa | ce189cb | `r100h` + UCI option `Threads` (`smpf`, default 1) + correction history C2 (`epCorr` 2; same search as player `corh-c2` of S155, S159) | 9161607 |
 
 Earlier bases `r080`, `r90a` ... `r90d` and the player comparisons of 0.9.0: 0.9.0: "Match builds and players".
 
@@ -424,6 +425,7 @@ If `smpf` loses clearly too, speed was not the cause and something in the play w
 4. `smpf-t4lv11-smpf-t4-tc10`: replaces `smp-t4lv11-smp-t4-tc10` (same conditions, bounds and prediction), when 1 and 3 show that threads gain.
 Step 1 runs while the other slot plays, steps 2 .. 4 need the whole machine. The result of 10+0.1 need not hold in long games (the LMR ramp depends on the time control).
 **Result of step 1** (2027-01-01, S160): +92.8 +- 15.3, far more than expected by both of us: 2 threads are of great use. Time to depth on mini misled.
+**Result of step 2** (2027-01-01, S161): threads in one process reach 0.96 .. 0.98 of separate processes: tables local to the thread are not worth building now. Step 3 (4 threads against 1) started 2027-01-01.
 Not for MEMO: the best move rules; first count here how often they choose different moves.
 **User's points for several threads** (2026-12-31): memory allocated by another thread may be slow, 2 threads may gain nothing; read-only tables which are used much could be made local to the thread, if not too big.
 Now: the histories, eval caches and pawn hashes of the helpers are own tables, but created by the main thread; read-only tables are shared. Expected: little on one processor (every core has its own copy of read-only lines in L1 and L2; more copies would fill the
@@ -1847,7 +1849,8 @@ A result between 0 and the bar is therefore inconclusive, not a refutation.
 Reason: the SPRT at 10+0.1 has shown the gain, 60+1 only has to show that it does not vanish in longer games. A true +5 passes in about 85% of the cases, a true 0 in 50% (accepted).
 **Result at 60+1** (2027-01-01, S159, `corh-c2-r100h-tc60`): +12.7 +- 9.4 after 2000 games (LOS 99.6%): **C2 adopted** by the rule (and by the usual one). Next: merge `corh` with `epCorr` 2 compiled in (on the user's word); every helper thread needs its own table.
 **Merged** into `rel100` (4a9fa73, 2027-01-01, the user) with `epCorr` 2 compiled in: perf nodes **9161607**, the same as the match player `corh-c2`; with `epCorr=0` 9158623 as before; perft right; UCI stress 820 searches with 1 to 8 threads without a fault.
-Every helper thread has its own table; all are cleared at `ucinewgame`. The speed of the merged code (with the thread support) is not measured yet on match binaries: at the next frozen base.
+Every helper thread has its own table; all are cleared at `ucinewgame`. Speed of the merged code (S162, `r100i`): as `corh-c2` (+0.4 +- 0.3%), 3.6% below `r100h`: C2 costs about 4% nodes/s.
+Later candidate: a cheaper form of C2 with the same nodes.
 Later candidate: C2 without the constant, on its own branch or parameter value, after the decision at 60+1.
 
 ### LMR: mate escape (status: open)

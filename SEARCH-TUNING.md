@@ -1127,3 +1127,18 @@ Expected +5 +- 8: inside. With +7.7 +- 5.8 at 10+0.1 (S155) the gain does not sh
 401 / 459 / 140, **+92.8 +- 15.3**, 4 h 14 min, no time losses. Expected +30 +- 20 (the user about 0): both far too low. Two threads are of great use in games.
 My estimate rested on the time to depth on mini (x0.91 for 2 threads), which S153 had already called no measure for threads: now seen in games. Memory created by another thread is therefore no obstacle that matters at 2 threads; the speed table on MEMO will show the rest.
 Smoke of 4 threads against 1 on mini: 16 games normal.
+
+**S161.** Speed of threads on MEMO (2027-01-01, machine idle): `smpf` a89d252 (match binary), n threads in one process against n processes with one thread, total hash 64 in both, 12 positions x 2, 2 s each, order rotated, new processes (`speed_threads.ps1` of the machines repository).
+
+| n | Threads, kn/s | Times 1 thread | Processes, kn/s | Threads / processes |
+|---|---|---|---|---|
+| 1 | 584 | 1 | 584 | |
+| 2 | 1097 | 1.88 +- 0.02 | 1137 | 0.965 +- 0.006 |
+| 4 | 1949 | 3.34 +- 0.02 | 2035 | 0.958 +- 0.006 |
+| 8 | 3266 | 5.60 +- 0.06 | 3328 | 0.981 +- 0.007 |
+
+Sharing one process costs 2 .. 4%: that is the most which tables local to the thread could win back, so they are not built now. The loss at 8 threads is the machine (8 processes: 5.70). Data: `C:\Learn\Data\measurements\search\smp\memo`.
+
+**S162.** Frozen base `r100i` ce189cb (`rel100` cc5e7aa: thread support + correction history C2) and its speed (mini, match binaries as in S156, one thread, hash 16, 49 positions x 3, 500 ms, new process for every search; `freshp.py`):
+`r100i` against `corh-c2` (the match player) **+0.4 +- 0.3%**: the merge of the two branches costs no speed. Against `r100h`: `corh-c2` -3.9 +- 0.5%, `r100i` -3.6 +- 0.4%.
+So C2 pays about 4% nodes/s (the search tree differs too, so a part can be other positions), more than the about 2% noted in S150; the gains of S155 and S159 contain this cost. A cheaper form could win back a few Elo.
