@@ -781,26 +781,43 @@ mateDistCut !a !b
 -- Correction history: the entries of the node and the correction of its static score (none in check)
 data Corr = Corr { corKeys :: !CorrKeys, corVal :: !Int }
 
+noCorr :: Corr
+noCorr = Corr noCorrKeys 0
+
+-- Reading and learning as single functions outside of the large search functions, without a worker that takes the unpacked
+-- position (OPAQUE): +1.8% nodes/s on the match binary (SEARCH-TUNING S163)
+{-# OPAQUE corrRead #-}
+corrRead :: CorrTab -> PVStRO -> MyPos -> Move -> IO Corr
+corrRead t ro pos pm = do
+    let !k = corrKeys (corm ro) pos pm
+    v <- readCorr t k
+    return $! Corr k $ max (- corl ro) $ min (corl ro) $ (v * corw ro) `unsafeShiftR` 14
+
+{-# INLINE corrOf #-}
 corrOf :: MyPos -> Move -> Search Corr
 corrOf pos pm = do
     ro <- gets ronly
     case cort ro of
         Just t | corm ro /= 0 && not (tacticalPos pos) -> do
-            let !k = corrKeys (corm ro) pos pm
-            v <- lift $ lift $ liftIO $ readCorr t k
-            return $! Corr k $ max (- corl ro) $ min (corl ro) $ (v * corw ro) `unsafeShiftR` 14
-        _ -> return $! Corr noCorrKeys 0
+            lift $ lift $ liftIO $ corrRead t ro pos pm
+        _ -> return noCorr
 
 -- A searched node with window (a, b) and score s: what it says about the static score. The search is fail hard: a bound
 -- is an error only when it contradicts the static score. Nothing is learned in check, near mate, or when the best move
 -- of a node over a is a capture (then the static score was not asked for a quiet position)
+{-# INLINE corrLearn #-}
 corrLearn :: Corr -> MyPos -> Int -> Int -> Int -> Path -> Search ()
 corrLearn ck pos d a b path = do
     ro <- gets ronly
     case cort ro of
-        Just t | corm ro /= 0 && not (tacticalPos pos || nearmate a || nearmate b || nearmate s) && quiet
-            -> lift $ lift $ liftIO $ updCorr t (corKeys ck) d err
+        Just t | corm ro /= 0 && not (tacticalPos pos) -> lift $ lift $ liftIO $ corrUpd t ck pos d a b path
         _   -> return ()
+
+{-# OPAQUE corrUpd #-}
+corrUpd :: CorrTab -> Corr -> MyPos -> Int -> Int -> Int -> Path -> IO ()
+corrUpd t ck pos d a b path
+    | nearmate a || nearmate b || nearmate s || not quiet = return ()
+    | otherwise = updCorr t (corKeys ck) d err
     where s = pathScore path
           v = staticScore pos
           err | s >= b    = max 0 (b - v)
