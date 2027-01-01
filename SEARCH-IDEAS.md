@@ -38,6 +38,8 @@ experience: negative history and squared bonuses lost Elo each time.
   loops, a module-wide `-fno-liberate-case` alone cost 0.7% and was dropped). Perf reference with the HCE 8978611 nodes
   (8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`, 10251160
   before R).
+- **Plan to the 1.0.0 release** (user, 2027-01-01): (1) speed of `corhf` against `r100i` and `r100h` on MEMO (`speed_builds.ps1`, pinned); if it is faster there too, merge it; (2) the user plays the merged version in the GUI against a few opponents; (3) 8 threads against 1, short;
+  (4) then decide whether more goes into this release, and cut 1.0.0 later. No new frozen base without a good motive (2 Elo is none): `r100i` stays the newest.
 - Since `r100h`: correction history C2 (`corh`, merged 2027-01-01, 4a9fa73, +7.7 +- 5.8 at 10+0.1, +12.7 +- 9.4 at 60+1, S155, S159; **perf reference 9161607**).
 - Since `r100h`: UCI option `Threads` (`smpf`, merged 2026-12-31, 657c837; default 1, same nodes with one thread, S151 .. S158).
 - Frozen bases: newest `r100i` (rel100 cc5e7aa, 2027-01-01, threads and correction history C2); before `r100h` (rel100 9790f46, 2026-12-30, singular extensions); before `r100g` (rel100 1b3c0e8, 2026-12-26, the ring eval of `ringb5`); before `r100f` (rel100 1b5b926 = the
@@ -426,6 +428,7 @@ If `smpf` loses clearly too, speed was not the cause and something in the play w
 Step 1 runs while the other slot plays, steps 2 .. 4 need the whole machine. The result of 10+0.1 need not hold in long games (the LMR ramp depends on the time control).
 **Result of step 1** (2027-01-01, S160): +92.8 +- 15.3, far more than expected by both of us: 2 threads are of great use. Time to depth on mini misled.
 **Result of step 2** (2027-01-01, S161): threads in one process reach 0.96 .. 0.98 of separate processes: tables local to the thread are not worth building now. Step 3 (4 threads against 1) started 2027-01-01.
+3b. `smpf-t8-smpf-t1-tc10` (user, 2027-01-01): 8 threads against 1, 200 games fixed, concurrency 1, hash 64, a check that the gain goes on as expected, not a measurement. Expected (before the run, with step 3 still open): +190 +- 40; an error of about +-35. Below about +120 something is wrong with many threads.
 Not for MEMO: the best move rules; first count here how often they choose different moves.
 **User's points for several threads** (2026-12-31): memory allocated by another thread may be slow, 2 threads may gain nothing; read-only tables which are used much could be made local to the thread, if not too big.
 Now: the histories, eval caches and pawn hashes of the helpers are own tables, but created by the main thread; read-only tables are shared. Expected: little on one processor (every core has its own copy of read-only lines in L1 and L2; more copies would fill the
