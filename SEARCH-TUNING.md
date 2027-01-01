@@ -1226,3 +1226,8 @@ Both moves of every differing position searched with 4 threads for 2.5 s (8 time
 
 B is too rare to matter, C is rather worse (together -1.3 +- 1.2): **rule A stays**. A reason: the main thread's move contains its last, unfinished iteration, the votes do not. The judge is the same engine, so errors common to both searches stay unseen; other weights of the vote were not tried.
 Scripts and data: `C:\Learn\Data\measurements\search\smp\bm`.
+
+**S170.** Skip patterns for the helper threads, SPRT on MEMO (2027-01-01): `smps` c23452f with `epSmpAhd=9` against 0, 4 threads on both sides, 10+0.1, hash 64, SPRT [0, 10], concurrency 2, openings random order.
+H1 after 356 games (107 / 196 / 53), **+53.1 +- 24.5** (LLR 2.98), 1 h 30 min; one time loss of the old form. Expected +15 +- 12: the decision right, the value too low; an SPRT stopped this early overstates, but even the lower end is above +25.
+Fewer nodes per thread to a depth (x1.14, S167) understated the gain in games, as with 2 threads (S160, S166). The helpers' repeated work (S166) was the main brake.
+Merged into `rel100` (6779f60) with form 9 compiled in: one thread unchanged (perf nodes 9161607), perft right, no warnings, UCI stress 736 searches with 1 to 8 threads without a fault.
