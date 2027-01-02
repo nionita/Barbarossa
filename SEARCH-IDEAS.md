@@ -39,13 +39,13 @@ experience: negative history and squared bonuses lost Elo each time.
   (8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`, 10251160
   before R).
 - **Plan to the 1.0.0 release** (user, 2027-01-01): (1) speed of `corhf` against `r100i` and `r100h` on MEMO (`speed_builds.ps1`, pinned); done: +0.8 +- 0.6%, merged (S165); (2) done: both decisions for several threads (S169, S170) and the frozen base with them, `r100j`; the user played that one in the GUI (2027-01-02: ok), never a build with the moving identity `rel100` (user, 2027-01-01); (3) done: 8 threads against 1 (S168), and 4 against 1 with `r100j` +109.8 +- 19.5 (S171);
-  (4) **open now**: decide whether more goes into this release, and cut 1.0.0 later. No new frozen base without a good motive (2 Elo is none).
+  (4) the user has the strength measured first (gauntlet at 60+1, prepared 2027-01-02); then decide whether more goes into this release, and cut 1.0.0 later. No new frozen base without a good motive (2 Elo is none).
 - Helper threads search drafts in skip patterns (`smps`, merged 2027-01-01, 6779f60, +53.1 +- 24.5 with 4 threads, S170); the main thread's move is played (S169).
 - Since `r100h`: correction history C2 (`corh`, merged 2027-01-01, 4a9fa73, +7.7 +- 5.8 at 10+0.1, +12.7 +- 9.4 at 60+1, S155, S159; **perf reference 9161607**).
 - Since `r100h`: UCI option `Threads` (`smpf`, merged 2026-12-31, 657c837; default 1, same nodes with one thread, S151 .. S158).
 - Frozen bases: newest `r100j` (rel100 a7fb5b6, 2027-01-01, start form of the helper threads, faster C2); before `r100i` (rel100 cc5e7aa, 2027-01-01, threads and correction history C2); before `r100h` (rel100 9790f46, 2026-12-30, singular extensions); before `r100g` (rel100 1b3c0e8, 2026-12-26, the ring eval of `ringb5`); before `r100f` (rel100 1b5b926 = the
   HCE engine without `j5spd2`) (build table below).
-- Strength: about 2730 CCRL Blitz for 0.9.0 (S77). The gain since 0.9.0 is not measured: the chain of adopted steps
+- Strength: 0.9.0 is listed with 2769 +- 17 on CCRL Blitz (2026-12-25; our estimate was 2730, S77); for 1.0.0 the gauntlet `gaunt-r100j-tc60` is prepared (block "Gauntlet of 1.0.0"). The gain since 0.9.0 is not measured: the chain of adopted steps
   (R +6.1, `mcysf` +19.1 and `j5` +22.1 both early H1 stops, `chksm` +2.0, `qsdpromo` +2.2, about +13% nodes/s since `j5`)
   sums to about +60 at 10+0.1; with the early stops and self-play inflation the estimate is +35 .. +50 (2026-12-19), before the
   ring eval (+46.0 +- 12.3 more in self-play, S114).
@@ -398,6 +398,16 @@ Review when: the delta margins change, or the QS gets quiet checks or pushes to 
 ### Syzygy tablebase probes (status: open)
 Design `Search/TB-SYZYGY.md`: WDL in the tree, DTZ at the root; Fathom (C, MIT) by FFI (2-4 days); off without `SyzygyPath`.
 A match needs the tables on every match machine.
+
+### Gauntlet of 1.0.0 at 60+1 against other engines (status: prepared)
+Now (2027-01-02, the user: prepare it): the strength measurement before the release, as for 0.9.0 (S77), with the frozen base `r100j` 44eae12 and one thread.
+**CCRL has 0.9.0 now: 2769 +- 17** (Blitz list of 2026-12-25, 990 games); our estimate in S77 was 2730 (Fatalii counted as 2700, it is listed with 2758).
+Pool, CCRL Blitz of 2026-12-25: from S77 GreKo 2021.12 (2759), Javelin 3.0.0 (2773), CT800 1.46 (2707), Fatalii 0.10.1 (2758 +- 34); new and stronger Cadence 0.6.0 (2817), byte-knight 4.0.0 (2862), GreKo 2026.11 (2896), MagicTree 3.5 (2923); mean 2812.
+Not again: Donna (82 time losses), Supernova (plays on past a threefold repetition), Zevra 2.5 (2645, too weak now). All engines one thread (checked with uci; Fatalii 2026-11-22).
+Run `gaunt-r100j-tc60`, MEMO, whole machine: 60+1, 64 MB, 100 rounds = 200 games per opponent, 1600 games, concurrency 8, adjudication as in S77, openings 21881-21980: the same as in S77, so the four common opponents compare `r100j` with `r90e` on the same openings.
+With the CCRL values of today the four common opponents put `r90e` of S77 at about 2761, close to its own 2769: the scale holds.
+Prediction (2027-01-02, before any game at this setting on MEMO): 51% to 63%, most likely 57%, i.e. about +50 to the pool, 2865 on the CCRL scale, about +95 over 0.9.0 (0.8 of the self-play steps at 60+1, about +120). The four common opponents together about 65% (`r90e`: 51.7%), the four new ones about 49%.
+Below 51%: the self-play gains (ring eval, singular extensions, correction history) reach other engines only in part.
 
 ### Threaded search (status: UCI option `Threads` built, one thread passed as `smpf` and merged into `rel100`, 2026-12-31; design in `THREADED-SEARCH.md`)
 First games (expectation written before): `smp` 683c3cf, 3+0.03, hash 64, 100 games each on mini, concurrency 2: 4 threads against 1 thread +60 Elo with the adaptive LMR, +80 with `epLmrFix=11` on the 4 threads side
