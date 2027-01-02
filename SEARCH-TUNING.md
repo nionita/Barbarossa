@@ -1231,3 +1231,7 @@ Scripts and data: `C:\Learn\Data\measurements\search\smp\bm`.
 H1 after 356 games (107 / 196 / 53), **+53.1 +- 24.5** (LLR 2.98), 1 h 30 min; one time loss of the old form. Expected +15 +- 12: the decision right, the value too low; an SPRT stopped this early overstates, but even the lower end is above +25.
 Fewer nodes per thread to a depth (x1.14, S167) understated the gain in games, as with 2 threads (S160, S166). The helpers' repeated work (S166) was the main brake.
 Merged into `rel100` (6779f60) with form 9 compiled in: one thread unchanged (perf nodes 9161607), perft right, no warnings, UCI stress 736 searches with 1 to 8 threads without a fault.
+
+**S171.** 4 threads against 1 with the skip patterns, MEMO (2027-01-02): `r100j` 44eae12 on both sides, 10+0.1, hash 64, 500 games fixed, concurrency 2, openings random order.
+**+109.8 +- 19.5** (202 / 249 / 49), expected +115 +- 30; no time loss reported. With the old start form it was +73.3 +- 19.7 (S164): +37 +- 28 more, which fits the +53.1 +- 24.5 of the direct match (S170).
+4 threads are now level with what 8 threads gave with the old form (+101.8 +- 29.4, S168). 2 and 8 threads were not measured with the new form.

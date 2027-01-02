@@ -1,6 +1,6 @@
 # Threaded search: audit and design
 
-Merged into `rel100` 2026-12-31 (657c837) as `smpf` (one thread without speed loss, S157, S158); best move rule decided (section 6), tables local to the thread not worth it (S161), the helpers search in skip patterns (S167, S170: +53.1 +- 24.5 with 4 threads); open: LMR level with several threads (register "Threaded search").
+Merged into `rel100` 2026-12-31 (657c837) as `smpf` (one thread without speed loss, S157, S158); best move rule decided (section 6), tables local to the thread not worth it (S161), the helpers search in skip patterns (S167, S170: +53.1 +- 24.5 with 4 threads; 4 threads against 1 +109.8 +- 19.5, S171); open: LMR level with several threads (register "Threaded search").
 
 Status 2026-12-30: audit of `rel100` (9790f46), runtime measured; safe TT built on `smptt` (step 1, S151), option `Threads` on `smp` (step 2, S152), not merged. Wish of the user: the threads communicate only over the transposition table (TT).
 Matches, SelfPlay and tuning stay with one thread; `Threads = 1` must search the same nodes as before.

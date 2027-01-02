@@ -38,8 +38,8 @@ experience: negative history and squared bonuses lost Elo each time.
   loops, a module-wide `-fno-liberate-case` alone cost 0.7% and was dropped). Perf reference with the HCE 8978611 nodes
   (8945795 before `qsdpromo`, 9248557 before `mcj5c`, 9859234 before `mcysf`, 10251160
   before R).
-- **Plan to the 1.0.0 release** (user, 2027-01-01): (1) speed of `corhf` against `r100i` and `r100h` on MEMO (`speed_builds.ps1`, pinned); done: +0.8 +- 0.6%, merged (S165); (2) done: both decisions for several threads (S169, S170) and the frozen base with them, `r100j`; the user plays that one in the GUI against a few opponents, never a build with the moving identity `rel100` (user, 2027-01-01); (3) 8 threads against 1, short;
-  (4) then decide whether more goes into this release, and cut 1.0.0 later. No new frozen base without a good motive (2 Elo is none): `r100i` stays the newest.
+- **Plan to the 1.0.0 release** (user, 2027-01-01): (1) speed of `corhf` against `r100i` and `r100h` on MEMO (`speed_builds.ps1`, pinned); done: +0.8 +- 0.6%, merged (S165); (2) done: both decisions for several threads (S169, S170) and the frozen base with them, `r100j`; the user played that one in the GUI (2027-01-02: ok), never a build with the moving identity `rel100` (user, 2027-01-01); (3) done: 8 threads against 1 (S168), and 4 against 1 with `r100j` +109.8 +- 19.5 (S171);
+  (4) **open now**: decide whether more goes into this release, and cut 1.0.0 later. No new frozen base without a good motive (2 Elo is none).
 - Helper threads search drafts in skip patterns (`smps`, merged 2027-01-01, 6779f60, +53.1 +- 24.5 with 4 threads, S170); the main thread's move is played (S169).
 - Since `r100h`: correction history C2 (`corh`, merged 2027-01-01, 4a9fa73, +7.7 +- 5.8 at 10+0.1, +12.7 +- 9.4 at 60+1, S155, S159; **perf reference 9161607**).
 - Since `r100h`: UCI option `Threads` (`smpf`, merged 2026-12-31, 657c837; default 1, same nodes with one thread, S151 .. S158).
@@ -435,6 +435,7 @@ Step 1 runs while the other slot plays, steps 2 .. 4 need the whole machine. The
    Match: `smps-t4s9-smps-t4-tc10`, `smps` c23452f with `epSmpAhd=9` against 0, 4 threads on both sides, 10+0.1, hash 64, SPRT [0, 10], concurrency 2, whole machine. Expected (before the run): +15 +- 12. H1: form 9 for several threads (one thread unchanged); H0: nodes to depth is no guide for threads either. Started 2027-01-01.
    **Result** (2027-01-01, S170): H1 after 356 games, +53.1 +- 24.5. **Form 9 merged** into `rel100` (6779f60, the user) as the compiled value.
    Next: 4 threads against 1 with `r100j` (`r100j-t4-r100j-t1-tc10`, as step 3, 500 games). Expected (before the run): +115 +- 30 (+73 with the old form and a part of the +53).
+   **Result** (2027-01-02, S171): +109.8 +- 19.5, as expected; the gain of the new start form holds against one thread. Both decisions for several threads are done.
    Second decision, the final move (S169, 2027-01-01): **the main thread's move stays** (rule A). The deepest thread's move differs in only 1 .. 2% of the positions, a vote in 9 .. 13% and is then rather worse (-1.3 +- 1.2 points of 100).
 3b. `smpf-t8-smpf-t1-tc10` (user, 2027-01-01): 8 threads against 1, 200 games fixed, concurrency 1, hash 64, a check that the gain goes on as expected, not a measurement. Expected (before the run, with step 3 still open): +190 +- 40; an error of about +-35. Below about +120 something is wrong with many threads.
    Changed before the run, after step 3 (2027-01-01): +80 +- 40, about as 2 and 4 threads.
